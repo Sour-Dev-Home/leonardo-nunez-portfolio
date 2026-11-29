@@ -1,11 +1,11 @@
 ---
 name: gpu-fleet
 summary: >-
-  A pull-based GPU job fleet: a small broker leases jobs to workers meant to run on any backend. A cloud and DevOps build.
+  A $0-compute GPU job fleet across a local GPU, Colab and two clouds, where every design choice is priced first.
 description: >-
-  A compute-agnostic GPU worker fleet: a small FastAPI broker hands out leased jobs, and the same worker is meant to run unchanged on a local GPU, free notebooks, Cloud Run Jobs and Kubernetes. Its first workload will be cutscene audio descriptions for the Metaphor: ReFantazio accessibility mod. It's a learning project, built phase by phase to learn AWS, Google Cloud, Terraform, Docker and Kubernetes, with every decision recorded as an ADR. Today it runs in Docker Compose on one PC with an AMD GPU, with traces, a dashboard, alerts and an SLO kept as code; the cloud phases are next.
+  A GPU job fleet built around one business rule: no metered compute bill. It runs on capacity that is already paid for, an AMD GPU at home, prepaid Colab units and Google Cloud credits, and uses AWS only for coordination (S3). A public Cloud Run broker backed by Cloud SQL PostgreSQL leases jobs to workers that pull over HTTPS and never hold cloud keys; results go straight to S3 through presigned URLs that only accept the exact bytes, once, and the broker reaches AWS by identity federation instead of stored keys. Every choice is priced before it is made: the broker scales to zero, rate limits live in the app instead of a paid load balancer, and a kill switch takes the public endpoint offline on a budget overrun or a request flood, so an attacker can knock it offline but cannot run up the bill. Both triggers were drilled for real; the flood drill went from alert to blocked in about 90 seconds. Metered compute is about $0; the one fixed cost is Cloud SQL at about $9 a month, paid from credits. Phase 4, the cloud broker, is done; in phase 5 a Colab T4 worker installed from a hash-pinned, attested wheel ran real jobs end to end, and a session killed mid-batch lost none. Its first workload will be cutscene audio descriptions for the Metaphor: ReFantazio accessibility mod. It's a learning project for AWS, Google Cloud, Terraform, Docker and Kubernetes, with 32 ADRs and an evidence doc that ties each claim to its proof.
 status: in-progress
-stack: [Python, FastAPI, SQLite, Docker, Docker Compose, Ollama, ROCm, OpenTelemetry, Grafana, Prometheus, Tempo, Loki, Terraform, AWS S3, GitHub Actions, pytest, sops]
+stack: [Python, FastAPI, PostgreSQL, Cloud SQL, Cloud Run, Pub/Sub, Cloud Scheduler, Secret Manager, Docker, Docker Compose, Ollama, ROCm, CUDA, Google Colab, OpenTelemetry, Grafana Cloud, Grafana Alloy, Prometheus, Tempo, Loki, Terraform, AWS S3, AWS STS, GitHub Actions, pytest, sops]
 repoUrl: https://github.com/Sour-Dev-Home/gpu-fleet
 emphasis: secondary
 order: 1
