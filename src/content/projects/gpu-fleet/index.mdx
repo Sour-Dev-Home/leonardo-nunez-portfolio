@@ -1,11 +1,11 @@
 ---
 name: gpu-fleet
 summary: >-
-  A pull-based GPU job fleet: a small broker leases jobs to workers meant to run on any backend. A cloud and DevOps build.
+  A $0-compute GPU job fleet across a local GPU, Colab and two clouds, where every design choice is priced first.
 description: >-
-  A compute-agnostic GPU worker fleet: a small FastAPI broker hands out leased jobs, and the same worker is meant to run unchanged on a local GPU, free notebooks, Cloud Run Jobs and Kubernetes. Its first workload will be cutscene audio descriptions for the Metaphor: ReFantazio accessibility mod. It's a learning project, built phase by phase to learn AWS, Google Cloud, Terraform, Docker and Kubernetes, with every decision recorded as an ADR. Today it runs in Docker Compose on one PC with an AMD GPU, with traces, a dashboard, alerts and an SLO kept as code; the cloud phases are next.
+  A GPU job fleet built around one business rule: no metered compute bill. It runs on capacity that is already paid for, an AMD GPU at home, prepaid Colab units and Google Cloud credits, and uses AWS only for coordination (S3). A public Cloud Run broker backed by Cloud SQL PostgreSQL leases jobs to workers that pull over HTTPS and never hold cloud keys; results go straight to S3 through presigned URLs that only accept the exact bytes, once, and the broker reaches AWS by identity federation instead of stored keys. Every choice is priced before it is made: the broker scales to zero, rate limits live in the app instead of a paid load balancer, and a kill switch takes the public endpoint offline on a budget overrun or a request flood, so an attacker can knock it offline but cannot run up the bill. Both triggers were drilled for real; the flood drill went from alert to blocked in about 90 seconds. Metered compute is about $0; the one fixed cost is Cloud SQL at about $9 a month, paid from credits. Phase 4, the cloud broker, is done; in phase 5 a Colab T4 worker installed from a hash-pinned, attested wheel ran real jobs end to end, and a session killed mid-batch lost none. Its first workload will be cutscene audio descriptions for the Metaphor: ReFantazio accessibility mod. It's a learning project for AWS, Google Cloud, Terraform, Docker and Kubernetes, with 32 ADRs and an evidence doc that ties each claim to its proof.
 status: in-progress
-stack: [Python, FastAPI, SQLite, Docker, Docker Compose, Ollama, ROCm, OpenTelemetry, Grafana, Prometheus, Tempo, Loki, Terraform, AWS S3, GitHub Actions, pytest, sops]
+stack: [Python, FastAPI, PostgreSQL, Cloud SQL, Cloud Run, Pub/Sub, Cloud Scheduler, Secret Manager, Docker, Docker Compose, Ollama, ROCm, CUDA, Google Colab, OpenTelemetry, Grafana Cloud, Grafana Alloy, Prometheus, Tempo, Loki, Terraform, AWS S3, AWS STS, GitHub Actions, pytest, sops]
 repoUrl: https://github.com/Sour-Dev-Home/gpu-fleet
 emphasis: secondary
 order: 1
@@ -17,59 +17,86 @@ import ScalingFigure from "../../../components/fleet/ScalingFigure.astro";
 
 ## The problem
 
-My [Metaphor: ReFantazio accessibility mod](/projects/metaphor-refantazio) will need audio descriptions of its cutscenes, and producing them is GPU work: a lot of small jobs, each one a model call. I have one AMD GPU at home, and free GPU time exists in places like Kaggle and Colab notebooks, none of which can be reached from outside.
+My [Metaphor: ReFantazio accessibility mod](/projects/metaphor-refantazio) will need audio descriptions of its cutscenes, and producing them is GPU work: a lot of small jobs, each one a model call. I have one AMD GPU at home, and GPU time I've already paid for in Colab notebooks, which can't be reached from outside.
 
-gpu-fleet is the system for that: a broker that holds a queue of jobs, and workers that pull them from wherever they run. It is also how I'm learning cloud and DevOps properly, phase by phase, on something real instead of a tutorial ([phases](https://github.com/Sour-Dev-Home/gpu-fleet/blob/19330ea08787b6bc6d1da5ea5f036d5f913c3e50/docs/phases.md)). Every design choice is written down as an architecture decision record, with the options I turned down.
+gpu-fleet is the system for that: a broker that holds a queue of jobs, and workers that pull them from wherever they run. It is also how I'm learning cloud and DevOps properly, phase by phase, on something real instead of a tutorial ([phases](https://github.com/Sour-Dev-Home/gpu-fleet/blob/ded36db0c4c4c854fbe726fc6a8fdb43841ed688/docs/phases.md)). Every design choice is written down as an architecture decision record, with the options I turned down.
 
-As of 25 November, phases 0 to 3b are done: it all runs on one PC. Nothing goes through the cloud yet.
+As of 29 November, phases 0 to 4 are done: the broker runs on Google Cloud Run, results live in AWS S3, and in phase 5 a Colab notebook on a T4 GPU ran real jobs through it end to end.
+
+## Cost is the design rule
+
+One rule shapes everything: no metered compute bill. The fleet has to run on capacity that is already paid for (the GPU I own, a prepaid Colab unit balance, Google Cloud credits), and no bug, failure or attacker may turn into an open-ended bill. So every choice gets priced before it's made:
+
+- **The one fixed cost is the database.** Cloud SQL's smallest machine with 10 GB is about $9 a month, paid from credits. Everything else scales to zero: the broker bills per request, and at this load that's inside the free tier.
+- **Telemetry without an always-on CPU.** Exporting metrics in the background would need CPU allocated all the time, by my estimate about 5 million vCPU-seconds a month against 180,000 free. Instead Cloud Scheduler calls a flush route once a minute: 43,200 requests a month, inside the free tier ([ADR 0027](https://github.com/Sour-Dev-Home/gpu-fleet/blob/ded36db0c4c4c854fbe726fc6a8fdb43841ed688/docs/adr/0027-telemetry-destination.md)).
+- **A budget that actually fires.** The kill-switch budget is $20 a month counted before credits. Counted after credits, spending would read near $0 and the alert would never trigger. Normal running is $10 to 11, which leaves room for a busy month ([ADR 0024](https://github.com/Sour-Dev-Home/gpu-fleet/blob/ded36db0c4c4c854fbe726fc6a8fdb43841ed688/docs/adr/0024-budget-kill-switch.md)).
+- **A flood can cost uptime, not money.** Cloud Run bills the rejected requests a flood sends too: by my estimate 50 a second for a month is about 130 million requests and $52, while budget data lags by hours. So an alert on rejected requests (more than 5 a second for 5 minutes) trips the same kill switch. An attacker can take the broker offline cheaply, but can't run up the bill ([ADR 0028](https://github.com/Sour-Dev-Home/gpu-fleet/blob/ded36db0c4c4c854fbe726fc6a8fdb43841ed688/docs/adr/0028-phase4-security-review.md)).
+- **Colab units are the GPU budget.** 600 units at about 1.87 an hour on a T4 is roughly 320 GPU-hours. A worker leaves after 15 idle minutes (about 0.47 units) instead of a forgotten tab burning up to about 22 units until Colab's 12-hour cap ([ADR 0030](https://github.com/Sour-Dev-Home/gpu-fleet/blob/ded36db0c4c4c854fbe726fc6a8fdb43841ed688/docs/adr/0030-colab-notebook-workers.md)).
+
+Colab's free runtimes didn't make the cut: their FAQ rules out running workers without a unit balance, so "free" wasn't actually on offer. Kaggle was dropped because its GPUs need photo-ID verification, a privacy cost I chose not to pay even for free compute.
 
 ## How it's built
 
 <ArchitectureFigure />
 
-The broker is a FastAPI service with its jobs in SQLite. Workers are a small Python package in a container; Compose scales them from one to three. The model server, Ollama, runs natively on Windows and on the GPU, outside Docker: Docker Desktop has no supported path to an AMD GPU, and baking Ollama into the worker image would add 3 to 8 GB per GPU vendor ([ADR 0014](https://github.com/Sour-Dev-Home/gpu-fleet/blob/19330ea08787b6bc6d1da5ea5f036d5f913c3e50/docs/adr/0014-container-images-and-compose.md)).
+The broker is a FastAPI service on Cloud Run, with its jobs in Cloud SQL PostgreSQL. It reaches the database through the Cloud SQL Auth Proxy with an IAM login, so there is no database password to store ([ADR 0021](https://github.com/Sour-Dev-Home/gpu-fleet/blob/ded36db0c4c4c854fbe726fc6a8fdb43841ed688/docs/adr/0021-cloud-run-and-cloud-sql-deployment.md)). It reaches AWS by identity federation: Google signs a token that says which service it is, and AWS trades it for credentials that last an hour ([ADR 0025](https://github.com/Sour-Dev-Home/gpu-fleet/blob/ded36db0c4c4c854fbe726fc6a8fdb43841ed688/docs/adr/0025-presigned-urls-and-aws-federation.md)). No cloud key is stored anywhere.
+
+Workers are a small Python package. On the PC it runs in a container, with Ollama native on Windows and on the GPU, outside Docker ([ADR 0014](https://github.com/Sour-Dev-Home/gpu-fleet/blob/ded36db0c4c4c854fbe726fc6a8fdb43841ed688/docs/adr/0014-container-images-and-compose.md)). On Colab, a private notebook installs a release wheel pinned by its hash and signed with a build attestation, dependencies pinned by hash, and a pinned Ollama archive checked by SHA-256 ([ADR 0030](https://github.com/Sour-Dev-Home/gpu-fleet/blob/ded36db0c4c4c854fbe726fc6a8fdb43841ed688/docs/adr/0030-colab-notebook-workers.md)).
 
 ## One job, start to finish
 
-1. `fleet-enqueue` posts the job with the admin token: an input hash, the model, the prompt version and a data class. A retried post does nothing new.
-2. A worker asks for work, naming the prompt versions it supports and the models its model server has. In one SQL statement, the broker claims the oldest job that matches and that the worker's token is cleared for, and returns it with a fresh lease token.
-3. The worker computes the result's key, a SHA-256 over the input, model and prompt version. If that result already exists, it only reports the job done.
-4. Otherwise it runs the job, renewing the lease in the background, writes the result under its key and calls complete. The broker accepts it only with the current lease token.
+1. `fleet-enqueue` uploads the job's input to S3, then posts the job with the admin token: the input hash, the model, the prompt version and a data class. If any upload fails, it registers nothing ([ADR 0031](https://github.com/Sour-Dev-Home/gpu-fleet/blob/ded36db0c4c4c854fbe726fc6a8fdb43841ed688/docs/adr/0031-fleet-enqueue-upload-inputs.md)). A retried post does nothing new.
+2. A worker asks for work, naming the prompt versions it supports and the models its model server has. In one SQL statement (`FOR UPDATE SKIP LOCKED`), the broker claims the oldest job that matches and that the worker's token is cleared for, and returns it with a fresh lease token and a short-lived link to download the input.
+3. The worker checks the input's hash and computes the result's key, a SHA-256 over the input, model and prompt version. If that result already exists, it only reports the job done.
+4. Otherwise it runs the job, renewing the lease in the background, and asks for an upload link bound to the result's exact length and hash. S3 refuses anything else, and refuses a second write.
+5. On complete, the broker recomputes the key itself, checks the object is really in S3, and accepts it only with the current lease token.
 
-Every step is a span in one trace, across both services:
+A job across both clouds took about 1.4 seconds from lease to done, cold start included. On Colab, warm jobs took 1.5 to 3 seconds each. Every step is a span in one trace, across both services:
 
-<Figure caption="The slowest job of the three-worker GPU run in Grafana's trace view: 310 ms, of which 291 ms is the model call. The broker's own span sits under the worker's complete call.">
+<Figure caption="The slowest job of a three-worker GPU run on the local stack, in Grafana's trace view: 310 ms, of which 291 ms is the model call. The broker's own span sits under the worker's complete call.">
   <img src="/images/gpu-fleet/job-trace.webp" width="1368" height="556" decoding="async" alt="A Tempo trace waterfall for one fleet-worker job lasting 310 milliseconds. Its child spans are lease 6.8 ms, run 291 ms, store 4.8 ms and complete 6.8 ms, with the fleet-broker span POST /complete, 5.9 ms, nested under complete." style="width: 100%; height: auto" />
 </Figure>
 
 ## When a worker dies
 
-There is no reaper process. A lease lasts 60 seconds and the worker renews it at two thirds of that. If the worker dies, the renewals stop, and the next claim treats the expired lease as free work and hands it out again with a new token. After three attempts the job goes to `dead` instead ([ADR 0006](https://github.com/Sour-Dev-Home/gpu-fleet/blob/19330ea08787b6bc6d1da5ea5f036d5f913c3e50/docs/adr/0006-lease-lifecycle.md)).
+There is no reaper process. The worker renews its lease in the background; if it dies, the renewals stop, and the next claim treats the expired lease as free work and hands it out again with a new token. After three attempts the job goes to `dead` instead ([ADR 0006](https://github.com/Sour-Dev-Home/gpu-fleet/blob/ded36db0c4c4c854fbe726fc6a8fdb43841ed688/docs/adr/0006-lease-lifecycle.md)).
 
-If the old worker comes back and tries to finish, the broker refuses it, because the token is no longer current. Even if both had written a result, nothing breaks: results are named by their content hash, so the second write is the same file ([ADR 0003](https://github.com/Sour-Dev-Home/gpu-fleet/blob/19330ea08787b6bc6d1da5ea5f036d5f913c3e50/docs/adr/0003-content-addressed-results.md)).
+That happened for real, by accident, on the first Colab run: the runtime restarted mid-batch. About two and a half minutes later its leases had expired, the new session picked the jobs up and finished them, and nothing was lost.
+
+If an old worker comes back and tries to finish, the broker refuses it, because the token is no longer current. Even if both had written a result, nothing breaks: results are named by their content hash, so the second write is the same file ([ADR 0003](https://github.com/Sour-Dev-Home/gpu-fleet/blob/ded36db0c4c4c854fbe726fc6a8fdb43841ed688/docs/adr/0003-content-addressed-results.md)).
 
 ## Decisions
 
-- **Workers pull from a broker; they never hold cloud keys.** Most places a worker runs sit behind NAT, so the broker can't push to them, and a notebook or a volunteer's machine shouldn't hold AWS credentials ([ADR 0002](https://github.com/Sour-Dev-Home/gpu-fleet/blob/19330ea08787b6bc6d1da5ea5f036d5f913c3e50/docs/adr/0002-pull-based-broker.md)).
+- **Workers pull from a broker; they never hold cloud keys.** Most places a worker runs sit behind NAT, so the broker can't push to them, and a notebook or a volunteer's machine shouldn't hold AWS credentials ([ADR 0002](https://github.com/Sour-Dev-Home/gpu-fleet/blob/ded36db0c4c4c854fbe726fc6a8fdb43841ed688/docs/adr/0002-pull-based-broker.md)).
   <span class="tradeoff"><span class="tradeoff-label">Turned down</span>workers reading SQS directly, which puts AWS keys on every worker.</span>
-- **Results are named by their content, so duplicates are harmless.** That makes delivery "at least once" good enough, and every finished result doubles as a cache.
+- **Results are named by their content, so duplicates are harmless.** That makes delivery "at least once" good enough, and every finished result doubles as a cache: a re-leased job costs no extra GPU time once its result exists.
   <span class="tradeoff"><span class="tradeoff-label">Turned down</span>random result IDs with a "done" flag (duplicates leave orphans), and exactly-once delivery (expensive, and unneeded once duplicates don't matter).</span>
-- **Short polling with capped, jittered backoff.** By my estimate, ten idle workers polling every second would make about 26 million requests a month, roughly 13 times Cloud Run's free tier. Long polling keeps an instance busy instead, about 14 times the free compute. Backing off to at most 60 seconds comes to about 430,000 requests: free ([ADR 0008](https://github.com/Sour-Dev-Home/gpu-fleet/blob/19330ea08787b6bc6d1da5ea5f036d5f913c3e50/docs/adr/0008-short-polling-with-backoff.md)).
+- **Short polling with capped, jittered backoff.** By my estimate, ten idle workers polling every second would make about 26 million requests a month, roughly 13 times Cloud Run's free tier. Long polling keeps an instance busy instead, about 14 times the free compute. Backing off to at most 60 seconds comes to about 430,000 requests: free ([ADR 0008](https://github.com/Sour-Dev-Home/gpu-fleet/blob/ded36db0c4c4c854fbe726fc6a8fdb43841ed688/docs/adr/0008-short-polling-with-backoff.md)).
   <span class="tradeoff"><span class="tradeoff-label">The cost</span>an idle worker can take up to about a minute to notice new work.</span>
-- **The broker decides what a worker may see.** Each job has a data class, so copyrighted game footage can stay off untrusted machines. Clearance comes from the broker's config for the worker's token; capabilities come from the worker. Both are checked in the one claim ([ADR 0015](https://github.com/Sour-Dev-Home/gpu-fleet/blob/19330ea08787b6bc6d1da5ea5f036d5f913c3e50/docs/adr/0015-data-class-clearance-capabilities.md)).
-  <span class="tradeoff"><span class="tradeoff-label">Turned down</span>letting workers declare their own clearance. A security boundary the client declares isn't a boundary.</span>
-- **Telemetry is pushed with OpenTelemetry.** Workers and broker push metrics, logs and traces to a collector ([ADR 0018](https://github.com/Sour-Dev-Home/gpu-fleet/blob/19330ea08787b6bc6d1da5ea5f036d5f913c3e50/docs/adr/0018-observability-opentelemetry.md)).
-  <span class="tradeoff"><span class="tradeoff-label">Turned down</span>a vendor SDK (lock-in), and a scraped `/metrics` endpoint, which on a public broker would show queue sizes to anyone.</span>
+- **PostgreSQL on Cloud SQL replaced SQLite.** Cloud Run has no shared disk, and `SKIP LOCKED` lets many workers claim at once without two taking one job ([ADR 0020](https://github.com/Sour-Dev-Home/gpu-fleet/blob/ded36db0c4c4c854fbe726fc6a8fdb43841ed688/docs/adr/0020-postgres-job-store.md)).
+  <span class="tradeoff"><span class="tradeoff-label">Turned down</span>Neon (a third vendor, and cold starts), Firestore (no SQL to learn, contended transactions) and DynamoDB (every call would cross clouds).</span>
+- **Identity federation, not a stored AWS key.** A stolen federated credential is useless after an hour, and the trust only accepts the broker's own service account ([ADR 0025](https://github.com/Sour-Dev-Home/gpu-fleet/blob/ded36db0c4c4c854fbe726fc6a8fdb43841ed688/docs/adr/0025-presigned-urls-and-aws-federation.md)).
+  <span class="tradeoff"><span class="tradeoff-label">Turned down</span>an AWS access key in Secret Manager, which would be a long-lived target.</span>
+- **The broker decides what a worker may see.** Each job has a data class, so copyrighted game footage stays off untrusted machines. Each worker gets its own named token, stored only as a hash, with its own clearance, so one device can be revoked without touching the others ([ADR 0015](https://github.com/Sour-Dev-Home/gpu-fleet/blob/ded36db0c4c4c854fbe726fc6a8fdb43841ed688/docs/adr/0015-data-class-clearance-capabilities.md), [ADR 0029](https://github.com/Sour-Dev-Home/gpu-fleet/blob/ded36db0c4c4c854fbe726fc6a8fdb43841ed688/docs/adr/0029-named-worker-tokens.md)).
+  <span class="tradeoff"><span class="tradeoff-label">Turned down</span>letting workers declare their own clearance (a security boundary the client declares isn't a boundary), and signed JWTs, which still need a deny list and make the signing key the target.</span>
+- **Rate limits in the app, not a paid edge firewall.** A token bucket and a request-size cap live in the broker ([ADR 0019](https://github.com/Sour-Dev-Home/gpu-fleet/blob/ded36db0c4c4c854fbe726fc6a8fdb43841ed688/docs/adr/0019-public-broker-on-cloud-run.md)).
+  <span class="tradeoff"><span class="tradeoff-label">Turned down</span>Cloud Armor, which needs a load balancer that would cost more than the rest of the stack.</span>
+
+## The kill switch
+
+A private Cloud Run service listens for two alerts: the budget reaching 100% of $20, or a flood of rejected requests. Either one makes it remove public access from the broker, through a custom role with just the two permissions it needs, and every IAM change it makes emails an audit alert. Restoring access is a reviewed `terraform apply` ([ADR 0024](https://github.com/Sour-Dev-Home/gpu-fleet/blob/ded36db0c4c4c854fbe726fc6a8fdb43841ed688/docs/adr/0024-budget-kill-switch.md)).
+
+I drilled both triggers for real. On a real billing notification, the public endpoint returned 403 a little over two minutes after the message was published. In the flood drill it took about 90 seconds from the alert to a blocked endpoint. In both, the internal telemetry flush kept working.
 
 ## What one GPU can do
 
-On 25 November I measured it in a throwaway copy of the stack, each run starting from empty volumes. Wall time is the broker's own clock, from the first job queued to the last one done.
+On 25 November, before the move to the cloud, I measured the local stack in a throwaway copy, each run starting from empty volumes. Wall time is the broker's own clock, from the first job queued to the last one done.
 
 <ScalingFigure />
 
 Three workers on one GPU gave 1.6 times the jobs per second of one worker, not three times. The model call itself got slower, from a median of 149 to 248 ms, because the three workers' requests wait for each other at the one Ollama server. The jobs are tiny (16 tokens), so these runs say more about the pipeline than about the GPU. The model, qwen3:8b, took 4.92 GiB, all of it on the GPU.
 
-Without the GPU, the broker is the limit. Two hundred no-op jobs ran at 34 jobs a second with one worker and 33 with three: the extra workers made each broker call slower (median lease 6.5 to 19.3 ms), since every call goes through one process and one SQLite writer.
+Without the GPU, the broker was the limit. Two hundred no-op jobs ran at 34 jobs a second with one worker and 33 with three: the extra workers made each broker call slower (median lease 6.5 to 19.3 ms), since every call went through one process and one SQLite writer.
 
 <details>
 <summary>Every run</summary>
@@ -86,39 +113,53 @@ Each was run once, so small differences are noise. The cold run includes loading
 
 </details>
 
+In the Colab smoke test, a T4 generated about 38 tokens a second once the model had loaded.
+
 ## Watching it
 
-The dashboard, both alerts and the service-level objective (95% of jobs done within 15 minutes) are files in the repo that Grafana loads read-only, so what Grafana shows can't drift from the code.
+Broker and workers push metrics, logs and traces with OpenTelemetry. Since phase 4 they go to Grafana Cloud's free tier, one write-only token per source. The dashboard, the alerts and the service-level objective (95% of jobs done within 15 minutes) are files in the repo, so what Grafana shows can't drift from the code. The screenshots are from the local stack on 25 November.
 
 <Figure caption="The Fleet dashboard after the GPU runs. The stack had only just started, so the graphs hold a few minutes of data at their right edge.">
   <img src="/images/gpu-fleet/dashboard.webp" width="1538" height="456" decoding="async" alt="Grafana's Fleet dashboard. Stat panels read Queued 0, Oldest queued job 0 seconds, Dead letters 0, SLO done within 15 minutes 100.0 percent, and Error budget left 100 percent. Below, a Jobs by state graph rises to 40 done, and a Throughput by model graph shows one point for qwen3:8b." style="width: 100%; height: auto" />
 </Figure>
 
-To see an alert fire, I then dead-lettered a job on purpose: leased it by hand three times, let each lease expire, and the fourth claim moved it to `dead`.
+To see an alert fire, I dead-lettered a job on purpose: leased it by hand three times, let each lease expire, and the fourth claim moved it to `dead`.
 
-<Figure caption="A few minutes later, after one job was dead-lettered on purpose: the Dead letters alert is firing. Alerts show in Grafana only; nothing notifies anyone yet.">
+<Figure caption="A few minutes later, after one job was dead-lettered on purpose: the Dead letters alert is firing.">
   <img src="/images/gpu-fleet/alert-rules.webp" width="1256" height="222" decoding="async" alt="Grafana's alert rule list with two provisioned rules: Dead letters, marked as firing, and Oldest queued job waiting over 10 minutes, marked normal." style="width: 100%; height: auto" />
 </Figure>
 
 Measuring also turned up a blind spot. Right after a fresh start, the SLO panels missed the whole first batch: the turnaround counter only appears once the first job finishes, so the first sample already reads 20, and a rate over it has no earlier sample to compare with. A long-running broker isn't affected, but it's on the list.
 
+## Found by real runs, not by tests
+
+- **Colab bills the runtime, not the process.** The worker's idle exit worked on the first try (it left after 15 minutes 7 seconds), but the notebook stayed connected, and that's what uses units. The notebook now releases the runtime when the worker exits.
+- **The first Colab jobs pointed at inputs that didn't exist yet.** That's why `fleet-enqueue` now uploads inputs first and registers nothing if an upload fails.
+- **Cloud Run reserves paths ending in "z".** The health check at `/healthz` returned Google's own 404 page on the public URL, so the route is now `/health`, with a test that no route ends in "z".
+- **Plan review caught two bad applies.** A stale file of image digests would have rolled the kill switch back to an older version, and a plan that forgot two feature flags would have destroyed 8 resources, the telemetry secrets among them. The live flags now live in one wrapper script with its own tests ([ADR 0032](https://github.com/Sour-Dev-Home/gpu-fleet/blob/ded36db0c4c4c854fbe726fc6a8fdb43841ed688/docs/adr/0032-live-stack-flags-in-one-wrapper.md)).
+
 ## Limits
 
-- One GPU on one machine, local only. Workers sharing it queue at the one model server.
-- SQLite won't work on Cloud Run, which has no shared disk, so phase 4 replaces it.
-- Dead jobs can't yet be inspected or requeued through the API, and there's no call to give a lease back, so a job that fails for good uses up an attempt.
-- One worker token means one clearance for every worker. Volunteers would need their own tokens first.
+- Colab runs are attended: the paid plan has no background execution, so the tab stays open for a batch.
+- The flood trigger trades uptime for cost on purpose: a few thousand bad requests take the broker offline until a reviewed apply. It needs edge rate limiting before volunteers depend on it.
+- Cloud SQL, about $9 a month, keeps running whatever the kill switch does.
+- Dead jobs can't yet be requeued through the API, and there's no call to give a lease back (cancel exists).
+- Token revocation, token rotation and a Cloud Run rollback are written up in the runbook but not yet drilled on the live broker.
 
 ## How it's checked
 
-Every pull request runs CI: secret scanning, linting, Terraform validation and tflint, Trivy and hadolint for the container setup, the Python tests and the image builds. Actions are pinned to commits. On 25 November, 291 tests passed in 25 seconds. A small mutation script breaks the code on purpose to check the tests catch it, and it has found real gaps, such as `<` where the dead-letter check needed `<=`. AWS changes go through Terraform, always from a reviewed plan, with short-lived logins instead of keys on disk ([ADR 0017](https://github.com/Sour-Dev-Home/gpu-fleet/blob/19330ea08787b6bc6d1da5ea5f036d5f913c3e50/docs/adr/0017-terraform-aws-layout-and-state.md)).
+Every pull request runs CI: secret scanning, linting, Terraform validation and tflint, Trivy and hadolint for the containers, a dependency audit, the Python tests and the image builds. Actions are pinned to commits. On 29 November, 1,093 tests passed. A small mutation script breaks the code on purpose to check the tests catch it, and it has found real gaps, such as `<` where the dead-letter check needed `<=`. Infrastructure on both clouds goes through Terraform, always applied from a saved plan that a reviewer and I read first, with short-lived logins instead of keys on disk ([ADR 0017](https://github.com/Sour-Dev-Home/gpu-fleet/blob/ded36db0c4c4c854fbe726fc6a8fdb43841ed688/docs/adr/0017-terraform-aws-layout-and-state.md)).
+
+Worker releases are built by a workflow that publishes a signed build attestation, and only an admin can create the release tag. An [evidence doc](https://github.com/Sour-Dev-Home/gpu-fleet/blob/ded36db0c4c4c854fbe726fc6a8fdb43841ed688/docs/evidence.md) ties each claim about the project to its proof, with the date it was last checked and a command to check it again.
 
 ## What's next
 
-Phase 4 puts the broker on the public internet, on Google Cloud Run ([ADR 0019](https://github.com/Sour-Dev-Home/gpu-fleet/blob/19330ea08787b6bc6d1da5ea5f036d5f913c3e50/docs/adr/0019-public-broker-on-cloud-run.md)). Its first step is merged: lease tokens stored only as hashes, token rotation, rate limits and a cap on request size. Next come a PostgreSQL job store, the Cloud Run deploy in Terraform, and results in S3 through presigned URLs, with no AWS keys on the broker. After that: notebook workers, Cloud Run Jobs on GPUs, Kubernetes, and finally the Metaphor mod's real run through the fleet.
+Phase 5 still needs a token-revocation drill (revoke the Colab token mid-batch while the PC keeps working) and the next worker release. Phase 6 runs workers on Cloud Run Jobs with GPUs, paid from the credits, and measures cost per job against a Colab unit-hour. After that: Kubernetes (kind, then GKE Autopilot scaled from the backlog), and finally the Metaphor mod's real run through the fleet.
 
 ## Links
 
 - [Repository](https://github.com/Sour-Dev-Home/gpu-fleet)
-- [Phases](https://github.com/Sour-Dev-Home/gpu-fleet/blob/19330ea08787b6bc6d1da5ea5f036d5f913c3e50/docs/phases.md)
-- [Architecture decisions](https://github.com/Sour-Dev-Home/gpu-fleet/tree/19330ea08787b6bc6d1da5ea5f036d5f913c3e50/docs/adr)
+- [Phases](https://github.com/Sour-Dev-Home/gpu-fleet/blob/ded36db0c4c4c854fbe726fc6a8fdb43841ed688/docs/phases.md)
+- [Architecture decisions](https://github.com/Sour-Dev-Home/gpu-fleet/tree/ded36db0c4c4c854fbe726fc6a8fdb43841ed688/docs/adr)
+- [Evidence](https://github.com/Sour-Dev-Home/gpu-fleet/blob/ded36db0c4c4c854fbe726fc6a8fdb43841ed688/docs/evidence.md)
+- [Runbook](https://github.com/Sour-Dev-Home/gpu-fleet/blob/ded36db0c4c4c854fbe726fc6a8fdb43841ed688/docs/runbook.md)
