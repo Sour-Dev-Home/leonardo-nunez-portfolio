@@ -58,7 +58,7 @@ import Figure from "../../design/components/Figure.astro";
 
     {/* workers */}
     <rect class="fa-frame" x="4" y="236" width="392" height="104"></rect>
-    <text class="fa-kicker" x="16" y="256">WORKERS · ONLY CALL OUT</text>
+    <text class="fa-kicker" x="16" y="256">WORKERS</text>
 
     <rect class="fa-box" x="20" y="266" width="166" height="62"></rect>
     <text class="fa-name" x="32" y="287">PC worker</text>
@@ -73,15 +73,15 @@ import Figure from "../../design/components/Figure.astro";
     {/* workers to S3 */}
     <line class="fa-line" x1="60" y1="328" x2="60" y2="384" marker-end="url(#fa-arrow)"></line>
     <line class="fa-line" x1="320" y1="328" x2="320" y2="384" marker-end="url(#fa-arrow)"></line>
-    <text class="fa-label" x="190" y="348" text-anchor="middle">presigned GET · PUT</text>
+    <text class="fa-label" x="190" y="351" text-anchor="middle">presigned GET · PUT</text>
 
     {/* AWS */}
     <rect class="fa-frame" x="4" y="356" width="392" height="104"></rect>
-    <text class="fa-kicker" x="16" y="376">AWS · COORDINATION ONLY</text>
+    <text class="fa-kicker" x="16" y="376">AWS</text>
 
     <rect class="fa-box" x="20" y="386" width="340" height="62"></rect>
     <text class="fa-name" x="34" y="407">S3 inputs and results</text>
-    <text class="fa-note" x="34" y="424">accepts the exact bytes, once</text>
+    <text class="fa-note" x="34" y="424">coordination only: the exact bytes, once</text>
     <text class="fa-note" x="34" y="440">signed via STS federation, no keys</text>
 
     {/* planned */}
