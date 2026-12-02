@@ -36,4 +36,9 @@ describe("media reserves its space before it loads", () => {
     const og = await sharp(join(process.cwd(), "dist/og/leonardonunez-dev.png")).metadata();
     expect([card.width, card.height, og.width, og.height]).toEqual([1600, 900, 1200, 630]);
   });
+
+  it.each(["gpu-fleet", "metaphor-refantazio"])("ships the %s diagram cover at 1600 × 900", async (name) => {
+    const card = await sharp(join(process.cwd(), `dist/covers/${name}.png`)).metadata();
+    expect([card.width, card.height]).toEqual([1600, 900]);
+  });
 });

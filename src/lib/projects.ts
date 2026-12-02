@@ -9,6 +9,9 @@ export const projectSchema = z.object({
   summary: z.string().min(1).max(125),
   description: z.string().min(1),
   status: z.enum(["in-progress", "shipped"]),
+  // A more specific badge than "In progress", e.g. "Pre-release · 6 builds". Only
+  // say what is checked (CLAUDE.md rule 4). Shown on the card whatever the status.
+  statusLabel: z.string().min(1).max(32).optional(),
   stack: z.array(z.string().min(1)).min(1),
   repoUrl: z.url().optional(),
   liveUrl: z.url().optional(),

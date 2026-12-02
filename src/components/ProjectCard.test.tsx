@@ -41,6 +41,25 @@ describe("ProjectCard", () => {
     expect(screen.getByRole("link", { name: "Repo" })).toBeInTheDocument();
   });
 
+  it("badges an in-progress project", () => {
+    renderCard({ ...baseProject, status: "in-progress" });
+    expect(screen.getByText("In progress")).toHaveClass("badge");
+  });
+
+  it("shows the status label in place of the default badge, shipped or not", () => {
+    const { unmount } = renderCard({ ...baseProject, status: "in-progress", statusLabel: "Pre-release · 6 builds" });
+    expect(screen.getByText("Pre-release · 6 builds")).toHaveClass("badge");
+    expect(screen.queryByText("In progress")).not.toBeInTheDocument();
+    unmount();
+    renderCard({ ...baseProject, statusLabel: "v1.0" });
+    expect(screen.getByText("v1.0")).toHaveClass("badge");
+  });
+
+  it("shows no badge for a shipped project without a label", () => {
+    const { container } = renderCard(baseProject);
+    expect(container.querySelector(".badge")).toBeNull();
+  });
+
   it("applies a compact class when emphasis is secondary", () => {
     const { container } = renderCard({ ...baseProject, emphasis: "secondary" });
     expect(container.querySelector(".project-card-compact")).toBeInTheDocument();

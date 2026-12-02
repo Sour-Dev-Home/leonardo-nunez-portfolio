@@ -38,7 +38,11 @@ export function ProjectCard({ project }: ProjectCardProps) {
               project.name
             )}
           </h3>
-          {project.status === "in-progress" && <span className="badge">In progress</span>}
+          {project.statusLabel ? (
+            <span className="badge">{project.statusLabel}</span>
+          ) : (
+            project.status === "in-progress" && <span className="badge">In progress</span>
+          )}
         </div>
         <p className="work-card-summary">{project.summary}</p>
         <StackList stack={project.stack} />

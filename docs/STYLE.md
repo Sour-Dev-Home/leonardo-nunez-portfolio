@@ -95,6 +95,9 @@ cover:
   focus (always in colour on touch screens), so it must still read in grayscale.
 - **Where it shows:** full width on main projects; a 14rem thumbnail beside the
   text on compact (secondary) cards from 48rem up.
+- **Diagram covers:** a project without a world on `/kit` can have a drawn
+  diagram instead: an SVG in `scripts/covers/<slug>.svg`, rendered with the site's
+  fonts by `npm run render:diagram-covers`.
 - **Not the link preview:** `ogImage` (1200 × 630) is the social card; it can be
   the same picture, but the two fields are separate.
 
@@ -104,7 +107,8 @@ cover:
   (never the long `description`), stack, repo/demo links. With a case study the
   whole card is the link: hover or focus colours the cover, zooms it 3%, turns the
   title accent and slides in an arrow. No "Read more" link. Compact for secondary
-  projects.
+  projects. The badge shows `statusLabel` when set (at most 32 characters, e.g.
+  "Pre-release · 6 builds"), otherwise "In progress" for an in-progress project.
 - `Aside` (`src/design/components`): optional `title`. Context worth knowing.
 - `Callout`: `kind` `"note"` or `"warning"`.
 - `Figure`: `caption`; the image goes in the slot, with `width` and `height`.
