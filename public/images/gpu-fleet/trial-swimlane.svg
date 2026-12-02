@@ -1,0 +1,159 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="220" viewBox="0 0 960 220" role="img" aria-labelledby="tl-title tl-desc">
+<title id="tl-title">Timeline of Pass 1, one cutscene: 89 shots on two GPUs</title>
+<desc id="tl-desc">Swimlane timeline of batch ch1-s001-pass1: 89 jobs, 2 workers, wall time 11:59. One row per worker, one bar per job from lease start to done. All drawn jobs are in scene ch1-s001.</desc>
+<style>
+:root{--bg:#ffffff;--fg:#1b1f23;--muted:#4b535b;--grid:#c9cfd6;--done:#1b5e8c;--done-text:#ffffff;--run:#bcd9ee;--run-edge:#1b5e8c;--run-text:#0b2a40;--stall-bg:#fde9c0;--stall-line:#b26b00;--stall-text:#1b1f23;--dead:#a4161a;--dead-text:#ffffff}
+@media (prefers-color-scheme: dark){:root{--bg:#14181c;--fg:#e6e9ec;--muted:#a9b2ba;--grid:#3a424a;--done:#5aa9e6;--done-text:#06121b;--run:#244a66;--run-edge:#8cc4f0;--run-text:#e6e9ec;--stall-bg:#4a3510;--stall-line:#e0a030;--stall-text:#fff3d6;--dead:#ff8a80;--dead-text:#2a0505}}
+text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;fill:var(--fg)}
+.bg{fill:var(--bg)}
+.heading{font-size:18px;font-weight:600}
+.rowname{font-size:13px;font-weight:600}
+.rowstat,.footer,.legend,.tick{font-size:11px;fill:var(--muted)}
+.footer,.legend{font-size:12px}
+.grid{stroke:var(--grid);stroke-width:1}
+.lane{fill:none;stroke:var(--grid);stroke-width:1;stroke-opacity:.5}
+.done rect{fill:var(--done)}
+.running rect{fill:var(--run);stroke:var(--run-edge);stroke-width:1.5;stroke-dasharray:none}
+.running .arrow{fill:var(--run-edge)}
+.stalled rect{stroke:var(--stall-line);stroke-width:1.5;stroke-dasharray:4 3}
+.dead rect{fill:var(--dead);stroke:var(--dead);stroke-width:1.5}
+.dead .cross{stroke:var(--dead);stroke-width:2.5;fill:none}
+.dead rect + .cross{stroke:var(--dead-text)}
+.badge{font-size:10px;font-weight:600}
+.done .badge.in{fill:var(--done-text)}
+.running .badge.in{fill:var(--run-text)}
+.stalled .badge.in{fill:var(--stall-text)}
+.stalled .labelbg{fill:var(--stall-bg)}
+.barlabel{font-size:11px;paint-order:stroke;stroke-width:2px;pointer-events:none}
+.done .barlabel{fill:var(--done-text);stroke:var(--done)}
+.running .barlabel{fill:var(--run-text);stroke:var(--run)}
+.stalled .barlabel{fill:var(--stall-text);stroke:var(--stall-bg)}
+.dead .barlabel{fill:var(--dead-text);stroke:var(--dead)}
+.hatch-bg{fill:var(--stall-bg)}
+.hatch-line{stroke:var(--stall-line);stroke-width:2}
+</style>
+<defs><pattern id="hatch-stalled" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect class="hatch-bg" width="7" height="7"/><line class="hatch-line" x1="0" y1="0" x2="0" y2="7"/></pattern></defs>
+<rect class="bg" width="960" height="220"/>
+<text class="heading" x="16" y="26">Pass 1, one cutscene: 89 shots on two GPUs</text>
+<g class="swatch done" aria-hidden="true"><rect x="16" y="40" width="20" height="12"/></g>
+<text class="legend" x="50" y="50">done</text>
+<g class="swatch running" aria-hidden="true"><rect x="95" y="40" width="20" height="12"/><path class="arrow" d="M115 40l5 6.0l-5 6.0z"/></g>
+<text class="legend" x="129" y="50">running (open end)</text>
+<g class="swatch stalled" aria-hidden="true"><rect x="269" y="40" width="20" height="12" fill="url(#hatch-stalled)"/></g>
+<text class="legend" x="303" y="50">stalled (lease expired)</text>
+<g class="swatch dead" aria-hidden="true"><rect x="477" y="40" width="20" height="12"/><path class="cross" d="M483 42l8 8m0 -8l-8 8"/></g>
+<text class="legend" x="511" y="50">dead</text>
+<g class="row"><title>Colab (T4)</title>
+<rect class="lane" x="4" y="70" width="952" height="38"/>
+<text class="rowname" x="12" y="86">Colab (T4)</text>
+<text class="rowstat" x="12" y="101">27 jobs, median 0:17</text>
+<g class="bar done"><title>colab2: scene ch1-s001 shot 0, done, 3:42, attempt 1</title><rect x="200.00" y="78.0" width="223.78" height="22" rx="2"/><text class="barlabel" x="204.00" y="93.00">0</text></g>
+<g class="bar done"><title>colab2: scene ch1-s001 shot 19, done, 0:20, attempt 1</title><rect x="424.29" y="78.0" width="20.53" height="22" rx="2"/></g>
+<g class="bar done"><title>colab2: scene ch1-s001 shot 22, done, 0:14, attempt 1</title><rect x="445.37" y="78.0" width="14.44" height="22" rx="2"/></g>
+<g class="bar done"><title>colab2: scene ch1-s001 shot 24, done, 0:17, attempt 1</title><rect x="460.37" y="78.0" width="17.60" height="22" rx="2"/></g>
+<g class="bar done"><title>colab2: scene ch1-s001 shot 27, done, 0:19, attempt 1</title><rect x="478.48" y="78.0" width="19.66" height="22" rx="2"/></g>
+<g class="bar done"><title>colab2: scene ch1-s001 shot 29, done, 0:09, attempt 1</title><rect x="498.70" y="78.0" width="9.07" height="22" rx="2"/></g>
+<g class="bar done"><title>colab2: scene ch1-s001 shot 31, done, 0:20, attempt 1</title><rect x="508.32" y="78.0" width="20.85" height="22" rx="2"/></g>
+<g class="bar done"><title>colab2: scene ch1-s001 shot 34, done, 0:15, attempt 1</title><rect x="529.63" y="78.0" width="15.63" height="22" rx="2"/></g>
+<g class="bar done"><title>colab2: scene ch1-s001 shot 35, done, 0:18, attempt 1</title><rect x="545.73" y="78.0" width="18.84" height="22" rx="2"/></g>
+<g class="bar done"><title>colab2: scene ch1-s001 shot 38, done, 0:15, attempt 1</title><rect x="565.05" y="78.0" width="15.40" height="22" rx="2"/></g>
+<g class="bar done"><title>colab2: scene ch1-s001 shot 41, done, 0:16, attempt 1</title><rect x="580.92" y="78.0" width="16.71" height="22" rx="2"/></g>
+<g class="bar done"><title>colab2: scene ch1-s001 shot 43, done, 0:15, attempt 1</title><rect x="598.11" y="78.0" width="16.09" height="22" rx="2"/></g>
+<g class="bar done"><title>colab2: scene ch1-s001 shot 46, done, 0:17, attempt 1</title><rect x="614.33" y="78.0" width="17.16" height="22" rx="2"/></g>
+<g class="bar done"><title>colab2: scene ch1-s001 shot 48, done, 0:20, attempt 1</title><rect x="631.96" y="78.0" width="20.20" height="22" rx="2"/></g>
+<g class="bar done"><title>colab2: scene ch1-s001 shot 51, done, 0:20, attempt 1</title><rect x="652.63" y="78.0" width="20.70" height="22" rx="2"/></g>
+<g class="bar done"><title>colab2: scene ch1-s001 shot 54, done, 0:17, attempt 1</title><rect x="673.87" y="78.0" width="17.44" height="22" rx="2"/></g>
+<g class="bar done"><title>colab2: scene ch1-s001 shot 57, done, 0:27, attempt 1</title><rect x="691.79" y="78.0" width="27.46" height="22" rx="2"/><text class="barlabel" x="695.79" y="93.00">57</text></g>
+<g class="bar done"><title>colab2: scene ch1-s001 shot 60, done, 0:16, attempt 1</title><rect x="719.78" y="78.0" width="17.11" height="22" rx="2"/></g>
+<g class="bar done"><title>colab2: scene ch1-s001 shot 63, done, 0:17, attempt 1</title><rect x="737.36" y="78.0" width="17.99" height="22" rx="2"/></g>
+<g class="bar done"><title>colab2: scene ch1-s001 shot 66, done, 0:50, attempt 1</title><rect x="755.82" y="78.0" width="50.40" height="22" rx="2"/><text class="barlabel" x="759.82" y="93.00">66</text></g>
+<g class="bar done"><title>colab2: scene ch1-s001 shot 71, done, 0:17, attempt 1</title><rect x="806.70" y="78.0" width="17.61" height="22" rx="2"/></g>
+<g class="bar done"><title>colab2: scene ch1-s001 shot 74, done, 0:17, attempt 1</title><rect x="824.86" y="78.0" width="17.43" height="22" rx="2"/></g>
+<g class="bar done"><title>colab2: scene ch1-s001 shot 77, done, 0:14, attempt 1</title><rect x="842.84" y="78.0" width="14.85" height="22" rx="2"/></g>
+<g class="bar done"><title>colab2: scene ch1-s001 shot 79, done, 0:20, attempt 1</title><rect x="858.16" y="78.0" width="20.95" height="22" rx="2"/></g>
+<g class="bar done"><title>colab2: scene ch1-s001 shot 82, done, 0:15, attempt 1</title><rect x="879.65" y="78.0" width="15.66" height="22" rx="2"/></g>
+<g class="bar done"><title>colab2: scene ch1-s001 shot 85, done, 0:13, attempt 1</title><rect x="895.80" y="78.0" width="13.28" height="22" rx="2"/></g>
+<g class="bar done"><title>colab2: scene ch1-s001 shot 87, done, 0:10, attempt 1</title><rect x="909.56" y="78.0" width="10.84" height="22" rx="2"/></g>
+</g>
+<g class="row"><title>PC (RX 9070)</title>
+<rect class="lane" x="4" y="108" width="952" height="38"/>
+<text class="rowname" x="12" y="124">PC (RX 9070)</text>
+<text class="rowstat" x="12" y="139">62 jobs, median 0:10</text>
+<g class="bar done"><title>pc: scene ch1-s001 shot 1, done, 0:13, attempt 1</title><rect x="227.45" y="116.0" width="14.09" height="22" rx="2"/></g>
+<g class="bar done"><title>pc: scene ch1-s001 shot 2, done, 0:07, attempt 1</title><rect x="241.64" y="116.0" width="7.83" height="22" rx="2"/></g>
+<g class="bar done"><title>pc: scene ch1-s001 shot 3, done, 0:09, attempt 1</title><rect x="249.56" y="116.0" width="9.39" height="22" rx="2"/></g>
+<g class="bar done"><title>pc: scene ch1-s001 shot 4, done, 0:09, attempt 1</title><rect x="259.04" y="116.0" width="9.27" height="22" rx="2"/></g>
+<g class="bar done"><title>pc: scene ch1-s001 shot 5, done, 0:16, attempt 1</title><rect x="268.40" y="116.0" width="16.55" height="22" rx="2"/><text class="barlabel" x="272.40" y="131.00">5</text></g>
+<g class="bar done"><title>pc: scene ch1-s001 shot 6, done, 0:13, attempt 1</title><rect x="285.04" y="116.0" width="13.67" height="22" rx="2"/></g>
+<g class="bar done"><title>pc: scene ch1-s001 shot 7, done, 0:09, attempt 1</title><rect x="298.81" y="116.0" width="10.04" height="22" rx="2"/></g>
+<g class="bar done"><title>pc: scene ch1-s001 shot 8, done, 0:11, attempt 1</title><rect x="308.94" y="116.0" width="11.59" height="22" rx="2"/></g>
+<g class="bar done"><title>pc: scene ch1-s001 shot 9, done, 0:11, attempt 1</title><rect x="320.62" y="116.0" width="11.88" height="22" rx="2"/></g>
+<g class="bar done"><title>pc: scene ch1-s001 shot 10, done, 0:11, attempt 1</title><rect x="332.60" y="116.0" width="11.10" height="22" rx="2"/></g>
+<g class="bar done"><title>pc: scene ch1-s001 shot 11, done, 0:10, attempt 1</title><rect x="343.79" y="116.0" width="10.14" height="22" rx="2"/></g>
+<g class="bar done"><title>pc: scene ch1-s001 shot 12, done, 0:10, attempt 1</title><rect x="354.02" y="116.0" width="10.12" height="22" rx="2"/></g>
+<g class="bar done"><title>pc: scene ch1-s001 shot 13, done, 0:11, attempt 1</title><rect x="364.23" y="116.0" width="11.31" height="22" rx="2"/></g>
+<g class="bar done"><title>pc: scene ch1-s001 shot 14, done, 0:09, attempt 1</title><rect x="375.65" y="116.0" width="9.84" height="22" rx="2"/></g>
+<g class="bar done"><title>pc: scene ch1-s001 shot 15, done, 0:09, attempt 1</title><rect x="385.58" y="116.0" width="10.05" height="22" rx="2"/></g>
+<g class="bar done"><title>pc: scene ch1-s001 shot 16, done, 0:11, attempt 1</title><rect x="395.72" y="116.0" width="11.37" height="22" rx="2"/></g>
+<g class="bar done"><title>pc: scene ch1-s001 shot 17, done, 0:11, attempt 1</title><rect x="407.19" y="116.0" width="11.92" height="22" rx="2"/></g>
+<g class="bar done"><title>pc: scene ch1-s001 shot 18, done, 0:11, attempt 1</title><rect x="419.23" y="116.0" width="11.09" height="22" rx="2"/></g>
+<g class="bar done"><title>pc: scene ch1-s001 shot 20, done, 0:11, attempt 1</title><rect x="430.42" y="116.0" width="11.74" height="22" rx="2"/></g>
+<g class="bar done"><title>pc: scene ch1-s001 shot 21, done, 0:13, attempt 1</title><rect x="442.25" y="116.0" width="13.69" height="22" rx="2"/></g>
+<g class="bar done"><title>pc: scene ch1-s001 shot 23, done, 0:09, attempt 1</title><rect x="456.04" y="116.0" width="9.45" height="22" rx="2"/></g>
+<g class="bar done"><title>pc: scene ch1-s001 shot 25, done, 0:11, attempt 1</title><rect x="465.58" y="116.0" width="11.99" height="22" rx="2"/></g>
+<g class="bar done"><title>pc: scene ch1-s001 shot 26, done, 0:11, attempt 1</title><rect x="477.66" y="116.0" width="11.88" height="22" rx="2"/></g>
+<g class="bar done"><title>pc: scene ch1-s001 shot 28, done, 0:11, attempt 1</title><rect x="489.64" y="116.0" width="11.26" height="22" rx="2"/></g>
+<g class="bar done"><title>pc: scene ch1-s001 shot 30, done, 0:09, attempt 1</title><rect x="500.99" y="116.0" width="9.78" height="22" rx="2"/></g>
+<g class="bar done"><title>pc: scene ch1-s001 shot 32, done, 0:10, attempt 1</title><rect x="510.86" y="116.0" width="10.73" height="22" rx="2"/></g>
+<g class="bar done"><title>pc: scene ch1-s001 shot 33, done, 0:24, attempt 1</title><rect x="521.68" y="116.0" width="25.03" height="22" rx="2"/><text class="barlabel" x="525.68" y="131.00">33</text></g>
+<g class="bar done"><title>pc: scene ch1-s001 shot 36, done, 0:08, attempt 1</title><rect x="546.80" y="116.0" width="8.94" height="22" rx="2"/></g>
+<g class="bar done"><title>pc: scene ch1-s001 shot 37, done, 0:09, attempt 1</title><rect x="555.84" y="116.0" width="9.52" height="22" rx="2"/></g>
+<g class="bar done"><title>pc: scene ch1-s001 shot 39, done, 0:10, attempt 1</title><rect x="565.47" y="116.0" width="11.01" height="22" rx="2"/></g>
+<g class="bar done"><title>pc: scene ch1-s001 shot 40, done, 0:13, attempt 1</title><rect x="576.59" y="116.0" width="13.18" height="22" rx="2"/></g>
+<g class="bar done"><title>pc: scene ch1-s001 shot 42, done, 0:10, attempt 1</title><rect x="589.86" y="116.0" width="10.32" height="22" rx="2"/></g>
+<g class="bar done"><title>pc: scene ch1-s001 shot 44, done, 0:10, attempt 1</title><rect x="600.28" y="116.0" width="10.99" height="22" rx="2"/></g>
+<g class="bar done"><title>pc: scene ch1-s001 shot 45, done, 0:09, attempt 1</title><rect x="611.36" y="116.0" width="10.05" height="22" rx="2"/></g>
+<g class="bar done"><title>pc: scene ch1-s001 shot 47, done, 0:10, attempt 1</title><rect x="621.52" y="116.0" width="10.43" height="22" rx="2"/></g>
+<g class="bar done"><title>pc: scene ch1-s001 shot 49, done, 0:10, attempt 1</title><rect x="632.05" y="116.0" width="10.38" height="22" rx="2"/></g>
+<g class="bar done"><title>pc: scene ch1-s001 shot 50, done, 0:11, attempt 1</title><rect x="642.54" y="116.0" width="11.25" height="22" rx="2"/></g>
+<g class="bar done"><title>pc: scene ch1-s001 shot 52, done, 0:09, attempt 1</title><rect x="653.90" y="116.0" width="10.03" height="22" rx="2"/></g>
+<g class="bar done"><title>pc: scene ch1-s001 shot 53, done, 0:10, attempt 1</title><rect x="664.03" y="116.0" width="10.68" height="22" rx="2"/></g>
+<g class="bar done"><title>pc: scene ch1-s001 shot 55, done, 0:11, attempt 1</title><rect x="674.81" y="116.0" width="11.33" height="22" rx="2"/></g>
+<g class="bar done"><title>pc: scene ch1-s001 shot 56, done, 0:11, attempt 1</title><rect x="686.24" y="116.0" width="11.60" height="22" rx="2"/></g>
+<g class="bar done"><title>pc: scene ch1-s001 shot 58, done, 0:14, attempt 1</title><rect x="697.93" y="116.0" width="14.29" height="22" rx="2"/></g>
+<g class="bar done"><title>pc: scene ch1-s001 shot 59, done, 0:10, attempt 1</title><rect x="712.34" y="116.0" width="10.18" height="22" rx="2"/></g>
+<g class="bar done"><title>pc: scene ch1-s001 shot 61, done, 0:11, attempt 1</title><rect x="722.61" y="116.0" width="11.44" height="22" rx="2"/></g>
+<g class="bar done"><title>pc: scene ch1-s001 shot 62, done, 0:09, attempt 1</title><rect x="734.15" y="116.0" width="9.64" height="22" rx="2"/></g>
+<g class="bar done"><title>pc: scene ch1-s001 shot 64, done, 0:10, attempt 1</title><rect x="743.89" y="116.0" width="10.13" height="22" rx="2"/></g>
+<g class="bar done"><title>pc: scene ch1-s001 shot 65, done, 0:11, attempt 1</title><rect x="754.12" y="116.0" width="11.98" height="22" rx="2"/></g>
+<g class="bar done"><title>pc: scene ch1-s001 shot 67, done, 0:09, attempt 1</title><rect x="766.20" y="116.0" width="9.29" height="22" rx="2"/></g>
+<g class="bar done"><title>pc: scene ch1-s001 shot 68, done, 0:09, attempt 1</title><rect x="775.59" y="116.0" width="9.67" height="22" rx="2"/></g>
+<g class="bar done"><title>pc: scene ch1-s001 shot 69, done, 0:11, attempt 1</title><rect x="785.35" y="116.0" width="11.49" height="22" rx="2"/></g>
+<g class="bar done"><title>pc: scene ch1-s001 shot 70, done, 0:10, attempt 1</title><rect x="796.93" y="116.0" width="10.81" height="22" rx="2"/></g>
+<g class="bar done"><title>pc: scene ch1-s001 shot 72, done, 0:10, attempt 1</title><rect x="807.85" y="116.0" width="10.74" height="22" rx="2"/></g>
+<g class="bar done"><title>pc: scene ch1-s001 shot 73, done, 0:09, attempt 1</title><rect x="818.68" y="116.0" width="9.85" height="22" rx="2"/></g>
+<g class="bar done"><title>pc: scene ch1-s001 shot 75, done, 0:10, attempt 1</title><rect x="828.63" y="116.0" width="10.38" height="22" rx="2"/></g>
+<g class="bar done"><title>pc: scene ch1-s001 shot 76, done, 0:10, attempt 1</title><rect x="839.11" y="116.0" width="10.99" height="22" rx="2"/></g>
+<g class="bar done"><title>pc: scene ch1-s001 shot 78, done, 0:09, attempt 1</title><rect x="850.18" y="116.0" width="9.52" height="22" rx="2"/></g>
+<g class="bar done"><title>pc: scene ch1-s001 shot 80, done, 0:12, attempt 1</title><rect x="859.80" y="116.0" width="12.41" height="22" rx="2"/></g>
+<g class="bar done"><title>pc: scene ch1-s001 shot 81, done, 0:12, attempt 1</title><rect x="872.30" y="116.0" width="12.46" height="22" rx="2"/></g>
+<g class="bar done"><title>pc: scene ch1-s001 shot 83, done, 0:10, attempt 1</title><rect x="884.85" y="116.0" width="10.69" height="22" rx="2"/></g>
+<g class="bar done"><title>pc: scene ch1-s001 shot 84, done, 0:10, attempt 1</title><rect x="895.63" y="116.0" width="10.50" height="22" rx="2"/></g>
+<g class="bar done"><title>pc: scene ch1-s001 shot 86, done, 0:09, attempt 1</title><rect x="906.23" y="116.0" width="9.88" height="22" rx="2"/></g>
+<g class="bar done"><title>pc: scene ch1-s001 shot 88, done, 0:07, attempt 1</title><rect x="916.20" y="116.0" width="7.80" height="22" rx="2"/></g>
+</g>
+<line class="grid" x1="200.00" y1="70" x2="200.00" y2="152"/>
+<text class="tick" x="200.00" y="168" text-anchor="middle">0:00</text>
+<line class="grid" x1="320.77" y1="70" x2="320.77" y2="152"/>
+<text class="tick" x="320.77" y="168" text-anchor="middle">2:00</text>
+<line class="grid" x1="441.53" y1="70" x2="441.53" y2="152"/>
+<text class="tick" x="441.53" y="168" text-anchor="middle">4:00</text>
+<line class="grid" x1="562.30" y1="70" x2="562.30" y2="152"/>
+<text class="tick" x="562.30" y="168" text-anchor="middle">6:00</text>
+<line class="grid" x1="683.07" y1="70" x2="683.07" y2="152"/>
+<text class="tick" x="683.07" y="168" text-anchor="middle">8:00</text>
+<line class="grid" x1="803.84" y1="70" x2="803.84" y2="152"/>
+<text class="tick" x="803.84" y="168" text-anchor="middle">10:00</text>
+<text class="tick" x="924.0" y="184" text-anchor="end">time since the first lease (m:ss)</text>
+<text class="footer" x="16" y="196">89 jobs, 89 done, wall time 11:59</text>
+</svg>
