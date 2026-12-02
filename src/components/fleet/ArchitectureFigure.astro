@@ -1,20 +1,25 @@
 ---
-// gpu-fleet's architecture as it runs today (phase 5), redrawn from the repo's ADRs 0002, 0019-0021, 0024, 0025,
-// 0029 and 0030. Solid lines run today; dashed ones are planned.
-// Static SVG in the site's tokens, so it follows light and dark mode; no script.
+// gpu-fleet's architecture as built on 1 December 2026 (phases 0-8 done, phase 9 in progress), redrawn from the
+// repo's ADRs 0002, 0019-0021, 0024, 0025, 0029, 0030, 0033-0036, 0038, 0041 and 0043. Solid boxes are built; the
+// one dashed box (contributor PCs, phase 10) is planned. Static SVG in the site's tokens, so it follows light and dark
+// mode; no script.
 import Figure from "../../design/components/Figure.astro";
 ---
 
-<Figure caption="What runs today: solid lines run now, the dashed box is planned. Workers only ever call out, and job data goes straight to S3, never through the broker.">
-  <svg class="fleet-arch" viewBox="0 0 400 556" role="img" aria-labelledby="fleet-arch-title fleet-arch-desc">
-    <title id="fleet-arch-title">gpu-fleet architecture</title>
+<Figure caption="What is built: solid boxes exist today, the dashed one is planned for phase 10. Workers only ever call out to the broker, and job data goes straight to S3, never through it. The PC, Colab, Cloud Run, Kubernetes and homelab workers run when a batch needs them.">
+  <svg class="fleet-arch" viewBox="0 0 400 690" role="img" aria-labelledby="fleet-arch-title fleet-arch-desc">
+    <title id="fleet-arch-title">gpu-fleet architecture, as built</title>
     <desc id="fleet-arch-desc">
       fleet-enqueue uploads inputs to S3 and posts jobs to a Cloud Run broker on Google Cloud, whose jobs live in
-      Cloud SQL PostgreSQL. Beside the broker, a kill switch takes its public access away on a budget or flood alert.
-      Two workers, one on the PC's AMD RX 9070 and one in a Colab notebook on a T4, call the broker to lease,
-      heartbeat and complete jobs with named worker tokens. They read inputs from and write results to AWS S3 through
-      presigned URLs; the broker signs those URLs with short-lived credentials from STS federation and stores no AWS
-      keys. Planned: Cloud Run Jobs on GPU and Kubernetes workers.
+      Cloud SQL PostgreSQL. Read-only viewer tools, fleet-progress and fleet-timeline, which draws a batch as a
+      per-worker swimlane, read batches from the broker. Beside the broker, a kill switch takes its public access away
+      on a budget or flood alert. Five kinds of worker pull work from the broker over HTTPS with named worker tokens
+      and hold no cloud keys: the PC's AMD RX 9070 running Ollama, a Colab notebook on a T4, Cloud Run jobs on CPU,
+      Kubernetes pods scaled by KEDA on kind or GKE Autopilot, and two Proxmox homelab VMs configured by Ansible. Only
+      the PC and Colab workers are cleared for game footage; the others take open jobs only. Workers read inputs from
+      and write results to AWS S3 through presigned URLs. The broker signs those URLs with short-lived credentials it
+      gets by OIDC workload identity federation, stores no AWS keys, and may sign open and footage links but never
+      derived text. Planned for phase 10: contributors' PCs, open jobs only, one lease at a time.
     </desc>
     <defs>
       <marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
@@ -25,70 +30,100 @@ import Figure from "../../design/components/Figure.astro";
       </marker>
     </defs>
 
-    {/* fleet-enqueue */}
-    <rect class="fa-box" x="20" y="8" width="340" height="44"></rect>
-    <text class="fa-name" x="34" y="28">fleet-enqueue</text>
-    <text class="fa-note" x="34" y="44">uploads inputs, then posts jobs (admin token)</text>
-    <line class="fa-line" x1="300" y1="52" x2="300" y2="98" marker-end="url(#fa-arrow)"></line>
-    <text class="fa-label" x="308" y="80">POST /jobs</text>
+    {/* callers: enqueue (admin) and viewer tools (read-only) */}
+    <rect class="fa-box" x="20" y="8" width="170" height="62"></rect>
+    <text class="fa-name" x="32" y="29">fleet-enqueue</text>
+    <text class="fa-note" x="32" y="46">uploads inputs, then</text>
+    <text class="fa-note" x="32" y="62">posts jobs (admin)</text>
+
+    <rect class="fa-box" x="210" y="8" width="150" height="62"></rect>
+    <text class="fa-name" x="222" y="29">viewer tools</text>
+    <text class="fa-note" x="222" y="46">fleet-progress</text>
+    <text class="fa-note" x="222" y="62">fleet-timeline</text>
+
+    <line class="fa-line" x1="170" y1="70" x2="170" y2="130" marker-end="url(#fa-arrow)"></line>
+    <text class="fa-label" x="104" y="90">POST /jobs</text>
+    <line class="fa-line" x1="300" y1="70" x2="300" y2="130" marker-end="url(#fa-arrow)"></line>
+    <text class="fa-label" x="292" y="90" text-anchor="end">GET, read-only</text>
 
     {/* Google Cloud */}
-    <rect class="fa-frame" x="4" y="64" width="392" height="110"></rect>
-    <text class="fa-kicker" x="16" y="84">GOOGLE CLOUD · CREDITS</text>
+    <rect class="fa-frame" x="4" y="100" width="392" height="112"></rect>
+    <text class="fa-kicker" x="16" y="120">GOOGLE CLOUD · CREDITS</text>
 
-    <rect class="fa-box" x="20" y="100" width="110" height="62"></rect>
-    <text class="fa-name" x="32" y="121">kill switch</text>
-    <text class="fa-note" x="32" y="138">on budget or</text>
-    <text class="fa-note" x="32" y="154">flood: offline</text>
-    <line class="fa-line" x1="130" y1="131" x2="148" y2="131" marker-end="url(#fa-arrow)"></line>
+    <rect class="fa-box" x="20" y="132" width="110" height="62"></rect>
+    <text class="fa-name" x="32" y="153">kill switch</text>
+    <text class="fa-note" x="32" y="170">on budget or</text>
+    <text class="fa-note" x="32" y="186">flood: offline</text>
+    <line class="fa-line" x1="130" y1="163" x2="148" y2="163" marker-end="url(#fa-arrow)"></line>
 
-    <rect class="fa-box" x="150" y="100" width="210" height="62"></rect>
-    <text class="fa-name" x="162" y="121">Cloud Run broker</text>
-    <text class="fa-note" x="162" y="138">FastAPI, scales to zero</text>
-    <text class="fa-note" x="162" y="154">jobs in Cloud SQL Postgres</text>
+    <rect class="fa-box" x="150" y="132" width="210" height="62"></rect>
+    <text class="fa-name" x="162" y="153">Cloud Run broker</text>
+    <text class="fa-note" x="162" y="170">FastAPI, scales to zero</text>
+    <text class="fa-note" x="162" y="186">jobs in Cloud SQL Postgres</text>
 
     {/* workers pull from the broker */}
-    <path class="fa-line fa-pull" d="M103 266 V250 H277 V266"></path>
-    <line class="fa-line fa-pull" x1="190" y1="250" x2="190" y2="164" marker-end="url(#fa-arrow-accent)"></line>
-    <text class="fa-label fa-label-accent" x="198" y="206">lease · heartbeat · complete</text>
-    <text class="fa-label" x="198" y="222">named worker token</text>
+    <line class="fa-line fa-pull" x1="190" y1="260" x2="190" y2="196" marker-end="url(#fa-arrow-accent)"></line>
+    <text class="fa-label fa-label-accent" x="198" y="232">lease · heartbeat · complete</text>
+    <text class="fa-label" x="198" y="248">HTTPS, named worker token</text>
 
-    {/* broker signs S3 URLs by federation */}
-    <path class="fa-line" d="M360 131 H384 V417 H362" marker-end="url(#fa-arrow)"></path>
+    {/* broker signs S3 URLs by OIDC federation */}
+    <path class="fa-line" d="M360 163 H384 V601 H362" marker-end="url(#fa-arrow)"></path>
 
     {/* workers */}
-    <rect class="fa-frame" x="4" y="236" width="392" height="104"></rect>
-    <text class="fa-kicker" x="16" y="256">WORKERS</text>
+    <rect class="fa-frame" x="4" y="260" width="392" height="246"></rect>
+    <text class="fa-kicker" x="16" y="280">WORKERS · PULL ONLY, NO CLOUD KEYS</text>
 
-    <rect class="fa-box" x="20" y="266" width="166" height="62"></rect>
-    <text class="fa-name" x="32" y="287">PC worker</text>
-    <text class="fa-note" x="32" y="304">Ollama on RX 9070</text>
-    <text class="fa-note" x="32" y="320">(ROCm), native</text>
+    <rect class="fa-box" x="20" y="292" width="166" height="62"></rect>
+    <text class="fa-name" x="32" y="313">PC worker</text>
+    <text class="fa-note" x="32" y="330">Ollama on RX 9070</text>
+    <text class="fa-note" x="32" y="346">open + footage</text>
 
-    <rect class="fa-box" x="194" y="266" width="166" height="62"></rect>
-    <text class="fa-name" x="206" y="287">Colab worker</text>
-    <text class="fa-note" x="206" y="304">Ollama on a T4</text>
-    <text class="fa-note" x="206" y="320">attested wheel</text>
+    <rect class="fa-box" x="194" y="292" width="166" height="62"></rect>
+    <text class="fa-name" x="206" y="313">Colab worker</text>
+    <text class="fa-note" x="206" y="330">Ollama on a T4</text>
+    <text class="fa-note" x="206" y="346">open + footage</text>
+
+    <rect class="fa-box" x="20" y="362" width="166" height="62"></rect>
+    <text class="fa-name" x="32" y="383">Cloud Run jobs</text>
+    <text class="fa-note" x="32" y="400">on demand, CPU</text>
+    <text class="fa-note" x="32" y="416">open only</text>
+
+    <rect class="fa-box" x="194" y="362" width="166" height="62"></rect>
+    <text class="fa-name" x="206" y="383">Kubernetes + KEDA</text>
+    <text class="fa-note" x="206" y="400">kind, GKE Autopilot</text>
+    <text class="fa-note" x="206" y="416">open only</text>
+
+    <rect class="fa-box" x="20" y="432" width="166" height="62"></rect>
+    <text class="fa-name" x="32" y="453">Proxmox homelab</text>
+    <text class="fa-note" x="32" y="470">2 VMs, by Ansible</text>
+    <text class="fa-note" x="32" y="486">open only</text>
+
+    {/* planned: phase 10 */}
+    <rect class="fa-box fa-planned" x="194" y="432" width="166" height="62"></rect>
+    <text class="fa-name fa-muted" x="206" y="453">Contributor PCs</text>
+    <text class="fa-note" x="206" y="470">planned, phase 10</text>
+    <text class="fa-note" x="206" y="486">open only, 1 lease</text>
 
     {/* workers to S3 */}
-    <line class="fa-line" x1="60" y1="328" x2="60" y2="384" marker-end="url(#fa-arrow)"></line>
-    <line class="fa-line" x1="320" y1="328" x2="320" y2="384" marker-end="url(#fa-arrow)"></line>
-    <text class="fa-label" x="190" y="351" text-anchor="middle">presigned GET · PUT</text>
+    <line class="fa-line" x1="230" y1="506" x2="230" y2="560" marker-end="url(#fa-arrow)"></line>
+    <line class="fa-line" x1="320" y1="506" x2="320" y2="560" marker-end="url(#fa-arrow)"></line>
+    <text class="fa-label" x="222" y="523" text-anchor="end">presigned GET · PUT</text>
 
     {/* AWS */}
-    <rect class="fa-frame" x="4" y="356" width="392" height="104"></rect>
-    <text class="fa-kicker" x="16" y="376">AWS</text>
+    <rect class="fa-frame" x="4" y="530" width="392" height="126"></rect>
+    <text class="fa-kicker" x="16" y="550">AWS · COORDINATION ONLY</text>
 
-    <rect class="fa-box" x="20" y="386" width="340" height="62"></rect>
-    <text class="fa-name" x="34" y="407">S3 inputs and results</text>
-    <text class="fa-note" x="34" y="424">coordination only: the exact bytes, once</text>
-    <text class="fa-note" x="34" y="440">signed via STS federation, no keys</text>
+    <rect class="fa-box" x="20" y="562" width="340" height="78"></rect>
+    <text class="fa-name" x="34" y="583">S3 inputs and results</text>
+    <text class="fa-note" x="34" y="600">broker signs via OIDC federation, no keys</text>
+    <text class="fa-note" x="34" y="616">open and footage links: yes</text>
+    <text class="fa-note" x="34" y="632">derived text: never signed</text>
 
-    {/* planned */}
-    <text class="fa-kicker" x="16" y="490">PLANNED · PHASE 6 ONWARDS</text>
-    <rect class="fa-box fa-planned" x="20" y="502" width="340" height="44"></rect>
-    <text class="fa-name fa-muted" x="34" y="522">Cloud Run Jobs on GPU, Kubernetes</text>
-    <text class="fa-note" x="34" y="538">workers scaled from the backlog</text>
+    {/* legend */}
+    <rect class="fa-box" x="20" y="670" width="22" height="12"></rect>
+    <text class="fa-note" x="48" y="681">built</text>
+    <rect class="fa-box fa-planned" x="100" y="670" width="22" height="12"></rect>
+    <text class="fa-note" x="128" y="681">planned</text>
   </svg>
 </Figure>
 
@@ -151,5 +186,13 @@ import Figure from "../../design/components/Figure.astro";
     fill: var(--muted);
     font-size: 11px;
     letter-spacing: 0.08em;
+  }
+  /* A halo in the page colour, so an arrow passing behind a heading or label breaks around the text. */
+  .fa-kicker,
+  .fa-label {
+    paint-order: stroke;
+    stroke: var(--paper);
+    stroke-width: 4px;
+    stroke-linejoin: round;
   }
 </style>
