@@ -11,7 +11,7 @@ repoUrl: https://github.com/Sour-Dev-Home/metaphor-accessibility
 emphasis: secondary
 order: 2
 cover:
-  src: /covers/metaphor-refantazio.png
+  src: /covers/metaphor-refantazio.webp
 ---
 
 ## The problem

@@ -38,7 +38,7 @@ describe("media reserves its space before it loads", () => {
   });
 
   it.each(["gpu-fleet", "metaphor-refantazio"])("ships the %s diagram cover at 1600 × 900", async (name) => {
-    const card = await sharp(join(process.cwd(), `dist/covers/${name}.png`)).metadata();
+    const card = await sharp(join(process.cwd(), `dist/covers/${name}.webp`)).metadata();
     expect([card.width, card.height]).toEqual([1600, 900]);
   });
 });

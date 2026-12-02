@@ -47,11 +47,13 @@ test("clicking anywhere on a case-study card opens the case study", async ({ pag
   await page.goto("/");
   // A real pointer click on the cover: the stretched link sits on top of it, and
   // that is exactly what should receive the click.
+  const first = page.locator(card).first();
+  const href = (await first.locator(".work-card-link").getAttribute("href"))!;
   const cover = page.locator(media).first();
   await cover.scrollIntoViewIfNeeded();
   const box = (await cover.boundingBox())!;
   await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
-  await expect(page).toHaveURL(/\/projects\/satisfactory-dash$/);
+  await expect(page).toHaveURL(new RegExp(`${href}$`));
 });
 
 test("the repo and demo links on a clickable card stay clickable", async ({ page }) => {

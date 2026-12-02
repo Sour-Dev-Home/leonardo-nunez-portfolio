@@ -1,8 +1,9 @@
 // Renders the hand-drawn diagram covers in scripts/covers/*.svg to the work card's
-// 1600 × 900 picture in public/covers/, with the site's own fonts. For projects
+// 1600 × 900 picture in public/covers/ (lossless WebP), with the site's own fonts. For projects
 // without a world on /kit (those use render-covers.mjs). Run: npm run render:diagram-covers
 import { chromium } from "@playwright/test";
 import { readFileSync } from "node:fs";
+import sharp from "sharp";
 
 const names = ["gpu-fleet", "metaphor-refantazio"];
 // Inlined as data URLs: a page set from a string can't load file:// fonts.
@@ -20,6 +21,9 @@ for (const name of names) {
   const svg = readFileSync(`scripts/covers/${name}.svg`, "utf8");
   await page.setContent(`<!doctype html><style>${fontFaces}</style>${svg}`, { waitUntil: "load" });
   await page.evaluate(() => document.fonts.ready);
-  await page.screenshot({ path: `public/covers/${name}.png`, clip: { x: 0, y: 0, width: 1600, height: 900 } });
+  const png = await page.screenshot({ clip: { x: 0, y: 0, width: 1600, height: 900 } });
+  // Lossless WebP: half the bytes of the PNG for flat diagrams, which keeps the
+  // home page's first cover within the Lighthouse budget.
+  await sharp(png).webp({ lossless: true }).toFile(`public/covers/${name}.webp`);
 }
 await browser.close();

@@ -1,10 +1,10 @@
 ---
 name: lanes
 summary: >-
-  Building software with parallel Claude Code sessions, one per GitHub issue, gated by required checks and reviewers.
+  Parallel Claude Code sessions behind required checks: 387 PRs merged, then retired for Claude Code's own skills.
 description: >-
-  A workflow for building software with parallel Claude Code sessions ("lanes"): one fresh session per GitHub issue, with contracts at every handoff (the task issue form, the PR template, reviewer verdicts tied to a commit) and required GitHub checks as the only gatekeeper, so low-risk work merges unattended. A lanes/gate status, computed from the live diff and the issue's labels, fails closed; reviewer agents (test-hunter, security, UI, architecture) are chosen by tier and by the files a change touches; files that set the rules always wait for the owner's code-owner review; and a merge queue re-checks the merged commit. Lanes act as a GitHub App, never as the owner. 365 lane PRs merged into lanes itself and 22 into satisfactory-dash by 2026-10-18, with its costs and limits measured and written down in 34 decision records and 7 history notes.
-status: in-progress
+  A workflow for building software with parallel Claude Code sessions ("lanes"): one fresh session per GitHub issue, with contracts at every handoff (the task issue form, the PR template, reviewer verdicts tied to a commit) and required GitHub checks as the only gatekeeper, so low-risk work merges unattended. A lanes/gate status, computed from the live diff and the issue's labels, fails closed; reviewer agents (test-hunter, security, UI, architecture) are chosen by tier and by the files a change touches; files that set the rules always wait for the owner's code-owner review; and a merge queue re-checks the merged commit. Lanes act as a GitHub App, never as the owner. 365 lane PRs merged into lanes itself and 22 into satisfactory-dash by 2026-10-18, with its costs and limits measured and written down in 34 decision records and 7 history notes. Those measurements are why I stopped: the fixed cost of every lane, the serial splitting and the dependence on one machine were too much overhead, and the skills built into Claude Code now do the same work better with far less machinery.
+status: shipped
 stack: [Node.js, GitHub Actions, Claude Code]
 repoUrl: https://github.com/Sour-Dev-Home/lanes
 emphasis: secondary
@@ -23,6 +23,10 @@ import Aside from "../../../design/components/Aside.astro";
 I build with several Claude Code sessions at once. Each is fast, and none of them should be trusted with `main`, which deploys. Nobody watches at night. So the question lanes answers is narrow: how can AI sessions ship to `main` unattended without ever breaking it?
 
 The answer is to make GitHub's required checks the only gatekeeper. No session can merge by being persuasive; a change merges only when the checks say so.
+
+<Aside title="Where it ended">
+lanes worked: 387 pull requests merged through its gate. But its own measurements showed the price, and the overhead was too large for what it bought. I no longer use it. The skills built into Claude Code (subagents, code review, shipping and watching a pull request) now cover the same ground with far less machinery, and they perform better. The trade-offs below are the reason, and the most useful thing the project produced. Its last change was on 19 October 2026.
+</Aside>
 
 ## How a lane ships
 
@@ -46,7 +50,7 @@ A measurement of 76 lanes showed what a lane costs: from a median of 2.4M tokens
 
 ## Limits and trade-offs
 
-lanes is not a general answer, and its own history says so.
+lanes is not a general answer, and its own history says so. Added up, these costs are why I retired it: each one has a fix, but every fix was more machinery to run, and Claude Code's own skills got the same result without them.
 
 **Conway's law.** Lanes talk to each other only through issues, and each sees only its own files, so the system was built in file-sized slices. Changes that needed a holistic view were split, then queued one after another anyway, and I had to merge issues back together by hand ([v0.1.0 snapshot](https://github.com/Sour-Dev-Home/lanes/blob/main/docs/history/2026-09-29-lanes-v0.1.0-snapshot.md)). The tool's structure shaped the work's structure. One ~200-line change became four serial lanes costing about 15M tokens, against 6 to 8M as one. I changed the rule: issues are now split by size, about 100 to 300 changed lines, not by module ([decision](https://github.com/Sour-Dev-Home/lanes/blob/main/docs/history/2026-09-30-lane-size-and-cost.md)).
 
@@ -57,6 +61,8 @@ lanes is not a general answer, and its own history says so.
 **One machine.** The queue and every lane run on my computer. When it sleeps, nothing new starts or gets fixed ([recorded, deferred](https://github.com/Sour-Dev-Home/lanes/blob/main/docs/history/2026-10-02-lanes-depends-on-the-owners-machine.md)).
 
 **Not hands-off.** Approvals, launches and upgrades stay with me by design. An early mode that let lanes act as me was retired because it introduced bugs of its own ([retired](https://github.com/Sour-Dev-Home/lanes/blob/main/docs/history/2026-10-01-retire-solo-profile.md)).
+
+**Built-in skills do it better.** Claude Code now ships subagents, a code review and skills that ship a pull request and watch it until it merges. They use the same idea, required checks and fresh reviewers, without a queue, an App or a per-lane bill, and in my use they performed better than lanes did.
 
 **When not to use it.** This site. It is small, static and mine alone, and its CI and my reviews are enough, so I chose not to install lanes here.
 
@@ -72,4 +78,4 @@ lanes is not a general answer, and its own history says so.
 
 ## How it was built
 
-lanes was built through lanes: its own changes went through its own gate, which is how most of the trade-offs above were found. It is open source on [GitHub](https://github.com/Sour-Dev-Home/lanes).
+lanes was built through lanes: its own changes went through its own gate, which is how most of the trade-offs above were found. It is open source on [GitHub](https://github.com/Sour-Dev-Home/lanes), and no longer maintained.
