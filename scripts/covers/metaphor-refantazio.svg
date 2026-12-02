@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#141414" />
+    </marker>
+  </defs>
+  <rect width="1600" height="900" fill="#f3efe6" />
+  <g font-family="Public Sans, sans-serif" fill="#141414">
+    <text x="160" y="170" font-size="30" font-weight="700" letter-spacing="5" fill="#b83a14">CASE STUDY · PRE-RELEASE</text>
+    <text x="160" y="285" font-family="Fraunces, serif" font-size="104" font-weight="600">Playable by ear</text>
+    <text x="160" y="372" font-size="38" fill="#5c574f">Metaphor: ReFantazio through the player's screen reader.</text>
+
+    <g stroke="#141414" stroke-width="3" marker-end="url(#arrow)">
+      <line x1="340" y1="520" x2="370" y2="520" />
+      <line x1="560" y1="520" x2="590" y2="520" />
+      <line x1="780" y1="520" x2="810" y2="520" />
+      <line x1="1000" y1="520" x2="1030" y2="520" />
+      <line x1="1220" y1="520" x2="1250" y2="520" />
+    </g>
+    <g text-anchor="middle">
+      <rect x="160" y="440" width="180" height="160" fill="#faf7f0" stroke="#141414" stroke-width="3" />
+      <text x="250" y="512" font-size="28" font-weight="700">Game</text>
+      <text x="250" y="550" font-size="21" fill="#5c574f">anti-tamper</text>
+
+      <rect x="380" y="440" width="180" height="160" fill="#faf7f0" stroke="#141414" stroke-width="3" />
+      <text x="470" y="512" font-size="28" font-weight="700">Reloaded-II</text>
+      <text x="470" y="550" font-size="21" fill="#5c574f">mod loader</text>
+
+      <rect x="600" y="440" width="180" height="160" fill="#faf7f0" stroke="#b83a14" stroke-width="5" />
+      <text x="690" y="500" font-size="28" font-weight="700">Hooks</text>
+      <text x="690" y="538" font-size="21" fill="#5c574f">signature-</text>
+      <text x="690" y="562" font-size="21" fill="#5c574f">checked,</text>
+      <text x="690" y="586" font-size="21" fill="#5c574f">build-pinned</text>
+
+      <rect x="820" y="440" width="180" height="160" fill="#faf7f0" stroke="#141414" stroke-width="3" />
+      <text x="910" y="512" font-size="28" font-weight="700">Core</text>
+      <text x="910" y="550" font-size="21" fill="#5c574f">announcer</text>
+
+      <rect x="1040" y="440" width="180" height="160" fill="#faf7f0" stroke="#141414" stroke-width="3" />
+      <text x="1130" y="500" font-size="28" font-weight="700">Features</text>
+      <text x="1130" y="538" font-size="21" fill="#5c574f">dialogue · menus</text>
+      <text x="1130" y="562" font-size="21" fill="#5c574f">battle · field</text>
+
+      <rect x="1260" y="440" width="180" height="160" fill="#141414" stroke="#141414" stroke-width="3" />
+      <text x="1350" y="512" font-size="28" font-weight="700" fill="#f3efe6">Speech</text>
+      <text x="1350" y="550" font-size="21" fill="#f3efe6">+ sound cues</text>
+    </g>
+
+    <line x1="160" y1="690" x2="1440" y2="690" stroke="#d8d1c2" stroke-width="3" />
+    <text x="160" y="750" font-size="27" fill="#5c574f"><tspan font-weight="700" fill="#141414">Dev loop</tspan>  Ghidra → cited findings → tests → merge queue → by-ear session</text>
+  </g>
+</svg>

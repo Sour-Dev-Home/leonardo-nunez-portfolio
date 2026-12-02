@@ -20,20 +20,25 @@ describe("media reserves its space before it loads", () => {
   });
 
   it("ships the satis cover stills at their sizes", async () => {
-    const card = await sharp(join(process.cwd(), "dist/covers/satisfactory-dash.png")).metadata();
+    const card = await sharp(join(process.cwd(), "dist/covers/satisfactory-dash.webp")).metadata();
     const og = await sharp(join(process.cwd(), "dist/og/satisfactory-dash.png")).metadata();
     expect([card.width, card.height, og.width, og.height]).toEqual([1600, 900, 1200, 630]);
   });
 
   it("ships the lanes cover stills at their sizes", async () => {
-    const card = await sharp(join(process.cwd(), "dist/covers/lanes.png")).metadata();
+    const card = await sharp(join(process.cwd(), "dist/covers/lanes.webp")).metadata();
     const og = await sharp(join(process.cwd(), "dist/og/lanes.png")).metadata();
     expect([card.width, card.height, og.width, og.height]).toEqual([1600, 900, 1200, 630]);
   });
 
   it("ships the leonardonunez.dev cover stills at their sizes", async () => {
-    const card = await sharp(join(process.cwd(), "dist/covers/leonardonunez-dev.png")).metadata();
+    const card = await sharp(join(process.cwd(), "dist/covers/leonardonunez-dev.webp")).metadata();
     const og = await sharp(join(process.cwd(), "dist/og/leonardonunez-dev.png")).metadata();
     expect([card.width, card.height, og.width, og.height]).toEqual([1600, 900, 1200, 630]);
+  });
+
+  it.each(["gpu-fleet", "metaphor-refantazio"])("ships the %s diagram cover at 1600 × 900", async (name) => {
+    const card = await sharp(join(process.cwd(), `dist/covers/${name}.webp`)).metadata();
+    expect([card.width, card.height]).toEqual([1600, 900]);
   });
 });

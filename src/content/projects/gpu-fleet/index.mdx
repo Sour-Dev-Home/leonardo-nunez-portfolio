@@ -1,14 +1,17 @@
 ---
 name: gpu-fleet
 summary: >-
-  A $0-compute GPU job fleet across a local GPU, Colab and two clouds, where every design choice is priced first.
+  A $0-compute GPU job broker for whatever hardware is free. Its first real job: 89 cutscene shots on two GPUs in 12 minutes.
 description: >-
-  A GPU job fleet built around one business rule: no metered compute bill. It runs on capacity that is already paid for, an AMD GPU at home, prepaid Colab units and Google Cloud credits, and uses AWS only for coordination (S3). A public Cloud Run broker backed by Cloud SQL PostgreSQL leases jobs to workers that pull over HTTPS and never hold cloud keys; inputs and results move through presigned S3 URLs, and the broker reaches AWS by identity federation instead of stored keys. Every choice is priced before it is made, and a kill switch takes the public endpoint offline on a budget overrun or a request flood, so an attacker can knock it offline but cannot run up the bill. Its first real workload is pass 1 of the audio descriptions for the Metaphor: ReFantazio accessibility mod: a vision model (Qwen3-VL 8B Instruct) writes a schema-checked report of each cutscene shot, and copyrighted footage only goes to machines the maintainer controls. On 1 December one full cutscene, 89 shots, ran on an RX 9070 and a Colab T4 together in 11 minutes 59 seconds, 1.37 times faster than the PC alone, every job finishing on its first attempt after a requeue. Phases 0 to 8 are done (Cloud Run, Colab, a Cloud Run job backend, KEDA-scaled Kubernetes workers on kind and per-session GKE Autopilot, and Proxmox homelab VMs by Terraform and Ansible); phase 9, the real run, is in progress, and phase 10, a contributor mode for friends' GPUs, is being built. Metered compute is about $0; the one fixed cost is Cloud SQL at about $9 a month, paid from credits. It's a learning project for AWS, Google Cloud, Terraform, Ansible, Docker and Kubernetes, with 43 ADRs, 1,796 tests and an evidence doc that ties each claim to its proof.
+  A job broker that farms GPU work out to whatever hardware is free (my PC, Colab notebooks, Cloud Run, Kubernetes, homelab VMs, and, through a new installer, volunteers' PCs) with leases, retries and content-addressed results, for $0 in compute. Its first real job described 89 cutscene shots across two GPUs in 12 minutes, with every infrastructure change planned, reviewed and recorded in one of 44 architecture decision records. A GPU job fleet built around one business rule: no metered compute bill. It runs on capacity that is already paid for, an AMD GPU at home, prepaid Colab units and Google Cloud credits, and uses AWS only for coordination (S3). A public Cloud Run broker backed by Cloud SQL PostgreSQL leases jobs to workers that pull over HTTPS and never hold cloud keys; inputs and results move through presigned S3 URLs, and the broker reaches AWS by identity federation instead of stored keys. Every choice is priced before it is made, and a kill switch takes the public endpoint offline on a budget overrun or a request flood, so an attacker can knock it offline but cannot run up the bill. Its first real workload is pass 1 of the audio descriptions for the Metaphor: ReFantazio accessibility mod: a vision model (Qwen3-VL 8B Instruct) writes a schema-checked report of each cutscene shot, and copyrighted footage only goes to machines the maintainer controls. On 1 December one full cutscene, 89 shots, ran on an RX 9070 and a Colab T4 together in 11 minutes 59 seconds, 1.37 times faster than the PC alone, every job finishing on its first attempt after a requeue. Phases 0 to 8 are done (Cloud Run, Colab, a Cloud Run job backend, KEDA-scaled Kubernetes workers on kind and per-session GKE Autopilot, and Proxmox homelab VMs by Terraform and Ansible); phase 9, the real run, is in progress, and phase 10, a contributor mode for friends' GPUs, is being built. Metered compute is about $0; the one fixed cost is Cloud SQL at about $9 a month, paid from credits. It's a learning project for AWS, Google Cloud, Terraform, Ansible, Docker and Kubernetes, with 44 ADRs, 2,026 tests and an evidence doc that ties each claim to its proof.
 status: in-progress
-stack: [Python, FastAPI, PostgreSQL, Cloud SQL, Cloud Run, Pub/Sub, Cloud Scheduler, Secret Manager, Docker, Docker Compose, Ollama, Qwen3-VL, PyAV, ROCm, CUDA, Google Colab, Kubernetes, kind, KEDA, GKE Autopilot, Proxmox VE, Ansible, OpenTelemetry, Grafana Cloud, Grafana Alloy, Prometheus, Tempo, Loki, Terraform, AWS S3, AWS STS, GitHub Actions, pytest, sops]
+statusLabel: Core shipped · extending
+stack: [Python, FastAPI, PostgreSQL, Terraform, Google Cloud Run, AWS S3, Kubernetes (GKE Autopilot + KEDA), OpenTelemetry]
 repoUrl: https://github.com/Sour-Dev-Home/gpu-fleet
 emphasis: secondary
 order: 1
+cover:
+  src: /covers/gpu-fleet.webp
 ---
 
 import Figure from "../../../design/components/Figure.astro";
@@ -22,6 +25,16 @@ My [Metaphor: ReFantazio accessibility mod](/projects/metaphor-refantazio) will 
 gpu-fleet is the system for that: a broker that holds a queue of jobs, and workers that pull them from wherever they run. It is also how I'm learning cloud and DevOps properly, phase by phase, on something real instead of a tutorial ([phases](https://github.com/Sour-Dev-Home/gpu-fleet/blob/d24e6a6/docs/phases.md)). Every design choice is written down as an architecture decision record, with the options I turned down.
 
 As of 1 December, phases 0 to 8 are done: the broker runs on Google Cloud Run, results live in AWS S3, and workers run on my PC, in Colab notebooks, as Cloud Run jobs, on Kubernetes and on homelab VMs. Phase 9 is the job the fleet was built for, and it is in progress: the first full cutscene has run through the fleet and had a pass 2 dry run, and the full run is ahead. Phase 10, a contributor mode, is being built.
+
+## At a glance
+
+Phases 0 to 8 are shipped; now the fleet is running real workloads and getting ready for volunteer GPUs. As of 2 December:
+
+- **$0 in compute.** The work runs on my own GPU, Colab notebooks and Google Cloud credits; AWS holds storage and coordination only.
+- **The first real job:** 89 shots of a 2 minute 43 second cutscene in 12 minutes (719 seconds) on two GPUs, at a median of 10.7 seconds a shot on the home GPU.
+- **Pull-based leases instead of a scheduler**, so any GPU anywhere can join and the fast ones do more: the faster GPU took 70% of that job just by asking for work more often.
+- **Workers never hold cloud keys.** They move data through presigned URLs, the broker reaches AWS by identity federation, and volunteers will only ever receive open data.
+- **Every change reviewed.** Every Terraform plan is read before it's applied, images are deployed by digest, and worker releases are signed with a build attestation that the installer checks by SHA-256. 44 ADRs, 168 recorded design questions, 89 merged pull requests and 2,026 passing tests.
 
 ## The first real job
 
@@ -242,7 +255,7 @@ Phase 9 added views for a batch of real work. `fleet-progress` follows a batch u
 
 ## Phase 10: contributor mode (in progress)
 
-The next phase will let a few people I know lend a Windows PC's GPU to the fleet. They will get open jobs only: game footage and derived text never go to a machine I don't control. The design is approved, and none of it is merged yet; the broker's per-token lease cap is the first piece being built.
+The next phase will let a few people I know lend a Windows PC's GPU to the fleet. They will get open jobs only: game footage and derived text never go to a machine I don't control. The design is approved, and the Windows installer was merged on 2 December ([PR #94](https://github.com/Sour-Dev-Home/gpu-fleet/pull/94)); no volunteer has joined yet.
 
 - **An invite file, not a pasted token.** I'll make a `.fleetinvite` file for one person. The installer will check it strictly, including that its broker address matches the one built into the installer, so a forged invite can't point someone's GPU elsewhere. It will store the token encrypted for that Windows user and delete the invite.
 - **One lease per contributor.** A contributor's token will hold one job at a time, so a forwarded invite exposes a single open-only lease that shows up by name. Each token also gets its own rate-limit bucket.
@@ -252,7 +265,7 @@ The next phase will let a few people I know lend a Windows PC's GPU to the fleet
 
 ## How it's checked
 
-Every pull request runs CI: secret scanning, linting, Terraform validation and tflint, Trivy and hadolint for the containers, a dependency audit, the Python tests and the image builds. Actions are pinned to commits. On 1 December, 1,796 tests passed (broker 810, kill switch 77, worker 413, scripts 496). A small mutation script breaks the code on purpose to check the tests catch it, and it has found real gaps, such as `<` where the dead-letter check needed `<=`. Infrastructure on both clouds goes through Terraform, always applied from a saved plan that a reviewer and I read first, with short-lived logins instead of keys on disk ([ADR 0017](https://github.com/Sour-Dev-Home/gpu-fleet/blob/d24e6a6/docs/adr/0017-terraform-aws-layout-and-state.md)).
+Every pull request runs CI: secret scanning, linting, Terraform validation and tflint, Trivy and hadolint for the containers, a dependency audit, the Python tests and the image builds. Actions are pinned to commits. On 2 December, 2,026 tests passed (broker 836, kill switch 77, worker 433, scripts 680). A small mutation script breaks the code on purpose to check the tests catch it, and it has found real gaps, such as `<` where the dead-letter check needed `<=`; mutants are run by hand for each change, and all 17 in the installer's final fix round were caught ([PR #94](https://github.com/Sour-Dev-Home/gpu-fleet/pull/94)). Infrastructure on both clouds goes through Terraform, always applied from a saved plan that a reviewer and I read first, with short-lived logins instead of keys on disk ([ADR 0017](https://github.com/Sour-Dev-Home/gpu-fleet/blob/d24e6a6/docs/adr/0017-terraform-aws-layout-and-state.md)).
 
 Worker releases are built by a workflow that publishes a signed build attestation, and only an admin can create the release tag. An [evidence doc](https://github.com/Sour-Dev-Home/gpu-fleet/blob/d24e6a6/docs/evidence.md) ties each claim about the project to its proof, with the date it was last checked and a command to check it again.
 

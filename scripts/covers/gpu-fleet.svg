@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
+  <defs>
+    <marker id="up" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#141414" />
+    </marker>
+  </defs>
+  <rect width="1600" height="900" fill="#f3efe6" />
+  <g font-family="Public Sans, sans-serif" fill="#141414">
+    <text x="160" y="170" font-size="30" font-weight="700" letter-spacing="5" fill="#b83a14">CASE STUDY · CORE SHIPPED</text>
+    <text x="160" y="285" font-family="Fraunces, serif" font-size="120" font-weight="600">gpu-fleet</text>
+    <text x="160" y="372" font-size="38" fill="#5c574f">Any free GPU pulls jobs from one broker, for $0 in compute.</text>
+
+    <!-- jobs in -->
+    <rect x="160" y="430" width="270" height="110" fill="#faf7f0" stroke="#141414" stroke-width="3" />
+    <text x="295" y="478" font-size="30" font-weight="700" text-anchor="middle">Jobs in</text>
+    <text x="295" y="515" font-size="22" text-anchor="middle" fill="#5c574f">fleet-enqueue</text>
+    <line x1="430" y1="485" x2="530" y2="485" stroke="#141414" stroke-width="3" marker-end="url(#up)" />
+
+    <!-- broker -->
+    <rect x="540" y="420" width="520" height="130" fill="#faf7f0" stroke="#b83a14" stroke-width="5" />
+    <text x="800" y="475" font-size="36" font-weight="700" text-anchor="middle">Broker · leases + retries</text>
+    <text x="800" y="517" font-size="24" text-anchor="middle" fill="#5c574f">FastAPI on Cloud Run · PostgreSQL</text>
+
+    <!-- storage -->
+    <line x1="1060" y1="485" x2="1160" y2="485" stroke="#141414" stroke-width="3" stroke-dasharray="10 8" />
+    <rect x="1170" y="430" width="270" height="110" fill="#faf7f0" stroke="#141414" stroke-width="3" />
+    <text x="1305" y="478" font-size="30" font-weight="700" text-anchor="middle">AWS S3</text>
+    <text x="1305" y="515" font-size="22" text-anchor="middle" fill="#5c574f">presigned URLs</text>
+
+    <!-- workers pull -->
+    <text x="800" y="805" font-size="24" font-style="italic" text-anchor="middle" fill="#5c574f">Workers pull jobs over HTTPS and never hold cloud keys.</text>
+    <g stroke="#141414" stroke-width="3" marker-end="url(#up)">
+      <line x1="267" y1="660" x2="640" y2="556" />
+      <line x1="479" y1="660" x2="720" y2="556" />
+      <line x1="691" y1="660" x2="775" y2="556" />
+      <line x1="903" y1="660" x2="825" y2="556" />
+      <line x1="1115" y1="660" x2="880" y2="556" />
+      <line x1="1327" y1="660" x2="960" y2="556" />
+    </g>
+    <g font-size="25" font-weight="700" text-anchor="middle">
+      <rect x="172" y="665" width="190" height="90" fill="#faf7f0" stroke="#141414" stroke-width="3" />
+      <text x="267" y="718">Home PC</text>
+      <rect x="384" y="665" width="190" height="90" fill="#faf7f0" stroke="#141414" stroke-width="3" />
+      <text x="479" y="718">Colab</text>
+      <rect x="596" y="665" width="190" height="90" fill="#faf7f0" stroke="#141414" stroke-width="3" />
+      <text x="691" y="718">Cloud Run</text>
+      <rect x="808" y="665" width="190" height="90" fill="#faf7f0" stroke="#141414" stroke-width="3" />
+      <text x="903" y="718">Kubernetes</text>
+      <rect x="1020" y="665" width="190" height="90" fill="#faf7f0" stroke="#141414" stroke-width="3" />
+      <text x="1115" y="718">Homelab VMs</text>
+      <rect x="1232" y="665" width="190" height="90" fill="#faf7f0" stroke="#141414" stroke-width="3" stroke-dasharray="10 8" />
+      <text x="1327" y="705">Volunteer</text>
+      <text x="1327" y="735">PCs</text>
+    </g>
+  </g>
+</svg>

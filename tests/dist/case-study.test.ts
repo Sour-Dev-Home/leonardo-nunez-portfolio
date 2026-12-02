@@ -105,7 +105,7 @@ describe("satisfactory-dash case study", () => {
   it("uses a link-preview image made from its cover", () => {
     expect(metaContent(doc, 'meta[property="og:image"]')).toBe(`${SITE}/og/satisfactory-dash.png`);
     expect(distFileExists("og/satisfactory-dash.png")).toBe(true);
-    expect(distFileExists("covers/satisfactory-dash.png")).toBe(true);
+    expect(distFileExists("covers/satisfactory-dash.webp")).toBe(true);
   });
 });
 

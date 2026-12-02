@@ -32,6 +32,13 @@ describe("projectSchema", () => {
     expect(() => projectSchema.parse({ ...valid, status: "done" })).toThrow();
   });
 
+  it("accepts an optional short status label and rejects a long one", () => {
+    expect(projectSchema.parse({ ...valid, statusLabel: "Pre-release · 6 builds" }).statusLabel).toBe("Pre-release · 6 builds");
+    expect(projectSchema.parse(valid).statusLabel).toBeUndefined();
+    expect(() => projectSchema.parse({ ...valid, statusLabel: "" })).toThrow();
+    expect(() => projectSchema.parse({ ...valid, statusLabel: "x".repeat(33) })).toThrow();
+  });
+
   it("rejects a repoUrl that isn't a URL", () => {
     expect(() => projectSchema.parse({ ...valid, repoUrl: "github.com/x" })).toThrow();
   });

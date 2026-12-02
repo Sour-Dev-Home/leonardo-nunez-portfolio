@@ -57,6 +57,6 @@ describe("lanes case study", () => {
   it("runs only module scripts, and previews with its own still", () => {
     for (const s of doc.querySelectorAll(RUNNABLE_SCRIPTS)) expect(s.getAttribute("type")).toBe("module");
     expect(metaContent(doc, 'meta[property="og:image"]')).toBe(`${SITE}/og/lanes.png`);
-    expect(distFileExists("covers/lanes.png")).toBe(true);
+    expect(distFileExists("covers/lanes.webp")).toBe(true);
   });
 });
