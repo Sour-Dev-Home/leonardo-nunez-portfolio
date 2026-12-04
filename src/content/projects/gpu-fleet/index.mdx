@@ -3,7 +3,7 @@ name: gpu-fleet
 summary: >-
   A $0-compute GPU job broker for whatever hardware is free. Its first real job: 89 cutscene shots on two GPUs in 12 minutes.
 description: >-
-  A job broker that farms GPU work out to whatever hardware is free (my PC, Colab notebooks, Cloud Run, Kubernetes, homelab VMs, and, through a new installer, volunteers' PCs) with leases, retries and content-addressed results, for $0 in compute. Its first real job described 89 cutscene shots across two GPUs in 12 minutes, with every infrastructure change planned, reviewed and recorded in one of 44 architecture decision records. A GPU job fleet built around one business rule: no metered compute bill. It runs on capacity that is already paid for, an AMD GPU at home, prepaid Colab units and Google Cloud credits, and uses AWS only for coordination (S3). A public Cloud Run broker backed by Cloud SQL PostgreSQL leases jobs to workers that pull over HTTPS and never hold cloud keys; inputs and results move through presigned S3 URLs, and the broker reaches AWS by identity federation instead of stored keys. Every choice is priced before it is made, and a kill switch takes the public endpoint offline on a budget overrun or a request flood, so an attacker can knock it offline but cannot run up the bill. Its first real workload is pass 1 of the audio descriptions for the Metaphor: ReFantazio accessibility mod: a vision model (Qwen3-VL 8B Instruct) writes a schema-checked report of each cutscene shot, and copyrighted footage only goes to machines the maintainer controls. On 1 December one full cutscene, 89 shots, ran on an RX 9070 and a Colab T4 together in 11 minutes 59 seconds, 1.37 times faster than the PC alone, every job finishing on its first attempt after a requeue. Phases 0 to 8 are done (Cloud Run, Colab, a Cloud Run job backend, KEDA-scaled Kubernetes workers on kind and per-session GKE Autopilot, and Proxmox homelab VMs by Terraform and Ansible); phase 9, the real run, is in progress, and phase 10, a contributor mode for friends' GPUs, is being built. Metered compute is about $0; the one fixed cost is Cloud SQL at about $9 a month, paid from credits. It's a learning project for AWS, Google Cloud, Terraform, Ansible, Docker and Kubernetes, with 44 ADRs, 2,026 tests and an evidence doc that ties each claim to its proof.
+  A job broker that farms GPU work out to whatever hardware is free (my PC, Colab notebooks, Cloud Run, Kubernetes, homelab VMs, and, through a new installer, volunteers' PCs) with leases, retries and content-addressed results, for $0 in compute. Its first real job described 89 cutscene shots across two GPUs in 12 minutes, with every infrastructure change planned, reviewed and recorded in one of 47 architecture decision records. A GPU job fleet built around one business rule: no metered compute bill. It runs on capacity that is already paid for, an AMD GPU at home, prepaid Colab units and Google Cloud credits, and uses AWS only for coordination (S3). A public Cloud Run broker backed by Cloud SQL PostgreSQL leases jobs to workers that pull over HTTPS and never hold cloud keys; inputs and results move through presigned S3 URLs, and the broker reaches AWS by identity federation instead of stored keys. Every choice is priced before it is made, and a kill switch takes the public endpoint offline on a budget overrun or a request flood, so an attacker can knock it offline but cannot run up the bill. Its first real workload is pass 1 of the audio descriptions for the Metaphor: ReFantazio accessibility mod: a vision model (Qwen3-VL 8B Instruct) writes a schema-checked report of each cutscene shot, and copyrighted footage only goes to machines the maintainer controls. On 1 December one full cutscene, 89 shots, ran on an RX 9070 and a Colab T4 together in 11 minutes 59 seconds, 1.37 times faster than the PC alone, every job finishing on its first attempt after a requeue. Phases 0 to 8 are done (Cloud Run, Colab, a Cloud Run job backend, KEDA-scaled Kubernetes workers on kind and per-session GKE Autopilot, and Proxmox homelab VMs by Terraform and Ansible); phase 9, the real run, is in progress, and phase 10, a contributor mode for friends' GPUs, is being built. Metered compute is about $0; the one fixed cost is Cloud SQL at about $9 a month, paid from credits. It's a learning project for AWS, Google Cloud, Terraform, Ansible, Docker and Kubernetes, with 47 ADRs, 2,132 tests and an evidence doc that ties each claim to its proof.
 status: in-progress
 statusLabel: Core shipped · extending
 stack: [Python, FastAPI, PostgreSQL, Terraform, Google Cloud Run, AWS S3, Kubernetes (GKE Autopilot + KEDA), OpenTelemetry]
@@ -34,7 +34,8 @@ Phases 0 to 8 are shipped; now the fleet is running real workloads and getting r
 - **The first real job:** 89 shots of a 2 minute 43 second cutscene in 12 minutes (719 seconds) on two GPUs, at a median of 10.7 seconds a shot on the home GPU.
 - **Pull-based leases instead of a scheduler**, so any GPU anywhere can join and the fast ones do more: the faster GPU took 70% of that job just by asking for work more often.
 - **Workers never hold cloud keys.** They move data through presigned URLs, the broker reaches AWS by identity federation, and volunteers will only ever receive open data.
-- **Every change reviewed.** Every Terraform plan is read before it's applied, images are deployed by digest, and worker releases are signed with a build attestation that the installer checks by SHA-256. 44 ADRs, 168 recorded design questions, 89 merged pull requests and 2,026 passing tests.
+- **A person checks the machine's guesses** in [fleet-review](#the-human-in-the-loop), a review app that runs only on my PC: every decision is a row in an append-only log, and its browser checks are proven to fail when the code is broken on purpose.
+- **Every change reviewed.** Every Terraform plan is read before it's applied, images are deployed by digest, and worker releases are signed with a build attestation that the installer checks by SHA-256. 47 ADRs and 2,132 passing tests on 3 December; 168 recorded design questions and 89 merged pull requests on 2 December.
 
 ## The first real job
 
@@ -110,6 +111,51 @@ Fitting isn't the same as good. I scored the drafts against the mod's audio-desc
 What changed in response, the same day: a local Whisper transcript now sets the gap boundaries, as the spaces between spoken words, so a gasp no longer blocks a gap, and it gives the model the dialogue as context. The model also gets a names glossary I confirmed, a prompt that starts from silence, and context passed as facts instead of its own earlier output. The usable silence grew from 52.8 to 77.5 seconds. I haven't reviewed this version yet, so it makes no claim about quality.
 
 From here on, the review tool is a preview render: the cutscene with each description spoken in its gap, the game's audio ducked under it, and captions. The next step is pass 1's input, because still frames miss motion: denser, timed frames and the dialogue go into pass 1 next.
+
+## The human in the loop
+
+The pipeline guesses where each cutscene starts and ends, then drafts a "scene card" (the setting, the lighting, the people who recur) that the description model reads as context. Someone has to check those guesses. Before it, that meant editing files by hand and explaining changes in chat. Now it's **fleet-review**, a small web app that runs only on my PC, because the footage can't leave it ([ADR 0046](https://github.com/Sour-Dev-Home/gpu-fleet/tree/4201710/docs/adr), [PR #100](https://github.com/Sour-Dev-Home/gpu-fleet/pull/100)). Its first real use was checking chapter 1's scene borders on the real footage and exporting them for the pipeline.
+
+<Figure caption="Fixing a scene's borders in fleet-review. Made-up test data: the real tool runs only on my PC, because the footage is copyrighted.">
+  <video width="1280" height="800" style="aspect-ratio: 1280 / 800" controls playsinline muted preload="none" poster="/demo/gpu-fleet-fix-a-border-poster.webp" aria-describedby="review-clip-description"><source src="/demo/gpu-fleet-fix-a-border.mp4" type="video/mp4" /></video>
+</Figure>
+
+<details>
+<summary>Text description of this video</summary>
+<p id="review-clip-description">A 13-second clip with no sound. On a dark timeline under a test-pattern video, a scene's end is pulled in frame by frame, its start is dragged to the right, and Save confirms both frame numbers.</p>
+</details>
+
+How it works:
+
+- **Every decision is a new row in a log that is never edited.** In SQLite, triggers abort any update or delete; in PostgreSQL the same rule would be a permission (`REVOKE UPDATE, DELETE`). An undo is a row that points at the row it undoes. Each row also stores a hash of the machine output it corrects, so when the segmenter runs again, old corrections are marked **stale** instead of being applied silently. The pipeline reads exported files, never the log.
+- **A queue ranked by why each item needs a look:** a conflict (two corrected borders overlap) first, then a neighbour that changed, stale corrections, low confidence, and not reviewed. Each reason has its own colour, and red means a conflict and nothing else.
+- **Safe on localhost.** Any website open in the same browser can send requests to 127.0.0.1. A random token for each start (moved into an HttpOnly, SameSite=Strict cookie after the first request) and checks on the `Origin` and `Host` headers stop cross-site posts and DNS rebinding.
+- **Frame-accurate previews.** ffmpeg cuts a preview with a keyframe every 30 frames. Measured against the source it scores 46.9 dB PSNR at zero offset and 33 to 34 dB one frame either side, so a frame step lands on the right frame.
+- **No build step.** Server-rendered HTML, one plain script, one stylesheet and bundled fonts; nothing is fetched from the network.
+
+<Figure caption="The review queue, ranked by reason. Made-up test data.">
+  <img src="/images/gpu-fleet/review-queue.webp" width="1280" height="800" decoding="async" alt="A review queue of six items, each with a coloured reason: conflict, neighbour changed, stale, low confidence, card not reviewed and not reviewed." style="width: 100%; height: auto" />
+</Figure>
+
+Each choice beat an alternative:
+
+| Chosen | Instead of | Why |
+|---|---|---|
+| An append-only log, with the current state derived from it | Editing the pipeline's JSON files | History, undo and "the machine changed since you checked" come free, and nothing is lost |
+| A localhost app, with its data outside the repository | A hosted app | Copyrighted footage stays on machines I control |
+| Server-rendered HTML and one script | A framework and a bundler | No build to maintain for a one-person tool |
+| Bundled fonts | A font CDN | Works offline, and no third party sees each page load |
+| Headless Edge over the DevTools protocol | Playwright | No new dependency ([ADR 0047](https://github.com/Sour-Dev-Home/gpu-fleet/tree/4201710/docs/adr)) |
+| Portfolio images from a demo mode with made-up data | Screenshots of the real tool | Nothing from the game can appear |
+
+The more interesting part was testing it ([learning log](https://github.com/Sour-Dev-Home/gpu-fleet/blob/4201710/docs/learning-log.md)):
+
+1. **The unit tests passed and the page was still wrong.** My first real session found seven faults the reviews had missed: frame keys that moved a border instead of the video, steps of 1/30 s on 60 fps footage, previews with a keyframe only every 4.2 seconds, a browser still running a stale script, and a video-shortcut browser extension stealing the keys. All seven were fixed before merge. A headless-Edge check written afterwards failed 12 of its checks on the old script.
+2. **A check only counts if it can fail.** I break the script on purpose to prove each check catches it. One broken version (frame keys handled too late) passed every check, because a clean browser never swallows a key; a test that simulates the extension made it fail. Now the 43 browser checks catch all 4 broken versions, in about a minute.
+3. **Recording this clip was a usability test.** Scripting a person's moves found a scene whose end came before its start, which the page offered to save, and an error shown as raw JSON, after 90 unit tests and 36 browser checks had passed.
+4. **A fresh reviewer sees what the builder doesn't.** An independent review of the polish PR found seven problems, among them that the browser tool would drive any browser already listening on its debugging port, and that the demo would follow a link planted in a shared temp folder. All seven were fixed, with tests, before merge ([PR #101](https://github.com/Sour-Dev-Home/gpu-fleet/pull/101)).
+
+The review app has 93 tests of its own and about 2,850 lines of code, and costs nothing to run. I haven't measured how long a scene takes to review yet: the first session went into fixing the page.
 
 ## Cost is the design rule
 
@@ -265,7 +311,7 @@ The next phase will let a few people I know lend a Windows PC's GPU to the fleet
 
 ## How it's checked
 
-Every pull request runs CI: secret scanning, linting, Terraform validation and tflint, Trivy and hadolint for the containers, a dependency audit, the Python tests and the image builds. Actions are pinned to commits. On 2 December, 2,026 tests passed (broker 836, kill switch 77, worker 433, scripts 680). A small mutation script breaks the code on purpose to check the tests catch it, and it has found real gaps, such as `<` where the dead-letter check needed `<=`; mutants are run by hand for each change, and all 17 in the installer's final fix round were caught ([PR #94](https://github.com/Sour-Dev-Home/gpu-fleet/pull/94)). Infrastructure on both clouds goes through Terraform, always applied from a saved plan that a reviewer and I read first, with short-lived logins instead of keys on disk ([ADR 0017](https://github.com/Sour-Dev-Home/gpu-fleet/blob/d24e6a6/docs/adr/0017-terraform-aws-layout-and-state.md)).
+Every pull request runs CI: secret scanning, linting, Terraform validation and tflint, Trivy and hadolint for the containers, a dependency audit, the Python tests and the image builds. Actions are pinned to commits. On 3 December, 2,132 tests passed (broker 836, kill switch 77, review app 93, worker 441, scripts 685). A small mutation script breaks the code on purpose to check the tests catch it, and it has found real gaps, such as `<` where the dead-letter check needed `<=`; mutants are run by hand for each change, and all 17 in the installer's final fix round were caught ([PR #94](https://github.com/Sour-Dev-Home/gpu-fleet/pull/94)). Infrastructure on both clouds goes through Terraform, always applied from a saved plan that a reviewer and I read first, with short-lived logins instead of keys on disk ([ADR 0017](https://github.com/Sour-Dev-Home/gpu-fleet/blob/d24e6a6/docs/adr/0017-terraform-aws-layout-and-state.md)).
 
 Worker releases are built by a workflow that publishes a signed build attestation, and only an admin can create the release tag. An [evidence doc](https://github.com/Sour-Dev-Home/gpu-fleet/blob/d24e6a6/docs/evidence.md) ties each claim about the project to its proof, with the date it was last checked and a command to check it again.
 
@@ -275,6 +321,7 @@ Worker releases are built by a workflow that publishes a signed build attestatio
 2. **Cost per shot as a measured number.** Record the Colab units each batch actually burns and how the T4's cold start splits between pulling and loading the model, to compare a T4 with the RX 9070 (today: 17.3 against 10.7 seconds median per shot).
 3. **Cloud Run jobs on an L4** once Google grants the quota, compared on seconds and cost per shot.
 4. **Contributor mode** (phase 10, above): the installer, the lease cap and the failure breaker, tested first on the open Sintel shots.
+5. **fleet-review in real use:** measure the time per scene on chapter 2's borders, and run its browser check in CI on a Windows runner.
 
 ## Links
 
