@@ -1,25 +1,27 @@
 ---
-// gpu-fleet's architecture as built on 1 December 2026 (phases 0-8 done, phase 9 in progress), redrawn from the
-// repo's ADRs 0002, 0019-0021, 0024, 0025, 0029, 0030, 0033-0036, 0038, 0041 and 0043. Solid boxes are built; the
-// one dashed box (contributor PCs, phase 10) is planned. Static SVG in the site's tokens, so it follows light and dark
-// mode; no script.
+// gpu-fleet's architecture as built on 3 December 2026 (phases 0-8 done, phase 9 in progress), redrawn from the
+// repo's ADRs 0002, 0019-0021, 0024, 0025, 0029, 0030, 0033-0036, 0038, 0041, 0043 and 0044, and worker registry
+// version 13 (the laptop worker, gpu-fleet PR #111). Solid boxes have run work; the one dashed box (contributor PCs,
+// phase 10) is built, but no contributor has joined yet. Static SVG in the site's tokens, so it follows light and
+// dark mode; no script.
 import Figure from "../../design/components/Figure.astro";
 ---
 
-<Figure caption="What is built: solid boxes exist today, the dashed one is planned for phase 10. Workers only ever call out to the broker, and job data goes straight to S3, never through it. The PC, Colab, Cloud Run, Kubernetes and homelab workers run when a batch needs them.">
-  <svg class="fleet-arch" viewBox="0 0 400 690" role="img" aria-labelledby="fleet-arch-title fleet-arch-desc">
+<Figure caption="As built on 3 December: solid boxes have run real work; the dashed one is built, but no contributor has joined yet. Workers only ever call out to the broker, and job data goes straight to S3, never through it. Each worker runs when a batch needs it.">
+  <svg class="fleet-arch" viewBox="0 0 400 760" role="img" aria-labelledby="fleet-arch-title fleet-arch-desc">
     <title id="fleet-arch-title">gpu-fleet architecture, as built</title>
     <desc id="fleet-arch-desc">
       fleet-enqueue uploads inputs to S3 and posts jobs to a Cloud Run broker on Google Cloud, whose jobs live in
       Cloud SQL PostgreSQL. Read-only viewer tools, fleet-progress and fleet-timeline, which draws a batch as a
       per-worker swimlane, read batches from the broker. Beside the broker, a kill switch takes its public access away
-      on a budget or flood alert. Five kinds of worker pull work from the broker over HTTPS with named worker tokens
-      and hold no cloud keys: the PC's AMD RX 9070 running Ollama, a Colab notebook on a T4, Cloud Run jobs on CPU,
-      Kubernetes pods scaled by KEDA on kind or GKE Autopilot, and two Proxmox homelab VMs configured by Ansible. Only
-      the PC and Colab workers are cleared for game footage; the others take open jobs only. Workers read inputs from
-      and write results to AWS S3 through presigned URLs. The broker signs those URLs with short-lived credentials it
-      gets by OIDC workload identity federation, stores no AWS keys, and may sign open and footage links but never
-      derived text. Planned for phase 10: contributors' PCs, open jobs only, one lease at a time.
+      on a budget or flood alert. Six kinds of worker pull work from the broker over HTTPS with named worker tokens
+      and hold no cloud keys: the PC's AMD RX 9070 running Ollama, a laptop's RTX 4070 running Ollama, a Colab
+      notebook on a T4, Cloud Run jobs on CPU, Kubernetes pods scaled by KEDA on kind or GKE Autopilot, and two
+      Proxmox homelab VMs configured by Ansible. Only the PC, laptop and Colab workers are cleared for game footage;
+      the others take open jobs only. Workers read inputs from and write results to AWS S3 through presigned URLs.
+      The broker signs those URLs with short-lived credentials it gets by OIDC workload identity federation, stores no
+      AWS keys, and may sign open and footage links but never derived text. Built for phase 10, but no contributor
+      has joined yet: contributors' PCs, open jobs only, one lease at a time.
     </desc>
     <defs>
       <marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
@@ -67,10 +69,10 @@ import Figure from "../../design/components/Figure.astro";
     <text class="fa-label" x="198" y="248">HTTPS, named worker token</text>
 
     {/* broker signs S3 URLs by OIDC federation */}
-    <path class="fa-line" d="M360 163 H384 V601 H362" marker-end="url(#fa-arrow)"></path>
+    <path class="fa-line" d="M360 163 H384 V671 H362" marker-end="url(#fa-arrow)"></path>
 
     {/* workers */}
-    <rect class="fa-frame" x="4" y="260" width="392" height="246"></rect>
+    <rect class="fa-frame" x="4" y="260" width="392" height="316"></rect>
     <text class="fa-kicker" x="16" y="280">WORKERS · PULL ONLY, NO CLOUD KEYS</text>
 
     <rect class="fa-box" x="20" y="292" width="166" height="62"></rect>
@@ -79,51 +81,56 @@ import Figure from "../../design/components/Figure.astro";
     <text class="fa-note" x="32" y="346">open + footage</text>
 
     <rect class="fa-box" x="194" y="292" width="166" height="62"></rect>
-    <text class="fa-name" x="206" y="313">Colab worker</text>
-    <text class="fa-note" x="206" y="330">Ollama on a T4</text>
+    <text class="fa-name" x="206" y="313">Laptop worker</text>
+    <text class="fa-note" x="206" y="330">Ollama on RTX 4070</text>
     <text class="fa-note" x="206" y="346">open + footage</text>
 
     <rect class="fa-box" x="20" y="362" width="166" height="62"></rect>
-    <text class="fa-name" x="32" y="383">Cloud Run jobs</text>
-    <text class="fa-note" x="32" y="400">on demand, CPU</text>
-    <text class="fa-note" x="32" y="416">open only</text>
+    <text class="fa-name" x="32" y="383">Colab worker</text>
+    <text class="fa-note" x="32" y="400">Ollama on a T4</text>
+    <text class="fa-note" x="32" y="416">open + footage</text>
 
     <rect class="fa-box" x="194" y="362" width="166" height="62"></rect>
-    <text class="fa-name" x="206" y="383">Kubernetes + KEDA</text>
-    <text class="fa-note" x="206" y="400">kind, GKE Autopilot</text>
+    <text class="fa-name" x="206" y="383">Cloud Run jobs</text>
+    <text class="fa-note" x="206" y="400">on demand, CPU</text>
     <text class="fa-note" x="206" y="416">open only</text>
 
     <rect class="fa-box" x="20" y="432" width="166" height="62"></rect>
-    <text class="fa-name" x="32" y="453">Proxmox homelab</text>
-    <text class="fa-note" x="32" y="470">2 VMs, by Ansible</text>
+    <text class="fa-name" x="32" y="453">Kubernetes + KEDA</text>
+    <text class="fa-note" x="32" y="470">kind, GKE Autopilot</text>
     <text class="fa-note" x="32" y="486">open only</text>
 
-    {/* planned: phase 10 */}
-    <rect class="fa-box fa-planned" x="194" y="432" width="166" height="62"></rect>
-    <text class="fa-name fa-muted" x="206" y="453">Contributor PCs</text>
-    <text class="fa-note" x="206" y="470">planned, phase 10</text>
-    <text class="fa-note" x="206" y="486">open only, 1 lease</text>
+    <rect class="fa-box" x="194" y="432" width="166" height="62"></rect>
+    <text class="fa-name" x="206" y="453">Proxmox homelab</text>
+    <text class="fa-note" x="206" y="470">2 VMs, by Ansible</text>
+    <text class="fa-note" x="206" y="486">open only</text>
+
+    {/* built, but no contributor has joined yet: phase 10 */}
+    <rect class="fa-box fa-planned" x="194" y="502" width="166" height="62"></rect>
+    <text class="fa-name fa-muted" x="206" y="523">Contributor PCs</text>
+    <text class="fa-note" x="206" y="540">built, none joined yet</text>
+    <text class="fa-note" x="206" y="556">open only, 1 lease</text>
 
     {/* workers to S3 */}
-    <line class="fa-line" x1="230" y1="506" x2="230" y2="560" marker-end="url(#fa-arrow)"></line>
-    <line class="fa-line" x1="320" y1="506" x2="320" y2="560" marker-end="url(#fa-arrow)"></line>
-    <text class="fa-label" x="222" y="523" text-anchor="end">presigned GET · PUT</text>
+    <line class="fa-line" x1="230" y1="576" x2="230" y2="630" marker-end="url(#fa-arrow)"></line>
+    <line class="fa-line" x1="320" y1="576" x2="320" y2="630" marker-end="url(#fa-arrow)"></line>
+    <text class="fa-label" x="222" y="593" text-anchor="end">presigned GET · PUT</text>
 
     {/* AWS */}
-    <rect class="fa-frame" x="4" y="530" width="392" height="126"></rect>
-    <text class="fa-kicker" x="16" y="550">AWS · COORDINATION ONLY</text>
+    <rect class="fa-frame" x="4" y="600" width="392" height="126"></rect>
+    <text class="fa-kicker" x="16" y="620">AWS · COORDINATION ONLY</text>
 
-    <rect class="fa-box" x="20" y="562" width="340" height="78"></rect>
-    <text class="fa-name" x="34" y="583">S3 inputs and results</text>
-    <text class="fa-note" x="34" y="600">broker signs via OIDC federation, no keys</text>
-    <text class="fa-note" x="34" y="616">open and footage links: yes</text>
-    <text class="fa-note" x="34" y="632">derived text: never signed</text>
+    <rect class="fa-box" x="20" y="632" width="340" height="78"></rect>
+    <text class="fa-name" x="34" y="653">S3 inputs and results</text>
+    <text class="fa-note" x="34" y="670">broker signs via OIDC federation, no keys</text>
+    <text class="fa-note" x="34" y="686">open and footage links: yes</text>
+    <text class="fa-note" x="34" y="702">derived text: never signed</text>
 
     {/* legend */}
-    <rect class="fa-box" x="20" y="670" width="22" height="12"></rect>
-    <text class="fa-note" x="48" y="681">built</text>
-    <rect class="fa-box fa-planned" x="100" y="670" width="22" height="12"></rect>
-    <text class="fa-note" x="128" y="681">planned</text>
+    <rect class="fa-box" x="20" y="740" width="22" height="12"></rect>
+    <text class="fa-note" x="48" y="751">has run work</text>
+    <rect class="fa-box fa-planned" x="150" y="740" width="22" height="12"></rect>
+    <text class="fa-note" x="178" y="751">built, no contributor yet</text>
   </svg>
 </Figure>
 
