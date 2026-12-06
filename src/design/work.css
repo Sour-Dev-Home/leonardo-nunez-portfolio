@@ -143,3 +143,199 @@
     gap: var(--space-5);
   }
 }
+
+/* Animated covers (cover.anim; src/components/covers/). gpu-fleet's pipeline: drawn at rest as the finished picture
+   (frame at Player, line filled, line spoken), which is also the reduced-motion picture.
+   - Hover screens: grey at rest like every cover; hover or keyboard focus colours it in and plays a 4.8 s loop for as
+     long as the reader stays (they started it).
+   - Touch screens: the home page runs no JavaScript (tests/dist/budget.ts), so instead of a timed pass when the card
+     scrolls into view, the pass is tied to the scroll: the frame travels as the card comes up and rests at Player once
+     it is in view. Nothing moves unless the reader scrolls, so no pause control is needed (WCAG 2.2.2). A browser
+     without scroll-driven animations shows the still.
+   - Below 300 px of slot (the compact 14rem thumbnail of a secondary card) the words drop out and the shapes stay. */
+.work-card-media-anim {
+  container-type: inline-size;
+  --fc-loop: 4.8s;
+}
+.fc {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  filter: grayscale(1);
+  transition: filter var(--dur) var(--ease-out);
+}
+.fc-label {
+  font: 600 11px var(--font-text);
+  fill: var(--muted);
+}
+.fc-say {
+  font: italic 400 11.5px var(--font-text);
+  fill: var(--ink);
+}
+.fc-ink {
+  fill: var(--ink);
+}
+.fc-me {
+  fill: var(--accent);
+}
+.fc-paper,
+.fc-code {
+  fill: var(--paper);
+  stroke: var(--ink);
+  stroke-width: 1.2;
+}
+.fc-ring {
+  fill: var(--paper);
+  stroke: var(--accent);
+  stroke-width: 2.6;
+}
+.fc-none {
+  fill: var(--paper);
+  stroke: var(--muted);
+  stroke-width: 1.2;
+  stroke-dasharray: 3 2.5;
+}
+.fc-rail {
+  stroke: var(--rule-soft);
+  stroke-width: 2;
+}
+.fc-fill {
+  stroke: var(--ink);
+  stroke-width: 2.4;
+  transform-box: fill-box;
+  transform-origin: left;
+}
+.fc-wave {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.2;
+}
+.fc-tok {
+  translate: 240px 0;
+}
+.fc-arcs {
+  display: none;
+}
+@container (width < 300px) {
+  .fc-label,
+  .fc-say {
+    display: none;
+  }
+  .fc-arcs {
+    display: inline;
+  }
+}
+.work-card:hover .fc,
+.work-card:focus-within .fc {
+  filter: none;
+}
+@keyframes fc-tok {
+  0% {
+    translate: 0 -38px;
+    opacity: 0;
+  }
+  6% {
+    translate: 0 -38px;
+    opacity: 1;
+  }
+  13%,
+  19% {
+    translate: 0 0;
+  }
+  25%,
+  31% {
+    translate: 48px 0;
+  }
+  37%,
+  43% {
+    translate: 96px 0;
+  }
+  49%,
+  55% {
+    translate: 144px 0;
+  }
+  61%,
+  66% {
+    translate: 192px 0;
+  }
+  72%,
+  100% {
+    translate: 240px 0;
+  }
+}
+@keyframes fc-fill {
+  0%,
+  13% {
+    scale: 0 1;
+  }
+  72%,
+  100% {
+    scale: 1 1;
+  }
+}
+@keyframes fc-line {
+  0%,
+  74% {
+    clip-path: inset(0 100% 0 0);
+  }
+  92%,
+  100% {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes fc-strip {
+  to {
+    translate: -40px 0;
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .work-card:hover .fc-tok,
+  .work-card:focus-within .fc-tok {
+    animation: fc-tok var(--fc-loop) var(--ease-out) infinite;
+  }
+  .work-card:hover .fc-fill,
+  .work-card:focus-within .fc-fill {
+    animation: fc-fill var(--fc-loop) linear infinite;
+  }
+  .work-card:hover .fc-line,
+  .work-card:focus-within .fc-line {
+    animation: fc-line var(--fc-loop) linear infinite;
+  }
+  .work-card:hover .fc-strip,
+  .work-card:focus-within .fc-strip {
+    animation: fc-strip calc(var(--fc-loop) / 4) linear infinite;
+  }
+}
+/* Touch: colour like the other covers, and the one pass driven by scrolling. */
+@media (hover: none) {
+  .fc {
+    filter: none;
+  }
+}
+@supports (view-timeline: --a block) {
+  @media (hover: none) and (prefers-reduced-motion: no-preference) {
+    .work-card-media-anim {
+      view-timeline: --fc-view block;
+    }
+    .fc-tok,
+    .fc-fill,
+    .fc-line {
+      animation-duration: auto;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: --fc-view;
+      animation-range: entry 0% cover 50%;
+    }
+    .fc-tok {
+      animation-name: fc-tok;
+    }
+    .fc-fill {
+      animation-name: fc-fill;
+    }
+    .fc-line {
+      animation-name: fc-line;
+    }
+  }
+}
