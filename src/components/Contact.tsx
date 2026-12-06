@@ -14,8 +14,8 @@ export function Contact() {
           <a href="mailto:soure393@gmail.com">soure393@gmail.com</a>
         </li>
         <li>
-          <a href="https://github.com/SourE-dev" target="_blank" rel="noreferrer">
-            github.com/SourE-dev
+          <a href="https://github.com/Sour-Dev-Home" target="_blank" rel="noreferrer">
+            github.com/Sour-Dev-Home
           </a>
         </li>
         <li>
