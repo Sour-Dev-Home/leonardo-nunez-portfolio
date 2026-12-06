@@ -1,0 +1,79 @@
+---
+// T2: the life of one alert rule (oldest queued job over 10 minutes), then a table of ten failures and the signal that
+// catches each, with the one known gap marked. Numbers and sources in alert-rule.ts. The first paint is the finished
+// still; play.ts replays the rule's life once when the figure scrolls into view. Two drawings: wide (400 units) and phone
+// (320 units, labels re-placed so they stay 12 px at 360 px wide). The table is HTML, for real table semantics.
+import Figure from "../../../design/components/Figure.astro";
+import { COVERAGE, STEPS } from "./alert-rule";
+import "./figures.css";
+
+const desc =
+  "A job is queued and nobody claims it, so the age of the oldest queued job grows by one second every second. At 600 seconds, 10 minutes, it crosses the threshold and the rule goes from normal to pending. The rule holds for 2 minutes, then fires at 12 minutes.";
+---
+
+<Figure caption="One rule's life: a job nobody claims ages one second per second, crosses 600 s, waits 2 minutes in pending, then fires. The table below says which signal catches which failure, including the gap I know about.">
+  <div class="ff ff-t2" data-ff-play style="--D: 8s">
+    <svg data-layout="desktop" viewBox="0 0 400 236" role="img" aria-labelledby="t2-dt t2-dd">
+      <title id="t2-dt">The life of one alert rule: oldest queued job over 10 minutes</title>
+      <desc id="t2-dd">{desc}</desc>
+      <text class="t" x="40" y="16">age of the oldest queued job</text>
+      <text class="t" x="34" y="74" text-anchor="end">600 s</text><text class="t" x="34" y="174" text-anchor="end">0</text>
+      <line class="axis" x1="40" y1="170" x2="384" y2="170"></line>
+      <line class="ln dash" style="stroke-width:1" x1="40" y1="70" x2="384" y2="70"></line>
+      <text class="t h" x="46" y="63">threshold</text>
+      <path class="ln draw" style="--sw:.85" pathLength="1" d="M40 170L384 30"></path>
+      <g class="a" style="--at:.607"><circle class="tokr" cx="285.7" cy="70" r="4"></circle><line class="axis dash" x1="285.7" y1="74" x2="285.7" y2="184"></line></g>
+      <g class="a" style="--at:.729"><line class="axis dash" x1="334.9" y1="50" x2="334.9" y2="184"></line></g>
+      <text class="t a h" style="--at:.66" x="280" y="120" text-anchor="end">a stuck job's age grows 1 s per second</text>
+      <rect class="g" style="--at:0;--len:.607;fill:var(--rule-soft)" x="40" y="186" width="245.7" height="12"></rect>
+      <rect class="a" style="--at:.607;fill:var(--paper);stroke:var(--accent);stroke-width:1.5" x="286.5" y="186.75" width="47.6" height="10.5"></rect>
+      <rect class="a" style="--at:.729;fill:var(--fail)" x="334.9" y="186" width="49.1" height="12"></rect>
+      <text class="t" x="163" y="214" text-anchor="middle">normal</text>
+      <text class="acc t a" style="--at:.607" x="310.3" y="214" text-anchor="middle">pending</text>
+      <text class="fl t a" style="--at:.729" x="359.5" y="214" text-anchor="middle">firing</text>
+      <text class="t" x="40" y="230" text-anchor="middle">0</text>
+      <text class="t" x="285.7" y="230" text-anchor="middle">10 min</text><text class="t" x="334.9" y="230" text-anchor="middle">12 min</text>
+      <line class="ph" style="--sw:.85;--dx:344px" x1="40" y1="24" x2="40" y2="200"></line>
+    </svg>
+
+    <svg data-layout="phone" viewBox="0 0 320 262" role="img" aria-labelledby="t2-pt t2-pd">
+      <title id="t2-pt">The life of one alert rule: oldest queued job over 10 minutes</title>
+      <desc id="t2-pd">{desc}</desc>
+      <text class="t" x="40" y="16">age of the oldest queued job</text>
+      <text class="t" x="34" y="74" text-anchor="end">600 s</text><text class="t" x="34" y="174" text-anchor="end">0</text>
+      <line class="axis" x1="40" y1="170" x2="304" y2="170"></line>
+      <line class="ln dash" style="stroke-width:1" x1="40" y1="70" x2="304" y2="70"></line>
+      <text class="t h" x="46" y="63">threshold</text>
+      <path class="ln draw" style="--sw:.85" pathLength="1" d="M40 170L304 30"></path>
+      <g class="a" style="--at:.607"><circle class="tokr" cx="228.6" cy="70" r="4"></circle><line class="axis dash" x1="228.6" y1="74" x2="228.6" y2="236"></line></g>
+      <g class="a" style="--at:.729"><line class="axis dash" x1="266.3" y1="50" x2="266.3" y2="236"></line></g>
+      <g class="a" style="--at:.66"><text class="t h" x="44" y="100">a stuck job's age</text><text class="t h" x="44" y="114">grows 1 s per second</text></g>
+      <rect class="g" style="--at:0;--len:.607;fill:var(--rule-soft)" x="40" y="186" width="188.6" height="12"></rect>
+      <rect class="a" style="--at:.607;fill:var(--paper);stroke:var(--accent);stroke-width:1.5" x="229.4" y="186.75" width="36" height="10.5"></rect>
+      <rect class="a" style="--at:.729;fill:var(--fail)" x="266.3" y="186" width="37.7" height="12"></rect>
+      <text class="t" x="134" y="218" text-anchor="middle">normal</text>
+      <text class="acc t a h" style="--at:.607" x="262" y="218" text-anchor="end">pending</text>
+      <text class="fl t a h" style="--at:.729" x="268" y="218">firing</text>
+      <text class="t" x="40" y="254" text-anchor="middle">0</text>
+      <text class="t" x="232" y="254" text-anchor="end">10 min</text><text class="t" x="262" y="254">12 min</text>
+      <line class="ph" style="--sw:.85;--dx:264px" x1="40" y1="24" x2="40" y2="240"></line>
+    </svg>
+
+    <table class="ff-cov">
+      <caption>What goes wrong, and what catches it</caption>
+      <thead><tr><th scope="col">Failure</th><th scope="col">Signal, and when it speaks</th></tr></thead>
+      <tbody>
+        {COVERAGE.map((r) => <tr class={r.gap ? "gap" : undefined}><th scope="row">{r.failure}</th><td>{r.signal}</td></tr>)}
+      </tbody>
+    </table>
+
+    <details class="ff-details">
+      <summary>The rule's steps and numbers</summary>
+      <ol>{STEPS.map((s) => <li>{s}</li>)}</ol>
+    </details>
+  </div>
+</Figure>
+
+<script>
+  import "./play";
+</script>

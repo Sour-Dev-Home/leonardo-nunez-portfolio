@@ -1,0 +1,23 @@
+// A1, "One job, start to finish". Sources (gpu-fleet origin/main, read 5 December 2026):
+//  - inputs first, then the job; nothing registered if an upload fails: docs/adr/0031-fleet-enqueue-upload-inputs.md
+//  - the claim in one SQL statement with FOR UPDATE SKIP LOCKED, oldest job the token is cleared for: ADR 0006 and
+//    broker/src/fleet_broker/store.py:4 and :146-155 (the claim SQL)
+//  - the token is ownership, only the current token completes: ADR 0006 and store.py:519-527
+//  - GET link 600 s and PUT link 300 s: broker/src/fleet_broker/s3.py:32-33
+//  - renewed every 40 s: broker/src/fleet_broker/app.py:277 (60 s lease) with worker/src/fleet_worker/protocol.py:60
+//    (RENEW_AFTER_FRACTION = 2 / 3)
+//  - S3 enforces the signed length, SHA-256 and no-overwrite, measured as 403 / 400 / 412: docs/learning-log.md:211-213
+// No timings are drawn: the trace screenshot's 310 ms has no repo source.
+export const GET_SECONDS = 600;
+export const PUT_SECONDS = 300;
+export const RENEW_EVERY_SECONDS = 40;
+
+export const S3_REFUSALS = { wrongLength: 403, wrongHash: 400, secondWrite: 412 };
+
+export const STEPS = [
+  "fleet-enqueue puts the input in S3, then posts the job; the broker inserts it into Postgres. If an upload fails, nothing is registered.",
+  "The worker asks for work. The broker claims the oldest job its token is cleared for, with FOR UPDATE SKIP LOCKED, and answers with a fresh lease token and a GET link that lasts 10 minutes.",
+  "The worker gets the input from S3 and checks its hash. If the result already exists, it only reports the job done.",
+  "While it runs, it renews the lease every 40 s. It asks for an upload link bound to the result's exact length and SHA-256, good for 5 minutes, and puts the result. S3 refuses a wrong length (403), a wrong hash (400) and a second write (412).",
+  "On complete, the broker recomputes the result's key, checks the object is in S3, and accepts only the current lease token.",
+];

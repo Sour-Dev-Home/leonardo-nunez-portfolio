@@ -1,0 +1,132 @@
+---
+// D2: three drills on one 0-7 minute clock, each timed from its own trigger. Every mark's offset comes from
+// drill-clocks.ts (logged UTC times minus the trigger, sources there). The first paint is the finished still; play.ts
+// replays a sweep once when the figure scrolls into view. Two drawings: wide (400 units) and phone (320 units, so
+// labels stay 12 px at 360 px wide).
+import Figure from "../../../design/components/Figure.astro";
+import { DRILLS, FLUSHES, LIST, clock } from "./drill-clocks";
+import "./figures.css";
+
+const MAX = 420; // 7 minutes, in seconds
+const at = (t: number) => ((t / MAX) * 0.85).toFixed(3);
+const budget = DRILLS[0];
+const flood = DRILLS[1];
+const rev = DRILLS[2];
+
+// wide drawing: x on a 20..390 axis
+const X = (t: number) => 20 + (t * 370) / MAX;
+// label baselines per mark, top row nearest the line, as drawn in the approved mockup
+const wide = {
+  budget: { line: 50, rows: [96, 82, 68, 82] },
+  flood: { line: 158, rows: [204, 190, 176] },
+  rev: { line: 266, rows: [312, 298, 284] },
+};
+// phone drawing: x on a 16..304 axis; each label has its own row, marks further right on the upper rows
+const P = (t: number) => 16 + (t * 288) / MAX;
+const phone = {
+  budget: { line: 62, rows: [134, 118, 102, 86] },
+  flood: { line: 214, rows: [270, 254, 238] },
+  rev: { line: 342, rows: [398, 382, 366] },
+};
+const ticks = [0, 1, 2, 3, 4, 5, 6, 7];
+const desc =
+  "Budget switch, from a real billing notice: notice 0:00, switch fired 0:33, edge answered 403 at 2:18, back to the broker's 404 at 7:00 after a reviewed apply; telemetry flushes answered 204 throughout. Flood switch, from a fake incident: the log said public access removed at 0:02, the policy lost allUsers at 1:17 while the edge still answered 404, and the edge answered 403 at 1:31, about 90 seconds after the log. Token revocation with 300 jobs: new registry version 0:00, new revision serving 0:44, the revoked token got 401 at 1:00; 300 of 300 jobs done, none lost.";
+---
+
+<Figure caption="Three drills on one clock, each timed from its trigger. In all three the change was recorded well before it took effect; the flood switch logged “removed” about 90 seconds before the edge blocked anyone. Measure the second moment, not the first.">
+  <div class="ff ff-d2" data-ff-play style="--D: 9s">
+    <svg data-layout="desktop" viewBox="0 0 400 356" role="img" aria-labelledby="d2-dt d2-dd">
+      <title id="d2-dt">Three drills on one clock, each from its trigger</title>
+      <desc id="d2-dd">{desc}</desc>
+      {
+        [
+          [budget, wide.budget],
+          [flood, wide.flood],
+          [rev, wide.rev],
+        ].map(([d, w]) => (
+          <g>
+            <text class="n" x="20" y={w.line - 30}>
+              {d.name}
+              <tspan class="t" dx="8">{d.kind}</tspan>
+            </text>
+            <line class="hair" x1="20" y1={w.line} x2="390" y2={w.line}></line>
+            {d.marks.map((m, i) => {
+              const x = Math.min(X(m.t), 386);
+              const end = d.id === "budget" && i === 3;
+              const y = w.rows[i];
+              return (
+                <g class="a" style={`--at:${at(m.t)}`}>
+                  <circle class={end ? "hol" : "dot"} cx={x} cy={w.line} r="4"></circle>
+                  <line class="hair" x1={x} y1={w.line + 5} x2={x} y2={y - 10}></line>
+                  <text class="t" x={end ? 390 : x} y={y} text-anchor={end ? "end" : "start"}>
+                    <tspan class="tm">{clock(m.t)}</tspan> {m.label}
+                  </text>
+                </g>
+              );
+            })}
+          </g>
+        ))
+      }
+      <text class="t" x="390" y="20" text-anchor="end">{FLUSHES}</text>
+      <g class="a" style={`--at:${at(flood.marks[2].t)}`}>
+        <path class="lna" style="stroke-width:1.5" d={`M${X(2).toFixed(1)} 150V143H${X(91).toFixed(1)}V150`}></path>
+        <text class="acc t" x="106" y="148">about 90 s from “removed” to blocked</text>
+      </g>
+      <path class="axis" d="M20 330H390M20 330v5M72.9 330v5M125.7 330v5M178.6 330v5M231.4 330v5M284.3 330v5M337.1 330v5M390 330v5"></path>
+      {ticks.map((m) => <text class="t" x={m === 7 ? 390 : 20 + m * 52.86} y="348" text-anchor={m === 7 ? "end" : "middle"}>{m === 7 ? "7 min" : m}</text>)}
+      <line class="ph" style="--sw:.85;--dx:370px" x1="20" y1="30" x2="20" y2="334"></line>
+    </svg>
+
+    <svg data-layout="phone" viewBox="0 0 320 466" role="img" aria-labelledby="d2-pt d2-pd">
+      <title id="d2-pt">Three drills on one clock, each from its trigger</title>
+      <desc id="d2-pd">{desc}</desc>
+      {
+        [
+          [budget, phone.budget],
+          [flood, phone.flood],
+          [rev, phone.rev],
+        ].map(([d, w]) => (
+          <g>
+            <text class="n" x="16" y={w.line - 42}>
+              {d.name}
+              <tspan class="t" dx="8">{d.kind}</tspan>
+            </text>
+            <line class="hair" x1="16" y1={w.line} x2="304" y2={w.line}></line>
+            {d.marks.map((m, i) => {
+              const x = Math.min(P(m.t), 300);
+              const end = d.id === "budget" && i === 3;
+              const y = w.rows[i];
+              return (
+                <g class="a" style={`--at:${at(m.t)}`}>
+                  <circle class={end ? "hol" : "dot"} cx={x} cy={w.line} r="4"></circle>
+                  <line class="hair" x1={x} y1={w.line + 5} x2={x} y2={y - 12}></line>
+                  <text class="t" x={end ? 304 : x} y={y} text-anchor={end ? "end" : "start"}>
+                    <tspan class="tm">{clock(m.t)}</tspan> {m.label}
+                  </text>
+                </g>
+              );
+            })}
+          </g>
+        ))
+      }
+      <text class="t" x="16" y="36">{FLUSHES}</text>
+      <g class="a" style={`--at:${at(flood.marks[2].t)}`}>
+        <path class="lna" style="stroke-width:1.5" d={`M${P(2).toFixed(1)} 206V199H${P(91).toFixed(1)}V206`}></path>
+        <text class="acc t" x="86" y="204">about 90 s from “removed” to blocked</text>
+      </g>
+      <path class="axis" d="M16 420H304M16 420v5M57.1 420v5M98.3 420v5M139.4 420v5M180.6 420v5M221.7 420v5M262.9 420v5M304 420v5"></path>
+      {ticks.map((m) => <text class="t" x={m === 7 ? 301 : 16 + m * 41.14} y="440" text-anchor="middle">{m}</text>)}
+      <text class="t" x="16" y="460">minutes from each drill's trigger</text>
+      <line class="ph" style="--sw:.85;--dx:288px" x1="16" y1="8" x2="16" y2="424"></line>
+    </svg>
+
+    <details class="ff-details">
+      <summary>The steps and numbers</summary>
+      <ul>{LIST.map((s) => <li>{s}</li>)}</ul>
+    </details>
+  </div>
+</Figure>
+
+<script>
+  import "./play";
+</script>

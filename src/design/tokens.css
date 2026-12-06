@@ -7,6 +7,7 @@
   --ink-soft: #26241f;
   --muted: #5c574f;
   --accent: #b83a14;
+  --fail: #a3122a;
   --rule: #141414;
   --rule-soft: #d8d1c2;
   --sticky: #ffe066;
@@ -55,6 +56,7 @@
     --ink-soft: #ddd6c8;
     --muted: #a59d8f;
     --accent: #f2794a;
+    --fail: #ff7584;
     --rule: #f3efe6;
     --rule-soft: #3a352b;
   }

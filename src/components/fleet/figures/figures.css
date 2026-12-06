@@ -1,0 +1,187 @@
+/* The five gpu-fleet figures (D1, D2, A1, A2, T2). Static SVG in the site's tokens. The first paint is the finished
+   still; with motion allowed, a figure that carries the .play class (added once by play.ts when it scrolls into view)
+   replays its sequence from the start and rests on the still again. Only opacity, scale, translate and
+   stroke-dashoffset move, so nothing reflows. Every label is at least 12 px at the size it is shown: the phone drawings
+   are made 320 wide and shown at about 1:1, not scaled down from the wide ones. */
+.ff {
+  margin: 0;
+}
+.ff-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+.ff svg[data-layout] {
+  display: block;
+  width: 100%;
+  height: auto;
+  font-family: var(--font-text);
+  overflow: visible;
+}
+.ff svg[data-layout="desktop"] {
+  max-width: 36rem;
+}
+.ff svg[data-layout="phone"] {
+  display: none;
+  max-width: 26rem;
+}
+@media (max-width: 40rem) {
+  .ff svg[data-layout="desktop"] {
+    display: none;
+  }
+  .ff svg[data-layout="phone"] {
+    display: block;
+  }
+}
+
+/* marks */
+.ff .n { fill: var(--ink); font-size: 13px; font-weight: 600; }
+.ff .t { fill: var(--muted); font-size: 12px; }
+.ff .s { fill: var(--ink-soft); font-size: 12px; }
+.ff .b { fill: var(--ink); font-size: 12px; font-weight: 600; }
+.ff .tm { fill: var(--ink); font-weight: 600; }
+.ff .acc { fill: var(--accent); font-weight: 600; }
+.ff .fl { fill: var(--fail); font-weight: 600; }
+.ff .num { fill: var(--ink); font: 500 16px var(--font-display); font-variation-settings: var(--display-axes); }
+/* A halo in the page colour, so a line passing behind a label breaks around the text. */
+.ff .h { paint-order: stroke; stroke: var(--paper); stroke-width: 4px; stroke-linejoin: round; }
+.ff .lane { stroke: var(--ink-soft); stroke-width: 1; fill: none; }
+.ff .hair { stroke: var(--rule-soft); stroke-width: 1; fill: none; }
+.ff .axis { stroke: var(--muted); stroke-width: 1; fill: none; }
+.ff .ln { stroke: var(--ink); stroke-width: 1.5; fill: none; }
+.ff .lna { stroke: var(--accent); stroke-width: 2; fill: none; }
+.ff .ret { stroke: var(--ink); stroke-width: 1.2; stroke-dasharray: 4 3; fill: none; }
+.ff .reta { stroke: var(--accent); stroke-width: 1.6; stroke-dasharray: 4 3; fill: none; }
+.ff .lnf { stroke: var(--fail); stroke-width: 1.6; stroke-dasharray: 4 3; fill: none; }
+.ff .xf { stroke: var(--fail); stroke-width: 2.2; fill: none; stroke-linecap: round; }
+.ff .dash { stroke-dasharray: 4 3; }
+.ff .dot { fill: var(--ink); }
+.ff .hol { fill: var(--paper); stroke: var(--ink); stroke-width: 1.3; }
+.ff .barr { fill: var(--raised); stroke: var(--ink); stroke-width: 1.2; }
+.ff .barf { fill: var(--ink); }
+.ff .tokr { fill: var(--accent); }
+.ff .ph { stroke: var(--ink-soft); stroke-width: 1; opacity: 0; }
+.ff .ah { fill: var(--ink); }
+.ff .aa { fill: var(--accent); }
+.ff .af { fill: var(--fail); }
+
+/* the text equivalent */
+.ff-details {
+  font-size: var(--step--1);
+  border-top: 1px solid var(--rule-soft);
+  padding: var(--space-2) 0;
+  margin-top: var(--space-3);
+}
+.ff-details summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--ink);
+}
+.ff-details ol,
+.ff-details ul {
+  margin: var(--space-2) 0 var(--space-1);
+  padding-left: 1.3rem;
+}
+.ff-details li {
+  margin: 0.15rem 0;
+}
+
+/* T2's coverage map: a real table, hairlines only */
+.ff-cov {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: var(--step--1);
+  margin: var(--space-5) 0 var(--space-2);
+}
+.ff-cov caption {
+  text-align: left;
+  font-weight: 600;
+  color: var(--ink);
+  padding-bottom: var(--space-2);
+}
+.ff-cov th,
+.ff-cov td {
+  text-align: left;
+  vertical-align: top;
+  padding: var(--space-2) var(--space-3) var(--space-2) 0;
+  border-bottom: 1px solid var(--rule-soft);
+}
+.ff-cov thead th {
+  border-bottom: 1px solid var(--rule);
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.ff-cov tbody th {
+  font-weight: 600;
+  color: var(--ink);
+  width: 38%;
+}
+.ff-cov .gap th,
+.ff-cov .gap td {
+  border-bottom: 1px dashed var(--accent);
+}
+.ff-cov .gap th::before {
+  content: "Known gap · ";
+  color: var(--accent);
+}
+@media (max-width: 40rem) {
+  /* two columns of 12 px text do not fit 328 px: stack each row */
+  .ff-cov thead {
+    position: absolute;
+    left: -9999px;
+  }
+  .ff-cov,
+  .ff-cov caption,
+  .ff-cov tbody,
+  .ff-cov tr,
+  .ff-cov th,
+  .ff-cov td {
+    display: block;
+    width: 100%;
+  }
+  .ff-cov tbody th {
+    width: 100%;
+    border-bottom: 0;
+    padding: var(--space-3) 0 0;
+  }
+  .ff-cov td {
+    padding: 0 0 var(--space-3);
+  }
+}
+
+/* Motion. */
+@keyframes ff-fin { from { opacity: 0; } }
+@keyframes ff-grow { from { scale: 0 1; } }
+@keyframes ff-growv { from { scale: 1 0; } }
+@keyframes ff-sweep { 0% { opacity: 0.9; translate: 0 0; } 96% { opacity: 0.9; } 100% { opacity: 0; translate: var(--dx, 0) var(--dy, 0); } }
+@keyframes ff-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes ff-exp {
+  0%, 15.2% { translate: var(--e0x, 0) var(--e0y, 0); }
+  15.3%, 30.4% { translate: var(--e1x, 0) var(--e1y, 0); }
+  30.5%, 100% { translate: 0 0; }
+}
+/* the same, for the phone drawing, where the renewals fall at other fractions of the sweep */
+@keyframes ff-expv {
+  0%, 16% { translate: var(--e0x, 0) var(--e0y, 0); }
+  16.1%, 32.1% { translate: var(--e1x, 0) var(--e1y, 0); }
+  32.2%, 100% { translate: 0 0; }
+}
+@keyframes ff-tok {
+  0%, 22% { opacity: 0; translate: var(--k0x, 0) var(--k0y, 0); }
+  24% { opacity: 1; translate: var(--k0x, 0) var(--k0y, 0); }
+  34%, 60% { translate: var(--k1x, 0) var(--k1y, 0); }
+  70%, 72% { translate: var(--k2x, 0) var(--k2y, 0); }
+  82%, 100% { opacity: 1; translate: 0 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ff.play .a { animation: ff-fin 0.5s var(--ease-out) calc(var(--at, 0) * var(--D)) both; }
+  .ff.play .g { transform-box: fill-box; transform-origin: left center; animation: ff-grow calc(var(--len) * var(--D)) linear calc(var(--at, 0) * var(--D)) both; }
+  .ff.play .gv { transform-box: fill-box; transform-origin: center top; animation: ff-growv calc(var(--len) * var(--D)) linear calc(var(--at, 0) * var(--D)) both; }
+  .ff.play .ph { animation: ff-sweep calc(var(--sw) * var(--D)) linear both; }
+  .ff.play .draw { stroke-dasharray: 1; animation: ff-draw calc(var(--sw) * var(--D)) linear both; }
+  .ff.play .exp { animation: ff-exp var(--D) linear both; }
+  .ff.play .expv { animation: ff-expv var(--D) linear both; }
+  .ff.play .tok { animation: ff-tok var(--D) var(--ease-out) both; }
+}
