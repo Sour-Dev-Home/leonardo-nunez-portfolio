@@ -29,6 +29,9 @@ export const projectSchema = z.object({
         .string()
         .regex(/^[\w%. -]+$/)
         .optional(),
+      // An animated cover drawn in code (src/components/covers/), shown on the card instead
+      // of `src`. `src` stays the project's still picture for everywhere else.
+      anim: z.enum(["gpu-fleet-pipeline"]).optional(),
     })
     .optional(),
 });
