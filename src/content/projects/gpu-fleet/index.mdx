@@ -19,6 +19,11 @@ import Figure from "../../../design/components/Figure.astro";
 import ArchitectureFigure from "../../../components/fleet/ArchitectureFigure.astro";
 import PipelineFigure from "../../../components/fleet/pipeline/PipelineFigure.astro";
 import PipelineStatus from "../../../components/fleet/pipeline/PipelineStatus.astro";
+import OneJobFigure from "../../../components/fleet/figures/OneJobFigure.astro";
+import WorkerDiesFigure from "../../../components/fleet/figures/WorkerDiesFigure.astro";
+import CredentialsFigure from "../../../components/fleet/figures/CredentialsFigure.astro";
+import DrillClocksFigure from "../../../components/fleet/figures/DrillClocksFigure.astro";
+import AlertFigure from "../../../components/fleet/figures/AlertFigure.astro";
 
 ## In short
 
@@ -75,6 +80,8 @@ Workers are a small Python package. On my PC it runs in a container, with Ollama
 4. Otherwise it runs the job, renewing the lease in the background, and asks for an upload link bound to the result's exact length and hash. S3 refuses anything else, and refuses a second write.
 5. On complete, the broker recomputes the key, checks the object is in S3, and accepts it only with the current lease token.
 
+<OneJobFigure />
+
 <Figure caption="The slowest job of a three-worker GPU run on the local stack, in Grafana's trace view: 310 ms, of which 291 ms is the model call.">
   <img src="/images/gpu-fleet/job-trace.webp" width="1368" height="556" decoding="async" alt="A Tempo trace waterfall for one fleet-worker job lasting 310 milliseconds. Its child spans are lease 6.8 ms, run 291 ms, store 4.8 ms and complete 6.8 ms, with the fleet-broker span POST /complete, 5.9 ms, nested under complete." style="width: 100%; height: auto" />
 </Figure>
@@ -82,6 +89,8 @@ Workers are a small Python package. On my PC it runs in a container, with Ollama
 ### When a worker dies
 
 There is no reaper process. If a worker dies, its lease renewals stop, and the next claim treats the expired lease as free work and hands it out with a new token. After three attempts the job goes to `dead` ([ADR 0006](https://github.com/Sour-Dev-Home/gpu-fleet/blob/be143cd/docs/adr/0006-lease-lifecycle.md)). A worker that is alive but can't do a job calls `/fail` with a reason code, and an admin can requeue failed jobs ([ADR 0039](https://github.com/Sour-Dev-Home/gpu-fleet/blob/be143cd/docs/adr/0039-pass-1-footage-jobs.md)). An old worker that comes back can't finish, because its token is no longer current; even if both wrote a result, it would be the same file.
+
+<WorkerDiesFigure />
 
 ### Who sees what
 
@@ -102,6 +111,8 @@ From [ADR 0039](https://github.com/Sour-Dev-Home/gpu-fleet/blob/be143cd/docs/adr
 - **The clip is treated as hostile.** It is opened as mp4 only, from a local file, with its headers checked before decoding (at most 4K, 120 seconds, 4 streams) and a 200 MiB download cap.
 
 </details>
+
+<CredentialsFigure />
 
 ### The kill switch
 
@@ -220,6 +231,8 @@ One complete cutscene from the game, 89 shots, shared between my RX 9070 and a C
 - **Contributor install:** in Windows Sandbox, 4 pinned downloads all matched their hashes, and 5 of 5 smoke jobs passed.
 - **A Colab restart mid-batch:** about two and a half minutes later its leases had expired, the new session picked the jobs up, and nothing was lost.
 
+<DrillClocksFigure />
+
 Smaller numbers: a job across both clouds took about 1.4 seconds from lease to done, cold start included; warm Colab jobs took 1.5 to 3 seconds; a T4 generated about 38 tokens a second once the model had loaded. Every number above is in the [learning log](https://github.com/Sour-Dev-Home/gpu-fleet/blob/be143cd/docs/learning-log.md).
 
 ### How it's checked
@@ -227,6 +240,8 @@ Smaller numbers: a job across both clouds took about 1.4 seconds from lease to d
 Every pull request runs CI: secret scanning, linting, Terraform validation and tflint, Trivy and hadolint for the containers, a dependency audit, the tests and the image builds, with actions pinned to commits. On 5 December the five Python packages held 2,695 tests: broker 1,050, worker 794, review app 596, segmenter 178 and kill switch 77. A small mutation script breaks the code on purpose to check the tests catch it, and it has found real gaps, such as `<` where the dead-letter check needed `<=`. Infrastructure on both clouds goes through Terraform, always applied from a saved plan that a reviewer and I read first ([ADR 0017](https://github.com/Sour-Dev-Home/gpu-fleet/blob/be143cd/docs/adr/0017-terraform-aws-layout-and-state.md)). Worker releases publish a signed build attestation. So far: 80 ADRs, 168 recorded design questions and 110 merged pull requests.
 
 Broker and workers send metrics, logs and traces with OpenTelemetry to Grafana Cloud's free tier. The dashboard, the alerts and the service-level objective (95% of jobs done within 15 minutes) are files in the repo. Colab sends no telemetry, so the broker records when each lease started, and `fleet-timeline` draws a batch as the swimlane above ([ADR 0041](https://github.com/Sour-Dev-Home/gpu-fleet/blob/be143cd/docs/adr/0041-job-timeline.md)).
+
+<AlertFigure />
 
 Since 4 December, alerts reach me by email: on Google Cloud, an uptime check on the broker, a 5xx alert and two Cloud SQL alerts, plus an email contact point in Grafana ([ADR 0061](https://github.com/Sour-Dev-Home/gpu-fleet/blob/1ea6f9c/docs/adr/0061-alerts-reach-the-maintainer.md)). **fleet-dash**, built the same day, turns one render into both a live page for a batch and a snapshot of it ([ADR 0057](https://github.com/Sour-Dev-Home/gpu-fleet/blob/1ea6f9c/docs/adr/0057-fleet-dash-live-page-and-snapshot.md), [PR #128](https://github.com/Sour-Dev-Home/gpu-fleet/pull/128)).
 

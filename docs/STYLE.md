@@ -21,6 +21,7 @@ the shell around it stays calm.
 | `--ink-soft` | `#26241f` | `#ddd6c8` | Body text (13.5:1 / 12.6:1) |
 | `--muted` | `#5c574f` | `#a59d8f` | Kickers, captions, stack tags (6.2:1 / 6.8:1) |
 | `--accent` | `#b83a14` | `#f2794a` | Links, badges, the one colour (5.0:1 / 6.6:1) |
+| `--fail` | `#a3122a` | `#ff7584` | Only where something fails in a figure: a session dies, a stale token is refused, an alert fires (6.8:1 / 7.1:1). Never for links or emphasis |
 | `--rule` / `--rule-soft` | ink / `#d8d1c2` | cream / `#3a352b` | Hairlines between sections / within them |
 | `--sticky` | `#ffe066` | same | Sidenotes only, always with `--sticky-ink` (14:1) |
 
