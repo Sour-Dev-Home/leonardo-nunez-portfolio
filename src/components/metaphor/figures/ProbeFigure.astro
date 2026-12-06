@@ -1,0 +1,61 @@
+---
+// F5: a probe log of one battle, three rows (pad press, UI cue 13, enemy-name fetch) lined up for 27 target moves, with
+// the two ruled-out theories above and the fix below. Numbers and sources in probe-log.ts. Only the first move, the last
+// and the F8 mark have times in the record; the marks between are drawn evenly, and logged and hidden fetches alternate
+// (the counts are real), which the figure says. A playhead sweeps the window once when the figure scrolls into view.
+// Two drawings: wide (560 units) and phone (320 units).
+import Figure from "../../../design/components/Figure.astro";
+import Defs from "../../fleet/figures/Defs.astro";
+import Play from "../../fleet/figures/Play.astro";
+import { CAPTION, DESC, F8_FRACTION, F8_MS, GATE_MS, HIDDEN, LIST, LOGGED, MARKS, PR_FIX, RULED_OUT, seconds, FIRST_MS, LAST_MS, MOVES } from "./probe-log";
+import "../../fleet/figures/figures.css";
+import "./figures.css";
+const r = (n: number) => Number(n.toFixed(1));
+const wide = (t: number) => r(110 + 430 * t);
+const phone = (t: number) => r(16 + 288 * t);
+const at = (t: number) => (0.05 + 0.85 * t).toFixed(3);
+---
+
+<Figure caption={CAPTION}>
+  <div class="ff ff-m5" data-ff-play style="--D: 9s">
+    <Defs id="m5" />
+    <svg data-layout="desktop" viewBox="0 0 560 340" role="img" aria-labelledby="m5-dt" aria-describedby="m5-dd">
+      <title id="m5-dt">A probe log of one battle: presses, sound cues and name fetches line up</title>
+      <desc id="m5-dd">{DESC}</desc>
+      <text class="n" x="8" y="16">Ruled out first</text>
+      <text class="s" x="8" y="38">{RULED_OUT[0].theory}</text><line class="strk" x1="6" y1="34" x2="80" y2="34"></line><text class="t" x="96" y="38">{RULED_OUT[0].why}</text>
+      <text class="s" x="8" y="58">{RULED_OUT[1].theory}</text><line class="strk" x1="6" y1="54" x2="90" y2="54"></line><text class="t" x="106" y="58">{RULED_OUT[1].why}</text>
+      <text class="b" x="8" y="101">pad press</text><text class="b" x="8" y="141">UI cue 13</text><text class="t" x="8" y="155">move sound</text><text class="b" x="8" y="180">name fetch</text>
+      {MARKS.map((m) => <g class="a" style={`--at:${at(m.t)}`}><line class="hair" x1={wide(m.t)} y1="88" x2={wide(m.t)} y2="182"></line><line class="ln" x1={wide(m.t)} y1="90" x2={wide(m.t)} y2="104"></line><line class="ln" x1={wide(m.t)} y1="130" x2={wide(m.t)} y2="144"></line><circle class={m.logged ? "dot" : "hol"} cx={wide(m.t)} cy="176" r="4"></circle></g>)}
+      <g class="a" style="--at:.48"><line class="reta" x1={wide(F8_FRACTION)} y1="72" x2={wide(F8_FRACTION)} y2="190"></line><text class="acc t h" x={r(wide(F8_FRACTION) + 6)} y="80">F8 mark at {seconds(F8_MS)} s (player's flag)</text></g>
+      <path class="axis" d="M110 206H540"></path><text class="t" x="110" y="222" text-anchor="middle">{seconds(FIRST_MS)} s</text><text class="t" x="325" y="222" text-anchor="middle">{MOVES} target moves, each in one millisecond</text><text class="t" x="540" y="222" text-anchor="middle">{seconds(LAST_MS)} s</text>
+      <circle class="dot" cx="114" cy="242" r="4"></circle><text class="t" x="124" y="246">logged fetch ({LOGGED}): each matched the enemy the press led to,</text><text class="t" x="124" y="262">in the order the log implies</text><circle class="hol" cx="114" cy="282" r="4"></circle><text class="t" x="124" y="286">hidden by the {GATE_MS / 1000} s repeat gate ({HIDDEN})</text>
+      <path class="lna" d="M110 308H134" marker-end="url(#m5-aa)"></path><text class="acc t" x="142" y="312">fix: say the name the game just fetched (PR #{PR_FIX})</text>
+      <text class="acc t" x="110" y="332">moves drawn evenly on each side of the gap with no press</text>
+      <line class="ph" style="--sw:.9;--dx:430px" x1="110" y1="84" x2="110" y2="186"></line>
+    </svg>
+
+    <svg data-layout="phone" viewBox="0 0 320 378" role="img" aria-labelledby="m5-pt" aria-describedby="m5-pd">
+      <title id="m5-pt">A probe log of one battle: presses, sound cues and name fetches line up</title>
+      <desc id="m5-pd">{DESC}</desc>
+      <text class="n" x="8" y="16">Ruled out first</text>
+      <text class="s" x="8" y="36">{RULED_OUT[0].theory}</text><line class="strk" x1="6" y1="32" x2="80" y2="32"></line><text class="t" x="8" y="52">the game never called it (PR #1248)</text>
+      <text class="s" x="8" y="74">{RULED_OUT[1].theory}</text><line class="strk" x1="6" y1="70" x2="90" y2="70"></line><text class="t" x="8" y="90">{RULED_OUT[1].why}</text>
+      {MARKS.map((m) => <g class="a" style={`--at:${at(m.t)}`}><line class="hair" x1={phone(m.t)} y1="124" x2={phone(m.t)} y2="216"></line><line class="ln" x1={phone(m.t)} y1="124" x2={phone(m.t)} y2="136"></line><line class="ln" x1={phone(m.t)} y1="164" x2={phone(m.t)} y2="176"></line><circle class={m.logged ? "dot" : "hol"} cx={phone(m.t)} cy="212" r="3.5"></circle></g>)}
+      <text class="b h" x="8" y="118">pad press</text><text class="b h" x="8" y="158">UI cue 13 (move sound)</text><text class="b h" x="8" y="198">name fetch</text>
+      <g class="a" style="--at:.48"><line class="reta" x1={phone(F8_FRACTION)} y1="100" x2={phone(F8_FRACTION)} y2="220"></line><text class="acc t h" x={r(phone(F8_FRACTION) + 6)} y="108">F8 mark, {seconds(F8_MS)} s</text></g>
+      <path class="axis" d="M16 236H304"></path><text class="t" x="8" y="252">{seconds(FIRST_MS)} s</text><text class="t" x="312" y="252" text-anchor="end">{seconds(LAST_MS)} s</text>
+      <circle class="dot" cx="14" cy="272" r="4"></circle><text class="t" x="24" y="276">logged fetch ({LOGGED}): each matched the enemy</text><text class="t" x="24" y="292">the press led to, in the order the log implies</text><circle class="hol" cx="14" cy="310" r="4"></circle><text class="t" x="24" y="314">hidden by the {GATE_MS / 1000} s repeat gate ({HIDDEN})</text>
+      <path class="lna" d="M8 338H28" marker-end="url(#m5-aa)"></path><text class="acc t" x="36" y="342">say the name just fetched (PR #{PR_FIX})</text>
+      <text class="acc t" x="8" y="366">moves drawn evenly either side of the gap</text>
+      <line class="ph" style="--sw:.9;--dx:288px" x1="16" y1="120" x2="16" y2="216"></line>
+    </svg>
+
+    <details class="ff-details">
+      <summary>The log in words</summary>
+      <ol>{LIST.map((s) => <li>{s}</li>)}</ol>
+    </details>
+  </div>
+</Figure>
+
+<Play />

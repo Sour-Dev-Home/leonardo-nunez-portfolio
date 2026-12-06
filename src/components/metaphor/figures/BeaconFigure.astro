@@ -1,0 +1,84 @@
+---
+// F4: the guidance beacon in three moments on an invented floor plan: far, mid-route, arrived. Each frame has a strip of
+// pulse marks (spacing = the gap between pulses, height = pitch, dot = pan), so the sound is drawn. The still is the
+// storyboard, all three frames; with motion allowed the frames light up in turn once. Numbers, the interval formula and
+// sources in beacon.ts. Two drawings: wide (560 units) and phone (320 units).
+import Figure from "../../../design/components/Figure.astro";
+import Defs from "../../fleet/figures/Defs.astro";
+import Play from "../../fleet/figures/Play.astro";
+import { APPROACH_PULSE_X, APPROACH_STOP_X, CAPTION, DESC, FORMULA, FRAMES, LIST, SONAR_LABEL, pulseX } from "./beacon";
+import "../../fleet/figures/figures.css";
+import "./figures.css";
+const r = (n: number) => Number(n.toFixed(1));
+const sec = (ms: number) => `${(ms / 1000).toFixed(1)} s`;
+const [far, mid] = FRAMES;
+const farX = pulseX(0, far.intervalMs);
+const midX = pulseX(0, mid.intervalMs);
+// the strips start at x0 and are 150 wide; pulses fade in over the animation in time with the walk
+const marks = (x0: number, xs: number[], h: number, at0: number, step: number) =>
+  xs.map((x, i) => ({ x: r(x0 + x), h, at: (at0 + step * i).toFixed(3) }));
+---
+
+<Figure caption={CAPTION}>
+  <div class="ff ff-m4" data-ff-play style="--D: 8s">
+    <Defs id="m4" />
+    <svg class="ff-defs" aria-hidden="true" focusable="false" width="0" height="0">
+      <defs>
+        <g id="m4-plan"><path class="mp-walk" d="M4 4H70V92H92V4H146V126H4Z"></path><rect class="mp-wall" x="70" y="4" width="22" height="88"></rect><rect class="mp-door" x="24" y="2" width="20" height="6"></rect><text class="mp-label" x="50" y="22">door</text><path class="mp-route" d="M118 30V110H34V10"></path></g>
+      </defs>
+    </svg>
+
+    <svg data-layout="desktop" viewBox="0 0 560 416" role="img" aria-labelledby="m4-dt" aria-describedby="m4-dd">
+      <title id="m4-dt">The beacon in three moments: far, mid-route and arrived</title>
+      <desc id="m4-dd">{DESC}</desc>
+      <g><text class="n" x="12" y="16">1 · far</text><text class="t" x="12" y="32">{far.corner}</text><use href="#m4-plan" x="12" y="40"></use>
+        <g class="a" style="--at:0" transform="translate(12 40)"><path class="lna" d="M118 36V106" marker-end="url(#m4-aa)"></path><circle class="dot" cx="118" cy="30" r="5"></circle><path class="ln" d="M117 25L113 14" marker-end="url(#m4-ah)"></path></g>
+        <line class="hair" x1="12" y1="210" x2="167" y2="210"></line>{marks(12, farX, 8, 0.02, 0.15).map((m) => <rect class="barf a" style={`--at:${m.at}`} x={m.x} y={210 - m.h} width="5" height={m.h}></rect>)}
+        <text class="t" x="12" y="230">every {sec(far.intervalMs)}</text><text class="t" x="12" y="246">low: near 440 Hz, behind</text>
+        <text class="t" x="12" y="298">L</text><line class="hair" x1="24" y1="294" x2="148" y2="294"></line><text class="t" x="154" y="298">R</text><circle class="dot a" style="--at:.02" cx="62" cy="294" r="4"></circle></g>
+      <g><text class="n" x="205" y="16">2 · mid-route</text><text class="t" x="205" y="32">{mid.corner}</text><use href="#m4-plan" x="205" y="40"></use>
+        <g class="a" style="--at:.36" transform="translate(205 40)"><path class="lna" d="M96 114L40 110" marker-end="url(#m4-aa)"></path><circle class="dot" cx="102" cy="116" r="5"></circle><path class="ln" d="M98 119L86 122" marker-end="url(#m4-ah)"></path></g>
+        <line class="hair" x1="205" y1="210" x2="360" y2="210"></line>{marks(205, midX, 13, 0.38, 0.075).map((m) => <rect class="barf a" style={`--at:${m.at}`} x={m.x} y={210 - m.h} width="5" height={m.h}></rect>)}
+        <text class="t" x="205" y="230">every {sec(mid.intervalMs)} (example distance)</text><text class="t" x="205" y="246">rising toward 880 Hz</text>
+        <text class="t" x="205" y="298">L</text><line class="hair" x1="217" y1="294" x2="341" y2="294"></line><text class="t" x="347" y="298">R</text><circle class="dot a" style="--at:.38" cx="303" cy="294" r="4"></circle></g>
+      <g><text class="n" x="398" y="16">3 · nearing the door</text><text class="t" x="398" y="32">stops in reach</text><use href="#m4-plan" x="398" y="40"></use>
+        <g class="a" style="--at:.72" transform="translate(398 40)"><circle class="ring" cx="34" cy="10" r="12"></circle><circle class="dot" cx="34" cy="46" r="5"></circle><path class="ln" d="M34 41V26" marker-end="url(#m4-ah)"></path></g>
+        <line class="hair" x1="398" y1="210" x2="548" y2="210"></line>{marks(398, APPROACH_PULSE_X, 18, 0.74, 0.025).map((m) => <rect class="barf a" style={`--at:${m.at}`} x={m.x} y={210 - m.h} width="5" height={m.h}></rect>)}<text class="t a" style="--at:.9" x={r(398 + APPROACH_STOP_X)} y="208">stop</text>
+        <text class="t" x="398" y="230">gaps shrink toward 0.2 s</text><text class="t" x="398" y="246">high: 880 Hz, ahead</text><text class="t" x="398" y="262">stop at 150 units</text><text class="t" x="398" y="278">(or in reach)</text>
+        <text class="t" x="398" y="298">L</text><line class="hair" x1="410" y1="294" x2="534" y2="294"></line><text class="t" x="540" y="298">R</text><circle class="dot a" style="--at:.74" cx="472" cy="294" r="4"></circle></g>
+      <text class="t" x="12" y="328">Strips show 2.4 s: spacing = time between pulses (each 80 ms), height = pitch, dot = pan.</text>
+      <text class="t" x="12" y="344">Dashed: the planned route over the walkable ground; orange: where the beacon points now.</text>
+      <text class="acc t" x="12" y="360">Invented floor plan; frame 1 and 2 distances and the pan positions are examples.</text>
+      <text class="n" x="12" y="388">{SONAR_LABEL}:</text><text class="t" x="198" y="388">up to 3 nearest things at once, at most two of a kind,</text>
+      <text class="t" x="12" y="404">played quieter while the beacon sounds.</text>
+    </svg>
+
+    <svg data-layout="phone" viewBox="0 0 320 590" role="img" aria-labelledby="m4-pt" aria-describedby="m4-pd">
+      <title id="m4-pt">The beacon in three moments: far, mid-route and arrived</title>
+      <desc id="m4-pd">{DESC}</desc>
+      <use href="#m4-plan" x="8" y="8"></use><g class="a" style="--at:0" transform="translate(8 8)"><path class="lna" d="M118 36V106" marker-end="url(#m4-aa)"></path><circle class="dot" cx="118" cy="30" r="5"></circle><path class="ln" d="M117 25L113 14" marker-end="url(#m4-ah)"></path></g>
+      <text class="n" x="170" y="20">1 · far</text><text class="t" x="170" y="36">{far.corner}</text>
+      <line class="hair" x1="170" y1="80" x2="320" y2="80"></line>{marks(170, farX.map((x) => x * 0.96), 8, 0.02, 0.15).map((m) => <rect class="barf a" style={`--at:${m.at}`} x={m.x} y={80 - m.h} width="5" height={m.h}></rect>)}
+      <text class="t" x="170" y="100">every {sec(far.intervalMs)}</text><text class="t" x="170" y="116">low: near 440 Hz, behind</text><text class="t" x="170" y="136">L</text><line class="hair" x1="182" y1="132" x2="300" y2="132"></line><text class="t" x="306" y="136">R</text><circle class="dot" cx="216" cy="132" r="4"></circle>
+      <use href="#m4-plan" x="8" y="160"></use><g class="a" style="--at:.36" transform="translate(8 160)"><path class="lna" d="M96 114L40 110" marker-end="url(#m4-aa)"></path><circle class="dot" cx="102" cy="116" r="5"></circle><path class="ln" d="M98 119L86 122" marker-end="url(#m4-ah)"></path></g>
+      <text class="n" x="170" y="172">2 · mid-route</text><text class="t" x="170" y="188">{mid.corner}</text>
+      <line class="hair" x1="170" y1="232" x2="320" y2="232"></line>{marks(170, midX.map((x) => x * 0.96), 13, 0.38, 0.075).map((m) => <rect class="barf a" style={`--at:${m.at}`} x={m.x} y={232 - m.h} width="5" height={m.h}></rect>)}
+      <text class="t" x="170" y="252">every {sec(mid.intervalMs)} (example)</text><text class="t" x="170" y="268">rising toward 880 Hz</text><text class="t" x="170" y="288">L</text><line class="hair" x1="182" y1="284" x2="300" y2="284"></line><text class="t" x="306" y="288">R</text><circle class="dot" cx="266" cy="284" r="4"></circle>
+      <use href="#m4-plan" x="8" y="312"></use><g class="a" style="--at:.72" transform="translate(8 312)"><circle class="ring" cx="34" cy="10" r="12"></circle><circle class="dot" cx="34" cy="46" r="5"></circle><path class="ln" d="M34 41V26" marker-end="url(#m4-ah)"></path></g>
+      <text class="n" x="170" y="324">3 · nearing</text><text class="t" x="170" y="340">stops in reach</text>
+      <line class="hair" x1="170" y1="384" x2="320" y2="384"></line>{marks(170, APPROACH_PULSE_X.map((x) => x * 0.96), 18, 0.74, 0.025).map((m) => <rect class="barf a" style={`--at:${m.at}`} x={m.x} y={384 - m.h} width="5" height={m.h}></rect>)}<text class="t a" style="--at:.9" x={r(170 + APPROACH_STOP_X * 0.96)} y="382">stop</text>
+      <text class="t" x="170" y="404">gaps shrink toward 0.2 s</text><text class="t" x="170" y="420">high: 880 Hz, ahead</text><text class="t" x="170" y="436">stop at 150 units</text><text class="t" x="170" y="452">(or in reach)</text><text class="t" x="170" y="472">L</text><line class="hair" x1="182" y1="468" x2="300" y2="468"></line><text class="t" x="306" y="472">R</text><circle class="dot" cx="241" cy="468" r="4"></circle>
+      <text class="t" x="8" y="508">Strips: 2.4 s each. Spacing = time between</text><text class="t" x="8" y="524">pulses (80 ms each), height = pitch, dot = pan.</text>
+      <text class="acc t" x="8" y="542">Invented floor plan; distances in 1 and 2</text><text class="acc t" x="8" y="558">and pan positions are examples.</text>
+      <text class="n" x="8" y="584">{SONAR_LABEL}</text><text class="t" x="8" y="600">up to 3 nearest things; two of a kind at most;</text><text class="t" x="8" y="616">quieter under the beacon.</text>
+    </svg>
+
+    <details class="ff-details">
+      <summary>The three frames in words</summary>
+      <ol>{LIST.map((s) => <li>{s}</li>)}</ol>
+      <p class="ff-note">{FORMULA}</p>
+    </details>
+  </div>
+</Figure>
+
+<Play />

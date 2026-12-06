@@ -1,0 +1,76 @@
+---
+// F2: one line's path from the game to the screen reader, top to bottom, with the layers as bands. One token walks the
+// path, the cleaned text appears at the cleaner, and a ghost shows the mod's code throwing and being caught. Facts and
+// sources in line-path.ts; the example line and its tags are invented. The first paint is the finished still; play.ts
+// replays the sequence once when the figure scrolls into view. Two drawings: wide (560 units) and phone (320 units).
+import Figure from "../../../design/components/Figure.astro";
+import Defs from "../../fleet/figures/Defs.astro";
+import Play from "../../fleet/figures/Play.astro";
+import { AFTER, CAPTION, DESC, EXAMPLE, STEPS } from "./line-path";
+import "../../fleet/figures/figures.css";
+import "./figures.css";
+---
+
+<Figure caption={CAPTION}>
+  <div class="ff ff-m2" data-ff-play style="--D: 7s">
+    <Defs id="m2" />
+    <svg data-layout="desktop" viewBox="0 0 560 432" role="img" aria-labelledby="m2-dt" aria-describedby="m2-dd">
+      <title id="m2-dt">The path of one spoken line through the mod's projects</title>
+      <desc id="m2-dd">{DESC}</desc>
+      <path class="hair dash" d="M8 62H552M8 116H552M8 170H552M8 318H552M8 380H552"></path>
+      <text class="bd" x="8" y="37">game</text><text class="bd" x="8" y="91">Hooks</text><text class="bd" x="8" y="145">Dialogue</text><text class="bd" x="8" y="199">Core</text><text class="bd" x="8" y="345">Hooks</text><text class="bd" x="8" y="409">Windows</text>
+      <rect class="barr" x="110" y="18" width="180" height="30" rx="2"></rect><text class="n" x="200" y="38" text-anchor="middle">game function call</text>
+      <rect class="barr" x="110" y="72" width="180" height="30" rx="2"></rect><text class="n" x="200" y="92" text-anchor="middle">PassThrough adapter</text>
+      <rect class="barr" x="110" y="126" width="180" height="30" rx="2"></rect><text class="n" x="200" y="146" text-anchor="middle">dialogue feature</text>
+      <rect class="barr" x="110" y="180" width="180" height="30" rx="2"></rect><text class="n" x="200" y="200" text-anchor="middle">text cleaner</text>
+      <rect class="barr" x="110" y="226" width="180" height="30" rx="2"></rect><text class="n" x="200" y="246" text-anchor="middle">Announcement + kind</text>
+      <rect class="barr" x="110" y="272" width="180" height="30" rx="2"></rect><text class="n" x="200" y="292" text-anchor="middle">announcer</text>
+      <rect class="barr" x="110" y="326" width="180" height="30" rx="2"></rect><text class="n" x="200" y="346" text-anchor="middle">speech chain (Prism)</text>
+      <rect class="barr" x="110" y="390" width="180" height="30" rx="2"></rect><text class="n" x="200" y="410" text-anchor="middle">screen reader or voice</text>
+      <path class="ln" d="M200 48V70" marker-end="url(#m2-ah)"></path><path class="ln" d="M200 102V124" marker-end="url(#m2-ah)"></path><path class="ln" d="M200 156V178" marker-end="url(#m2-ah)"></path><path class="ln" d="M200 210V224" marker-end="url(#m2-ah)"></path><path class="ln" d="M200 256V270" marker-end="url(#m2-ah)"></path><path class="ln" d="M200 302V324" marker-end="url(#m2-ah)"></path><path class="ln" d="M200 356V388" marker-end="url(#m2-ah)"></path>
+      <path class="reta" d="M110 82H100V38H108" marker-end="url(#m2-aa)"></path>
+      <text class="s" x="314" y="31">the game's own function is called</text><text class="acc t" x="314" y="45">and always runs, whatever the mod does</text>
+      <text class="s" x="314" y="85">a catch-all around the mod's code</text><text class="fl t a" style="--at:.86" x="314" y="99">mod code throws? caught and logged</text>
+      <text class="s" x="314" y="139">is told a line is shown, finds its text</text><text class="t" x="314" y="153">“{EXAMPLE.raw}”</text>
+      <text class="s" x="314" y="193">tags become a word, a value or nothing</text><text class="acc t a" style="--at:.3" x="314" y="207">“{EXAMPLE.spoken}”</text>
+      <text class="s" x="314" y="239">text + interrupt? + private?</text><text class="t" x="314" y="253">private: spoken, only its length logged</text>
+      <text class="s" x="314" y="285">one interface; it never throws</text><path class="ret" d="M292 297H308" marker-end="url(#m2-ah)"></path><text class="t" x="314" y="301">dev builds: also transcript.txt</text>
+      <text class="t" x="314" y="335">NVDA → JAWS → ZoomText, then</text><text class="t" x="314" y="349">OneCore → SAPI: the first that starts</text><path class="ret" d="M292 359H308" marker-end="url(#m2-ah)"></path><text class="s" x="314" y="363">none starts: silent, nothing throws</text>
+      <text class="s" x="314" y="409">the line is spoken</text>
+      <g class="a" style="--at:.84"><path class="lnf" d="M110 146H100V92H108" marker-end="url(#m2-af)"></path><circle class="ringf" cx="122" cy="141" r="5"></circle></g>
+      <circle class="tokr f2d" cx="122" cy="405" r="5"></circle>
+    </svg>
+
+    <svg data-layout="phone" viewBox="0 0 320 484" role="img" aria-labelledby="m2-pt" aria-describedby="m2-pd">
+      <title id="m2-pt">The path of one spoken line through the mod's projects</title>
+      <desc id="m2-pd">{DESC}</desc>
+      <rect class="barr" x="8" y="6" width="138" height="36" rx="2"></rect><text class="b" x="16" y="21">game function call</text><text class="t" x="16" y="35">game</text>
+      <rect class="barr" x="8" y="68" width="138" height="36" rx="2"></rect><text class="b" x="16" y="83">PassThrough adapter</text><text class="t" x="16" y="97">Hooks</text>
+      <rect class="barr" x="8" y="130" width="138" height="36" rx="2"></rect><text class="b" x="16" y="145">dialogue feature</text><text class="t" x="16" y="159">Dialogue</text>
+      <rect class="barr" x="8" y="192" width="138" height="36" rx="2"></rect><text class="b" x="16" y="207">text cleaner</text><text class="t" x="16" y="221">Core</text>
+      <rect class="barr" x="8" y="254" width="138" height="36" rx="2"></rect><text class="b" x="16" y="269">Announcement</text><text class="t" x="16" y="283">Core</text>
+      <rect class="barr" x="8" y="316" width="138" height="36" rx="2"></rect><text class="b" x="16" y="331">announcer</text><text class="t" x="16" y="345">Core</text>
+      <rect class="barr" x="8" y="378" width="138" height="36" rx="2"></rect><text class="b" x="16" y="393">speech chain</text><text class="t" x="16" y="407">Hooks</text>
+      <rect class="barr" x="8" y="440" width="138" height="36" rx="2"></rect><text class="b" x="16" y="455">screen reader</text><text class="t" x="16" y="469">Windows</text>
+      <path class="ln" d="M77 42V66" marker-end="url(#m2-ah)"></path><path class="ln" d="M77 104V128" marker-end="url(#m2-ah)"></path><path class="ln" d="M77 166V190" marker-end="url(#m2-ah)"></path><path class="ln" d="M77 228V252" marker-end="url(#m2-ah)"></path><path class="ln" d="M77 290V314" marker-end="url(#m2-ah)"></path><path class="ln" d="M77 352V376" marker-end="url(#m2-ah)"></path><path class="ln" d="M77 414V438" marker-end="url(#m2-ah)"></path>
+      <text class="s" x="156" y="18">the game's function</text><text class="acc t" x="156" y="32">always runs</text>
+      <text class="s" x="156" y="80">catch-all wrapper</text><text class="fl t a" style="--at:.86" x="156" y="94">mod code throws?</text><text class="fl t a" style="--at:.86" x="156" y="108">caught and logged</text>
+      <text class="s" x="156" y="142">gets the line:</text><text class="t" x="156" y="156">“Morning, &lt;NAME&gt;.</text><text class="t" x="156" y="170">&lt;PAD 1&gt; to continue”</text>
+      <text class="s" x="156" y="204">tags → word, value</text><text class="s" x="156" y="218">or nothing:</text><text class="acc t a" style="--at:.3" x="156" y="232">“Morning, Robin.</text><text class="acc t a" style="--at:.3" x="156" y="246">Press A to continue”</text>
+      <text class="s" x="156" y="266">text + kind:</text><text class="s" x="156" y="280">interrupt? private?</text><text class="t" x="156" y="294">private: only its</text><text class="t" x="156" y="308">length is logged</text>
+      <text class="s" x="156" y="328">never throws</text><text class="t" x="156" y="342">dev builds also</text><text class="t" x="156" y="356">write transcript.txt</text>
+      <text class="t" x="156" y="390">NVDA → JAWS →</text><text class="t" x="156" y="404">ZoomText → OneCore</text><text class="t" x="156" y="418">→ SAPI: first to start</text><text class="s" x="156" y="432">none: silent, no crash</text>
+      <text class="s" x="156" y="462">the line is spoken</text>
+      <circle class="ringf a" style="--at:.84" cx="134" cy="158" r="5"></circle>
+      <circle class="tokr f2p" cx="134" cy="468" r="5"></circle>
+    </svg>
+
+    <details class="ff-details">
+      <summary>The steps</summary>
+      <ol>{STEPS.map((s) => <li>{s}</li>)}</ol>
+      <p class="ff-note">{AFTER}</p>
+    </details>
+  </div>
+</Figure>
+
+<Play />
