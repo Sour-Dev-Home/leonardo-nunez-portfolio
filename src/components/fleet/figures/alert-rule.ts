@@ -15,11 +15,33 @@
 //    (docs/adr/0028-phase4-security-review.md:16); AWS $5 budget, emails only, "a tripwire, not a cap":
 //    docs/learning-log.md:716 and :733
 // The age line in the figure is the definition of a stuck job's age (one second per second), not recorded data.
-// The rule group's evaluation interval IS in the repo (alerts.yaml:14, interval: 1m) but the approved mockup left it
-// "needs a number", so it is not drawn.
+// The rule group's evaluation interval is in the repo (observability/grafana/alerts.yaml:14, interval: 1m); it is
+// said in the details text, not drawn (the chart is the rule's life, not the evaluation cadence).
 export const THRESHOLD_SECONDS = 600;
 export const FOR_SECONDS = 120;
 export const FIRES_AT = THRESHOLD_SECONDS + FOR_SECONDS;
+/** How often the rule group is evaluated (alerts.yaml:14, interval: 1m). */
+export const EVAL_INTERVAL_SECONDS = 60;
+
+// Geometry. The time axis runs 840 s (the threshold sits at 5/7 of it, firing at 6/7); the playhead sweeps it in the
+// first 0.85 of the animation. Wide drawing: x 40 to 384; phone: x 40 to 304.
+export const AXIS_SECONDS = 840;
+export const SWEEP = 0.85;
+export const xWide = (t: number) => 40 + (344 * t) / AXIS_SECONDS;
+export const xPhone = (t: number) => 40 + (264 * t) / AXIS_SECONDS;
+/** The animation fraction at which the playhead reaches a time: (t / axis) × sweep. */
+export const atTime = (t: number) => ((t / AXIS_SECONDS) * SWEEP).toFixed(3);
+
+const m = (s: number) => `${s / 60} min`;
+export const DESC = `A job is queued and nobody claims it, so the age of the oldest queued job grows by one second every second. At ${THRESHOLD_SECONDS} seconds, ${m(THRESHOLD_SECONDS)}, it crosses the threshold and the rule goes from normal to pending. The rule holds for ${FOR_SECONDS / 60} minutes, then fires at ${FIRES_AT / 60} minutes.`;
+
+export const STEPS = [
+  "A job is queued and nobody claims it. Its age grows one second per second.",
+  `At ${THRESHOLD_SECONDS} s (${m(THRESHOLD_SECONDS)}) the age crosses the threshold: the rule goes pending.`,
+  `It holds for ${FOR_SECONDS / 60} minutes (for: 2m), then fires at ${m(FIRES_AT)}. In the live check, queue-stuck went pending at ${THRESHOLD_SECONDS} s and fired ${FOR_SECONDS / 60} minutes later.`,
+  "The dead-letters rule has for: 0s and fired on its first evaluation.",
+  `The rules are evaluated every minute (interval: ${EVAL_INTERVAL_SECONDS / 60}m).`,
+];
 
 export type Coverage = { failure: string; signal: string; gap?: boolean };
 
@@ -41,9 +63,3 @@ export const COVERAGE: Coverage[] = [
   },
 ];
 
-export const STEPS = [
-  "A job is queued and nobody claims it. Its age grows one second per second.",
-  "At 600 s (10 min) the age crosses the threshold: the rule goes pending.",
-  "It holds for 2 minutes (for: 2m), then fires at 12 min. In the live check, queue-stuck went pending at 600 s and fired 2 minutes later.",
-  "The dead-letters rule has for: 0s and fired on its first evaluation.",
-];

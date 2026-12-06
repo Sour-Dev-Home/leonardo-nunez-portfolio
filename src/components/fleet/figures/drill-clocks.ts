@@ -63,10 +63,23 @@ export const DRILLS: Drill[] = [
   }),
 ];
 
-export const FLUSHES = "flushes: 204 all along";
+/** The shared axis: 7 minutes. The playhead sweeps it in the first 0.85 of the animation. */
+export const AXIS_SECONDS = 420;
+export const SWEEP = 0.85;
+/** The animation fraction at which the playhead reaches an offset: (t / axis) × sweep. */
+export const atTime = (t: number) => ((t / AXIS_SECONDS) * SWEEP).toFixed(3);
+
+export const FLUSHES ="flushes: 204 all along";
+
+const [bm, fm, rm] = DRILLS.map((d) => d.marks.map((m) => clock(m.t)));
+/** The 89 s between the flood drill's "removed" log line and its edge 403 are two logged times, so exact. */
+export const FLOOD_LOG_TO_BLOCK_SECONDS = DRILLS[1].marks[2].t - DRILLS[1].marks[0].t;
+// The flood drill's trigger is "about 20:57:00" (ADR 0024:86), so each of its offsets from the trigger is approximate.
 
 export const LIST = [
-  "Budget switch (real billing notice, 26 November): notice 0:00, switch fired 0:33, edge 403 at 2:18, the broker's 404 again at 7:00 after a reviewed terraform apply. Telemetry flushes answered 204 throughout.",
-  "Flood switch (fake incident, 26 November): the log said “public access removed” at 0:02; allUsers was gone from the policy at 1:17 while the edge still answered 404; the edge answered 403 at 1:31. About 90 seconds from the log line to a blocked edge.",
-  "Token revocation (300 jobs, two workers, 29 November): new registry version 0:00, new revision serving 0:44, the revoked token's 401 at 1:00. Revocation is “version plus roll”. 300 of 300 jobs done, none lost.",
+  `Budget switch (real billing notice, 26 November): notice ${bm[0]}, switch fired ${bm[1]}, edge 403 at ${bm[2]}, the broker's 404 again at ${bm[3]} after a reviewed terraform apply. Telemetry flushes answered 204 throughout.`,
+  `Flood switch (fake incident, 26 November; the trigger was published at about 20:57:00, so these offsets are approximate): the log said “public access removed” at about ${fm[0]}; allUsers was gone from the policy at about ${fm[1]} while the edge still answered 404; the edge answered 403 at about ${fm[2]}. ${FLOOD_LOG_TO_BLOCK_SECONDS} seconds, from the logged times, between the log line and a blocked edge.`,
+  `Token revocation (300 jobs, two workers, 29 November): new registry version ${rm[0]}, new revision serving ${rm[1]}, the revoked token's 401 at ${rm[2]}. Revocation is “version plus roll”. 300 of 300 jobs done, none lost.`,
 ];
+
+export const DESC = `Budget switch, from a real billing notice: notice ${bm[0]}, switch fired ${bm[1]}, edge answered 403 at ${bm[2]}, back to the broker's 404 at ${bm[3]} after a reviewed apply; telemetry flushes answered 204 throughout. Flood switch, from a fake incident whose trigger was at about 20:57:00, so its offsets are approximate: the log said public access removed at about ${fm[0]}, the policy lost allUsers at about ${fm[1]} while the edge still answered 404, and the edge answered 403 at about ${fm[2]}; ${FLOOD_LOG_TO_BLOCK_SECONDS} seconds between the two logged times. Token revocation with 300 jobs: new registry version ${rm[0]}, new revision serving ${rm[1]}, the revoked token got 401 at ${rm[2]}; 300 of 300 jobs done, none lost.`;

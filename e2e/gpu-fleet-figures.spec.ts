@@ -7,7 +7,7 @@ const FIGURES = [
   { name: "D1 a worker dies", sel: ".ff-d1", summary: "The steps and numbers", items: 7, plays: true },
   { name: "D2 drill clocks", sel: ".ff-d2", summary: "The steps and numbers", items: 3, plays: true },
   { name: "A2 credential lifetimes", sel: ".ff-a2", summary: "The rows", items: 6, plays: false },
-  { name: "T2 how an alert fires", sel: ".ff-t2", summary: "The rule's steps and numbers", items: 4, plays: true },
+  { name: "T2 how an alert fires", sel: ".ff-t2", summary: "The rule's steps and numbers", items: 5, plays: true },
   { name: "A1 one job", sel: ".ff-a1", summary: "The steps and numbers", items: 5, plays: true },
 ] as const;
 
@@ -25,7 +25,10 @@ test.describe("gpu-fleet figures", () => {
       await expect(fig.locator(`svg[data-layout="${phone(page) ? "desktop" : "phone"}"]`)).toBeHidden();
       await expect(svg).toHaveAttribute("role", "img");
       const labelled = await svg.getAttribute("aria-labelledby");
-      for (const id of labelled!.split(" ")) await expect(page.locator(`#${id}`)).not.toHaveText("");
+      expect(labelled).not.toContain(" ");
+      await expect(page.locator(`#${labelled}`)).not.toHaveText("");
+      const described = await svg.getAttribute("aria-describedby");
+      await expect(page.locator(`#${described}`)).not.toHaveText("");
       const details = fig.locator("details");
       await expect(details.locator("summary")).toHaveText(f.summary);
       await details.locator("summary").click();

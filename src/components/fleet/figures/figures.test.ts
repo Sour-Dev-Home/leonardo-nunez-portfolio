@@ -94,3 +94,58 @@ describe("A1 one job", () => {
     expect([j.GET_SECONDS, j.PUT_SECONDS, j.RENEW_EVERY_SECONDS]).toEqual([600, 300, 40]);
   });
 });
+
+describe("playhead timing: each --at is (t / axis) × sweep", () => {
+  it("D1 wide and phone", () => {
+    const wide = (t: number) => ((t * w.WIDE.perSecond) / w.WIDE.extent) * w.WIDE.sweep;
+    const phone = (t: number) => ((t * w.PHONE.perSecond) / w.PHONE.extent) * w.PHONE.sweep;
+    for (const t of [0, ...w.RENEWALS, w.EXPIRES_AT]) {
+      expect(Number(w.atWide(t))).toBeCloseTo(wide(t), 3);
+      expect(Number(w.atPhone(t))).toBeCloseTo(phone(t), 3);
+    }
+    // the values the approved drawing carried
+    expect([w.atWide(40), w.atWide(80), w.atWide(140)]).toEqual(["0.152", "0.304", "0.532"]);
+    expect(w.atPhone(40)).toBe("0.160");
+    expect(w.xWide(w.EXPIRES_AT)).toBe(282);
+    expect(w.yPhone(w.EXPIRES_AT)).toBe(239);
+    expect(w.EXPIRIES).toEqual([60, 100, 140]);
+  });
+  it("D2 over its 7 minute axis", () => {
+    expect(d.AXIS_SECONDS).toBe(420);
+    for (const t of [0, 33, 138, 420]) expect(Number(d.atTime(t))).toBeCloseTo((t / d.AXIS_SECONDS) * d.SWEEP, 3);
+    expect(d.atTime(420)).toBe("0.850");
+  });
+  it("T2 at the threshold and at firing", () => {
+    for (const t of [a.THRESHOLD_SECONDS, a.FIRES_AT]) expect(Number(a.atTime(t))).toBeCloseTo((t / a.AXIS_SECONDS) * a.SWEEP, 3);
+    expect([a.atTime(a.THRESHOLD_SECONDS), a.atTime(a.FIRES_AT)]).toEqual(["0.607", "0.729"]);
+    expect(Number(a.xWide(a.THRESHOLD_SECONDS).toFixed(1))).toBe(285.7);
+    expect(Number(a.xPhone(a.FIRES_AT).toFixed(1))).toBe(266.3);
+  });
+});
+
+describe("wording that measures something specific", () => {
+  it("A2 says the 60 s runs from a new token registry to the 401, per named token", () => {
+    const text = [...c.LIST, c.DESC, ...c.ROWS.map((r) => r.scope)].join("\n");
+    expect(text).not.toMatch(/per device/i);
+    expect(text).toMatch(/per named token|one per name/);
+    expect(c.DESC).toMatch(/401 about 60 seconds after a new token registry/);
+    expect(c.REGISTRY_TO_401_SECONDS).toBe(60);
+    expect(c.ROWS.find((r) => r.id === "worker-token")!.scope).toMatch(/401 about 60 s after a new registry/);
+  });
+  it("D2 marks the flood offsets as approximate, and the 89 s as exact", () => {
+    expect(d.LIST[1]).toMatch(/about 20:57:00/);
+    expect(d.LIST[1]).toMatch(/at about 0:02/);
+    expect(d.DESC).toMatch(/about 1:31/);
+    expect(d.FLOOD_LOG_TO_BLOCK_SECONDS).toBe(89);
+  });
+  it("T2 says the rules are evaluated every minute", () => {
+    expect(a.EVAL_INTERVAL_SECONDS).toBe(60);
+    expect(a.STEPS.join(" ")).toMatch(/evaluated every minute \(interval: 1m\)/);
+  });
+  it("D1, A1 and T2 texts follow their constants", () => {
+    expect(w.DESC).toContain(`${w.EXPIRES_AT} seconds`);
+    expect(j.DESC).toContain(`a ${j.minutes(j.GET_SECONDS)} GET link`);
+    expect(j.min(j.PUT_SECONDS)).toBe("5 min");
+    expect(a.DESC).toContain(`${a.FIRES_AT / 60} minutes`);
+  });
+});

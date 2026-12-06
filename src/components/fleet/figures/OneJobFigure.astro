@@ -6,20 +6,19 @@
 // wrapped by hand so labels stay 12 px at 360 px wide).
 import Figure from "../../../design/components/Figure.astro";
 import Defs from "./Defs.astro";
-import { S3_REFUSALS, STEPS } from "./one-job";
+import { DESC, GET_SECONDS, PUT_SECONDS, RENEW_EVERY_SECONDS, S3_REFUSALS, STEPS, min } from "./one-job";
+import Play from "./Play.astro";
 import "./figures.css";
 
-const desc =
-  "Five lifelines: enqueue on my PC, the broker on Cloud Run, Postgres on Cloud SQL, S3 on AWS, and a worker. 1: enqueue puts the input in S3, then posts the job to the broker, which inserts it. 2: the worker asks for work; the broker claims the oldest job the token is cleared for with SKIP LOCKED and answers with a new lease token and a 10 minute GET link. 3: the worker gets the input from S3, checks its hash, and if the result already exists only reports done. 4: the worker renews every 40 seconds, asks for an upload link, gets a 5 minute PUT link bound to length and SHA-256, and puts the result; S3 refuses a wrong length, a wrong hash or a second write. 5: the worker completes with its token; the broker recomputes the key, checks the object in S3, and marks the job done only for the current token.";
 const { wrongLength, wrongHash, secondWrite } = S3_REFUSALS;
 ---
 
 <Figure caption="One job in five steps. Every request starts at the caller and nothing calls the worker; job bytes go straight between S3 and the machines that make or use them, S3 checks every write itself, and at the end the broker trusts the lease token, not the worker.">
   <div class="ff ff-a1" data-ff-play style="--D: 10s">
     <Defs id="a1" />
-    <svg data-layout="desktop" viewBox="0 0 400 446" role="img" aria-labelledby="a1-dt a1-dd">
+    <svg data-layout="desktop" viewBox="0 0 400 446" role="img" aria-labelledby="a1-dt" aria-describedby="a1-dd">
       <title id="a1-dt">One job, start to finish, as a sequence diagram</title>
-      <desc id="a1-dd">{desc}</desc>
+      <desc id="a1-dd">{DESC}</desc>
       <g text-anchor="middle">
         <text class="n" x="44" y="20">enqueue</text><text class="t" x="44" y="34">my PC</text>
         <text class="n" x="124" y="20">broker</text><text class="t" x="124" y="34">Cloud Run</text>
@@ -37,14 +36,14 @@ const { wrongLength, wrongHash, secondWrite } = S3_REFUSALS;
       <g class="a" style="--at:.17"><line class="lna" x1="360" y1="146" x2="127" y2="146" marker-end="url(#a1-aa)"></line><text class="acc t h" x="242" y="141" text-anchor="middle">claim: the worker asks</text></g>
       <g class="a" style="--at:.20"><line class="ln" x1="124" y1="164" x2="201" y2="164" marker-end="url(#a1-ah)"></line><text class="t h" x="164" y="159" text-anchor="middle">SKIP LOCKED</text></g>
       <g class="a" style="--at:.23"><line class="ret" x1="124" y1="184" x2="357" y2="184" marker-end="url(#a1-ah)"></line><text class="t h" x="242" y="179" text-anchor="middle">lease token + GET link</text></g>
-      <text class="s h a" style="--at:.26" x="24" y="204">oldest job this token is cleared for · GET link 10 min</text>
+      <text class="s h a" style="--at:.26" x="24" y="204">oldest job this token is cleared for · GET link {min(GET_SECONDS)}</text>
       <text class="num a" style="--at:.36" x="4" y="232">3</text>
       <g class="a" style="--at:.36"><line class="ln" x1="360" y1="226" x2="287" y2="226" marker-end="url(#a1-ah)"></line><text class="t h" x="322" y="221" text-anchor="middle">GET input</text></g>
       <text class="s h a" style="--at:.40" x="24" y="248">hash checked · result already stored? only report done</text>
       <text class="num a" style="--at:.46" x="4" y="276">4</text>
-      <g class="a" style="--at:.46"><line class="reta" x1="360" y1="270" x2="127" y2="270" marker-end="url(#a1-aa)"></line><text class="acc t h" x="242" y="265" text-anchor="middle">renew, every 40 s</text></g>
+      <g class="a" style="--at:.46"><line class="reta" x1="360" y1="270" x2="127" y2="270" marker-end="url(#a1-aa)"></line><text class="acc t h" x="242" y="265" text-anchor="middle">renew, every {RENEW_EVERY_SECONDS} s</text></g>
       <g class="a" style="--at:.50"><line class="lna" x1="360" y1="290" x2="127" y2="290" marker-end="url(#a1-aa)"></line><text class="acc t h" x="242" y="285" text-anchor="middle">ask for an upload link</text></g>
-      <g class="a" style="--at:.54"><line class="ret" x1="124" y1="308" x2="357" y2="308" marker-end="url(#a1-ah)"></line><text class="t h" x="242" y="303" text-anchor="middle">PUT link, 5 min</text></g>
+      <g class="a" style="--at:.54"><line class="ret" x1="124" y1="308" x2="357" y2="308" marker-end="url(#a1-ah)"></line><text class="t h" x="242" y="303" text-anchor="middle">PUT link, {min(PUT_SECONDS)}</text></g>
       <g class="a" style="--at:.58"><line class="ln" x1="360" y1="326" x2="287" y2="326" marker-end="url(#a1-ah)"></line><text class="t h" x="322" y="321" text-anchor="middle">PUT result</text></g>
       <g class="a" style="--at:.62"><text class="s h" x="24" y="346">S3 checks the write itself: wrong length {wrongLength},</text><text class="s h" x="24" y="360">wrong SHA-256 {wrongHash}, a second write {secondWrite}</text></g>
       <text class="num a" style="--at:.72" x="4" y="390">5</text>
@@ -55,14 +54,14 @@ const { wrongLength, wrongHash, secondWrite } = S3_REFUSALS;
       <g class="tok" style="--k0y:-200px;--k1x:180px;--k1y:-200px;--k2x:180px;--k2y:0px"><rect class="tokr" style="stroke:var(--paper);stroke-width:2" x="146" y="377" width="20" height="14" rx="2"></rect></g>
     </svg>
 
-    <svg data-layout="phone" viewBox="0 0 320 536" role="img" aria-labelledby="a1-pt a1-pd">
+    <svg data-layout="phone" viewBox="0 0 320 536" role="img" aria-labelledby="a1-pt" aria-describedby="a1-pd">
       <title id="a1-pt">One job, start to finish, as a sequence diagram</title>
-      <desc id="a1-pd">{desc}</desc>
+      <desc id="a1-pd">{DESC}</desc>
       <text class="n" x="30" y="20" text-anchor="middle">enqueue</text><text class="t" x="30" y="34" text-anchor="middle">my PC</text>
       <text class="n" x="96" y="20" text-anchor="middle">broker</text><text class="t" x="96" y="34" text-anchor="middle">Cloud Run</text>
       <text class="n" x="166" y="20" text-anchor="middle">Postgres</text><text class="t" x="166" y="34" text-anchor="middle">Cloud SQL</text>
-      <text class="n" x="236" y="20" text-anchor="middle">S3</text><text class="t" x="230" y="34" text-anchor="middle">AWS</text>
-      <text class="n" x="318" y="20" text-anchor="end">worker</text><text class="t" x="318" y="34" text-anchor="end">any backend</text>
+      <text class="n" x="236" y="20" text-anchor="middle">S3</text><text class="t" x="224" y="34" text-anchor="middle">AWS</text>
+      <text class="n" x="312" y="20" text-anchor="end">worker</text><text class="t" x="312" y="34" text-anchor="end">any backend</text>
       <path class="hair" d="M30 42V530M96 42V530M166 42V530M236 42V530M296 42V530"></path>
       <text class="num a" style="--at:0" x="4" y="70">1</text>
       <g class="a" style="--at:.02"><line class="ln" x1="30" y1="64" x2="233" y2="64" marker-end="url(#a1-ah)"></line><text class="t h" x="131" y="59" text-anchor="middle">PUT input</text></g>
@@ -73,14 +72,14 @@ const { wrongLength, wrongHash, secondWrite } = S3_REFUSALS;
       <g class="a" style="--at:.17"><line class="lna" x1="296" y1="156" x2="99" y2="156" marker-end="url(#a1-aa)"></line><text class="acc t h" x="198" y="151" text-anchor="middle">claim: the worker asks</text></g>
       <g class="a" style="--at:.20"><line class="ln" x1="96" y1="176" x2="163" y2="176" marker-end="url(#a1-ah)"></line><text class="t h" x="130" y="171" text-anchor="middle">SKIP LOCKED</text></g>
       <g class="a" style="--at:.23"><line class="ret" x1="96" y1="196" x2="293" y2="196" marker-end="url(#a1-ah)"></line><text class="t h" x="195" y="191" text-anchor="middle">lease token + GET link</text></g>
-      <g class="a" style="--at:.26"><text class="s h" x="24" y="216">oldest job this token is cleared for</text><text class="s h" x="24" y="230">GET link: 10 min</text></g>
+      <g class="a" style="--at:.26"><text class="s h" x="24" y="216">oldest job this token is cleared for</text><text class="s h" x="24" y="230">GET link: {min(GET_SECONDS)}</text></g>
       <text class="num a" style="--at:.36" x="4" y="262">3</text>
       <g class="a" style="--at:.36"><line class="ln" x1="296" y1="256" x2="239" y2="256" marker-end="url(#a1-ah)"></line><text class="t h" x="267" y="251" text-anchor="middle">GET input</text></g>
       <g class="a" style="--at:.40"><text class="s h" x="24" y="276">hash checked · result already stored?</text><text class="s h" x="24" y="290">if so, only report done</text></g>
       <text class="num a" style="--at:.46" x="4" y="326">4</text>
-      <g class="a" style="--at:.46"><line class="reta" x1="296" y1="320" x2="99" y2="320" marker-end="url(#a1-aa)"></line><text class="acc t h" x="198" y="315" text-anchor="middle">renew, every 40 s</text></g>
+      <g class="a" style="--at:.46"><line class="reta" x1="296" y1="320" x2="99" y2="320" marker-end="url(#a1-aa)"></line><text class="acc t h" x="198" y="315" text-anchor="middle">renew, every {RENEW_EVERY_SECONDS} s</text></g>
       <g class="a" style="--at:.50"><line class="lna" x1="296" y1="340" x2="99" y2="340" marker-end="url(#a1-aa)"></line><text class="acc t h" x="198" y="335" text-anchor="middle">ask for an upload link</text></g>
-      <g class="a" style="--at:.54"><line class="ret" x1="96" y1="360" x2="293" y2="360" marker-end="url(#a1-ah)"></line><text class="t h" x="195" y="355" text-anchor="middle">PUT link, 5 min</text></g>
+      <g class="a" style="--at:.54"><line class="ret" x1="96" y1="360" x2="293" y2="360" marker-end="url(#a1-ah)"></line><text class="t h" x="195" y="355" text-anchor="middle">PUT link, {min(PUT_SECONDS)}</text></g>
       <g class="a" style="--at:.58"><line class="ln" x1="296" y1="380" x2="239" y2="380" marker-end="url(#a1-ah)"></line><text class="t h" x="267" y="375" text-anchor="middle">PUT result</text></g>
       <g class="a" style="--at:.62"><text class="s h" x="24" y="400">S3 checks the write itself: wrong length {wrongLength},</text><text class="s h" x="24" y="414">wrong SHA-256 {wrongHash}, a second write {secondWrite}</text></g>
       <text class="num a" style="--at:.72" x="4" y="450">5</text>
@@ -98,6 +97,4 @@ const { wrongLength, wrongHash, secondWrite } = S3_REFUSALS;
   </div>
 </Figure>
 
-<script>
-  import "./play";
-</script>
+<Play />
