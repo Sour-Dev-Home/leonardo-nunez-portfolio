@@ -347,6 +347,11 @@
   .pl-rail {
     top: calc(var(--space-4) + 36.5px);
   }
+  /* A file example wraps rather than scrolling sideways: a scrolling box would need to take focus. */
+  .pl-io pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
 }
 .pl-stage figcaption {
   margin-top: 0;
@@ -354,4 +359,117 @@
 /* The case study's prose spaces list items apart; the stations sit on one line. */
 .pl-stations > li {
   margin: 0;
+}
+
+/* Motion (approved stills, 5 December 2026). The film frame glides to the chosen station and the rail fills behind
+   it; each example builds up once when its station is shown (showing it again restarts it, since a hidden scene is
+   display: none). Every still above is the end state, so reduced motion simply skips all of this: the tokens' durations
+   are 0 there, and the keyframes only run for readers who haven't asked for less motion. */
+.pl-tok {
+  transition: left var(--dur-slow) var(--ease-in-out);
+}
+.pl-rail i {
+  transition: width var(--dur-slow) var(--ease-in-out);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pl-scene .a1,
+  .pl-scene .a2,
+  .pl-scene .a3,
+  .pl-scene .a4,
+  .pl-scene .a5 {
+    animation: pl-in var(--dur-slow) var(--ease-out) both;
+  }
+  .pl-scene .a1 {
+    animation-delay: calc(var(--dur-slow) * 0.5);
+  }
+  .pl-scene .a2 {
+    animation-delay: calc(var(--dur-slow) * 1.5);
+  }
+  .pl-scene .a3 {
+    animation-delay: calc(var(--dur-slow) * 2.5);
+  }
+  .pl-scene .a4 {
+    animation-delay: calc(var(--dur-slow) * 3.5);
+  }
+  .pl-scene .a5 {
+    animation-delay: calc(var(--dur-slow) * 4.5);
+  }
+  .pl-scene .pop1,
+  .pl-scene .pop2,
+  .pl-scene .pop3 {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: pl-pop var(--dur-slow) var(--ease-out) both;
+  }
+  .pl-scene .pop1 {
+    animation-delay: var(--dur-slow);
+  }
+  .pl-scene .pop2 {
+    animation-delay: calc(var(--dur-slow) * 2);
+  }
+  .pl-scene .pop3 {
+    animation-delay: calc(var(--dur-slow) * 3);
+  }
+  .pl-scene .grow {
+    transform-box: fill-box;
+    transform-origin: left;
+    animation: pl-grow calc(var(--dur-slow) * 3) var(--ease-in-out) both;
+  }
+  .pl-scene .fly {
+    transform-box: fill-box;
+    animation: pl-fly calc(var(--dur-slow) * 2) var(--ease-in-out) both;
+    animation-delay: var(--d, 0s);
+  }
+  .pl-scene .type {
+    animation: pl-type calc(var(--dur-slow) * 4) steps(24) both;
+    animation-delay: calc(var(--dur-slow) * 0.5);
+  }
+  .pl-scene .blink {
+    animation: pl-blink calc(var(--dur-slow) * 2) steps(2) infinite;
+  }
+  .pl-scene .ring {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: pl-ring calc(var(--dur-slow) * 2.5) var(--ease-out) calc(var(--dur-slow) * 2) infinite;
+  }
+}
+@keyframes pl-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes pl-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+@keyframes pl-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+/* Clips leave the top row for a worker and fade as they arrive. */
+@keyframes pl-fly {
+  to {
+    transform: translate(var(--dx), var(--dy));
+    opacity: 0.15;
+  }
+}
+@keyframes pl-type {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+@keyframes pl-blink {
+  50% {
+    opacity: 0.2;
+  }
+}
+@keyframes pl-ring {
+  to {
+    transform: scale(4);
+    opacity: 0;
+  }
 }
