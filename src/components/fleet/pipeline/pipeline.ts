@@ -10,7 +10,7 @@ export const AS_OF = "5 December 2026";
 
 /** Who does a station's work: code, me, or code proposing and me deciding. */
 export type Who = "code" | "me" | "both";
-/** How far a station is built. "merge": built and reviewed on the pass 2 v2 branch, not on main yet. */
+/** How far a station is built, on gpu-fleet's main branch. "merge": built and reviewed on a branch, not merged yet. */
 export type Built = "built" | "merge" | "part" | "none";
 /** Which animated example a station shows (PipelineScene.astro). */
 export type Scene = "film" | "wave" | "cut" | "fleet" | "bible" | "names" | "choice" | "write" | "listen" | "card" | "game";
@@ -87,7 +87,7 @@ export const STATIONS: Station[] = [
   {
     name: "Story bible",
     who: "both",
-    built: "merge",
+    built: "built",
     by: "Code describes, I place and confirm",
     what: "Code finds each speaker's candidate shots and locates about 90% of them from the event data; the local model describes a crop of just that person. A speaker code can't locate gets a place-me card, and I click them once. I check every card and confirm it.",
     in: "Script table, event data, frames",
@@ -109,7 +109,7 @@ export const STATIONS: Station[] = [
   {
     name: "Choices",
     who: "me",
-    built: "merge",
+    built: "built",
     by: "Me",
     what: "I mark where the player answers a question, so the description before it gives the context needed to choose, and nothing interrupts the options.",
     in: "A scene's lines",
@@ -131,7 +131,7 @@ export const STATIONS: Station[] = [
   {
     name: "Review",
     who: "me",
-    built: "merge",
+    built: "built",
     by: "Me",
     what: "On the pass 2 page and in the listening room, which speaks each text over the scene's video at its place. I confirm every scene's texts, the importance on the reference scenes, and verdicts on a sample.",
     in: "Pass 2 texts, per scene",
@@ -142,7 +142,7 @@ export const STATIONS: Station[] = [
   {
     name: "Scene card",
     who: "code",
-    built: "merge",
+    built: "built",
     by: "Code",
     what: "The export writes a scene card only for a scene reviewed on its current texts. An unreviewed or stale scene is refused, with the reason, so nothing unchecked reaches a player.",
     in: "Reviewed pass 2 texts",
@@ -188,7 +188,6 @@ export const MANUAL: { part: string; often: string; shrinks: string }[] = [
 
 /** Next to build, in order, and what each waits on or unlocks. */
 export const NEXT: { item: string; note: string }[] = [
-  { item: "Pass 2 v2 merged to main, after a fix round from its final review", note: "waits on my approval" },
   { item: "The pass 2 runner", note: "the missing link to the first scene card" },
   { item: "The names page", note: "waits on my sign-off on the plan" },
   { item: "One-button pass 1", note: "waits on my review of its IAM plan" },

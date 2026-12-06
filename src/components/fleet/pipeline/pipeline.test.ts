@@ -18,7 +18,15 @@ describe("pipeline data", () => {
   });
 
   it("claims built only for what is on gpu-fleet's main branch", () => {
-    expect(STATIONS.filter((s) => s.built === "built").map((s) => s.name)).toEqual(["Footage", "Scene borders", "Shots"]);
+    expect(STATIONS.filter((s) => s.built === "built").map((s) => s.name)).toEqual([
+      "Footage",
+      "Scene borders",
+      "Shots",
+      "Story bible",
+      "Choices",
+      "Review",
+      "Scene card",
+    ]);
     expect(STATIONS.filter((s) => s.built === "none").map((s) => s.name)).toEqual(["Names", "Pass 2"]);
   });
 
@@ -26,7 +34,7 @@ describe("pipeline data", () => {
     expect(AS_OF).toMatch(/^\d{1,2} \w+ \d{4}$/);
     for (const p of PROGRESS) expect(p.done).toBeLessThanOrEqual(p.of);
     expect(MANUAL).toHaveLength(7);
-    expect(NEXT).toHaveLength(5);
+    expect(NEXT).toHaveLength(4);
   });
 
   it("holds no local paths or private links", () => {

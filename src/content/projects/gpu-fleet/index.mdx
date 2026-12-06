@@ -122,9 +122,9 @@ One cutscene goes through eleven stations between a recorded playthrough and a d
 
 <PipelineFigure />
 
-Stations 1 to 4 are on the repo's main branch: the **segmenter** finds where each cutscene starts and ends (voice lines anchor the scenes, the game's event timing predicts starts, and the picture snaps the borders, [ADR 0048](https://github.com/Sour-Dev-Home/gpu-fleet/blob/be143cd/docs/adr/0048-segmenter-voice-anchors-evt-timing-picture-snap.md)); I confirm the borders in **fleet-review**, below; `fleet-segment shots` cuts the scenes into pieces; and the fleet runs **pass 1** on them ([ADR 0052](https://github.com/Sour-Dev-Home/gpu-fleet/blob/be143cd/docs/adr/0052-chapter-to-pass1-shots-enqueue-results.md)). On chapter 1 the segmenter found 8 scenes (4 in-engine, 4 movies) and aligned 95 of 118 voice lines, in 65 seconds with the transcript cached.
+The first four stations work like this: the **segmenter** finds where each cutscene starts and ends (voice lines anchor the scenes, the game's event timing predicts starts, and the picture snaps the borders, [ADR 0048](https://github.com/Sour-Dev-Home/gpu-fleet/blob/be143cd/docs/adr/0048-segmenter-voice-anchors-evt-timing-picture-snap.md)); I confirm the borders in **fleet-review**, below; `fleet-segment shots` cuts the scenes into pieces; and the fleet runs **pass 1** on them ([ADR 0052](https://github.com/Sour-Dev-Home/gpu-fleet/blob/be143cd/docs/adr/0052-chapter-to-pass1-shots-enqueue-results.md)). On chapter 1 the segmenter found 8 scenes (4 in-engine, 4 movies) and aligned 95 of 118 voice lines, in 65 seconds with the transcript cached.
 
-The story bible, choices, the pass 2 review with its listening room, and the scene-card export are built and reviewed on a branch that hasn't merged yet. Nothing yet writes a description a player can hear: that waits on the pass 2 runner.
+The story bible, choices, the pass 2 review with its listening room, and the scene-card export are built too ([PR #150](https://github.com/Sour-Dev-Home/gpu-fleet/pull/150)). Nothing yet writes a description a player can hear: that waits on the pass 2 runner, and on a names page.
 
 <PipelineStatus part="progress" />
 
