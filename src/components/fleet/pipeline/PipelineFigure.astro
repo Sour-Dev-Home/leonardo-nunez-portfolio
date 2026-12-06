@@ -1,0 +1,90 @@
+---
+// One cutscene's trip through the pipeline, station by station (pipeline.ts). Every station is a real button; the
+// notes panel speaks the station's facts, and the animated example beside them is decorative. The first paint is
+// static markup on station 1; pipeline-view.ts wires the stepping once the figure scrolls near.
+import Goals from "../../../design/figure/Goals.astro";
+import Controls from "../../../design/figure/Controls.astro";
+import PipelineScene from "./PipelineScene.astro";
+import { AS_OF, BUILT_LABEL, STATIONS, WHO_LABEL, headingFor } from "./pipeline";
+import "../../../design/figure/figure.css";
+import "./pipeline.css";
+
+const kind = (s: (typeof STATIONS)[number]) => (s.built === "none" ? "none" : s.who);
+---
+
+<Goals
+  goals={[
+    { id: "end", text: "Follow the cutscene all the way to the player." },
+    { id: "unbuilt", text: "Find a station that isn't built yet." },
+  ]}
+/>
+<figure class="fig" data-figure="pipeline" aria-label={`The cutscene description pipeline, as of ${AS_OF}`}>
+  <ul class="pl-key">
+    <li><span class="pl-sw code" aria-hidden="true"></span>code runs it</li>
+    <li><span class="pl-sw me" aria-hidden="true"></span>I decide</li>
+    <li><span class="pl-sw none" aria-hidden="true"></span>not built yet</li>
+  </ul>
+  <div class="pl-route">
+    <div class="pl-rail" aria-hidden="true"><i data-fill></i></div>
+    <span class="pl-tok" aria-hidden="true" data-tok style="left: calc(var(--space-3) + (100% - 2 * var(--space-3)) / 22)"></span>
+    <ol class="pl-stations" aria-label="Stations">
+      {
+        STATIONS.map((s, i) => (
+          <li>
+            <button class={`pl-st ${kind(s)}`} type="button" data-station={i} aria-current={i === 0 ? "true" : "false"}>
+              <span class="pl-disc" aria-hidden="true">
+                {i + 1}
+              </span>
+              <span class="pl-name">{s.name}</span>
+              <span class="visually-hidden">{`, station ${i + 1}: ${WHO_LABEL[s.who]}, ${BUILT_LABEL[s.built]}`}</span>
+            </button>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+  <div class="pl-show">
+    <figure class="pl-stage">
+      {STATIONS.map((s, i) => <PipelineScene scene={s.scene} index={i} hidden={i !== 0} />)}
+      <figcaption>An invented example.</figcaption>
+    </figure>
+    <div class="pl-notes" aria-live="polite">
+      {
+        STATIONS.map((s, i) => (
+          <section class="pl-note" data-note={i} hidden={i !== 0}>
+            <p class="pl-head">{headingFor(i)}</p>
+            <p class="pl-pills">
+              <span class={`pl-pill ${s.who}`}>{WHO_LABEL[s.who]}</span>
+              <span class={`pl-pill ${s.built}`}>{BUILT_LABEL[s.built]}</span>
+            </p>
+            <p>{s.what}</p>
+            <p class="visually-hidden">{`The example shows: ${s.shows}`}</p>
+            <dl class="pl-io">
+              <dt>Who</dt>
+              <dd>{s.by}</dd>
+              <dt>In</dt>
+              <dd>{s.in}</dd>
+              <dt>Out</dt>
+              <dd>
+                <pre>{s.out}</pre>
+              </dd>
+            </dl>
+          </section>
+        ))
+      }
+    </div>
+  </div>
+  <Controls label="Pipeline figure controls" speed={false}>
+    <button class="fig-tbtn" type="button" data-prev>Previous</button>
+    <button class="fig-tbtn primary" type="button" data-next>Next station</button>
+  </Controls>
+</figure>
+
+<script>
+  import { whenVisible } from "../../../design/figure/lazy";
+  for (const el of document.querySelectorAll<HTMLElement>('figure[data-figure="pipeline"]')) {
+    whenVisible(el, () => {
+      void import("./pipeline-view").then((m) => m.mount(el));
+    });
+  }
+</script>
