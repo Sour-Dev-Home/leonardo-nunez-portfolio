@@ -16,6 +16,8 @@ cover:
 
 import Figure from "../../../design/components/Figure.astro";
 import ArchitectureFigure from "../../../components/fleet/ArchitectureFigure.astro";
+import PipelineFigure from "../../../components/fleet/pipeline/PipelineFigure.astro";
+import PipelineStatus from "../../../components/fleet/pipeline/PipelineStatus.astro";
 
 ## In short
 
@@ -114,18 +116,23 @@ A few people I know can lend a Windows PC's GPU, for open jobs only ([ADR 0044](
 - **A failure breaker.** The worker stops after a set number of failures in a row (`--max-consecutive-failures`), because on 1 December a broken setup burned three attempts on each of 89 jobs before anything stopped.
 - **A PowerShell installer,** per user and without admin rights. It checks the GPU (NVIDIA or AMD, an 8 GB card or larger; it accepts a card whose driver reports just under 8 GiB, from 7.5 GiB) and the disk before downloading anything, and pins every download by its hash ([PR #112](https://github.com/Sour-Dev-Home/gpu-fleet/pull/112)).
 
-## The pipeline, chapter to narration
+## The pipeline is built up to the step before the words
 
-A chapter of longplay video goes through four built steps:
+One cutscene goes through eleven stations between a recorded playthrough and a description a blind player hears. Code does most of them; at a few, I decide. Pick a station, or press Play, to see what goes in, what comes out and who does the work. Every example in the figure is invented.
 
-1. The **segmenter** finds where each cutscene starts and ends: voice lines anchor the scenes, the game's event timing predicts starts, and the picture snaps the borders ([ADR 0048](https://github.com/Sour-Dev-Home/gpu-fleet/blob/be143cd/docs/adr/0048-segmenter-voice-anchors-evt-timing-picture-snap.md)).
-2. I confirm the borders in **fleet-review**, below.
-3. `fleet-segment shots` cuts the confirmed scenes into pieces, and `fleet-enqueue` queues them.
-4. The fleet runs **pass 1** on them ([ADR 0052](https://github.com/Sour-Dev-Home/gpu-fleet/blob/be143cd/docs/adr/0052-chapter-to-pass1-shots-enqueue-results.md)).
+<PipelineFigure />
 
-On chapter 1 the segmenter found 8 scenes (4 in-engine, 4 movies) and aligned 95 of 118 voice lines, in 65 seconds with the transcript cached.
+Stations 1 to 4 are on the repo's main branch: the **segmenter** finds where each cutscene starts and ends (voice lines anchor the scenes, the game's event timing predicts starts, and the picture snaps the borders, [ADR 0048](https://github.com/Sour-Dev-Home/gpu-fleet/blob/be143cd/docs/adr/0048-segmenter-voice-anchors-evt-timing-picture-snap.md)); I confirm the borders in **fleet-review**, below; `fleet-segment shots` cuts the scenes into pieces; and the fleet runs **pass 1** on them ([ADR 0052](https://github.com/Sour-Dev-Home/gpu-fleet/blob/be143cd/docs/adr/0052-chapter-to-pass1-shots-enqueue-results.md)). On chapter 1 the segmenter found 8 scenes (4 in-engine, 4 movies) and aligned 95 of 118 voice lines, in 65 seconds with the transcript cached.
 
-**Designed, not built:** pass 2 turns the shot reports into a scene summary and per-line descriptions, one local model call per scene, with names I confirm ([ADR 0053](https://github.com/Sour-Dev-Home/gpu-fleet/blob/be143cd/docs/adr/0053-pass2-scene-summary-and-line-descriptions.md)); a listening room would then check the narration by ear.
+The story bible, choices, the pass 2 review with its listening room, and the scene-card export are built and reviewed on a branch that hasn't merged yet. Nothing yet writes a description a player can hear: that waits on the pass 2 runner.
+
+<PipelineStatus part="progress" />
+
+### What stays mine at full scale: reviewing, not writing
+
+<PipelineStatus part="manual" />
+
+When it's done, the mod reads each scene card. Before the first voice, a short orientation; between dialogue boxes, what the words don't say, held until it finishes; before a movie, a card. A key repeats or deepens any description, and before a choice the player hears the context they need. Several of these are mod-side work.
 
 ### Pass 1
 
@@ -292,8 +299,12 @@ For fleet-review, each choice beat an alternative:
 
 ## What's next
 
-- **Pass 2** (designed, ADR 0053): a scene summary and per-line descriptions, one local model call per scene, names confirmed by me.
-- **A listening room** to check narration by ear (designed).
+On the pipeline, in order:
+
+<PipelineStatus part="next" />
+
+On the fleet:
+
 - **fleet-dash,** a live view of a batch (designed).
 - **Cloud Run jobs on an L4** (waiting for Google to grant quota).
 - **The first real contributor,** open jobs only (built, waiting for a contributor).

@@ -1,0 +1,289 @@
+---
+// One station's invented example, drawn at rest in its final state. pipeline.css animates the parts marked a1-a5,
+// pop, grow, fly, type and blink when the scene is shown; under reduced motion this still is all there is. The scene is
+// decorative (aria-hidden): the station's notes say everything it shows (Station.shows in pipeline.ts).
+import type { Scene } from "./pipeline";
+
+interface Props {
+  scene: Scene;
+  index: number;
+  hidden?: boolean;
+}
+const { scene, index, hidden = false } = Astro.props;
+const wave = Array.from({ length: 40 }, (_, i) => 8 + Math.abs(Math.sin(i * 1.7) * Math.cos(i * 0.4)) * 52);
+const tone = (i: number) => `pl-tone${(i % 3) + 1}`;
+---
+
+<svg class="pl-scene" data-scene={index} viewBox="0 0 360 240" aria-hidden="true" focusable="false" hidden={hidden}>
+  {
+    scene === "film" && (
+      <>
+        <text class="pl-t a1" x="12" y="22">a chapter's playthrough, hours long</text>
+        <g class="grow">
+          <rect class="pl-ink" x="12" y="42" width="336" height="84" rx="3" />
+          {Array.from({ length: 6 }, (_, i) => (
+            <rect class={tone(i)} x={20 + i * 55} y="54" width="47" height="60" rx="2" />
+          ))}
+          {Array.from({ length: 21 }, (_, i) => (
+            <>
+              <rect class="pl-paper" x={18 + i * 16} y="45" width="7" height="5" rx="1" />
+              <rect class="pl-paper" x={18 + i * 16} y="118" width="7" height="5" rx="1" />
+            </>
+          ))}
+        </g>
+        <g class="a2">
+          <rect class="pl-codebg" x="12" y="152" width="160" height="34" rx="6" />
+          <text class="pl-t" x="24" y="174">script table: every line</text>
+        </g>
+        <g class="a3">
+          <rect class="pl-codebg" x="182" y="152" width="166" height="34" rx="6" />
+          <text class="pl-t" x="194" y="174">event data: who, where</text>
+        </g>
+        <text class="pl-t pl-dim a4" x="12" y="214">both exported once from the game</text>
+      </>
+    )
+  }
+  {
+    scene === "wave" && (
+      <>
+        <text class="pl-t" x="12" y="18">audio, matched to the script's lines</text>
+        {wave.map((h, i) => (
+          <rect class={`pl-code ${i < 20 ? "a1" : "a2"}`} x={20 + i * 8} y={110 - h / 2} width="5" height={h} rx="2" />
+        ))}
+        <g class="pop1">
+          <circle class="pl-me" cx="110" cy="164" r="6" />
+          <text class="pl-t" x="110" y="186" text-anchor="middle">line 3</text>
+        </g>
+        <g class="pop2">
+          <circle class="pl-me" cx="236" cy="164" r="6" />
+          <text class="pl-t" x="236" y="186" text-anchor="middle">line 4</text>
+        </g>
+        <g class="a3">
+          <rect class="pl-ink" x="70" y="48" width="2.5" height="122" />
+          <rect class="pl-ink" x="290" y="48" width="2.5" height="122" />
+          <text class="pl-m" x="70" y="42" text-anchor="middle">start 100.0 s</text>
+          <text class="pl-m" x="290" y="42" text-anchor="middle">end 115.0 s</text>
+        </g>
+        <g class="a4">
+          <rect class="pl-mebg" x="12" y="200" width="200" height="32" rx="6" />
+          <text class="pl-t pl-b" x="24" y="221">I confirm it in fleet-review</text>
+        </g>
+      </>
+    )
+  }
+  {
+    scene === "cut" && (
+      <>
+        <text class="pl-t" x="12" y="18">one scene, split at each camera cut</text>
+        <rect class="pl-tone1 a1" x="12" y="36" width="336" height="56" rx="3" />
+        {[1, 2, 3, 4].map((i) => (
+          <rect class={`pl-code pop${Math.min(i, 3)}`} x={10 + i * 67.2} y="30" width="3" height="68" />
+        ))}
+        {[0, 1, 2, 3, 4].map((i) => (
+          <g class={`a${i + 1}`}>
+            <rect class={tone(i)} x={12 + i * 69} y="126" width="60" height="50" rx="3" />
+            <text class="pl-m" x={42 + i * 69} y="196" text-anchor="middle">{`shot ${i + 1}`}</text>
+          </g>
+        ))}
+        <text class="pl-t pl-dim" x="12" y="226">one clip per shot, named by its hash</text>
+      </>
+    )
+  }
+  {
+    scene === "fleet" && (
+      <>
+        <text class="pl-t" x="12" y="18">clips go out, observations come back</text>
+        {[0, 1, 2, 3, 4].map((i) => (
+          <rect class="pl-tone2 fly" style={`--dx:${[62, 180, 298][i % 3] - (35 + i * 66)}px;--dy:96px;--d:${i * 0.25}s`} x={10 + i * 66} y="34" width="50" height="30" rx="3" />
+        ))}
+        {[
+          ["my PC", 12],
+          ["my laptop", 130],
+          ["Colab", 248],
+        ].map(([n, x], i) => (
+          <g class={`a${i + 1}`}>
+            <rect class="pl-codebg pl-edge" x={x} y="112" width="100" height="42" rx="8" />
+            <text class="pl-t pl-b" x={(x as number) + 50} y="138" text-anchor="middle">
+              {n}
+            </text>
+          </g>
+        ))}
+        <text class="pl-t pl-dim a4" x="12" y="176">only these three may see footage</text>
+        <g class="a5">
+          <rect class="pl-raised pl-edge" x="12" y="188" width="336" height="40" rx="6" />
+          <text class="pl-m" x="24" y="213">{'{"setting":"a market square",…}'}</text>
+        </g>
+      </>
+    )
+  }
+  {
+    scene === "bible" && (
+      <>
+        <text class="pl-t a1" x="12" y="18">crop from the event data</text>
+        <rect class="pl-tone1" x="12" y="30" width="196" height="150" rx="3" />
+        <rect class="pl-tone3" x="12" y="138" width="196" height="42" />
+        <circle class="pl-skin" cx="58" cy="88" r="13" />
+        <rect class="pl-tone2" x="44" y="101" width="28" height="44" rx="8" />
+        <circle class="pl-skin" cx="150" cy="84" r="13" />
+        <path class="pl-ink" d="M132 82 Q150 50 168 82 L168 146 L132 146 Z" />
+        <circle class="pl-skin" cx="150" cy="86" r="8" />
+        <rect class="pl-crop pop1" x="122" y="52" width="56" height="102" />
+        <circle class="pl-ring ring" cx="150" cy="104" r="5" />
+        <g class="a3">
+          <rect class="pl-raised pl-edge" x="218" y="30" width="130" height="112" rx="8" />
+          <text class="pl-t pl-b" x="228" y="52">char-03</text>
+          <text class="pl-t" x="228" y="70">the hooded woman</text>
+          <text class="pl-t pl-dim" x="228" y="94">A woman in a dark</text>
+          <text class="pl-t pl-dim" x="228" y="111">hooded cloak, a</text>
+          <text class="pl-t pl-dim" x="228" y="128">lantern at her belt.</text>
+        </g>
+        <g class="a4">
+          <rect class="pl-mebg" x="218" y="150" width="130" height="30" rx="6" />
+          <text class="pl-t pl-b" x="230" y="170">I confirm it</text>
+        </g>
+        <text class="pl-t pl-dim a2" x="12" y="214">a speaker code can't place: I click once</text>
+      </>
+    )
+  }
+  {
+    scene === "names" && (
+      <>
+        <text class="pl-t" x="12" y="18">the dialogue box, over a chapter</text>
+        {["???", "???", "???", "Mara", "Mara"].map((t, i) => (
+          <g class={`a${i + 1}`}>
+            <rect class={i < 3 ? "pl-raised pl-edge" : "pl-codebg"} x={12 + i * 68} y="36" width="60" height="40" rx="6" />
+            {i === 3 && <rect class="pl-mark" x={12 + i * 68} y="36" width="60" height="40" rx="6" />}
+            <text class="pl-t pl-b" x={42 + i * 68} y="61" text-anchor="middle">
+              {t}
+            </text>
+            <text class="pl-m" x={42 + i * 68} y="96" text-anchor="middle">{`s00${i + 1}`}</text>
+          </g>
+        ))}
+        <g class="a5">
+          <rect class="pl-mebg" x="12" y="124" width="336" height="62" rx="8" />
+          <text class="pl-t pl-b" x="24" y="150">I decide once: "the hooded woman"</text>
+          <text class="pl-t pl-b" x="24" y="172">before s004, "Mara" from then on</text>
+        </g>
+      </>
+    )
+  }
+  {
+    scene === "choice" && (
+      <>
+        <g class="a1">
+          <rect class="pl-raised pl-edge" x="24" y="16" width="312" height="44" rx="8" />
+          <text class="pl-t pl-b" x="40" y="43">"Will you come with us?"</text>
+        </g>
+        <g class="a2">
+          <rect class="pl-codebg" x="56" y="76" width="248" height="34" rx="6" />
+          <text class="pl-t" x="72" y="98">I'll come.</text>
+        </g>
+        <g class="a3">
+          <rect class="pl-codebg" x="56" y="118" width="248" height="34" rx="6" />
+          <text class="pl-t" x="72" y="140">Not yet.</text>
+        </g>
+        <g class="a4">
+          <rect class="pl-mebg" x="24" y="176" width="312" height="40" rx="8" />
+          <text class="pl-t pl-b" x="40" y="201">I mark it: context plays before the answers</text>
+        </g>
+      </>
+    )
+  }
+  {
+    scene === "write" && (
+      <>
+        <text class="pl-t pl-dim" x="12" y="18">the model writes typed entries (not built yet)</text>
+        <text class="pl-m pl-dim a1" x="12" y="48">orientation · essential</text>
+        <g class="type">
+          <text class="pl-t" x="12" y="68">"Night. A crowded tavern.</text>
+          <text class="pl-t" x="12" y="86">The knight sits alone."</text>
+        </g>
+        <text class="pl-m pl-dim a3" x="12" y="116">between line 3 and 4 · essential</text>
+        <g class="a4">
+          <text class="pl-t" x="12" y="136">"A hooded woman sits down</text>
+          <text class="pl-t" x="12" y="154">across from him."</text>
+        </g>
+        <text class="pl-m pl-dim a5" x="12" y="184">on request</text>
+        <text class="pl-t a5" x="12" y="204">"She slides a sealed letter across."</text>
+        <rect class="pl-code blink" x="12" y="216" width="8" height="16" />
+      </>
+    )
+  }
+  {
+    scene === "listen" && (
+      <>
+        <rect class="pl-tone1" x="12" y="12" width="336" height="124" rx="4" />
+        <g class="a1">
+          <circle class="pl-raised" cx="180" cy="62" r="20" />
+          <path class="pl-tone1" d="M173 51 L190 62 L173 73 Z" />
+        </g>
+        <g class="a3">
+          <rect class="pl-raised" x="56" y="98" width="248" height="26" rx="13" />
+          <text class="pl-t" x="180" y="116" text-anchor="middle">♪ "A hooded woman sits down…"</text>
+        </g>
+        <rect class="pl-soft" x="12" y="150" width="336" height="6" rx="3" />
+        <rect class="pl-code grow" x="12" y="150" width="336" height="6" rx="3" />
+        {[80, 176, 272].map((x, i) => (
+          <rect class={`pl-me pop${i + 1}`} x={x} y="144" width="8" height="18" rx="2" />
+        ))}
+        <g class="a5">
+          <rect class="pl-mebg" x="12" y="186" width="170" height="32" rx="6" />
+          <text class="pl-t pl-b" x="24" y="207">texts reviewed: yes</text>
+        </g>
+      </>
+    )
+  }
+  {
+    scene === "card" && (
+      <>
+        <g class="a1">
+          <rect class="pl-raised pl-edge" x="24" y="28" width="130" height="176" rx="10" />
+          <text class="pl-t pl-b" x="38" y="54">ch1-s002</text>
+          {[0, 1, 2, 3, 4, 5, 6].map((i) => (
+            <rect class="pl-soft" x="38" y={70 + i * 18} width={100 - (i % 3) * 22} height="8" rx="4" />
+          ))}
+        </g>
+        <g class="a2">
+          <path class="pl-line" d="M166 116 H198" />
+          <path class="pl-code" d="M198 108 L210 116 L198 124 Z" />
+        </g>
+        <g class="a3">
+          <rect class="pl-codebg" x="218" y="64" width="130" height="44" rx="8" />
+          <text class="pl-t pl-b" x="230" y="91">reviewed: written</text>
+        </g>
+        <g class="a4">
+          <rect class="pl-raised pl-dash" x="218" y="126" width="130" height="44" rx="8" />
+          <text class="pl-t pl-dim" x="230" y="153">stale: refused</text>
+        </g>
+      </>
+    )
+  }
+  {
+    scene === "game" && (
+      <>
+        <rect class="pl-tone1" x="0" y="0" width="360" height="240" />
+        <rect class="pl-tone3" x="0" y="140" width="360" height="100" />
+        <circle class="pl-skin" cx="110" cy="104" r="16" />
+        <rect class="pl-tone2" x="93" y="119" width="34" height="48" rx="10" />
+        <g class="a2">
+          <circle class="pl-skin" cx="250" cy="104" r="16" />
+          <path class="pl-ink" d="M230 101 Q250 66 270 101 L270 170 L230 170 Z" />
+          <circle class="pl-skin" cx="250" cy="104" r="9" />
+        </g>
+        <g class="a1">
+          <rect class="pl-raised pl-edge" x="12" y="172" width="336" height="56" rx="8" />
+          <text class="pl-t pl-b" x="26" y="194">Knight</text>
+          <text class="pl-t" x="26" y="214">…and nobody comes here by accident.</text>
+        </g>
+        <g class="a3">
+          <circle class="pl-me" cx="336" cy="22" r="9" />
+          <text class="pl-t pl-b" x="320" y="27" text-anchor="end">♪ tone, then:</text>
+        </g>
+        <g class="a4">
+          <rect class="pl-raised pl-edge" x="12" y="40" width="336" height="30" rx="15" />
+          <text class="pl-t" x="180" y="60" text-anchor="middle">"A hooded woman sits down across from him."</text>
+        </g>
+      </>
+    )
+  }
+</svg>

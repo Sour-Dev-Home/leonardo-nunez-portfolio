@@ -1,0 +1,49 @@
+import { describe, expect, it } from "vitest";
+import { AS_OF, MANUAL, NEXT, PROGRESS, STATIONS, headingFor, viewAt } from "./pipeline";
+
+describe("pipeline data", () => {
+  it("has the eleven stations, each with every note filled", () => {
+    expect(STATIONS).toHaveLength(11);
+    for (const s of STATIONS) for (const k of ["name", "by", "what", "in", "out", "shows"] as const) expect(s[k].trim()).not.toBe("");
+  });
+
+  it("gives every station its own example scene", () => {
+    expect(new Set(STATIONS.map((s) => s.scene)).size).toBe(STATIONS.length);
+  });
+
+  it("sends footage only to the workers cleared for it (gpu-fleet ADR 0015)", () => {
+    const pass1 = STATIONS.find((s) => s.name === "Pass 1")!;
+    expect(pass1.what).toContain("my PC, my laptop or Colab");
+    expect(pass1.what + pass1.shows).not.toMatch(/homelab|Cloud Run|Kubernetes|GKE/);
+  });
+
+  it("claims built only for what is on gpu-fleet's main branch", () => {
+    expect(STATIONS.filter((s) => s.built === "built").map((s) => s.name)).toEqual(["Footage", "Scene borders", "Shots"]);
+    expect(STATIONS.filter((s) => s.built === "none").map((s) => s.name)).toEqual(["Names", "Pass 2"]);
+  });
+
+  it("keeps the numbers dated, and the progress within range", () => {
+    expect(AS_OF).toMatch(/^\d{1,2} \w+ \d{4}$/);
+    for (const p of PROGRESS) expect(p.done).toBeLessThanOrEqual(p.of);
+    expect(MANUAL).toHaveLength(7);
+    expect(NEXT).toHaveLength(5);
+  });
+
+  it("holds no local paths or private links", () => {
+    const text = JSON.stringify({ STATIONS, MANUAL, NEXT });
+    expect(text).not.toMatch(/[A-Z]:\|\/Users\/|claude\.ai|workers\.dev/);
+  });
+});
+
+describe("viewAt", () => {
+  it("fills the rail up to the station, and wraps at both ends", () => {
+    expect(viewAt(0)).toEqual({ station: 0, filled: 0 });
+    expect(viewAt(10)).toEqual({ station: 10, filled: 1 });
+    expect(viewAt(11).station).toBe(0);
+    expect(viewAt(-1).station).toBe(10);
+  });
+
+  it("heads each station's notes with its number and name", () => {
+    expect(headingFor(4)).toBe("5. Story bible");
+  });
+});

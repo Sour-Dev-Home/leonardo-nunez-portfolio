@@ -1,0 +1,357 @@
+/* The pipeline figure (PipelineFigure.astro). No world of its own: it is drawn in the site's paper and ink, so it
+   follows light and dark mode. Colour means who does the work: ink for code, the accent for me, hatching for a
+   station that isn't built yet. Site tokens and color-mix only; no raw colours. */
+[data-figure="pipeline"] {
+  --pl-code: var(--ink);
+  --pl-me: var(--accent);
+  --pl-none: var(--muted);
+  --pl-codebg: color-mix(in srgb, var(--ink) 9%, var(--raised));
+  --pl-mebg: color-mix(in srgb, var(--accent) 16%, var(--raised));
+  --fig-bg: var(--raised);
+  --fig-ink: var(--ink);
+  --fig-dim: var(--muted);
+  --fig-rule: var(--rule-soft);
+  --fig-bar: var(--paper);
+  --fig-btn: color-mix(in srgb, var(--ink) 8%, var(--paper));
+  --fig-btn-hover: color-mix(in srgb, var(--ink) 15%, var(--paper));
+  --fig-accent: var(--accent);
+  --fig-on-accent: var(--paper);
+  --fig-done: var(--accent);
+  --fig-on: var(--ink);
+  --fig-off: var(--accent);
+  --fig-off-bg: var(--pl-mebg);
+}
+
+/* The key: what each colour means. */
+.pl-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+  padding: var(--space-3) var(--space-4) 0;
+  list-style: none;
+  font-size: var(--step--1);
+  color: var(--fig-dim);
+}
+.pl-key li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.pl-sw {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  flex: none;
+}
+.pl-sw.code {
+  background: var(--pl-code);
+}
+.pl-sw.me {
+  background: var(--pl-me);
+}
+.pl-sw.none,
+.pl-st.none .pl-disc {
+  background: repeating-linear-gradient(45deg, var(--pl-none) 0 2px, transparent 2px 5px);
+  box-shadow: inset 0 0 0 1.5px var(--pl-none);
+}
+
+/* The route: one rail, 11 stations, and a film frame that rides to the current one. */
+.pl-route {
+  position: relative;
+  padding: var(--space-4) var(--space-3) var(--space-2);
+}
+.pl-stations {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(11, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pl-rail {
+  position: absolute;
+  top: calc(var(--space-4) + 38.5px);
+  left: calc(var(--space-3) + 100% / 22);
+  right: calc(var(--space-3) + 100% / 22);
+  height: 3px;
+  background: var(--rule-soft);
+  border-radius: 2px;
+}
+.pl-rail i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0%;
+  background: var(--pl-code);
+  border-radius: 2px;
+}
+.pl-tok {
+  position: absolute;
+  top: var(--space-4);
+  left: 0;
+  width: 24px;
+  height: 18px;
+  margin-left: -12px;
+  border-radius: 3px;
+  background: var(--ink);
+  background-image:
+    repeating-linear-gradient(90deg, var(--raised) 0 3px, transparent 3px 6px),
+    repeating-linear-gradient(90deg, var(--raised) 0 3px, transparent 3px 6px);
+  background-size:
+    100% 3px,
+    100% 3px;
+  background-position:
+    0 2px,
+    0 13px;
+  background-repeat: no-repeat;
+}
+.pl-st {
+  width: 100%;
+  min-height: 44px;
+  padding: 26px 2px 4px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--fig-dim);
+  font: 500 0.75rem/1.2 var(--font-text);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.pl-disc {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font: 700 0.8rem var(--font-text);
+  color: var(--paper);
+  background: var(--pl-code);
+  box-shadow: 0 0 0 3px var(--fig-bg);
+}
+.pl-st.me .pl-disc {
+  background: var(--pl-me);
+}
+.pl-st.both .pl-disc {
+  background: linear-gradient(90deg, var(--pl-code) 50%, var(--pl-me) 50%);
+}
+.pl-st.none .pl-disc {
+  color: var(--ink);
+  background-color: var(--fig-bg);
+}
+.pl-st[aria-current="true"] {
+  color: var(--fig-ink);
+  font-weight: 700;
+}
+.pl-st[aria-current="true"] .pl-disc {
+  box-shadow:
+    0 0 0 3px var(--fig-bg),
+    0 0 0 5px var(--fig-ink);
+}
+.pl-st:hover .pl-name {
+  text-decoration: underline;
+}
+.pl-st:focus-visible {
+  outline: 2px solid var(--fig-accent);
+  outline-offset: 1px;
+}
+
+/* The current station: its example, then its notes. */
+.pl-show {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-4) var(--space-4);
+}
+.pl-stage {
+  margin: 0 auto;
+  width: 100%;
+  max-width: 30rem;
+  border-radius: 8px;
+  background: var(--paper);
+  outline: 1px solid var(--rule-soft);
+}
+.pl-stage figcaption {
+  padding: 0 var(--space-3) var(--space-2);
+  font-size: var(--step--1);
+  color: var(--fig-dim);
+}
+.fig .pl-scene {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.pl-note[hidden],
+.fig .pl-scene[hidden] {
+  display: none;
+}
+.pl-head {
+  margin: 0;
+  font: 600 var(--step-1) / 1.2 var(--font-display);
+  font-variation-settings: var(--display-axes);
+}
+.pl-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-2) 0 var(--space-3);
+}
+.pl-pill {
+  font: 600 0.8rem var(--font-text);
+  padding: 2px 10px;
+  border-radius: 99px;
+  white-space: nowrap;
+  background: var(--pl-codebg);
+}
+.pl-pill.me,
+.pl-pill.both {
+  background: var(--pl-mebg);
+}
+.pl-pill.none,
+.pl-pill.merge,
+.pl-pill.part {
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--pl-none);
+}
+.pl-pill.none {
+  box-shadow: none;
+  outline: 1px dashed var(--pl-none);
+  outline-offset: -1px;
+}
+.pl-note p {
+  margin: 0 0 var(--space-3);
+}
+.pl-io {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--space-2) var(--space-3);
+  margin: 0;
+  font-size: var(--step--1);
+}
+.pl-io dt {
+  font-weight: 700;
+}
+.pl-io dd {
+  margin: 0;
+}
+.pl-io pre {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  overflow-x: auto;
+  border-radius: 6px;
+  background: var(--paper);
+  outline: 1px solid var(--rule-soft);
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+/* Scene parts. */
+.pl-scene text {
+  font: 13px var(--font-text);
+  fill: var(--ink);
+}
+.pl-scene .pl-m {
+  font: 12px ui-monospace, "Cascadia Mono", Consolas, monospace;
+  fill: var(--ink);
+}
+.pl-scene .pl-b {
+  font-weight: 700;
+}
+.pl-scene .pl-dim {
+  fill: var(--muted);
+}
+.pl-code {
+  fill: var(--pl-code);
+}
+.pl-me {
+  fill: var(--pl-me);
+}
+.pl-ink {
+  fill: var(--ink-soft);
+}
+.pl-paper {
+  fill: var(--paper);
+}
+.pl-raised {
+  fill: var(--raised);
+}
+.pl-soft {
+  fill: var(--rule-soft);
+}
+.pl-codebg {
+  fill: var(--pl-codebg);
+}
+.pl-mebg {
+  fill: var(--pl-mebg);
+}
+.pl-tone1 {
+  fill: color-mix(in srgb, var(--muted) 35%, var(--paper));
+}
+.pl-tone2 {
+  fill: color-mix(in srgb, var(--accent) 45%, var(--muted));
+}
+.pl-tone3 {
+  fill: color-mix(in srgb, var(--muted) 60%, var(--paper));
+}
+.pl-skin {
+  fill: color-mix(in srgb, var(--accent) 25%, var(--paper));
+}
+.pl-edge {
+  stroke: var(--rule-soft);
+  stroke-width: 1;
+}
+.pl-dash {
+  stroke: var(--muted);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+}
+.pl-crop {
+  fill: none;
+  stroke: var(--pl-code);
+  stroke-width: 2.5;
+  stroke-dasharray: 6 4;
+}
+.pl-ring {
+  fill: none;
+  stroke: var(--pl-me);
+  stroke-width: 2;
+}
+.pl-mark {
+  fill: none;
+  stroke: var(--pl-me);
+  stroke-width: 3;
+}
+.pl-line {
+  stroke: var(--pl-code);
+  stroke-width: 3;
+  fill: none;
+}
+
+/* Phones: the route keeps its numbers and drops its names (the notes' heading says it). */
+@media (max-width: 40rem) {
+  .pl-name {
+    display: none;
+  }
+  .pl-st {
+    padding-inline: 0;
+  }
+  .pl-disc {
+    width: 24px;
+    height: 24px;
+    font-size: 0.72rem;
+  }
+  .pl-show {
+    padding-inline: var(--space-3);
+  }
+  .pl-rail {
+    top: calc(var(--space-4) + 36.5px);
+  }
+}
+.pl-stage figcaption {
+  margin-top: 0;
+}
+/* The case study's prose spaces list items apart; the stations sit on one line. */
+.pl-stations > li {
+  margin: 0;
+}

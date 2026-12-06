@@ -1,0 +1,160 @@
+---
+// The pipeline's standing, from the one dated data spot (pipeline.ts): chapter 1's progress, what stays manual at
+// full scale, and what comes next. Static; no script.
+import { AS_OF, GAME, MANUAL, NEXT, PROGRESS } from "./pipeline";
+
+interface Props {
+  part: "progress" | "manual" | "next";
+}
+const { part } = Astro.props;
+---
+
+{
+  part === "progress" && (
+    <div class="pl-progress">
+      <p class="pl-asof">{`As of ${AS_OF}. Chapter 1's opening, stage by stage:`}</p>
+      <dl class="pl-bars">
+        {PROGRESS.map((p) => (
+          <div class="pl-bar">
+            <dt>{p.stage}</dt>
+            <dd>
+              <span class="pl-track" aria-hidden="true">
+                <i style={`width:${(p.done / p.of) * 100}%`} />
+              </span>
+              <span class="pl-val">{p.text ?? `${p.done} of ${p.of}`}</span>
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <p class="pl-asof">{`The whole game is ${GAME.scenes} scenes and ${GAME.lines} lines, so the 8 scenes of chapter 1's opening are under 1% of it.`}</p>
+    </div>
+  )
+}
+{
+  part === "manual" && (
+    <div class="pl-scroll">
+      <table class="pl-table">
+        <thead>
+          <tr>
+            <th scope="col">My part</th>
+            <th scope="col">How often</th>
+            <th scope="col">How it shrinks</th>
+          </tr>
+        </thead>
+        <tbody>
+          {MANUAL.map((m) => (
+            <tr>
+              <td data-l="My part">{m.part}</td>
+              <td data-l="How often">{m.often}</td>
+              <td data-l="How it shrinks">{m.shrinks}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+{
+  part === "next" && (
+    <ol class="pl-next">
+      {NEXT.map((n) => (
+        <li>
+          <strong>{n.item}</strong>: {n.note}.
+        </li>
+      ))}
+    </ol>
+  )
+}
+
+<style>
+  .pl-asof {
+    font-size: var(--step--1);
+    color: var(--muted);
+  }
+  .pl-bars {
+    margin: var(--space-3) 0;
+    display: grid;
+    gap: var(--space-2);
+  }
+  .pl-bar {
+    display: grid;
+    grid-template-columns: 11rem minmax(0, 1fr);
+    gap: var(--space-3);
+    align-items: center;
+  }
+  .pl-bar dt {
+    font-size: var(--step--1);
+  }
+  .pl-bar dd {
+    margin: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 8.5rem;
+    gap: var(--space-3);
+    align-items: center;
+  }
+  .pl-track {
+    height: 10px;
+    border-radius: 5px;
+    background: var(--rule-soft);
+    overflow: hidden;
+  }
+  .pl-track i {
+    display: block;
+    height: 100%;
+    background: var(--ink);
+  }
+  .pl-val {
+    font-size: var(--step--1);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .pl-scroll {
+    overflow-x: auto;
+  }
+  .pl-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--step--1);
+  }
+  .pl-table th,
+  .pl-table td {
+    text-align: left;
+    vertical-align: top;
+    padding: var(--space-2) var(--space-3) var(--space-2) 0;
+    border-bottom: 1px solid var(--rule-soft);
+  }
+  .pl-table th {
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .pl-next li {
+    margin: var(--space-2) 0;
+  }
+  @media (max-width: 40rem) {
+    .pl-bar {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-1);
+    }
+    .pl-table thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    .pl-table tr {
+      display: grid;
+      padding-block: var(--space-2);
+      border-bottom: 1px solid var(--rule-soft);
+    }
+    .pl-table td {
+      border: 0;
+      padding: 2px 0;
+    }
+    .pl-table td::before {
+      content: attr(data-l) ": ";
+      font-weight: 600;
+      color: var(--muted);
+    }
+  }
+</style>
