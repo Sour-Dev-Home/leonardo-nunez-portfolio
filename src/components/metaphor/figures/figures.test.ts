@@ -96,6 +96,13 @@ describe("F3 speech pacing and the speech policy", () => {
     // urgent cuts the menu move (not dialogue), and notice 2 is judged only once the speech has ended
     expect(s.SEQUENCE.menuMove.cutAt).toBe(s.SEQUENCE.urgent.startsAt);
     expect(q2.droppedAt).toBe(s.SEQUENCE.dialogue.at(-1)!.endsAt);
+    // SpeechPolicy.Place: a newer queued line of the same kind replaces a waiting one, so the two waiting lines differ in kind
+    const queueRow = s.RULES.find((r) => r.klass === "Queue")!;
+    expect(s.SEQUENCE.notice1.kind).not.toBe(s.SEQUENCE.notice2.kind);
+    expect(queueRow.kinds).toMatch(/notices/i);
+    expect(queueRow.kinds).toMatch(/callouts/i);
+    expect(queueRow.rule).toMatch(/newer line of the same kind replaces a waiting one/);
+    expect(s.SEQUENCE_TEXT).toMatch(/same kind would replace/);
   });
   it("carries no private or game text", () => {
     const text = all(s.DESC, s.CAPTION, s.PANEL_A, s.SEQUENCE_TEXT, s.RULES.flatMap((r) => [r.kinds, r.rule]));
@@ -126,6 +133,27 @@ describe("F4 the guidance beacon", () => {
     expect(b.FRAMES.map((f) => f.intervalMs)).toEqual([1200, 700, 200]);
     expect(b.FRAMES[1].intervalMs).toBe(b.intervalMs(b.FRAMES[1].distanceUnits!));
     expect(b.FRAMES[0].intervalMs).toBe(b.intervalMs(b.FRAMES[0].distanceUnits!));
+  });
+  it("draws frame 3 as nearing the door: gaps follow the formula, shrink toward 0.2 s, and stop at arrival (Beacon.cs:146, :289-291)", () => {
+    expect(b.APPROACH_UNITS.length).toBeGreaterThan(3);
+    expect(b.APPROACH_GAPS_MS).toEqual(b.APPROACH_UNITS.map((d) => b.intervalMs(d)));
+    for (let i = 1; i < b.APPROACH_GAPS_MS.length; i++) expect(b.APPROACH_GAPS_MS[i]).toBeLessThan(b.APPROACH_GAPS_MS[i - 1]);
+    // every drawn pulse is before arrival, so a pulse was scheduled; the gaps stay above the 200 ms floor
+    expect(Math.min(...b.APPROACH_UNITS)).toBeGreaterThan(b.ARRIVAL_UNITS);
+    expect(Math.min(...b.APPROACH_GAPS_MS)).toBeGreaterThan(b.NEAR_INTERVAL_MS);
+    expect(Math.min(...b.APPROACH_GAPS_MS)).toBeLessThan(b.NEAR_INTERVAL_MS + 20);
+    // pulse positions are the running sum of the gaps, and the stop mark follows the last pulse
+    const xs = b.APPROACH_PULSE_X;
+    expect(xs[0]).toBe(0);
+    expect(xs[1]).toBeCloseTo((b.APPROACH_GAPS_MS[0] / 1000) * b.PX_PER_SECOND, 6);
+    expect(b.APPROACH_STOP_X).toBeCloseTo(xs.at(-1)! + (b.APPROACH_GAPS_MS.at(-1)! / 1000) * b.PX_PER_SECOND, 6);
+    expect(b.APPROACH_STOP_X).toBeLessThan(b.STRIP_SECONDS * b.PX_PER_SECOND);
+    expect(all(b.LIST[2], b.DESC, b.CAPTION)).toMatch(/150 units \(or in reach\)/);
+    expect(b.LIST[2]).toMatch(/shrink/);
+    expect(b.LIST[2]).not.toMatch(/every 0\.2 s, then/);
+  });
+  it("calls the sonar always on by default, as Sonar.cs:32 has it", () => {
+    expect(b.SONAR_LABEL).toBe("Sonar (default: always on)");
   });
   it("places pulses on the strip at spacing equal to the interval (62.5 px a second)", () => {
     expect(b.PX_PER_SECOND).toBe(62.5);
@@ -163,10 +191,33 @@ describe("F5 the probe log", () => {
     expect(l.MARKS.filter((m) => !m.logged)).toHaveLength(13);
     expect(l.MARKS[0].t).toBe(0);
     expect(l.MARKS.at(-1)!.t).toBe(1);
-    const gaps = l.MARKS.slice(1).map((m, i) => m.t - l.MARKS[i].t);
-    for (const gap of gaps) expect(gap).toBeCloseTo(1 / 26, 9);
+    expect(l.MARKS.map((m) => m.logged)).toEqual(Array.from({ length: 27 }, (_, i) => i % 2 === 0));
     expect(l.DESC).toMatch(/evenly/);
     expect(l.CAPTION).toMatch(/evenly/);
+  });
+  it("leaves 101.1 to 104.5 s empty: no press between the last move before F8 and 104541 ms (finding :28-30)", () => {
+    expect(l.QUIET_FROM_MS).toBe(101110);
+    expect(l.QUIET_TO_MS).toBe(104541);
+    const ms = l.MARKS.map((m) => l.FIRST_MS + m.t * (l.LAST_MS - l.FIRST_MS));
+    expect(ms.filter((x) => x > l.QUIET_FROM_MS + 1e-6 && x < l.QUIET_TO_MS - 1e-6)).toEqual([]);
+    expect(ms.some((x) => Math.abs(x - l.QUIET_FROM_MS) < 1e-6)).toBe(true);
+    expect(ms.some((x) => Math.abs(x - l.QUIET_TO_MS) < 1e-6)).toBe(true);
+    expect(l.F8_MS).toBeGreaterThan(l.QUIET_FROM_MS);
+    expect(l.F8_MS).toBeLessThan(l.QUIET_TO_MS);
+    // the other moves are spread evenly on each side of the gap
+    const before = ms.filter((x) => x <= l.QUIET_FROM_MS + 1e-6);
+    const after = ms.filter((x) => x >= l.QUIET_TO_MS - 1e-6);
+    expect(before.length + after.length).toBe(27);
+    for (const side of [before, after]) {
+      const gaps = side.slice(1).map((x, i) => x - side[i]);
+      for (const g of gaps) expect(g).toBeCloseTo(gaps[0], 6);
+    }
+  });
+  it("says the matches are inferred from the order the log implies, not that they were all right", () => {
+    const text = all(l.CAPTION, l.DESC, l.LIST);
+    expect(text).not.toMatch(/right enemy/);
+    expect(text).toMatch(/matched the enemy the press led to, in the order the log implies/);
+    expect(text).not.toMatch(/Enemy A|A, B and C/);
   });
   it("puts the F8 mark where the log has it", () => {
     expect(l.F8_FRACTION).toBeCloseTo((102946 - 95514) / (110733 - 95514), 9);
@@ -204,9 +255,17 @@ describe("F6 menu focus", () => {
     expect(m.SKIM.cut).toHaveLength(2);
     expect(m.SKIM.finished).toBe(m.rowLine(3));
   });
-  it("reads more on F3 and says No more details where none exists", () => {
+  it("reads more on F3: 'No more details' is today's outcome, the description is how it will work once details arrive (keys-and-speech.md:75-76)", () => {
     expect(m.LIST.join(" ")).toMatch(/F3/);
-    expect(m.LIST.join(" ")).toMatch(/No more details/);
+    expect(m.LIST[2]).toMatch(/today.*“No more details”/);
+    expect(m.LIST[2]).toMatch(/once details arrive.*“Cures poison/);
+    expect(m.DESC).toMatch(/today.*No more details.*once details arrive/);
+    expect(m.DESC).not.toMatch(/where none exists/);
+    expect(m.LIST[2]).not.toMatch(/where none exists/);
+  });
+  it("explains why a row speaks on focus: a playback chord would take 60 presses for a 30-row list (ADR 0023:20-21)", () => {
+    expect(m.NOTE).toMatch(/^Lines interrupt rather than queue, so fast scrolling doesn't fall behind; a row speaks on focus because a playback chord would take 60 presses for a 30-row list\./);
+    expect(m.NOTE).not.toMatch(/otherwise take 60 presses/);
   });
   it("names a tab once, then the focused row", () => {
     expect(m.LIST[3]).toMatch(/once/);
@@ -249,6 +308,9 @@ describe("F7 anchors", () => {
     expect(a.CAPTION).toMatch(/designed and being built/);
     expect(a.CAPTION).toMatch(/testing switch/);
     expect(a.STATUS).toMatch(/proposed/);
+    // settings.md:174 ("testing, off"): the switch is off by default
+    for (const text of [a.CAPTION, a.STATUS, a.BODY]) expect(text).toMatch(/testing switch that is off by default/);
+    expect(all(a.CAPTION, a.STATUS, a.BODY, a.DESC, a.LIST)).not.toMatch(/testing switch(?! that is off by default)/);
     expect(a.CAPTION).toMatch(/invented/);
   });
   it("maps time to x on both drawings", () => {

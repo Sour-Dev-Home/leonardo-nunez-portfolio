@@ -13,7 +13,7 @@
 //    only, never. The first-launch setup asks full or brief speech and saves "always" or "never"
 //    (src/Metaphor.Features.Menus/FirstLaunchSetup.cs:253-255).
 //  - navigation lines interrupt: src/Metaphor.Core/Announcements/SpeechKind.cs:64
-//  - read more is F3 (R3 on the pad); until details arrive it says "No more details":
+//  - read more is F3 (R3 on the pad); today it says "No more details" (spoken details are coming):
 //    docs/players/reference/keys-and-speech.md:46, :75-76 (ADR 0031 amendment, issue #1575, changed F to F3)
 //  - the menu repeat and where-am-I keys (ADR 0023 names R and Shift+R) are not in the players' key table, so the
 //    figure leaves them out
@@ -37,14 +37,14 @@ export const OTHER_TAB = { heading: "Key items", line: "Old map, 1 held, 1 of 3"
 export const CAPTION =
   "Every menu follows one rule: say the essentials when a row gets focus, let the next key cut the line off so holding a direction skims, say a screen's or tab's name once, and keep details for a key. The menu and its rows are invented, and the exact words differ from screen to screen. “n of total” is on by default and can be turned off. Menus are still in progress.";
 
-export const DESC = `An invented Inventory screen, Consumables tab, ${TOTAL} rows. 1: opening it says Inventory. Consumables. ${rowLine(0)}. 2: holding Down skims: Smelling salts and Mint leaves start and are each cut by the next; only ${rowLine(3)} finishes. 3: F3 reads more: an invented description, or No more details where none exists yet. 4: switching tab says the tab's name once, then the focused row.`;
+export const DESC = `An invented Inventory screen, Consumables tab, ${TOTAL} rows. 1: opening it says Inventory. Consumables. ${rowLine(0)}. 2: holding Down skims: Smelling salts and Mint leaves start and are each cut by the next; only ${rowLine(3)} finishes. 3: F3 reads more: today it says No more details; once details arrive, an invented description shows how it will work. 4: switching tab says the tab's name once, then the focused row.`;
 
 export const LIST = [
   `Open the screen: “Inventory. Consumables. ${rowLine(0)}.”`,
   `Hold Down past three rows: “${SKIM.cut[0]}” and “${SKIM.cut[1]}” start and are cut by the next; only the row you stop on finishes: “${SKIM.finished}.”`,
-  `Press F3 to read more: the row's description, “${DETAIL}”, or “No more details” where none exists yet.`,
+  `Press F3 to read more: today it says “No more details”; once details arrive, it will read the row's description, as invented here: “${DETAIL}”.`,
   `Switch tab: the tab's name once, then the focused row: “${OTHER_TAB.heading}. ${OTHER_TAB.line}.”`,
 ];
 
 export const NOTE =
-  "Lines interrupt rather than queue: a 30-row list would otherwise take 60 presses to hear. All names here are invented, and the words are an example of the pattern: the row's text, then “n of total”. “n of total” is on by default; the first-launch setup lets a player turn it off.";
+  "Lines interrupt rather than queue, so fast scrolling doesn't fall behind; a row speaks on focus because a playback chord would take 60 presses for a 30-row list. All names here are invented, and the words are an example of the pattern: the row's text, then “n of total”. “n of total” is on by default; the first-launch setup lets a player turn it off.";

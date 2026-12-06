@@ -10,7 +10,7 @@
 //  - flag key 8 (too long, wrong, missing): docs/players/reference/keys-and-speech.md:87-95, testing, needs
 //    descriptionFlags and sceneDescriptions on
 //  - the reader is behind the setting sceneDescriptions, "Still being tested": docs/players/reference/settings.md:174.
-//    OPEN ITEM SETTLED: the descriptions are designed and being built, behind a testing switch, and both ADRs are
+//    OPEN ITEM SETTLED: the descriptions are designed and being built, behind a testing switch that is off by default, and both ADRs are
 //    only proposed, so the caption says so. The page already says "A testing build already speaks scene-card
 //    descriptions (PR #1564)".
 //  - the fleet ran pass 1 on chapter 1 on 3 December: the page
@@ -20,7 +20,7 @@ export const SCENE = "tavern-02";
 export const TIMESTAMP_SECONDS = 42;
 export const ANCHOR_LINE = 4;
 export const AXIS_SECONDS = 60;
-export const STATUS = "designed and being built: both ADRs are proposed, the reader is behind a testing switch";
+export const STATUS = "designed and being built: both ADRs are proposed, the reader is behind a testing switch that is off by default";
 
 export type Box = { from: number; to: number };
 const rows = (pairs: [number, number][]): Box[] => pairs.map(([from, to]) => ({ from, to }));
@@ -39,7 +39,7 @@ export const PLAYBACK = [
   "key 8 flags one as too long, wrong or missing (testing)",
 ];
 
-export const CAPTION = `Cutscene descriptions are designed and being built, behind a testing switch. A description is tied to “scene ${SCENE}, line ${ANCHOR_LINE}”, not to “0:42 in the video”, so it plays at the right box even when a video is re-cut or voiced in another language. The scene and its timings are invented. The gpu-fleet page shows how the descriptions are written.`;
+export const CAPTION = `Cutscene descriptions are designed and being built, behind a testing switch that is off by default. A description is tied to “scene ${SCENE}, line ${ANCHOR_LINE}”, not to “0:42 in the video”, so it plays at the right box even when a video is re-cut or voiced in another language. The scene and its timings are invented. The gpu-fleet page shows how the descriptions are written.`;
 
 export const DESC = `Two video timelines of an invented scene, ${SCENE}: English voice and another language, with six text boxes falling at different times. A description anchored at 0:42 lands in line 4 in English but in line 3 in the other language. A description anchored to line ${ANCHOR_LINE} lands at line ${ANCHOR_LINE} in both. Playback as designed: a summary after the first voice line or on a key, details on F3, never over a voiced line, a soft cue where a new description starts, and a flag key 8 for testing.`;
 
@@ -50,4 +50,4 @@ export const LIST = [
   "Key 8 flags a description as too long, wrong or missing (testing).",
 ];
 
-export const BODY = `A description is tied to “scene ${SCENE}, line ${ANCHOR_LINE}”, not to “0:42 in the video”. In the English voice track 0:42 falls in line 4, but in another language the lines run longer and 0:42 falls in line 3. The mod knows the current scene and line, so the line anchor plays at the right box either way. Code owns the structure; a model only fills text into slots. The scene name and the timings are invented, and the other language's are drawn to make the point. Descriptions are designed and being built behind a testing switch, and the two ADRs behind them are still proposed.`;
+export const BODY = `A description is tied to “scene ${SCENE}, line ${ANCHOR_LINE}”, not to “0:42 in the video”. In the English voice track 0:42 falls in line 4, but in another language the lines run longer and 0:42 falls in line 3. The mod knows the current scene and line, so the line anchor plays at the right box either way. Code owns the structure; a model only fills text into slots. The scene name and the timings are invented, and the other language's are drawn to make the point. Descriptions are designed and being built behind a testing switch that is off by default, and the two ADRs behind them are still proposed.`;

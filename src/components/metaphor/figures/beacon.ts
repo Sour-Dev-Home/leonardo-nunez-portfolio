@@ -13,12 +13,13 @@
 //    The radius is Nearby.Radius = 30 × UnitsPerStep = 3000 units (Nearby.cs:63-66; 100 units a step is marked
 //    "[NEEDS VERIFICATION]" in the code, so the figure speaks in units, not metres). Pulses are scheduled at
 //    now + IntervalMilliseconds(distance) (Beacon.cs:324).
-//  - arrival: Beacon.Arrived, in reach of the target or within 150 units (Beacon.cs:144-146); the beacon stops
-//  - sonar: up to 3 voices, at most two of a kind, ducks under the beacon, always on by default: Sonar.cs:22-40.
+//  - arrival: Beacon.Arrived, in reach of the target or within 150 units (Beacon.cs:144-146); the beacon stops before it
+//    schedules another pulse (Beacon.cs:289-291), so no pulse is drawn at 200 ms "after arrival": frame 3 is the approach
+//  - sonar: up to 3 voices, at most two of a kind, ducks under the beacon, always on by default (Sonar.cs:32, "always on (default)"): Sonar.cs:22-40.
 //    The sonar's timbres differ between ADR 0030 and the code comment (Sonar.cs:26-28), so they are not named here.
 //  - beacon key Y: docs/players/reference/keys-and-speech.md:39 (the audit's :38 is one line off at this commit)
 // Frame 2 is drawn at an example distance of 1,575 units, halfway between 150 and 3,000, which the formula puts at
-// 700 ms. Frame 1 is at the radius or farther (1,200 ms) and frame 3 within 150 units (200 ms). The floor plan, the
+// 700 ms. Frame 1 is at the radius or farther (1,200 ms) and frame 3 nearing the door (gaps shrinking toward 200 ms, then a stop at 150 units or in reach). The floor plan, the
 // distances in frames 1 and 2 and the pan positions are invented or qualitative, and the figure says so.
 export const POLL_MS = 50;
 export const PULSE_MS = 80;
@@ -51,20 +52,30 @@ export type Frame = { name: string; corner: string; intervalMs: number; distance
 export const FRAMES: Frame[] = [
   { name: "far", corner: "corner behind-left", intervalMs: 1200, distanceUnits: 3000 },
   { name: "mid-route", corner: "corner ahead-right", intervalMs: 700, distanceUnits: 1575 },
-  { name: "arrived", corner: "within 150 units", intervalMs: 200, distanceUnits: 150 },
+  { name: "nearing", corner: "nearing the door", intervalMs: 200, distanceUnits: 150 },
 ];
 
-export const SONAR = "up to 3 nearest things at once, at most two of a kind, played quieter while the beacon sounds";
+export const SONAR_LABEL = "Sonar (default: always on)";
+
+/** Frame 3: example ground distances at successive pulses on the way in (all above 150 units, so each pulse is scheduled). */
+export const APPROACH_UNITS = [600, 480, 380, 290, 210, 160];
+/** The gap after each pulse, from the formula at that pulse's distance: shrinking toward 200 ms. */
+export const APPROACH_GAPS_MS = APPROACH_UNITS.map((d) => intervalMs(d));
+/** x offsets (62.5 px a second) of those pulses on a strip, and of the stop mark one gap after the last. */
+export const APPROACH_PULSE_X = APPROACH_GAPS_MS.map((_, i) => (APPROACH_GAPS_MS.slice(0, i).reduce((a, g) => a + g, 0) / 1000) * PX_PER_SECOND);
+export const APPROACH_STOP_X = (APPROACH_GAPS_MS.reduce((a, g) => a + g, 0) / 1000) * PX_PER_SECOND;
+
+export const SONAR ="up to 3 nearest things at once, at most two of a kind, played quieter while the beacon sounds";
 
 export const CAPTION =
-  "The beacon beeps toward the next corner of a walkable route, not through walls. It is higher when the target is ahead and an octave lower behind (stereo alone can't tell them apart), panned to its side, and faster as you arrive. The floor plan is invented.";
+  "The beacon beeps toward the next corner of a walkable route, not through walls. It is higher when the target is ahead and an octave lower behind (stereo alone can't tell them apart), panned to its side, and faster as you near the door, until it stops at 150 units (or in reach). The floor plan is invented.";
 
-export const DESC = `An invented floor plan: a U of walkable ground around a wall, a door at the top of the left arm, and a route down the right arm, along the bottom and up to the door. Frame 1, far: the beacon points at the next corner, behind and a little left, not through the wall; pulses every 1.2 seconds, a low pitch near the 440 hertz end for behind, panned left. Frame 2, mid-route, at an example distance halfway to the door: the next corner is ahead and a little right; pulses every 0.7 seconds, pitch rising toward 880 hertz, panned right. Frame 3, arrived within 150 units of the door: pulses every 0.2 seconds, then stop. The sonar plays up to three nearest things at once, quieter while the beacon sounds.`;
+export const DESC = `An invented floor plan: a U of walkable ground around a wall, a door at the top of the left arm, and a route down the right arm, along the bottom and up to the door. Frame 1, far: the beacon points at the next corner, behind and a little left, not through the wall; pulses every 1.2 seconds, a low pitch near the 440 hertz end for behind, panned left. Frame 2, mid-route, at an example distance halfway to the door: the next corner is ahead and a little right; pulses every 0.7 seconds, pitch rising toward 880 hertz, panned right. Frame 3, nearing the door: the gaps between pulses shrink toward 0.2 seconds, then the beacon stops at 150 units from the door (or in reach). The sonar plays up to three nearest things at once, quieter while the beacon sounds.`;
 
 export const LIST = [
   "Far: the next corner is behind and a little left. A pulse every 1.2 s (the door is 3,000 units or more away), a low pitch near the 440 Hz end for behind, panned left. The beacon points at the corner, not at the door through the wall.",
   "Mid-route: the next corner is ahead and a little right. The pulse gap shrinks in a straight line with the distance to the door: 0.7 s at an example distance of 1,575 units, halfway between the ends. The pitch rises toward 880 Hz (ahead), panned right.",
-  "Arrived, within 150 units of the door (about a fifth of a second's run): a pulse every 0.2 s, then the beacon stops.",
+  "Nearing the door: the gaps shrink toward 0.2 s as the distance falls, then the beacon stops at 150 units (or in reach), about a fifth of a second's run away.",
 ];
 
 export const FORMULA = `The gap runs from ${FAR_INTERVAL_MS} ms at ${NEARBY_RADIUS_UNITS.toLocaleString("en-US")} units or more to ${NEAR_INTERVAL_MS} ms at ${ARRIVAL_UNITS} units or less, in a straight line between. Each pulse lasts ${PULSE_MS} ms. Pitch is 440 + 440 × (1 + cos bearing) / 2 Hz. The sonar plays ${SONAR}. The beacon key is Y. With no route it says “No path found, pointing straight”. The distances in frames 1 and 2 and the pan positions are drawn for the example.`;

@@ -25,7 +25,7 @@ export const POLICY_STATUS = "being tested, off by default";
 export type Rule = { kinds: string; klass: string; rule: string };
 export const RULES: Rule[] = [
   { kinds: "Your moves, your keys, dialogue", klass: "Interrupt", rule: "Cuts what is playing" },
-  { kinds: "Notices, callouts, help, target, battle events, pop-ups, status", klass: "Queue", rule: `Waits first in, first out; dropped after ${STALE_SECONDS} s of waiting` },
+  { kinds: "Notices, callouts, help, target, battle events, pop-ups, status", klass: "Queue", rule: `Waits first in, first out; a newer line of the same kind replaces a waiting one; dropped after ${STALE_SECONDS} s of waiting` },
   { kinds: "Enemy noticed, chase, ambush", klass: "Urgent", rule: "Cuts anything but dialogue; goes first behind it; never goes stale" },
   { kinds: "The same line again within 2 s", klass: "Any", rule: "Said once (not for keys or dialogue)" },
 ];
@@ -33,8 +33,8 @@ export const RULES: Rule[] = [
 /** Times in seconds on panel B's axis (0 to 6). All invented, drawn to the policy's rules. */
 export const SEQUENCE = {
   menuMove: { startsAt: 0, cutAt: 0.6 },
-  notice1: { queuedAt: 0.2, startsAt: 1.8, cutAt: 2.6 },
-  notice2: { queuedAt: 0.3, droppedAt: 5.8 },
+  notice1: { kind: "notice", queuedAt: 0.2, startsAt: 1.8, cutAt: 2.6 },
+  notice2: { kind: "callout", queuedAt: 0.3, droppedAt: 5.8 },
   urgent: { startsAt: 0.6, endsAt: 1.8 },
   dialogue: [
     { startsAt: 2.6, endsAt: 4.2 },
@@ -44,9 +44,9 @@ export const SEQUENCE = {
 
 export const PANEL_A = `Before: five lines sent together to Windows' OneCore voice, only the last heard. After: each waits for the one before to end (a line counts as playing for at least ${SETTLE_MS} ms), all five heard. NVDA and SAPI queue lines themselves and are not paced.`;
 
-export const SEQUENCE_TEXT = `The invented sequence: a menu move plays; two notices queue (depth 1, 2); “Enemy noticed” cuts the menu move and plays; notice 1 starts and is cut by a dialogue line; notice 2 waits past ${STALE_SECONDS} s and is dropped as stale. Line lengths and times are made up. One evening session's timing log counted ${SESSION.interrupting} interrupting and ${SESSION.queued} queued lines.`;
+export const SEQUENCE_TEXT = `The invented sequence: a menu move plays; a notice and a callout queue (depth 1, 2; different kinds, since a newer line of the same kind would replace the waiting one); “Enemy noticed” cuts the menu move and plays; the notice starts and is cut by a dialogue line; the callout waits past ${STALE_SECONDS} s and is dropped as stale. Line lengths and times are made up. One evening session's transcript counted ${SESSION.interrupting} interrupting and ${SESSION.queued} queued lines.`;
 
 export const CAPTION =
   "Panel A is the shipped lesson: OneCore plays one line at a time, so lines sent in a burst cut each other off until the mod paced them. Panel B is the speech policy, a testing feature that is off by default: three classes of line, who may cut whom, and how long a notice may wait. Its sequence is invented.";
 
-export const DESC = `Panel A: five lines sent at once to Windows' OneCore voice. Before: each replaces the one playing, so only line 5 is heard. After pacing: each line waits for the one before to end, and all five are heard in order. Panel B, the speech policy, a testing feature that is off by default, with an invented sequence: a menu move plays in the interrupt lane; two notices queue with depth 1 and 2; an urgent Enemy noticed cuts the menu move and plays ahead of the queue; notice 1 starts, then is cut by a dialogue line; notice 2 waits more than ${STALE_SECONDS} seconds and is dropped as stale. A repeat of the same line within ${REPEAT_SECONDS} seconds is said once, except keys and dialogue.`;
+export const DESC = `Panel A: five lines sent at once to Windows' OneCore voice. Before: each replaces the one playing, so only line 5 is heard. After pacing: each line waits for the one before to end, and all five are heard in order. Panel B, the speech policy, a testing feature that is off by default, with an invented sequence: a menu move plays in the interrupt lane; a notice and a callout queue with depth 1 and 2 (different kinds: a newer line of the same kind would replace the waiting one); an urgent Enemy noticed cuts the menu move and plays ahead of the queue; the notice starts, then is cut by a dialogue line; the callout waits more than ${STALE_SECONDS} seconds and is dropped as stale. A repeat of the same line within ${REPEAT_SECONDS} seconds is said once, except keys and dialogue.`;

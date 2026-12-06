@@ -123,15 +123,13 @@ At startup, the hook loader checks the running game build (the SHA-256 of the ex
 ## Lessons
 
 - **Missing speech wasn't the features' fault.** The Windows voice backend replaced queued lines instead of waiting for them. A paced backend fixed it.
+- **Listen before switching on.** By-ear sessions find what tests can't: battle targeting passed its tests and was silent in the game ([PR #1248](https://github.com/Sour-Dev-Home/metaphor-accessibility/pull/1248)), and was fixed from probe logs about 14 hours later, the same day ([PR #1310](https://github.com/Sour-Dev-Home/metaphor-accessibility/pull/1310)).
+- **Batch the slow tool.** Batching headless Ghidra queries is the 27× above, and it made a real reverse-engineering session, replayed, about 5.6 times faster.
+- **Smaller briefs.** Long agent sessions ran to about 150 turns and 270k tokens. Now a brief holds one issue, and an agent searches before it reads ([PR #1050](https://github.com/Sour-Dev-Home/metaphor-accessibility/pull/1050), [PR #1055](https://github.com/Sour-Dev-Home/metaphor-accessibility/pull/1055)).
 
 <PolicyFigure />
 
-- **Listen before switching on.** By-ear sessions find what tests can't: battle targeting passed its tests and was silent in the game ([PR #1248](https://github.com/Sour-Dev-Home/metaphor-accessibility/pull/1248)), and was fixed from probe logs about 14 hours later, the same day ([PR #1310](https://github.com/Sour-Dev-Home/metaphor-accessibility/pull/1310)).
-
 <ProbeFigure />
-
-- **Batch the slow tool.** Batching headless Ghidra queries is the 27× above, and it made a real reverse-engineering session, replayed, about 5.6 times faster.
-- **Smaller briefs.** Long agent sessions ran to about 150 turns and 270k tokens. Now a brief holds one issue, and an agent searches before it reads ([PR #1050](https://github.com/Sour-Dev-Home/metaphor-accessibility/pull/1050), [PR #1055](https://github.com/Sour-Dev-Home/metaphor-accessibility/pull/1055)).
 
 ## What's next
 
