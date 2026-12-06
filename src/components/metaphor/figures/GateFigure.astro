@@ -1,0 +1,62 @@
+---
+// F1: the startup gate. Three invented observing hooks step through five checks; one stops at the fourth and the
+// others still install. Numbers and sources in startup-gate.ts. The first paint is the finished still (every token at
+// its resting place, every refusal visible); play.ts replays the sequence once when the figure scrolls into view. Two
+// drawings: wide (560 units) and phone (320 units, labels re-placed so they stay 12 px at 360 px wide).
+import Figure from "../../../design/components/Figure.astro";
+import Defs from "../../fleet/figures/Defs.astro";
+import Play from "../../fleet/figures/Play.astro";
+import { BUILD_PREFIX, CAPTION, CHECKS, DESC, EXPECTED, LIST, LOADED, NOTE } from "./startup-gate";
+import "../../fleet/figures/figures.css";
+import "./figures.css";
+const c = CHECKS;
+---
+
+<Figure caption={CAPTION}>
+  <div class="ff ff-m1" data-ff-play style="--D: 7s">
+    <Defs id="m1" />
+    <svg data-layout="desktop" viewBox="0 0 560 376" role="img" aria-labelledby="m1-dt" aria-describedby="m1-dd">
+      <title id="m1-dt">Five startup checks a hook must pass before it is installed</title>
+      <desc id="m1-dd">{DESC}</desc>
+      <text class="t" x="8" y="14">checks, in order</text><text class="t" x="260" y="14" text-anchor="middle">three invented hooks</text><text class="t" x="374" y="14">if it fails, the log says</text>
+      <path class="hair dash" d="M192 26V312M260 26V312M328 26V312"></path>
+      <line class="lane" x1="158" y1="82" x2="364" y2="82"></line><rect class="barr" x="8" y="65" width="150" height="34"></rect><text class="n" x="16" y="80">1 {c[0].name}</text><text class="t" x="16" y="94">{c[0].asks}</text><text class="t" x="374" y="80">“not checked on game build</text><text class="t" x="374" y="94">{BUILD_PREFIX}”</text>
+      <line class="lane" x1="158" y1="128" x2="364" y2="128"></line><rect class="barr" x="8" y="111" width="150" height="34"></rect><text class="n" x="16" y="126">2 {c[1].name}</text><text class="t" x="16" y="140">{c[1].asks}</text><text class="t" x="374" y="126">“no signature X in</text><text class="t" x="374" y="140">hook-signatures.json”</text>
+      <line class="lane" x1="158" y1="174" x2="364" y2="174"></line><rect class="barr" x="8" y="157" width="150" height="34"></rect><text class="n" x="16" y="172">3 {c[2].name}</text><text class="t" x="16" y="186">{c[2].asks}</text><text class="t" x="374" y="172">“the scan couldn't read all</text><text class="t" x="374" y="186">of the game's code”</text>
+      <line class="lane" x1="158" y1="220" x2="364" y2="220"></line><rect class="barr" x="8" y="203" width="150" height="34"></rect><text class="n" x="16" y="218">4 {c[3].name}</text><text class="t" x="16" y="232">{c[3].asks}</text><text class="t" x="374" y="218">“signature X matched nowhere”</text><text class="t" x="374" y="232">or “… <tspan class="fl">{c[3].refusalTwice}</tspan>”</text>
+      <line class="lane" x1="158" y1="266" x2="364" y2="266"></line><rect class="barr" x="8" y="249" width="150" height="34"></rect><text class="n" x="16" y="264">5 {c[4].name}</text><text class="t" x="16" y="278">{c[4].asks}</text><text class="t" x="374" y="264">“its partner Y can't go in</text><text class="t" x="374" y="278">(…)”</text>
+      <rect class="barr" style="stroke:var(--accent);stroke-width:1.6" x="8" y="295" width="150" height="34"></rect><text class="n" x="16" y="310">Installed</text><text class="t" x="16" y="324">pass-through adapter</text><text class="s" x="374" y="310">errors caught; the game's own</text><text class="s" x="374" y="324">function always runs</text>
+      <g class="tk" style="--dy:-276px;--n:6;--at:0"><rect class="tokr" x="161" y="302" width="62" height="20" rx="3"></rect><text class="tkt" x="192" y="316" text-anchor="middle">ShowLine</text></g>
+      <g class="tk" style="--dy:-184px;--n:4;--at:.057"><rect class="dim" x="229" y="210" width="62" height="20" rx="3"></rect><text class="dimt" x="260" y="224" text-anchor="middle">OpenList</text><g class="fo" style="--at:.4"><rect class="tokr" x="229" y="210" width="62" height="20" rx="3"></rect><text class="tkt" x="260" y="224" text-anchor="middle">OpenList</text></g></g>
+      <path class="xf a" style="--at:.4" d="M255 236l10 10M265 236l-10 10"></path>
+      <g class="tk" style="--dy:-276px;--n:6;--at:.114"><rect class="tokr" x="297" y="302" width="62" height="20" rx="3"></rect><text class="tkt" x="328" y="316" text-anchor="middle">ReadHP</text></g>
+      <g class="a" style="--at:.66"><text class="s" x="8" y="354">status file: <tspan class="tm">hooks loaded {LOADED} / expected {EXPECTED}</tspan></text><text class="acc t" x="8" y="370">hook names and counts invented for this example</text></g>
+    </svg>
+
+    <svg data-layout="phone" viewBox="0 0 320 462" role="img" aria-labelledby="m1-pt" aria-describedby="m1-pd">
+      <title id="m1-pt">Five startup checks a hook must pass before it is installed</title>
+      <desc id="m1-pd">{DESC}</desc>
+      <text class="s" x="8" y="16"><tspan class="tm">A</tspan> ShowLine · <tspan class="tm">B</tspan> OpenList · <tspan class="tm">C</tspan> ReadHP</text>
+      <path class="hair dash" d="M236 30V388M268 30V388M300 30V388"></path>
+      <line class="lane" x1="222" y1="78" x2="314" y2="78"></line><text class="n" x="8" y="72">1 {c[0].name}</text><text class="t" x="8" y="88">“not checked on game build</text><text class="t" x="8" y="102">{BUILD_PREFIX}”</text>
+      <line class="lane" x1="222" y1="140" x2="314" y2="140"></line><text class="n" x="8" y="134">2 {c[1].name}</text><text class="t" x="8" y="150">“no signature X in</text><text class="t" x="8" y="164">hook-signatures.json”</text>
+      <line class="lane" x1="222" y1="202" x2="314" y2="202"></line><text class="n" x="8" y="196">3 {c[2].name}</text><text class="t" x="8" y="212">“the scan couldn't read all</text><text class="t" x="8" y="226">of the game's code”</text>
+      <line class="lane" x1="222" y1="264" x2="314" y2="264"></line><text class="n" x="8" y="258">4 {c[3].name}</text><text class="t" x="8" y="274">“signature X matched nowhere”</text><text class="t" x="8" y="288">or “… <tspan class="fl">{c[3].refusalTwice}</tspan>”</text>
+      <line class="lane" x1="222" y1="326" x2="314" y2="326"></line><text class="n" x="8" y="320">5 {c[4].name}</text><text class="t" x="8" y="336">“its partner Y can't go in (…)”</text>
+      <text class="acc" style="font-size:13px" x="8" y="382">Installed, pass-through</text><text class="s" x="8" y="398">errors caught; the game's</text><text class="s" x="8" y="412">own function always runs</text>
+      <g class="tk" style="--dy:-348px;--n:6;--at:0"><circle class="tokr" cx="236" cy="388" r="11"></circle><text class="tkt" x="236" y="392" text-anchor="middle">A</text></g>
+      <g class="tk" style="--dy:-224px;--n:4;--at:.057"><circle class="dim" cx="268" cy="264" r="11"></circle><text class="dimt" x="268" y="268" text-anchor="middle">B</text><g class="fo" style="--at:.4"><circle class="tokr" cx="268" cy="264" r="11"></circle><text class="tkt" x="268" y="268" text-anchor="middle">B</text></g></g>
+      <path class="xf a" style="--at:.4" d="M263 281l10 10M273 281l-10 10"></path>
+      <g class="tk" style="--dy:-348px;--n:6;--at:.114"><circle class="tokr" cx="300" cy="388" r="11"></circle><text class="tkt" x="300" y="392" text-anchor="middle">C</text></g>
+      <g class="a" style="--at:.66"><text class="s" x="8" y="438">status: <tspan class="tm">hooks loaded {LOADED} / expected {EXPECTED}</tspan></text><text class="acc t" x="8" y="455">invented example: the counts are made up</text></g>
+    </svg>
+
+    <details class="ff-details">
+      <summary>The checks, in words</summary>
+      <ol>{LIST.map((s) => <li>{s}</li>)}</ol>
+      <p class="ff-note">{NOTE}</p>
+    </details>
+  </div>
+</Figure>
+
+<Play />

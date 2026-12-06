@@ -1,0 +1,63 @@
+---
+// F6: an invented menu and what the mod says as keys are pressed: the screen, tab and focused row on opening; holding
+// Down skims (each line is cut by the next, only the row you stop on finishes); F3 reads more; switching a tab says
+// its name once. The row's words follow ListFocus (the row's text, then "n of total"), as an example. Facts and
+// sources in menu-focus.ts. The first paint is the finished still; play.ts replays the sequence once when the figure
+// scrolls into view. Two drawings: wide (560 units) and phone (320 units).
+import Figure from "../../../design/components/Figure.astro";
+import Play from "../../fleet/figures/Play.astro";
+import { CAPTION, DESC, DETAIL, LIST, NOTE, OTHER_TAB, ROWS, SKIM, TOTAL, rowLine } from "./menu-focus";
+import "../../fleet/figures/figures.css";
+import "./figures.css";
+const first = rowLine(0);
+const last = SKIM.finished;
+---
+
+<Figure caption={CAPTION}>
+  <div class="ff ff-m6" data-ff-play style="--D: 6s">
+    <svg data-layout="desktop" viewBox="0 0 560 344" role="img" aria-labelledby="m6-dt" aria-describedby="m6-dd">
+      <title id="m6-dt">An invented menu and what the mod says as keys are pressed</title>
+      <desc id="m6-dd">{DESC}</desc>
+      <rect class="menu" x="8" y="8" width="212" height="220"></rect>
+      <text class="n" x="20" y="30">Inventory</text><text class="b" x="20" y="54">Consumables</text><path class="lna" d="M20 59H100"></path><text class="t" x="116" y="54">{OTHER_TAB.heading}</text><line class="hair" x1="8" y1="66" x2="220" y2="66"></line>
+      {ROWS.map((row, i) => <><text class="s" x="26" y={84 + 22 * i}>{row.name}</text><text class="t" x="208" y={84 + 22 * i} text-anchor="end">{row.held} held</text></>)}
+      <text class="t" x="26" y="218">… {TOTAL} rows in all</text>
+      <g class="tk" style="--dy:-66px;--n:3;--st:.36s;--at:.3"><rect class="focus" x="14" y="135" width="200" height="21" rx="2"></rect></g>
+      <text class="n" x="240" y="30">Spoken</text>
+      <g class="a" style="--at:.04"><text class="num" x="240" y="56">1</text><text class="t" x="262" y="54">open the screen</text><text class="s" x="262" y="72">“Inventory. Consumables.</text><text class="s" x="262" y="88">{first}.”</text></g>
+      <g class="a" style="--at:.25"><text class="num" x="240" y="118">2</text><text class="t" x="262" y="116">Down, Down, Down, held</text></g>
+      <text class="s a" style="--at:.3" x="262" y="134">“{SKIM.cut[0]}”</text><line class="strk g" style="--at:.36;--len:.03" x1="260" y1="130" x2="386" y2="130"></line>
+      <text class="s a" style="--at:.36" x="262" y="150">“{SKIM.cut[1]}”</text><line class="strk g" style="--at:.42;--len:.03" x1="260" y1="146" x2="372" y2="146"></line>
+      <g class="a" style="--at:.48"><text class="s" x="262" y="166"><tspan class="tm">“{last}.”</tspan></text><text class="t" x="262" y="182">each line is cut by the next, so holding skims</text></g>
+      <g class="a" style="--at:.62"><text class="num" x="240" y="212">3</text><text class="t" x="262" y="210"><tspan class="tm">F3</tspan>, read more</text><text class="s" x="262" y="228">“{DETAIL}”</text><text class="t" x="262" y="244">or “No more details” where none exists yet</text></g>
+      <g class="a" style="--at:.8"><text class="num" x="240" y="274">4</text><text class="t" x="262" y="272">switch tab</text><text class="s" x="262" y="290">“{OTHER_TAB.heading}.</text><text class="s" x="262" y="306">{OTHER_TAB.line}.”</text><text class="t" x="262" y="322">the tab's name once, then the focused row</text></g>
+      <text class="acc t" x="8" y="250">invented menu; the words</text><text class="acc t" x="8" y="266">are an example of the pattern</text>
+    </svg>
+
+    <svg data-layout="phone" viewBox="0 0 320 540" role="img" aria-labelledby="m6-pt" aria-describedby="m6-pd">
+      <title id="m6-pt">An invented menu and what the mod says as keys are pressed</title>
+      <desc id="m6-pd">{DESC}</desc>
+      <rect class="menu" x="8" y="4" width="304" height="204"></rect>
+      <text class="n" x="20" y="26">Inventory</text><text class="t" x="300" y="26" text-anchor="end">{TOTAL} rows in all</text><text class="b" x="20" y="50">Consumables</text><path class="lna" d="M20 55H100"></path><text class="t" x="116" y="50">{OTHER_TAB.heading}</text><line class="hair" x1="8" y1="62" x2="312" y2="62"></line>
+      {ROWS.map((row, i) => <><text class="s" x="26" y={80 + 22 * i}>{row.name}</text><text class="t" x="300" y={80 + 22 * i} text-anchor="end">{row.held} held</text></>)}
+      <g class="tk" style="--dy:-66px;--n:3;--st:.36s;--at:.3"><rect class="focus" x="14" y="131" width="292" height="21" rx="2"></rect></g>
+      <text class="n" x="8" y="236">Spoken</text>
+      <g class="a" style="--at:.04"><text class="num" x="8" y="262">1</text><text class="t" x="30" y="260">open the screen</text><text class="s" x="30" y="278">“Inventory. Consumables.</text><text class="s" x="30" y="294">{first}.”</text></g>
+      <g class="a" style="--at:.25"><text class="num" x="8" y="324">2</text><text class="t" x="30" y="322">Down, Down, Down, held</text></g>
+      <text class="s a" style="--at:.3" x="30" y="340">“{SKIM.cut[0]}”</text><line class="strk g" style="--at:.36;--len:.03" x1="28" y1="336" x2="154" y2="336"></line>
+      <text class="s a" style="--at:.36" x="30" y="356">“{SKIM.cut[1]}”</text><line class="strk g" style="--at:.42;--len:.03" x1="28" y1="352" x2="140" y2="352"></line>
+      <g class="a" style="--at:.48"><text class="s" x="30" y="372"><tspan class="tm">“{last}.”</tspan></text><text class="t" x="30" y="388">each cut by the next, so holding skims</text></g>
+      <g class="a" style="--at:.62"><text class="num" x="8" y="418">3</text><text class="t" x="30" y="416"><tspan class="tm">F3</tspan>, read more</text><text class="s" x="30" y="434">“{DETAIL}”</text><text class="t" x="30" y="450">or “No more details” where none exists yet</text></g>
+      <g class="a" style="--at:.8"><text class="num" x="8" y="480">4</text><text class="t" x="30" y="478">switch tab</text><text class="s" x="30" y="496">“{OTHER_TAB.heading}. {OTHER_TAB.line}.”</text><text class="t" x="30" y="512">the tab's name once, then the focused row</text></g>
+      <text class="acc t" x="8" y="534">invented menu; the words are an example</text>
+    </svg>
+
+    <details class="ff-details">
+      <summary>The four steps in words</summary>
+      <ol>{LIST.map((s) => <li>{s}</li>)}</ol>
+      <p class="ff-note">{NOTE}</p>
+    </details>
+  </div>
+</Figure>
+
+<Play />

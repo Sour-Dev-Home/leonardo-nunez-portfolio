@@ -1,0 +1,69 @@
+---
+// F7: why a cutscene description is anchored to a scene and a line, not to a timestamp. Two timelines of one invented
+// scene, the English voice and another language, with six text boxes that fall at different times: a description tied
+// to 0:42 lands in line 4 in one and line 3 in the other; one tied to "scene, line 4" lands at line 4 in both. Static:
+// a comparison reads clearer without motion. Numbers, status and sources in anchors.ts. Two drawings: wide (560 units)
+// and phone (320 units).
+import Figure from "../../../design/components/Figure.astro";
+import { ANCHOR_LINE, BODY, CAPTION, DESC, ENGLISH, LIST, OTHER, SCENE, TIMESTAMP_SECONDS, xPhone, xWide } from "./anchors";
+import "../../fleet/figures/figures.css";
+import "./figures.css";
+const r = (n: number) => Number(n.toFixed(1));
+const A = ANCHOR_LINE - 1; // index of the anchored line
+const tw = r(xWide(TIMESTAMP_SECONDS));
+const tp = r(xPhone(TIMESTAMP_SECONDS));
+const lines = [1, 2, 3, 4, 5, 6];
+---
+
+<Figure caption={CAPTION}>
+  <div class="ff ff-m7">
+    <svg data-layout="desktop" viewBox="0 0 560 362" role="img" aria-labelledby="m7-dt" aria-describedby="m7-dd">
+      <title id="m7-dt">A description anchored to scene and line lands on the same text box in every language; a timestamp does not</title>
+      <desc id="m7-dd">{DESC}</desc>
+      <text class="t" x={tw} y="16" text-anchor="middle">timestamp 0:42</text><text class="acc t" x="362" y="16" text-anchor="end">anchor: line {ANCHOR_LINE}</text>
+      <text class="b" x="8" y="45">English voice</text>
+      <g class="s" text-anchor="middle">{ENGLISH.map((b, i) => <><rect class="barr" x={r(xWide(b.from))} y="32" width={r(xWide(b.to) - xWide(b.from))} height="18"></rect><text x={r((xWide(b.from) + xWide(b.to)) / 2)} y="45">{i + 1}</text></>)}</g>
+      <text class="b" x="8" y="99">another language</text>
+      <g class="s" text-anchor="middle">{OTHER.map((b, i) => <><rect class="barr" x={r(xWide(b.from))} y="86" width={r(xWide(b.to) - xWide(b.from))} height="18"></rect><text x={r((xWide(b.from) + xWide(b.to)) / 2)} y="99">{i + 1}</text></>)}</g>
+      <line class="ret" x1={tw} y1="22" x2={tw} y2="110"></line>
+      <path class="lna" d={`M${r(xWide(ENGLISH[A].from))} 24V58M${r(xWide(OTHER[A].from))} 78V112`}></path><text class="acc t" x={r(xWide(OTHER[A].from) + 6)} y="80">line {ANCHOR_LINE}</text>
+      <path class="xf" d={`M${tw - 5} 108l10 10M${tw + 5} 108l-10 10`}></path>
+      <text class="t" x="130" y="124">0:00</text><text class="fl t" x={r(tw + 12)} y="126">0:42 lands in line 3</text><text class="t" x="550" y="140" text-anchor="end">1:00</text>
+      <text class="t" x="130" y="140">invented timings</text>
+      <text class="b" x="8" y="186">scene</text><text class="t" x="8" y="200">{SCENE}</text>
+      <g class="t" text-anchor="middle">{lines.map((n, i) => <><rect class="barr" x={130 + 70 * i} y="172" width="60" height="22"></rect><text x={160 + 70 * i} y="187">line {n}</text></>)}</g>
+      <path class="lna" d={`M${130 + 70 * A - 4} 164V202`}></path><text class="acc t" x={130 + 70 * A - 4} y="218" text-anchor="middle">anchor: scene {SCENE}, line {ANCHOR_LINE}</text>
+      <text class="t" x="130" y="238">the mod already knows the current scene and line, so this</text><text class="t" x="130" y="254">survives video re-cuts and voices in another language</text>
+      <line class="hair" x1="8" y1="268" x2="552" y2="268"></line>
+      <text class="n" x="8" y="288">Playback, as designed</text><text class="acc t" x="552" y="288" text-anchor="end">designed, being built; ADRs only proposed</text>
+      <text class="t" x="8" y="308">· a summary after the first voice line, or on a key</text><text class="t" x="8" y="324">· details on F3; never spoken over a voiced line</text><text class="t" x="8" y="340">· a soft cue on a box where a new description starts</text><text class="t" x="8" y="356">· key 8 flags one as too long, wrong or missing (testing)</text>
+    </svg>
+
+    <svg data-layout="phone" viewBox="0 0 320 416" role="img" aria-labelledby="m7-pt" aria-describedby="m7-pd">
+      <title id="m7-pt">A description anchored to scene and line lands on the same text box in every language; a timestamp does not</title>
+      <desc id="m7-pd">{DESC}</desc>
+      <text class="b" x="12" y="16">English voice</text><text class="t" x={tp} y="16" text-anchor="middle">0:42</text>
+      <g class="s" text-anchor="middle">{ENGLISH.map((b, i) => <><rect class="barr" x={r(xPhone(b.from))} y="24" width={r(xPhone(b.to) - xPhone(b.from))} height="18"></rect><text x={r((xPhone(b.from) + xPhone(b.to)) / 2)} y="37">{i + 1}</text></>)}</g>
+      <text class="b" x="12" y="70">another language</text>
+      <g class="s" text-anchor="middle">{OTHER.map((b, i) => <><rect class="barr" x={r(xPhone(b.from))} y="78" width={r(xPhone(b.to) - xPhone(b.from))} height="18"></rect><text x={r((xPhone(b.from) + xPhone(b.to)) / 2)} y="91">{i + 1}</text></>)}</g>
+      <line class="ret" x1={tp} y1="20" x2={tp} y2="102"></line><path class="lna" d={`M${r(xPhone(ENGLISH[A].from))} 20V46M${r(xPhone(OTHER[A].from))} 74V100`}></path><path class="xf" d={`M${tp - 5} 100l10 10M${tp + 5} 100l-10 10`}></path>
+      <text class="t" x="12" y="114">0:00</text><text class="t" x="308" y="114" text-anchor="end">1:00</text>
+      <text class="fl t" x="12" y="132">timestamp 0:42 lands in line 3 there</text>
+      <text class="acc t" x="12" y="148">anchor line {ANCHOR_LINE} holds in both</text>
+      <text class="t" x="12" y="164">invented scene and timings</text>
+      <text class="b" x="12" y="190">scene {SCENE}</text>
+      <g class="t" text-anchor="middle">{lines.map((n, i) => <><rect class="barr" x={12 + 52 * i} y="198" width="44" height="22"></rect><text x={34 + 52 * i} y="213">line {n}</text></>)}</g>
+      <path class="lna" d={`M${12 + 52 * A - 4} 192V226`}></path><text class="acc t" x="12" y="242">anchor: scene {SCENE}, line {ANCHOR_LINE}</text>
+      <text class="t" x="12" y="260">known scene + line: survives re-cuts</text><text class="t" x="12" y="276">and voices in another language</text>
+      <line class="hair" x1="8" y1="290" x2="312" y2="290"></line>
+      <text class="n" x="12" y="308">Playback, as designed</text><text class="acc t" x="12" y="324">designed, being built; ADRs only proposed</text>
+      <text class="t" x="12" y="344">· summary after the first line's voice,</text><text class="t" x="12" y="360">  or on a key; details on F3</text><text class="t" x="12" y="376">· never over a voiced line</text><text class="t" x="12" y="392">· soft cue where a description starts</text><text class="t" x="12" y="408">· key 8 flags one (testing)</text>
+    </svg>
+
+    <details class="ff-details">
+      <summary>The comparison in words</summary>
+      <p>{BODY}</p>
+      <ul>{LIST.map((s) => <li>{s}</li>)}</ul>
+    </details>
+  </div>
+</Figure>

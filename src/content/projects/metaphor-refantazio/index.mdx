@@ -14,6 +14,14 @@ cover:
   src: /covers/metaphor-refantazio.webp
 ---
 
+import GateFigure from "../../../components/metaphor/figures/GateFigure.astro";
+import PathFigure from "../../../components/metaphor/figures/PathFigure.astro";
+import PolicyFigure from "../../../components/metaphor/figures/PolicyFigure.astro";
+import BeaconFigure from "../../../components/metaphor/figures/BeaconFigure.astro";
+import ProbeFigure from "../../../components/metaphor/figures/ProbeFigure.astro";
+import MenuFigure from "../../../components/metaphor/figures/MenuFigure.astro";
+import AnchorFigure from "../../../components/metaphor/figures/AnchorFigure.astro";
+
 ## In short
 
 A mod that makes Metaphor: ReFantazio playable blind, by ear. It hooks the game's text functions and speaks dialogue, battles, the field and (in progress) menus through the player's screen reader, with sound cues for navigation. Seven pre-releases since 21 November; the first release, v0.1.0, will be chapter 1 playable blind. Built with AI coding agents under a test-first workflow.
@@ -51,6 +59,10 @@ It is a mod for Reloaded-II, the community mod loader this game's mods use. The 
 
 At startup, the hook loader checks the running game build (the SHA-256 of the executable) against the builds each hook names, scans memory for each signature, and installs a hook only where its signature matches exactly once. A failed hook is logged and the rest still install. Shared adapters catch anything a hook throws and always call the game's original function, so a bug in a hook can't skip the game's own code ([ADR 0006](https://github.com/Sour-Dev-Home/metaphor-accessibility/blob/2ef4a4c/docs/adr/0006-hooks-through-reloaded-shared-hooks.md)).
 
+<GateFigure />
+
+<PathFigure />
+
 **One voice.** Every feature hands its announcements to one announcer, and unit tests check the exact text it would say ([ADR 0004](https://github.com/Sour-Dev-Home/metaphor-accessibility/blob/2ef4a4c/docs/adr/0004-announcements-and-transcript.md)). Behind it is [Prism](https://github.com/ethindp/prism), a library that talks to every screen reader, pinned to v0.18.3, fetched by SHA-256 and loaded by full path ([ADR 0005](https://github.com/Sour-Dev-Home/metaphor-accessibility/blob/2ef4a4c/docs/adr/0005-prism-speech-backend.md)). If Prism doesn't start, the mod stays silent instead of failing.
 
 **Sound cues** are generated in code by default. A testing sound set adds samples from free licences ([ADR 0033](https://github.com/Sour-Dev-Home/metaphor-accessibility/blob/2ef4a4c/docs/adr/0033-sampled-cues-from-free-licensed-sets.md), [PR #1655](https://github.com/Sour-Dev-Home/metaphor-accessibility/pull/1655)). They are panned in stereo so a tone can say which side something is on. The sonar has designed timbres: a mallet for people, a bell for objects and a plucked string for exits ([ADR 0030](https://github.com/Sour-Dev-Home/metaphor-accessibility/blob/2ef4a4c/docs/adr/0030-designed-timbres-from-the-navsounds-generator.md)).
@@ -63,7 +75,11 @@ At startup, the hook loader checks the running game build (the SHA-256 of the ex
 
 **Menus.** Dozens of screens are spoken so far, from the title screen and settings to equipment, shops and the calendar, all following one rule for focus, repeat and detail ([ADR 0023](https://github.com/Sour-Dev-Home/metaphor-accessibility/blob/2ef4a4c/docs/adr/0023-menus-speak-on-focus-with-repeat-and-detail-keys.md)). Menus are still in progress.
 
+<MenuFigure />
+
 **Field.** What is nearby and where you are, built on the decoded *navmesh*, the game's map of walkable ground. A beacon sounds along a planned walkable path, with continuous sonar, wall tones and a map cursor with auto-walk ([PR #667](https://github.com/Sour-Dev-Home/metaphor-accessibility/pull/667)).
+
+<BeaconFigure />
 
 **Settings.** A spoken settings menu on `F2` and key help on `F1`, with presets (Full, Some sight, Most sight) that set many rows at once ([PR #1185](https://github.com/Sour-Dev-Home/metaphor-accessibility/pull/1185)).
 
@@ -107,7 +123,13 @@ At startup, the hook loader checks the running game build (the SHA-256 of the ex
 ## Lessons
 
 - **Missing speech wasn't the features' fault.** The Windows voice backend replaced queued lines instead of waiting for them. A paced backend fixed it.
+
+<PolicyFigure />
+
 - **Listen before switching on.** By-ear sessions find what tests can't: battle targeting passed its tests and was silent in the game ([PR #1248](https://github.com/Sour-Dev-Home/metaphor-accessibility/pull/1248)), and was fixed from probe logs about 14 hours later, the same day ([PR #1310](https://github.com/Sour-Dev-Home/metaphor-accessibility/pull/1310)).
+
+<ProbeFigure />
+
 - **Batch the slow tool.** Batching headless Ghidra queries is the 27× above, and it made a real reverse-engineering session, replayed, about 5.6 times faster.
 - **Smaller briefs.** Long agent sessions ran to about 150 turns and 270k tokens. Now a brief holds one issue, and an agent searches before it reads ([PR #1050](https://github.com/Sour-Dev-Home/metaphor-accessibility/pull/1050), [PR #1055](https://github.com/Sour-Dev-Home/metaphor-accessibility/pull/1055)).
 
@@ -118,6 +140,8 @@ At startup, the hook loader checks the running game build (the SHA-256 of the ex
 - **Proposed, not decided:** the mod's own text in per-language string tables (ADR 0025), cutscene audio descriptions placed by dialogue anchors (ADR 0027), and in-engine scene descriptions on a key, never over a voice ([ADR 0031](https://github.com/Sour-Dev-Home/metaphor-accessibility/blob/2ef4a4c/docs/adr/0031-in-engine-scene-descriptions-play-on-a-key-never-over-voice.md)). A testing build already speaks scene-card descriptions ([PR #1564](https://github.com/Sour-Dev-Home/metaphor-accessibility/pull/1564)).
 - **Collaboration:** the setup for a human collaborator (role, required reviews, code owners) was completed on 1 December ([#309](https://github.com/Sour-Dev-Home/metaphor-accessibility/issues/309)); no collaborator has joined.
 - **Cutscene descriptions** come from [gpu-fleet](/projects/gpu-fleet), the GPU job fleet that ran pass 1 on chapter 1 on 3 December.
+
+<AnchorFigure />
 
 ## Links
 
