@@ -3,7 +3,7 @@ name: gpu-fleet
 summary: >-
   A $0-compute GPU job broker for whatever hardware is free; it has described real cutscenes on my PC, my laptop and Colab.
 description: >-
-  A job broker that farms GPU work out to whatever hardware is free (my PC and laptop, Colab, Cloud Run, Kubernetes, homelab VMs) with leases, retries and content-addressed results, for $0 in compute. Workers pull jobs and never hold cloud keys; copyrighted footage only reaches machines I control. It describes a game's cutscenes for an accessibility mod: 89 shots in 12 minutes on two GPUs, then chapter 1's pass 1. A learning project for AWS, Google Cloud, Terraform, Ansible, Docker and Kubernetes, with 54 ADRs and 2,395 tests.
+  A job broker that farms GPU work out to whatever hardware is free (my PC and laptop, Colab, Cloud Run, Kubernetes, homelab VMs) with leases, retries and content-addressed results, for $0 in compute. Workers pull jobs and never hold cloud keys; copyrighted footage only reaches machines I control. It describes a game's cutscenes for an accessibility mod: 89 shots in 12 minutes on two GPUs, then chapter 1's pass 1. A learning project for AWS, Google Cloud, Terraform, Ansible, Docker and Kubernetes, with 80 ADRs and 2,695 tests in its Python packages.
 status: in-progress
 statusLabel: Core shipped · extending
 stack: [Python, FastAPI, PostgreSQL, Terraform, Google Cloud Run, AWS S3, Kubernetes (GKE Autopilot + KEDA), Ansible, Docker, Proxmox, Ollama, Qwen3-VL, OpenTelemetry]
@@ -44,7 +44,7 @@ Three rules shape the design:
 
 - **The one fixed cost is the database.** Cloud SQL's smallest machine with 10 GB is about $9 a month, paid from credits. Everything else scales to zero: the broker bills per request, and at this load that's inside the free tier.
 - **Telemetry without an always-on CPU.** Exporting metrics in the background would need CPU allocated all the time, by my estimate about 5 million vCPU-seconds a month against 180,000 free. Instead Cloud Scheduler calls a flush route once a minute: 43,200 requests a month, inside the free tier ([ADR 0027](https://github.com/Sour-Dev-Home/gpu-fleet/blob/be143cd/docs/adr/0027-telemetry-destination.md)).
-- **A budget that actually fires.** The kill-switch budget is $20 a month counted before credits. Counted after credits, spending would read near $0 and the alert would never trigger ([ADR 0024](https://github.com/Sour-Dev-Home/gpu-fleet/blob/be143cd/docs/adr/0024-budget-kill-switch.md)).
+- **A budget that actually fires.** The kill-switch budget is $20 a month counted before credits. Counted after credits, spending would read near $0 and the alert would never trigger ([ADR 0024](https://github.com/Sour-Dev-Home/gpu-fleet/blob/be143cd/docs/adr/0024-budget-kill-switch.md)). On AWS, a second budget of $5 a month, beside the $30 one, emails me on actual or forecast spend ([ADR 0062](https://github.com/Sour-Dev-Home/gpu-fleet/blob/1ea6f9c/docs/adr/0062-keep-aws-on-the-paid-plan.md)).
 - **A flood can cost uptime, not money.** Cloud Run bills rejected requests too: 50 a second for a month is about 130 million requests and $52 ([learning log](https://github.com/Sour-Dev-Home/gpu-fleet/blob/be143cd/docs/learning-log.md), phase 4 checkpoint), while budget data lags by hours. So an alert on rejected requests (more than 5 a second for 5 minutes) trips the same kill switch ([ADR 0028](https://github.com/Sour-Dev-Home/gpu-fleet/blob/be143cd/docs/adr/0028-phase4-security-review.md)).
 - **One shot per job, because of the card's memory.** Eight frames are about 8,000 image tokens and 1.2 GB of the model's working memory per request (its *KV cache*). A 15-shot cutscene in one request would need about 18 GB of KV cache on top of the weights, more than a 16 GB card holds ([ADR 0039](https://github.com/Sour-Dev-Home/gpu-fleet/blob/be143cd/docs/adr/0039-pass-1-footage-jobs.md)).
 - **Kubernetes only for a session.** The GKE Autopilot cluster is created at the start of a session and destroyed at the end: a forgotten cluster still bills KEDA's own pods, about $11 a month ([ADR 0035](https://github.com/Sour-Dev-Home/gpu-fleet/blob/be143cd/docs/adr/0035-gke-autopilot-per-session.md)).
@@ -86,8 +86,7 @@ There is no reaper process. If a worker dies, its lease renewals stop, and the n
 
 Each job has a *data class*: `open` (anything I may share), `footage` (copyrighted game video) or `derived` (text made from the footage). The broker, not the worker, decides which classes a worker's named token may receive, its *clearance* ([ADR 0015](https://github.com/Sour-Dev-Home/gpu-fleet/blob/be143cd/docs/adr/0015-data-class-clearance-capabilities.md), [ADR 0029](https://github.com/Sour-Dev-Home/gpu-fleet/blob/be143cd/docs/adr/0029-named-worker-tokens.md), [clearance by backend](https://github.com/Sour-Dev-Home/gpu-fleet/blob/be143cd/docs/architecture.md#clearance-by-backend)):
 
-- my PC and my Colab notebook: footage, derived and open;
-- my laptop: footage and open ([PR #111](https://github.com/Sour-Dev-Home/gpu-fleet/pull/111));
+- my PC, my laptop and my Colab notebook: footage, derived and open (the laptop since [PR #111](https://github.com/Sour-Dev-Home/gpu-fleet/pull/111) and [ADR 0067](https://github.com/Sour-Dev-Home/gpu-fleet/blob/1ea6f9c/docs/adr/0067-pass2-v2-typed-entries-dialogue-importance-bible.md));
 - the homelab VMs, the Cloud Run job and GKE: open only;
 - contributors: open only, one lease at a time.
 
@@ -214,8 +213,8 @@ One complete cutscene from the game, 89 shots, shared between my RX 9070 and a C
 
 ### Drills
 
-- **Budget kill switch:** on a real billing notification, the public endpoint returned 403 2 minutes 18 seconds after the message was published.
-- **Flood:** about 90 seconds from the alert to a blocked endpoint. In both drills the internal telemetry flush kept working.
+- **Budget kill switch:** on a real billing notification, the public endpoint returned 403 2 minutes 18 seconds after the message was published, and the internal telemetry flush kept working throughout.
+- **Flood:** about 90 seconds from the alert to a blocked endpoint.
 - **Revoking a token:** 300 jobs on two workers. I published a new token registry at 18:30:30 UTC, the new revision served at 18:31:14, and the revoked token got a 401 at 18:31:30, about a minute end to end. 300 of 300 jobs finished, none lost.
 - **Contributor install:** in Windows Sandbox, 4 pinned downloads all matched their hashes, and 5 of 5 smoke jobs passed.
 - **A Colab restart mid-batch:** about two and a half minutes later its leases had expired, the new session picked the jobs up, and nothing was lost.
@@ -224,9 +223,11 @@ Smaller numbers: a job across both clouds took about 1.4 seconds from lease to d
 
 ### How it's checked
 
-Every pull request runs CI: secret scanning, linting, Terraform validation and tflint, Trivy and hadolint for the containers, a dependency audit, the tests and the image builds, with actions pinned to commits. On 3 December, 2,395 tests passed: broker 896, kill switch 77, review app 164, segmenter 172, worker 437, scripts 643 and Windows console 6. A small mutation script breaks the code on purpose to check the tests catch it, and it has found real gaps, such as `<` where the dead-letter check needed `<=`. Infrastructure on both clouds goes through Terraform, always applied from a saved plan that a reviewer and I read first ([ADR 0017](https://github.com/Sour-Dev-Home/gpu-fleet/blob/be143cd/docs/adr/0017-terraform-aws-layout-and-state.md)). Worker releases publish a signed build attestation. So far: 54 ADRs, 168 recorded design questions and 110 merged pull requests.
+Every pull request runs CI: secret scanning, linting, Terraform validation and tflint, Trivy and hadolint for the containers, a dependency audit, the tests and the image builds, with actions pinned to commits. On 5 December the five Python packages held 2,695 tests: broker 1,050, worker 794, review app 596, segmenter 178 and kill switch 77. A small mutation script breaks the code on purpose to check the tests catch it, and it has found real gaps, such as `<` where the dead-letter check needed `<=`. Infrastructure on both clouds goes through Terraform, always applied from a saved plan that a reviewer and I read first ([ADR 0017](https://github.com/Sour-Dev-Home/gpu-fleet/blob/be143cd/docs/adr/0017-terraform-aws-layout-and-state.md)). Worker releases publish a signed build attestation. So far: 80 ADRs, 168 recorded design questions and 110 merged pull requests.
 
 Broker and workers send metrics, logs and traces with OpenTelemetry to Grafana Cloud's free tier. The dashboard, the alerts and the service-level objective (95% of jobs done within 15 minutes) are files in the repo. Colab sends no telemetry, so the broker records when each lease started, and `fleet-timeline` draws a batch as the swimlane above ([ADR 0041](https://github.com/Sour-Dev-Home/gpu-fleet/blob/be143cd/docs/adr/0041-job-timeline.md)).
+
+Since 4 December, alerts reach me by email: on Google Cloud, an uptime check on the broker, a 5xx alert and two Cloud SQL alerts, plus an email contact point in Grafana ([ADR 0061](https://github.com/Sour-Dev-Home/gpu-fleet/blob/1ea6f9c/docs/adr/0061-alerts-reach-the-maintainer.md)). **fleet-dash**, built the same day, turns one render into both a live page for a batch and a snapshot of it ([ADR 0057](https://github.com/Sour-Dev-Home/gpu-fleet/blob/1ea6f9c/docs/adr/0057-fleet-dash-live-page-and-snapshot.md), [PR #128](https://github.com/Sour-Dev-Home/gpu-fleet/pull/128)).
 
 <details>
 <summary>The dashboard and a firing alert (local stack, 25 November)</summary>
@@ -305,7 +306,6 @@ On the pipeline, in order:
 
 On the fleet:
 
-- **fleet-dash,** a live view of a batch (designed).
 - **Cloud Run jobs on an L4** (waiting for Google to grant quota).
 - **The first real contributor,** open jobs only (built, waiting for a contributor).
 
