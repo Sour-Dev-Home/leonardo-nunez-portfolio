@@ -38,5 +38,6 @@ export const SPECS: Record<string, readonly string[] | "tagged"> = {
   "sidenote.spec.ts": ["kit"],
   "site-figure.spec.ts": ["site"],
   "visual.spec.ts": "tagged",
+  "walk-replay.spec.ts": ["metaphor"],
   "work.spec.ts": ["home"],
 };

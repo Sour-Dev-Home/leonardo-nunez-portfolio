@@ -21,6 +21,7 @@ import BeaconFigure from "../../../components/metaphor/figures/BeaconFigure.astr
 import ProbeFigure from "../../../components/metaphor/figures/ProbeFigure.astro";
 import MenuFigure from "../../../components/metaphor/figures/MenuFigure.astro";
 import AnchorFigure from "../../../components/metaphor/figures/AnchorFigure.astro";
+import WalkReplay from "../../../components/metaphor/walk/WalkReplay.astro";
 
 ## In short
 
@@ -93,6 +94,14 @@ At startup, the hook loader checks the running game build (the SHA-256 of the ex
 - **Attested releases.** A tag makes CI build the release zip with the same recipe as every `main` build, rebuild and compare it, attest it, and draft a release with checksums ([PR #356](https://github.com/Sour-Dev-Home/metaphor-accessibility/pull/356)).
 - **AI agents under one workflow** ([`docs/agents/workflow.md`](https://github.com/Sour-Dev-Home/metaphor-accessibility/blob/2ef4a4c/docs/agents/workflow.md)). An agent claims an issue, works in its own git worktree and builds test-first. Before opening a pull request, a read-only reviewer tries to disprove the diff ([PR #1044](https://github.com/Sour-Dev-Home/metaphor-accessibility/pull/1044)); then auto-merge and the queue do the rest. Up to 3 agents work in parallel.
 - **Testing flags.** A feature that still needs a by-ear check merges switched off, and a small pull request switches it on once I've heard it work ([PR #785](https://github.com/Sour-Dev-Home/metaphor-accessibility/pull/785)).
+
+### A walk with the screen off
+
+Guidance is hard to test by ear, one walk at a time. So a dev tool runs the whole mod over a fake game on small maps I made up, and a fake player walks them knowing only what the mod says and plays: it walks toward the guidance tone by its pan and pitch, steps aside when it bumps a wall, and steps onto the spot when the mod says it has reached it ([issue #1871](https://github.com/Sour-Dev-Home/metaphor-accessibility/issues/1871)). The tool exports each walk as a file ([PR #1899](https://github.com/Sour-Dev-Home/metaphor-accessibility/pull/1899)), and the replay below plays two of them.
+
+In the working walk the player climbs the stairs and reaches the target in about 3 seconds. In the broken one I put the route's only point past a wall on purpose, where there is no floor: the player bumps the wall again and again, never arrives, and the summary says why. That failure is what the test exists to catch. Turn the screen off to get only what the player had: the tones and the mod's lines, as captions or spoken. Nothing plays until you press Play.
+
+<WalkReplay />
 
 ## Results
 
