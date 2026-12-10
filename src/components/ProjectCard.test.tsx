@@ -80,6 +80,17 @@ describe("ProjectCard", () => {
     expect(img).toHaveStyle({ objectPosition: "50% 20%" });
   });
 
+  it("draws an animated cover in place of the picture, decorative and unfocusable", () => {
+    const { container } = renderCard({ ...baseProject, cover: { src: "/covers/p.webp", anim: "gpu-fleet-pipeline" } });
+    const slot = container.querySelector(".work-card-media.work-card-media-anim");
+    expect(slot).toHaveAttribute("aria-hidden", "true");
+    expect(slot?.querySelector("img")).toBeNull();
+    const svg = slot?.querySelector("svg.fc");
+    expect(svg).toHaveAttribute("focusable", "false");
+    expect(svg?.querySelectorAll(".fc-st")).toHaveLength(6);
+    expect(svg?.textContent).toContain("A hooded woman sits down across from him.");
+  });
+
   it("renders no media slot at all without a cover", () => {
     const { container } = renderCard({ ...baseProject, ogImage: "/og/p.png" });
     expect(container.querySelector(".work-card-media")).not.toBeInTheDocument();

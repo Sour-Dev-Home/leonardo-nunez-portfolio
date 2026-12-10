@@ -1,0 +1,87 @@
+---
+// D1: a worker dies and its job moves. Static SVG in the site's tokens; numbers and sources in worker-dies.ts. The
+// first paint is the finished still; play.ts adds .play once when it scrolls into view and CSS replays the sequence.
+// Two drawings: the wide one (time runs right) and a phone one (time runs down, drawn 320 wide so its labels stay 12 px).
+import Figure from "../../../design/components/Figure.astro";
+import Defs from "./Defs.astro";
+import { DESC, EXPIRES_AT, EXPIRIES, LEASE_SECONDS, PHONE, RENEWALS, STEPS, atPhone, atWide, xWide, yPhone } from "./worker-dies";
+import Play from "./Play.astro";
+import "./figures.css";
+const [R1, R2] = RENEWALS;
+const [E0, E1] = EXPIRIES;
+// Phone drawing: the sweep fraction at which the playhead reaches a y (for marks placed by hand, not by time).
+const at = (y: number) => (((y - PHONE.origin) * PHONE.sweep) / PHONE.extent).toFixed(3);
+---
+
+<Figure caption="When a worker dies, nothing happens until somebody asks for work. The lease lapses quietly; the next claim gets the job with a new token, and the old token stops working.">
+  <div class="ff ff-d1" data-ff-play style="--D: 12s">
+    <Defs id="d1" />
+    <svg data-layout="desktop" viewBox="0 24 400 260" role="img" aria-labelledby="d1-dt" aria-describedby="d1-dd">
+      <title id="d1-dt">A worker dies, and its job moves to the next worker that asks</title>
+      <desc id="d1-dd">{DESC}</desc>
+      <text class="n" x="8" y="74">broker</text>
+      <text class="n" x="8" y="126">Colab</text><text class="t" x="8" y="140">session 1</text>
+      <text class="n" x="8" y="202">Colab</text><text class="t" x="8" y="216">session 2</text>
+      <line class="lane" x1="72" y1="70" x2="388" y2="70"></line>
+      <line class="hair dash a" style={`--at:${atWide(R1)}`} x1={xWide(E0)} y1="60" x2={xWide(E0)} y2="80"></line>
+      <line class="hair dash a" style={`--at:${atWide(R2)}`} x1={xWide(E1)} y1="60" x2={xWide(E1)} y2="80"></line>
+      <g class="exp" style={`--e0x:${xWide(E0) - xWide(EXPIRES_AT)}px;--e1x:${xWide(E1) - xWide(EXPIRES_AT)}px`}><line class="ln dash" x1={xWide(EXPIRES_AT)} y1="58" x2={xWide(EXPIRES_AT)} y2="84"></line></g>
+      <g class="a" style={`--at:${atWide(R2)}`}><path class="axis" d={`M${xWide(R2)} 52V46H${xWide(EXPIRES_AT)}V52`}></path><text class="t" x={(xWide(R2) + xWide(EXPIRES_AT)) / 2} y="40" text-anchor="middle">{LEASE_SECONDS} s</text></g>
+      <g class="a" style={`--at:${atWide(EXPIRES_AT)}`}><text class="s" x="290" y="42">lease expires:</text><text class="t" x="290" y="55">nothing runs</text></g>
+      <rect class="barr g" style="--at:0;--len:.38" x="72" y="120" width="150" height="16"></rect>
+      <text class="b a" style="--at:.29" x="80" y="132">attempt 1 · token A</text>
+      <g class="a" style="--at:0"><line class="lna" x1="78" y1="119" x2="78" y2="76" marker-end="url(#d1-aa)"></line><text class="acc t h" x="84" y="100">claim</text></g>
+      <g class="a" style={`--at:${atWide(R1)}`}><line class="lna" x1={xWide(R1)} y1="119" x2={xWide(R1)} y2="76" marker-end="url(#d1-aa)"></line><text class="acc t h" x={xWide(R1) + 6} y="100">renew</text></g>
+      <g class="a" style={`--at:${atWide(R2)}`}><line class="lna" x1={xWide(R2)} y1="119" x2={xWide(R2)} y2="76" marker-end="url(#d1-aa)"></line><text class="acc t h" x={xWide(R2) + 6} y="100">renew</text></g>
+      <g class="a" style="--at:.38"><path class="xf" d="M216 122l12 12M228 122l-12 12"></path><text class="fl t" x="222" y="156" text-anchor="middle">session restarts</text></g>
+      <g class="a" style="--at:.633"><line class="lna" x1="322" y1="195" x2="322" y2="76" marker-end="url(#d1-aa)"></line><text class="t" x="316" y="202" text-anchor="end">next claim finds it lapsed:</text><text class="b" x="316" y="216" text-anchor="end">attempt 2 · token B</text></g>
+      <rect class="barr g" style="--at:.633;--len:.167" x="322" y="196" width="66" height="16"></rect>
+      <text class="t a" style="--at:.8" x="388" y="190" text-anchor="end">done</text>
+      <g class="a" style="--at:.78"><line class="lnf" x1="384" y1="119" x2="384" y2="80"></line><path class="xf" d="M379 65l10 10M389 65l-10 10"></path><text class="fl t" x="378" y="98" text-anchor="end">token A:</text><text class="fl t" x="378" y="111" text-anchor="end">refused</text></g>
+      <path class="axis" d={`M72 244H292M304 244H388M72 244v5M${xWide(R1)} 244v5M${xWide(R2)} 244v5M${xWide(EXPIRES_AT)} 244v5M322 244v5M293 249l4-10M299 249l4-10`}></path>
+      <text class="t" x="72" y="261" text-anchor="middle">0</text><text class="t" x={xWide(R1)} y="261" text-anchor="middle">{R1} s</text><text class="t" x={xWide(R2)} y="261" text-anchor="middle">{R2} s</text><text class="t" x={xWide(EXPIRES_AT)} y="261" text-anchor="middle">{EXPIRES_AT} s</text><text class="t" x="322" y="261" text-anchor="middle">later</text>
+      <text class="t" x="72" y="279">seconds since the claim</text>
+      <line class="ph" style="--sw:.8;--dx:316px" x1="72" y1="30" x2="72" y2="246"></line>
+    </svg>
+
+    <svg data-layout="phone" viewBox="0 0 320 392" role="img" aria-labelledby="d1-pt" aria-describedby="d1-pd">
+      <title id="d1-pt">A worker dies, and its job moves to the next worker that asks</title>
+      <desc id="d1-pd">{DESC}</desc>
+      <text class="t" x="4" y="16">seconds</text><text class="t" x="4" y="30">since the claim</text>
+      <text class="n" x="124" y="16" text-anchor="middle">broker</text>
+      <text class="n" x="208" y="16" text-anchor="middle">Colab</text><text class="t" x="208" y="30" text-anchor="middle">session 1</text>
+      <text class="n" x="288" y="16" text-anchor="middle">Colab</text><text class="t" x="288" y="30" text-anchor="middle">session 2</text>
+      <path class="hair" d="M124 44V384M208 44V384M288 44V384"></path>
+      <path class="axis" d={`M60 52V256M60 272V384M55 64h5M55 ${yPhone(R1)}h5M55 ${yPhone(R2)}h5M55 ${yPhone(EXPIRES_AT)}h5M55 290h5M54 266l12-8M54 272l12-8`}></path>
+      <text class="t" x="50" y="68" text-anchor="end">0</text><text class="t" x="50" y={yPhone(R1) + 4} text-anchor="end">{R1} s</text><text class="t" x="50" y={yPhone(R2) + 4} text-anchor="end">{R2} s</text><text class="t" x="50" y={yPhone(EXPIRES_AT) + 4} text-anchor="end">{EXPIRES_AT} s</text><text class="t" x="50" y="294" text-anchor="end">later</text>
+      {/* the broker's expiry mark: where earlier renewals moved it from, and the live mark */}
+      <line class="hair dash a" style={`--at:${atPhone(R1)}`} x1="108" y1={yPhone(E0)} x2="140" y2={yPhone(E0)}></line>
+      <line class="hair dash a" style={`--at:${atPhone(R2)}`} x1="108" y1={yPhone(E1)} x2="140" y2={yPhone(E1)}></line>
+      <g class="expv" style={`--e0y:${yPhone(E0) - yPhone(EXPIRES_AT)}px;--e1y:${yPhone(E1) - yPhone(EXPIRES_AT)}px`}><line class="ln dash" x1="106" y1={yPhone(EXPIRES_AT)} x2="142" y2={yPhone(EXPIRES_AT)}></line></g>
+      <g class="a" style={`--at:${atPhone(R2)}`}><path class="axis" d={`M100 ${yPhone(R2)}H94V${yPhone(EXPIRES_AT)}H100`}></path><text class="t" x="88" y="205" text-anchor="end">{LEASE_SECONDS} s</text></g>
+      <g class="a" style={`--at:${atPhone(EXPIRES_AT)}`}><text class="s h" x="150" y="235">lease expires:</text><text class="t h" x="150" y="249">nothing runs</text></g>
+      {/* session 1 */}
+      <rect class="barr gv" style={`--at:0;--len:${((126 * 0.95) / 296).toFixed(3)}`} x="200" y="64" width="16" height="126"></rect>
+      <g class="a" style="--at:.03"><text class="b" x="224" y="80">attempt 1 ·</text><text class="b" x="224" y="94">token A</text></g>
+      <g class="a" style="--at:0"><line class="lna" x1="198" y1="64" x2="127" y2="64" marker-end="url(#d1-aa)"></line><text class="acc t h" x="162" y="58" text-anchor="middle">claim</text></g>
+      <g class="a" style={`--at:${atPhone(R1)}`}><line class="lna" x1="198" y1="114" x2="127" y2="114" marker-end="url(#d1-aa)"></line><text class="acc t h" x="162" y="108" text-anchor="middle">renew</text></g>
+      <g class="a" style={`--at:${atPhone(R2)}`}><line class="lna" x1="198" y1="164" x2="127" y2="164" marker-end="url(#d1-aa)"></line><text class="acc t h" x="162" y="158" text-anchor="middle">renew</text></g>
+      <g class="a" style={`--at:${at(190)}`}><path class="xf" d="M202 184l12 12M214 184l-12 12"></path><text class="fl t" x="224" y="188">session</text><text class="fl t" x="224" y="202">restarts</text></g>
+      {/* session 2 takes the same job */}
+      <g class="a" style={`--at:${at(290)}`}><line class="lna" x1="278" y1="290" x2="127" y2="290" marker-end="url(#d1-aa)"></line><text class="t h" x="205" y="284" text-anchor="middle">next claim finds the lease lapsed</text></g>
+      <rect class="barr gv" style={`--at:${at(290)};--len:${((36 * 0.95) / 296).toFixed(3)}`} x="280" y="290" width="16" height="36"></rect>
+      <g class="a" style={`--at:${at(300)}`}><text class="b" x="272" y="306" text-anchor="end">attempt 2 ·</text><text class="b" x="272" y="320" text-anchor="end">token B</text></g>
+      <text class="t a" style={`--at:${at(326)}`} x="288" y="342" text-anchor="middle">done</text>
+      {/* the old token comes back */}
+      <g class="a" style={`--at:${at(352)}`}><line class="lnf" x1="208" y1="352" x2="138" y2="352"></line><path class="xf" d="M118 346l12 12M130 346l-12 12"></path><text class="fl t" x="132" y="374">token A: refused</text></g>
+      <line class="ph" style="--sw:.95;--dy:296px" x1="56" y1="64" x2="300" y2="64"></line>
+    </svg>
+
+    <details class="ff-details">
+      <summary>The steps and numbers</summary>
+      <ol>{STEPS.map((s) => <li>{s}</li>)}</ol>
+    </details>
+  </div>
+</Figure>
+
+<Play />

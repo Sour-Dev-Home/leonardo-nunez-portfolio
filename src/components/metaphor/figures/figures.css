@@ -1,0 +1,69 @@
+/* The seven Metaphor figures (M1 to M7). They share the gpu-fleet set's machinery (../../fleet/figures: figures.css, Defs,
+   Play, play.ts) and add only what that set lacks: the marks below and four kinds of motion. Same rules: the first paint
+   is the finished still; with motion allowed, the .play class (added once by play.ts) replays the sequence and it rests on
+   the still again; only opacity, scale and translate move; every label is at least 12 px as shown. */
+.ff .bd { fill: var(--muted); font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+.ff .tkt { fill: var(--paper); font-size: 12px; font-weight: 600; }
+.ff .dim { fill: var(--raised); stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 3 2; }
+.ff .dimt { fill: var(--muted); font-size: 12px; font-weight: 600; }
+/* F4's floor plan is drawn once and reused with <use>: the browser matches the plan's classes inside the <use> shadow
+   tree, where no .ff ancestor exists, so these rules cannot start with .ff */
+.mp-walk { fill: var(--rule-soft); }
+.mp-wall { fill: var(--muted); }
+.mp-door { fill: var(--accent); }
+.mp-route { stroke: var(--ink); stroke-width: 1.2; stroke-dasharray: 4 3; fill: none; }
+.mp-label { fill: var(--muted); font-size: 12px; paint-order: stroke; stroke: var(--paper); stroke-width: 4px; stroke-linejoin: round; }
+.ff .strk { stroke: var(--ink-soft); stroke-width: 1.4; }
+.ff .fo { opacity: 0; }
+.ff .menu { fill: var(--raised); stroke: var(--rule-soft); }
+.ff .ring { fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 3 2; }
+.ff .ringf { fill: none; stroke: var(--fail); stroke-width: 1.5; stroke-dasharray: 2 2; }
+.ff .focus { fill: none; stroke: var(--accent); stroke-width: 1.6; }
+
+/* F3's three-column rules table: on a phone, each cell says what it is */
+@media (max-width: 40rem) {
+  .ff-cov td[data-label]::before {
+    content: attr(data-label) ": ";
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .ff-cov td[data-label] {
+    padding-bottom: 0;
+  }
+  .ff-cov td[data-label]:last-child {
+    padding-bottom: var(--space-3);
+  }
+}
+.ff-note {
+  margin: var(--space-2) 0 0;
+}
+
+@keyframes mf-stepin { from { translate: 0 var(--dy); } }
+@keyframes mf-fout { from { opacity: 1; } to { opacity: 0; } }
+/* F2: the token's eight stops, one per box, down the path */
+@keyframes mf-f2d {
+  0%, 6% { translate: 0 -372px; }
+  12%, 18% { translate: 0 -318px; }
+  24%, 30% { translate: 0 -264px; }
+  36%, 42% { translate: 0 -210px; }
+  48%, 52% { translate: 0 -164px; }
+  58%, 62% { translate: 0 -118px; }
+  68%, 72% { translate: 0 -64px; }
+  78%, 100% { translate: 0 0; }
+}
+@keyframes mf-f2p {
+  0%, 6% { translate: 0 -434px; }
+  12%, 18% { translate: 0 -372px; }
+  24%, 30% { translate: 0 -310px; }
+  36%, 42% { translate: 0 -248px; }
+  48%, 52% { translate: 0 -186px; }
+  58%, 62% { translate: 0 -124px; }
+  68%, 72% { translate: 0 -62px; }
+  78%, 100% { translate: 0 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ff.play .tk { animation: mf-stepin calc(var(--n) * var(--st, 0.6s)) steps(var(--n), jump-end) calc(var(--at, 0) * var(--D)) both; }
+  .ff.play .fo { animation: mf-fout 0.4s linear calc(var(--at, 0) * var(--D)) both; }
+  .ff.play .f2d { animation: mf-f2d var(--D) var(--ease-out) both; }
+  .ff.play .f2p { animation: mf-f2p var(--D) var(--ease-out) both; }
+}

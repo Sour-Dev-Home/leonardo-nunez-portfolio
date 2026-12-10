@@ -1,6 +1,7 @@
 import type { Project } from "../lib/projects";
 import { StackList } from "./StackList";
 import { ProjectLinks } from "./ProjectLinks";
+import { FleetPipelineCover } from "./covers/FleetPipelineCover";
 
 interface ProjectCardProps {
   project: Project;
@@ -12,7 +13,13 @@ export function ProjectCard({ project }: ProjectCardProps) {
 
   return (
     <article className={classes}>
-      {project.cover && (
+      {project.cover?.anim === "gpu-fleet-pipeline" ? (
+        // Drawn in code and played by work.css ("Animated covers"); decorative like any cover.
+        <div className="work-card-media work-card-media-anim" aria-hidden="true">
+          <FleetPipelineCover />
+        </div>
+      ) : (
+        project.cover && (
         // Decorative: the title already names the project. Every cover gets the
         // same 16:9 slot, so the width/height here only reserve its shape.
         <div className="work-card-media" aria-hidden="true">
@@ -25,6 +32,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
             style={project.cover.focus ? { objectPosition: project.cover.focus } : undefined}
           />
         </div>
+        )
       )}
       <div className="work-card-body">
         <div className="project-card-header">

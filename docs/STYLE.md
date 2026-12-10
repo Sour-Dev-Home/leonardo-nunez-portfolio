@@ -21,6 +21,7 @@ the shell around it stays calm.
 | `--ink-soft` | `#26241f` | `#ddd6c8` | Body text (13.5:1 / 12.6:1) |
 | `--muted` | `#5c574f` | `#a59d8f` | Kickers, captions, stack tags (6.2:1 / 6.8:1) |
 | `--accent` | `#b83a14` | `#f2794a` | Links, badges, the one colour (5.0:1 / 6.6:1) |
+| `--fail` | `#a3122a` | `#ff7584` | Only where something fails in a figure: a session dies, a stale token is refused, an alert fires (6.8:1 / 7.1:1). Never for links or emphasis |
 | `--rule` / `--rule-soft` | ink / `#d8d1c2` | cream / `#3a352b` | Hairlines between sections / within them |
 | `--sticky` | `#ffe066` | same | Sidenotes only, always with `--sticky-ink` (14:1) |
 
@@ -98,6 +99,14 @@ cover:
 - **Diagram covers:** a project without a world on `/kit` can have a drawn
   diagram instead: an SVG in `scripts/covers/<slug>.svg`, rendered with the site's
   fonts by `npm run render:diagram-covers`.
+- **Animated covers:** `cover.anim` (one of the names in `src/lib/projects.ts`)
+  draws the cover in code (`src/components/covers/`) in place of `src`, which stays
+  the still picture. Rules, from gpu-fleet's pipeline cover: the rest state is the
+  finished picture (first paint and the reduced-motion version); grey at rest and
+  played only while hovered or focused; on touch screens the pass follows the
+  scroll (the home page runs no JavaScript), never a timed loop; decorative,
+  site tokens only; below 300 px of slot (the compact thumbnail) the words drop
+  out by container query and the shapes stay. Examples are invented.
 - **Not the link preview:** `ogImage` (1200 × 630) is the social card; it can be
   the same picture, but the two fields are separate.
 

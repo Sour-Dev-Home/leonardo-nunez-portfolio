@@ -1,0 +1,106 @@
+---
+// F3: panel A, five lines sent at once to a voice that replaces the one playing, before and after pacing (shipped);
+// panel B, the speech policy's three lanes on an invented sequence (a testing feature, off by default). The rules are
+// also a real HTML table. Numbers and sources in speech-policy.ts. The first paint is the finished still; play.ts replays
+// the bars once when the figure scrolls into view. Two drawings: wide (560 units) and phone (320 units).
+import Figure from "../../../design/components/Figure.astro";
+import Play from "../../fleet/figures/Play.astro";
+import { CAPTION, DESC, PANEL_A, POLICY_STATUS, RULES, SEQUENCE, SEQUENCE_TEXT, STALE_SECONDS } from "./speech-policy";
+import "../../fleet/figures/figures.css";
+import "./figures.css";
+const r = (n: number) => Number(n.toFixed(1));
+// panel B's clock: seconds on an axis of 6, drawn from 0.4 of the animation at 0.09 of it per second
+const at = (t: number) => (0.4 + 0.09 * t).toFixed(3);
+const len = (d: number) => (0.09 * d).toFixed(3);
+const w = (t: number) => r(104 + 72 * t); // wide: x 104 to 536
+const p = (t: number) => r(12 + 50 * t); // phone: x 12 to 312
+const S = SEQUENCE;
+const [d1, d2] = S.dialogue;
+---
+
+<Figure caption={CAPTION}>
+  <div class="ff ff-m3" data-ff-play style="--D: 9s">
+    <svg data-layout="desktop" viewBox="0 0 560 384" role="img" aria-labelledby="m3-dt" aria-describedby="m3-dd">
+      <title id="m3-dt">Speech pacing, before and after, and the speech policy's three lanes</title>
+      <desc id="m3-dd">{DESC}</desc>
+      <path class="hair dash" d="M104 40V100M176 40V100M248 40V100M320 40V100M392 40V100M464 40V100M536 40V100M104 160V336M176 160V336M248 160V336M320 160V336M392 160V336M464 160V336M536 160V336"></path>
+      <text class="n" x="8" y="16">A · the lesson (shipped)</text><text class="t" x="176" y="16">Windows' OneCore voice; five lines sent at once</text>
+      <text class="t" x="104" y="38">1–4</text><text class="t" x="136" y="38">5</text>
+      <text class="b" x="8" y="54">before</text>
+      <rect class="barr g" style="--at:.02;--len:.004" x="104" y="44" width="6" height="12"></rect><rect class="barr g" style="--at:.024;--len:.004" x="111.2" y="44" width="6" height="12"></rect><rect class="barr g" style="--at:.028;--len:.004" x="118.4" y="44" width="6" height="12"></rect><rect class="barr g" style="--at:.032;--len:.004" x="125.6" y="44" width="6" height="12"></rect>
+      <rect class="barf g" style="--at:.036;--len:.06" x="132.8" y="44" width="86.4" height="12"></rect>
+      <text class="t a" style="--at:.1" x="226" y="54">only line 5 is heard: lines 1–4 each cut by the next</text>
+      <text class="b" x="8" y="91">after, paced</text>
+      <g class="g" style="--at:.12;--len:.048"><rect class="barr" x="104" y="80" width="85.4" height="14"></rect><text class="s" x="146.7" y="91" text-anchor="middle">line 1</text></g>
+      <g class="g" style="--at:.168;--len:.048"><rect class="barr" x="190.4" y="80" width="85.4" height="14"></rect><text class="s" x="233.1" y="91" text-anchor="middle">line 2</text></g>
+      <g class="g" style="--at:.216;--len:.048"><rect class="barr" x="276.8" y="80" width="85.4" height="14"></rect><text class="s" x="319.5" y="91" text-anchor="middle">line 3</text></g>
+      <g class="g" style="--at:.264;--len:.048"><rect class="barr" x="363.2" y="80" width="85.4" height="14"></rect><text class="s" x="405.9" y="91" text-anchor="middle">line 4</text></g>
+      <g class="g" style="--at:.312;--len:.048"><rect class="barr" x="449.6" y="80" width="85.4" height="14"></rect><text class="s" x="492.3" y="91" text-anchor="middle">line 5</text></g>
+      <text class="t" x="104" y="114">each waits for the one before to end (a line plays at least 300 ms)</text>
+      <text class="n" x="8" y="146">B · the speech policy</text><text class="acc t" x="176" y="146">{POLICY_STATUS}</text>
+      <text class="b" x="8" y="180">Interrupt</text><text class="t" x="8" y="194">cuts</text>
+      <text class="t h" x="104" y="164">menu move</text><text class="t h a" style={`--at:${at(d1.startsAt)}`} x={w(d1.startsAt)} y="164">dialogue line</text><text class="t h a" style={`--at:${at(d2.startsAt)}`} x={w(d2.startsAt)} y="164">dialogue line</text>
+      <rect class="barf g" style={`--at:${at(S.menuMove.startsAt)};--len:${len(S.menuMove.cutAt - S.menuMove.startsAt)}`} x={w(S.menuMove.startsAt)} y="170" width={r(72 * (S.menuMove.cutAt - S.menuMove.startsAt))} height="12"></rect><line class="xf a" style={`--at:${at(S.menuMove.cutAt)};stroke-width:2`} x1={w(S.menuMove.cutAt)} y1="166" x2={w(S.menuMove.cutAt)} y2="186"></line><text class="fl t h a" style={`--at:${at(S.menuMove.cutAt)}`} x="104" y="198">cut by urgent</text>
+      <rect class="barf g" style={`--at:${at(d1.startsAt)};--len:${len(d1.endsAt - d1.startsAt)}`} x={w(d1.startsAt)} y="170" width={r(72 * (d1.endsAt - d1.startsAt) - 2)} height="12"></rect><rect class="barf g" style={`--at:${at(d2.startsAt)};--len:${len(d2.endsAt - d2.startsAt)}`} x={w(d2.startsAt)} y="170" width={r(72 * (d2.endsAt - d2.startsAt) - 2)} height="12"></rect>
+      <text class="b" x="8" y="232">Queue</text><text class="t" x="8" y="246">waits, in order</text>
+      <g class="a" style={`--at:${at(S.notice1.queuedAt)}`}><circle class="hol" cx={w(S.notice1.queuedAt)} cy="222" r="3.5"></circle><text class="t h" x="114" y="211">Notice queued (depth 1)</text></g><line class="ret g" style={`--at:${at(S.notice1.queuedAt)};--len:${len(S.notice1.startsAt - S.notice1.queuedAt)}`} x1={r(w(S.notice1.queuedAt) + 3.6)} y1="222" x2={w(S.notice1.startsAt)} y2="222"></line>
+      <rect class="barf g" style={`--at:${at(S.notice1.startsAt)};--len:${len(S.notice1.cutAt - S.notice1.startsAt)}`} x={w(S.notice1.startsAt)} y="216" width={r(72 * (S.notice1.cutAt - S.notice1.startsAt))} height="12"></rect><line class="xf a" style={`--at:${at(S.notice1.cutAt)};stroke-width:2`} x1={w(S.notice1.cutAt)} y1="212" x2={w(S.notice1.cutAt)} y2="232"></line><text class="fl t h a" style={`--at:${at(S.notice1.cutAt)}`} x={r(w(S.notice1.cutAt) + 6)} y="226">cut by dialogue</text>
+      <g class="a" style={`--at:${at(S.notice2.queuedAt)}`}><circle class="hol" cx={w(S.notice2.queuedAt)} cy="252" r="3.5"></circle><text class="t h" x="130" y="246">Callout queued (depth 2)</text></g><line class="ret g" style={`--at:${at(S.notice2.queuedAt)};--len:${len(S.notice2.droppedAt - S.notice2.queuedAt - 0.1)}`} x1={r(w(S.notice2.queuedAt) + 3.4)} y1="252" x2={r(w(S.notice2.droppedAt) - 8)} y2="252"></line>
+      <g class="a" style={`--at:${at(S.notice2.droppedAt)}`}><path class="xf" d={`M${r(w(S.notice2.droppedAt) - 5.5)} 247l11 11M${r(w(S.notice2.droppedAt) + 5.5)} 247l-11 11`}></path><text class="fl t h" x="552" y="272" text-anchor="end">dropped: stale after {STALE_SECONDS} s waiting</text></g>
+      <text class="b" x="8" y="300">Urgent</text><text class="t" x="8" y="314">jumps ahead</text>
+      <text class="t h a" style={`--at:${at(S.urgent.startsAt)}`} x={w(S.urgent.startsAt)} y="284">“Enemy noticed”</text><rect class="tokr g" style={`--at:${at(S.urgent.startsAt)};--len:${len(S.urgent.endsAt - S.urgent.startsAt)}`} x={w(S.urgent.startsAt)} y="290" width={r(72 * (S.urgent.endsAt - S.urgent.startsAt))} height="12"></rect><text class="t h a" style={`--at:${at(S.urgent.endsAt)}`} x="238" y="300">finished</text>
+      <text class="t" x="104" y="330">a repeat of the same line within 2 s is said once (not keys or dialogue)</text>
+      <path class="axis" d="M104 346H536M104 346v5M176 346v5M248 346v5M320 346v5M392 346v5M464 346v5M536 346v5"></path>
+      <g class="t" text-anchor="middle"><text x="104" y="364">0</text><text x="176" y="364">1</text><text x="248" y="364">2</text><text x="320" y="364">3</text><text x="392" y="364">4</text><text x="464" y="364">5</text><text x="536" y="364">6</text></g>
+      <text class="t" x="104" y="380">seconds · line lengths and the sequence are invented</text>
+    </svg>
+
+    <svg data-layout="phone" viewBox="0 0 320 458" role="img" aria-labelledby="m3-pt" aria-describedby="m3-pd">
+      <title id="m3-pt">Speech pacing, before and after, and the speech policy's three lanes</title>
+      <desc id="m3-pd">{DESC}</desc>
+      <text class="n" x="8" y="16">A · the lesson (shipped)</text>
+      <text class="b" x="8" y="36">before: OneCore, five lines at once</text>
+      <rect class="barr g" style="--at:.02;--len:.004" x="12" y="42" width="4" height="12"></rect><rect class="barr g" style="--at:.024;--len:.004" x="17" y="42" width="4" height="12"></rect><rect class="barr g" style="--at:.028;--len:.004" x="22" y="42" width="4" height="12"></rect><rect class="barr g" style="--at:.032;--len:.004" x="27" y="42" width="4" height="12"></rect>
+      <rect class="barf g" style="--at:.036;--len:.06" x="32" y="42" width="60" height="12"></rect><text class="t a" style="--at:.1" x="98" y="52">only line 5 is heard</text>
+      <text class="b" x="8" y="76">after, paced</text>
+      <g class="g" style="--at:.12;--len:.048"><rect class="barr" x="12" y="84" width="59" height="14"></rect><text class="s" x="41.5" y="95" text-anchor="middle">line 1</text></g>
+      <g class="g" style="--at:.168;--len:.048"><rect class="barr" x="72" y="84" width="59" height="14"></rect><text class="s" x="101.5" y="95" text-anchor="middle">line 2</text></g>
+      <g class="g" style="--at:.216;--len:.048"><rect class="barr" x="132" y="84" width="59" height="14"></rect><text class="s" x="161.5" y="95" text-anchor="middle">line 3</text></g>
+      <g class="g" style="--at:.264;--len:.048"><rect class="barr" x="192" y="84" width="59" height="14"></rect><text class="s" x="221.5" y="95" text-anchor="middle">line 4</text></g>
+      <g class="g" style="--at:.312;--len:.048"><rect class="barr" x="252" y="84" width="59" height="14"></rect><text class="s" x="281.5" y="95" text-anchor="middle">line 5</text></g>
+      <text class="t" x="8" y="118">each waits for the one before (300 ms min.)</text>
+      <text class="n" x="8" y="150">B · the speech policy</text><text class="acc t" x="8" y="166">{POLICY_STATUS}</text>
+      <text class="b" x="8" y="190">Interrupt: cuts</text><text class="t a" style={`--at:${at(d1.startsAt)}`} x={p(d1.startsAt)} y="190">dialogue lines</text>
+      <rect class="barf g" style={`--at:${at(S.menuMove.startsAt)};--len:${len(S.menuMove.cutAt - S.menuMove.startsAt)}`} x={p(S.menuMove.startsAt)} y="196" width={r(50 * (S.menuMove.cutAt - S.menuMove.startsAt))} height="12"></rect><line class="xf a" style={`--at:${at(S.menuMove.cutAt)};stroke-width:2`} x1={p(S.menuMove.cutAt)} y1="192" x2={p(S.menuMove.cutAt)} y2="212"></line>
+      <rect class="barf g" style={`--at:${at(d1.startsAt)};--len:${len(d1.endsAt - d1.startsAt)}`} x={p(d1.startsAt)} y="196" width={r(50 * (d1.endsAt - d1.startsAt) - 1)} height="12"></rect><rect class="barf g" style={`--at:${at(d2.startsAt)};--len:${len(d2.endsAt - d2.startsAt)}`} x={p(d2.startsAt)} y="196" width={r(50 * (d2.endsAt - d2.startsAt) - 1)} height="12"></rect>
+      <text class="t" x="8" y="226">menu move, <tspan class="fl">cut by urgent</tspan></text>
+      <text class="b" x="8" y="250">Queue: waits in order</text>
+      <circle class="hol a" style={`--at:${at(S.notice1.queuedAt)}`} cx={p(S.notice1.queuedAt)} cy="262" r="3.5"></circle><line class="ret g" style={`--at:${at(S.notice1.queuedAt)};--len:${len(S.notice1.startsAt - S.notice1.queuedAt)}`} x1={r(p(S.notice1.queuedAt) + 3)} y1="262" x2={p(S.notice1.startsAt)} y2="262"></line><rect class="barf g" style={`--at:${at(S.notice1.startsAt)};--len:${len(S.notice1.cutAt - S.notice1.startsAt)}`} x={p(S.notice1.startsAt)} y="256" width={r(50 * (S.notice1.cutAt - S.notice1.startsAt))} height="12"></rect><line class="xf a" style={`--at:${at(S.notice1.cutAt)};stroke-width:2`} x1={p(S.notice1.cutAt)} y1="252" x2={p(S.notice1.cutAt)} y2="272"></line>
+      <text class="t" x="8" y="286">Notice (depth 1), <tspan class="fl">cut by dialogue</tspan></text>
+      <circle class="hol a" style={`--at:${at(S.notice2.queuedAt)}`} cx={p(S.notice2.queuedAt)} cy="300" r="3.5"></circle><line class="ret g" style={`--at:${at(S.notice2.queuedAt)};--len:${len(S.notice2.droppedAt - S.notice2.queuedAt - 0.1)}`} x1={r(p(S.notice2.queuedAt) + 3)} y1="300" x2={r(p(S.notice2.droppedAt) - 7)} y2="300"></line><path class="xf a" style={`--at:${at(S.notice2.droppedAt)}`} d={`M${r(p(S.notice2.droppedAt) - 5)} 295l10 10M${r(p(S.notice2.droppedAt) + 5)} 295l-10 10`}></path>
+      <text class="t" x="8" y="324">Callout (depth 2), <tspan class="fl">dropped: stale after {STALE_SECONDS} s</tspan></text>
+      <text class="b" x="8" y="348">Urgent: jumps ahead</text>
+      <rect class="tokr g" style={`--at:${at(S.urgent.startsAt)};--len:${len(S.urgent.endsAt - S.urgent.startsAt)}`} x={p(S.urgent.startsAt)} y="356" width={r(50 * (S.urgent.endsAt - S.urgent.startsAt))} height="12"></rect><text class="t" x="8" y="384">“Enemy noticed”, then finished</text>
+      <text class="t" x="8" y="404">a repeat within 2 s is said once</text>
+      <path class="axis" d="M12 416H312M12 416v5M62 416v5M112 416v5M162 416v5M212 416v5M262 416v5M312 416v5"></path>
+      <g class="t" text-anchor="middle"><text x="12" y="434">0</text><text x="62" y="434">1</text><text x="112" y="434">2</text><text x="162" y="434">3</text><text x="212" y="434">4</text><text x="262" y="434">5</text><text x="306" y="434">6</text></g>
+      <text class="t" x="8" y="452">seconds · the sequence is invented</text>
+    </svg>
+
+    <table class="ff-cov">
+      <caption>B. The speech policy ({POLICY_STATUS})</caption>
+      <thead><tr><th scope="col">Kind of line</th><th scope="col">Class</th><th scope="col">Rule</th></tr></thead>
+      <tbody>
+        {RULES.map((x) => <tr><th scope="row">{x.kinds}</th><td data-label="Class">{x.klass}</td><td data-label="Rule">{x.rule}</td></tr>)}
+      </tbody>
+    </table>
+
+    <details class="ff-details">
+      <summary>Both panels in words</summary>
+      <p>{PANEL_A}</p>
+      <p class="ff-note">{SEQUENCE_TEXT}</p>
+    </details>
+  </div>
+</Figure>
+
+<Play />
