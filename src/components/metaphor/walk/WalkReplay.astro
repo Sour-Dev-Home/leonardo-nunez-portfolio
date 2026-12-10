@@ -1,0 +1,137 @@
+---
+// The walk replay: two walks exported from the mod's virtual-walk tool (tools/Metaphor.FieldWalk, `export`), on its
+// hand-made test maps. The first paint is the map and the summary, drawn here at build time; walk-view.ts loads the
+// chosen walk's transcript when the figure nears the screen and plays it only when the reader presses Play. Tones and
+// speech start only then, never on load.
+import Controls from "../../../design/figure/Controls.astro";
+import tower from "./data/tower.json";
+import broken from "./data/bend-broken.json";
+import towerUrl from "./data/tower.json?url";
+import brokenUrl from "./data/bend-broken.json?url";
+import { bounds, facing, summaryRows, toScreen, type Walk } from "./walk-replay";
+import "../../../design/figure/figure.css";
+import "./walk.css";
+
+const WALKS = [
+  {
+    id: "working",
+    label: "Working guidance",
+    walk: tower as unknown as Walk,
+    url: towerUrl,
+    title: "A two-floor test map: a hall, stairs up, and the target at the far end of the upper floor",
+  },
+  {
+    id: "broken",
+    label: "Broken guidance",
+    walk: broken as unknown as Walk,
+    url: brokenUrl,
+    title: "A bent hall test map: the target round the bend, and a route point wrongly placed inside the wall",
+  },
+];
+const r = (n: number) => Math.round(n);
+const pt = (x: number, z: number) => toScreen(x, z);
+---
+
+<figure class="fig wr" data-figure="walk-replay">
+  <div class="wr-pick" role="group" aria-label="Which walk">
+    {WALKS.map((w, i) => (
+      <button class="fig-tbtn" type="button" data-walk={w.id} data-url={w.url} aria-pressed={i === 0 ? "true" : "false"}>
+        {w.label}
+      </button>
+    ))}
+  </div>
+  <div class="wr-stage">
+    {WALKS.map((w, i) => {
+      const map = w.walk.layout.maps[0];
+      const b = bounds(map);
+      const start = w.walk.path[0];
+      const s = pt(start.x, start.z);
+      const f = facing(start.heading);
+      const target = w.walk.layout.objective;
+      const tp = target && pt(target.x, target.z);
+      return (
+        <svg
+          class="wr-map"
+          data-map={w.id}
+          viewBox={`${b.x} ${b.y} ${b.w} ${b.h}`}
+          role="img"
+          aria-labelledby={`wr-${w.id}-t`}
+          hidden={i !== 0}
+        >
+          <title id={`wr-${w.id}-t`}>{w.title}</title>
+          <g class="wr-ground">
+            {map.ground.map((g) => {
+              const a = pt(g.maxX, g.minZ);
+              return <rect class={g.ramp ? "wr-ramp" : "wr-floor"} x={a.sx} y={a.sy} width={g.maxZ - g.minZ} height={g.maxX - g.minX} />;
+            })}
+          </g>
+          {map.ground.filter((g) => g.ramp).map((g) => (
+            <g class="wr-steps">
+              {Array.from({ length: Math.floor((g.maxZ - g.minZ) / 50) - 1 }, (_, k) => {
+                const z = g.minZ + 50 * (k + 1);
+                return <line x1={z} y1={-g.maxX} x2={z} y2={-g.minX} />;
+              })}
+            </g>
+          ))}
+          <g class="wr-walls">
+            {map.walls.map((l) => {
+              const [a, c] = [pt(l.x1, l.z1), pt(l.x2, l.z2)];
+              return <line x1={a.sx} y1={a.sy} x2={c.sx} y2={c.sy} />;
+            })}
+          </g>
+          {map.things.map((t) => {
+            const p = pt(t.x, t.z);
+            return t.kind === "trigger" ? (
+              <circle class="wr-trigger" cx={p.sx} cy={p.sy} r={t.radius} />
+            ) : (
+              <rect class="wr-door" x={p.sx - 15} y={p.sy - 15} width="30" height="30" />
+            );
+          })}
+          {w.walk.layout.route.map((p) => {
+            const q = pt(p.x, p.z);
+            return (
+              <path class="wr-route" d={`M${q.sx - 24} ${q.sy - 24}L${q.sx + 24} ${q.sy + 24}M${q.sx + 24} ${q.sy - 24}L${q.sx - 24} ${q.sy + 24}`} />
+            );
+          })}
+          {tp && <circle class="wr-target" cx={tp.sx} cy={tp.sy} r="28" />}
+          <g class="wr-rings" data-rings></g>
+          <g class="wr-player" data-player transform={`translate(${r(s.sx)} ${r(s.sy)})`}>
+            <line class="wr-face" x1="0" y1="0" x2={r(f.dx * 48)} y2={r(f.dy * 48)} data-face />
+            <circle r="16" />
+          </g>
+        </svg>
+      );
+    })}
+    <p class="wr-off" aria-hidden="true">Screen off. Listen, and read the captions.</p>
+  </div>
+  <Controls label="Walk replay controls">
+    <button class="fig-tbtn" type="button" data-tones aria-pressed="true">Tones</button>
+    <button class="fig-tbtn" type="button" data-speak aria-pressed="false">Speak lines</button>
+    <button class="fig-tbtn" type="button" data-screen aria-pressed="false">Screen off</button>
+  </Controls>
+  <p class="fig-caption" aria-live="polite" data-caption>Press Play to replay the walk. Sound starts only when you do.</p>
+  <p class="wr-note"><span data-act>Player: waiting.</span> <span class="wr-time" data-time>0.0 s</span></p>
+  {WALKS.map((w, i) => (
+    <section class="wr-summary" data-summary={w.id} hidden={i !== 0} aria-label={`Summary: ${w.label.toLowerCase()}`}>
+      <dl>
+        {summaryRows(w.walk.summary).map(([k, v]) => (
+          <div><dt>{k}</dt><dd>{v}</dd></div>
+        ))}
+      </dl>
+    </section>
+  ))}
+  <p class="wr-key">
+    The map from above, start on the left. Filled dot: the player, its line the way it faces. Striped: stairs. Cross: the
+    route point the mod's tone leads to. Solid ring: the target. Dashed circle: the spot that counts as reaching it.
+    Expanding rings: a sound, where it comes from.
+  </p>
+</figure>
+
+<script>
+  import { whenVisible } from "../../../design/figure/lazy";
+  for (const el of document.querySelectorAll<HTMLElement>('figure[data-figure="walk-replay"]')) {
+    whenVisible(el, () => {
+      void import("./walk-view").then((m) => m.mount(el));
+    });
+  }
+</script>

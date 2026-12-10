@@ -1,0 +1,108 @@
+/* The walk replay (WalkReplay.astro). No world of its own: the site's paper and ink, so it follows light and dark
+   mode, like the pipeline figure. The accent is the mod's guidance (route point, target); --fail marks a bump. Site
+   tokens and color-mix only; no raw colours. Map shapes use non-scaling strokes, since a map's units are game units. */
+[data-figure="walk-replay"] {
+  --fig-bg: var(--raised);
+  --fig-ink: var(--ink);
+  --fig-dim: var(--muted);
+  --fig-rule: var(--rule-soft);
+  --fig-bar: var(--paper);
+  --fig-btn: color-mix(in srgb, var(--ink) 8%, var(--paper));
+  --fig-btn-hover: color-mix(in srgb, var(--ink) 15%, var(--paper));
+  --fig-accent: var(--accent);
+  --fig-on-accent: var(--paper);
+  --fig-done: var(--accent);
+  --fig-on: var(--ink);
+  --fig-off: var(--accent);
+  --fig-off-bg: color-mix(in srgb, var(--accent) 16%, var(--raised));
+}
+.wr-pick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: var(--space-3) 14px 0;
+}
+.wr-stage {
+  position: relative;
+  padding: var(--space-3) 14px;
+}
+.fig .wr-map {
+  max-height: 26rem;
+  margin: 0 auto;
+}
+.wr-map * {
+  vector-effect: non-scaling-stroke;
+}
+.wr-floor { fill: var(--rule-soft); }
+.wr-ramp { fill: color-mix(in srgb, var(--muted) 25%, var(--rule-soft)); }
+.wr-steps line { stroke: var(--muted); stroke-width: 1; }
+.wr-walls line { stroke: var(--ink); stroke-width: 2.5; stroke-linecap: square; }
+.wr-trigger { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.wr-door { fill: var(--accent); }
+.wr-route { fill: none; stroke: var(--accent); stroke-width: 3; }
+.wr-target { fill: none; stroke: var(--accent); stroke-width: 3; }
+.wr-player circle { fill: var(--ink); }
+.wr-face { stroke: var(--ink); stroke-width: 3; stroke-linecap: round; }
+.wr-ring { fill: none; stroke: var(--accent); stroke-width: 2; }
+.wr-ring.wr-bump { stroke: var(--fail); }
+
+/* Screen off: the map goes dark; the captions, tones and speech go on. */
+.wr-off {
+  display: none;
+  margin: 0;
+  color: var(--paper);
+  font: 600 var(--step--1) / 1.4 var(--font-text);
+}
+.wr-screen-off .wr-stage {
+  background: var(--ink);
+  min-height: 12rem;
+  display: grid;
+  place-items: center;
+}
+.wr-screen-off .wr-map {
+  visibility: hidden;
+  position: absolute;
+  inset: 0;
+}
+.wr-screen-off .wr-off {
+  display: block;
+}
+
+.wr-note,
+.wr-key {
+  margin: 0;
+  padding: 0 14px var(--space-3);
+  font: 13px/1.5 var(--font-text);
+  color: var(--muted);
+}
+.wr-note {
+  background: var(--fig-bar);
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.wr-time {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.wr-summary {
+  padding: var(--space-3) 14px;
+  border-top: 1px dashed var(--fig-rule);
+}
+.wr-summary dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--space-1) var(--space-4);
+  margin: 0;
+  font: 14px/1.5 var(--font-text);
+}
+.wr-summary dl > div {
+  display: contents;
+}
+.wr-summary dt {
+  color: var(--muted);
+}
+.wr-summary dd {
+  margin: 0;
+  color: var(--ink);
+}
