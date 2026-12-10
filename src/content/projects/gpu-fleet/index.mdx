@@ -189,6 +189,37 @@ What the model reported for that shot (the setting in full, the other fields sho
 
 </details>
 
+### Choosing the description model by measurement
+
+The pass 1 notes had a problem. They described poses and missed action: a creature lunging, a mouth opening, a fairy landing. Before I change the pipeline, I want to know whether a better prompt, better input or a different model fixes it, so I measured.
+
+**The method.** The answer key is a set of events I checked by hand against the video. The action subset has 64 real events in 40 shots, 6 of them fast actions. Each try gets scored on how many of those events it caught, and on its false claims: statements the key contradicts. I didn't check appearance details, so false claims are a lower bound. For the final comparison the outputs were relabelled so the judge couldn't tell which model wrote which, and every pair was compared on the same events with a paired bootstrap and a sign test.
+
+**The local tries**, each with the research that inspired it:
+
+- **Prompt, frames and data.** A plain "describe what happens, in order" prompt, from the audio-description guidelines, beat the shipped JSON prompt. Frames picked by motion, from keyframe selection, did not help, because in cutscenes the camera moves all the time. Neither did a cast list, two worked examples (in-context learning), or sound tags as an event finder: only 8% of events had a relevant tag nearby.
+- **Self-checks.** The model checking its own claims (chain-of-verification) passed 7 of 13 false claims. Two-run agreement (self-consistency) cut false claims by 27% and recall by 14%. Having the model propose events and confirm them itself matched the plain prompt, because it confirmed 83% of its own proposals. A model shares the blind spots of its own claims.
+- **Native video.** Qwen3-VL's video mode, at up to 4 fps, scored 41% to 52%, against 59% for the plain prompt. At 4 fps it still wrote "remains still" over blinks and head turns. The errors are the model's, not the frame rate's.
+
+One try did better. A proposer outside the 8B listed candidate events and the 8B only said yes or no to each. It reached 75%. That worked because the 8B can confirm an event but can't produce it. It needs a proposer, though, and later chapters don't have one.
+
+**The blind scoreboard.** All four versions saw the same 220 frames and the same instruction.
+
+| Version | Recall | False claims | Cost per chapter |
+|---|---|---|---|
+| Local Qwen3-VL 8B | 56% | 12 | $0 |
+| Claude Haiku 5.5 | 67% | 8 | about $0.09 (batch) |
+| Claude Sonnet 5.5 | 75% | 1 | about $1.70 (batch) |
+| Claude Opus 5.5 | 83% | 3 | about $3.40 (batch) |
+
+The costs are estimates from published prices, not bills.
+
+**What it means.** The model is the limit, not the input. With the input held fixed, the model alone moved recall from 56% to 83%, and no change to the 8B's frames, data or self-checks got it past its plain prompt. The best local setup stays at 56 to 59%, for $0.
+
+A paid model would break two of the project's rules: $0 compute, and footage only on my own machines. So **the decision is still open**. These numbers are the evidence it will rest on, and it will get its own ADR.
+
+One caveat: the judge was a Claude model. Blinding hides the labels, but it may not remove a preference for prose in its own style.
+
 ### The human in the loop
 
 Someone has to check the machine's guesses, such as where each cutscene starts and ends. That used to mean editing files by hand. Now it's **fleet-review**, a small web app that runs only on my PC, because the footage can't leave it ([ADR 0046](https://github.com/Sour-Dev-Home/gpu-fleet/blob/be143cd/docs/adr/0046-local-review-app-and-corrections-log.md), [PR #100](https://github.com/Sour-Dev-Home/gpu-fleet/pull/100)). Its first real use was confirming chapter 1's scene borders.
