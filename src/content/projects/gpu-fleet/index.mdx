@@ -3,7 +3,7 @@ name: gpu-fleet
 summary: >-
   A $0-compute GPU job broker for whatever hardware is free; it has described real cutscenes on my PC, my laptop and Colab.
 description: >-
-  A job broker that farms GPU work out to whatever hardware is free (my PC and laptop, Colab, Cloud Run, Kubernetes, homelab VMs) with leases, retries and content-addressed results, for $0 in compute. Workers pull jobs and never hold cloud keys; copyrighted footage only reaches machines I control. It describes a game's cutscenes for an accessibility mod: 89 shots in 12 minutes on two GPUs, then chapter 1's pass 1. A learning project for AWS, Google Cloud, Terraform, Ansible, Docker and Kubernetes, with 80 ADRs and 2,695 tests in its Python packages.
+  A job broker that farms GPU work out to whatever hardware is free (my PC and laptop, Colab, Cloud Run, Kubernetes, homelab VMs) with leases, retries and content-addressed results, for $0 in compute. Workers pull jobs and never hold cloud keys; copyrighted footage only reaches machines I control. It describes a game's cutscenes for an accessibility mod: 89 shots in 12 minutes on two GPUs, then chapter 1's pass 1. Its vision model is being chosen by measurement: blind-judged against an answer key I checked by hand, with the same frames and instruction, the local Qwen3-VL 8B caught 56% of real events and Claude Opus 83%, and no change to the 8B's frames, data or self-checks beat its plain prompt, so the gap is the model, not the input. A paid model would break the $0 and footage-stays-home rules; that decision is still open. A learning project for AWS, Google Cloud, Terraform, Ansible, Docker and Kubernetes, with 80 ADRs and 2,695 tests in its Python packages.
 status: in-progress
 statusLabel: Core shipped · extending
 stack: [Python, FastAPI, PostgreSQL, Terraform, Google Cloud Run, AWS S3, Kubernetes (GKE Autopilot + KEDA), Ansible, Docker, Proxmox, Ollama, Qwen3-VL, OpenTelemetry]
@@ -188,6 +188,39 @@ What the model reported for that shot (the setting in full, the other fields sho
 </Figure>
 
 </details>
+
+### Choosing the description model by measurement
+
+The pass 1 notes had a problem. They described poses and missed action: a creature lunging, a mouth opening, a fairy landing. Before I change the pipeline, I want to know whether a better prompt, better input or a different model fixes it, so I measured.
+
+**The method.** The answer key is a set of events I checked by hand against the video. The action subset has 64 real events in 40 shots, 6 of them fast actions. Each try gets scored on how many of those events it caught, and on its false claims: statements the key contradicts. I didn't check appearance details, so false claims are a lower bound. For the final comparison the outputs were relabelled so the judge couldn't tell which model wrote which, and every pair was compared on the same events with a paired bootstrap and a sign test.
+
+**The local tries**, each with the research that inspired it:
+
+- **Prompt, frames and data.** A plain "describe what happens, in order" prompt, from the audio-description guidelines, beat the shipped JSON prompt. Frames picked by motion, from keyframe selection, did not help, because in cutscenes the camera moves all the time. Neither did a cast list, two worked examples (in-context learning), or sound tags as an event finder: only 8% of events had a relevant tag nearby.
+- **Self-checks.** The model checking its own claims (chain-of-verification) passed 7 of 13 false claims. Two-run agreement (self-consistency) cut false claims by 27% and recall by 14%. Having the model propose events and confirm them itself matched the plain prompt, because it confirmed 83% of its own proposals. A model shares the blind spots of its own claims.
+- **Native video.** Qwen3-VL's video mode, at up to 4 fps, scored 41% to 52%, against 59% for the plain prompt. At 4 fps it still wrote "remains still" over blinks and head turns. The errors are the model's, not the frame rate's.
+
+One try did better. A proposer outside the 8B listed candidate events and the 8B only said yes or no to each. It reached 75%. That worked because the 8B can confirm an event but can't produce it. It needs a proposer, though, and later chapters don't have one.
+
+**The blind scoreboard.** All four versions saw the same 220 frames and the same instruction.
+
+| Version | Recall | False claims | Cost per chapter |
+|---|---|---|---|
+| Local Qwen3-VL 8B | 56% | 12 | $0 |
+| Claude Haiku 5.5 | 67% | 8 | about $0.09 (batch) |
+| Claude Sonnet 5.5 | 75% | 1 | about $1.70 (batch) |
+| Claude Opus 5.5 | 83% | 3 | about $3.40 (batch) |
+
+The costs are estimates from published prices, not bills.
+
+**What it means.** The model is the limit, not the input. With the input held fixed, the model alone moved recall from 56% to 83%, and no change to the 8B's frames, data or self-checks got it past its plain prompt. The best local setup stays at 56 to 59%, for $0.
+
+**The decision (ADR 0104, accepted).** The description step runs Sonnet through Claude Code on my own Claude subscription, not a metered API. Each shot is its own isolated call, from dense frames (4 per second, at most 16). Frames of the game leave my machines for Anthropic for this one step. That amends the rule that footage stays on my own machines, and the ADR records the trade-offs.
+
+**What it measured.** On a validation scene of 77 shots, the shipped step caught 79% of 86 events, with one false claim. On the 40-shot action subset it caught 73% of 64 events, with three false claims. That misses the 78% target I set, and I haven't closed the gap. Pass 2 now reads the descriptions, with any sentence that quotes dialogue removed. The [full comparison](https://github.com/Sour-Dev-Home/gpu-fleet/blob/main/docs/research/2026-12-10-pass1-model-comparison.md) lists every try, its intervals and its paired tests.
+
+Two caveats. The judge was a Claude model: blinding hides the labels, but it may not remove a preference for prose in its own style. And the judges differed by about 5 points on identical text, so only comparisons made by one judge hold.
 
 ### The human in the loop
 
