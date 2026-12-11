@@ -216,9 +216,11 @@ The costs are estimates from published prices, not bills.
 
 **What it means.** The model is the limit, not the input. With the input held fixed, the model alone moved recall from 56% to 83%, and no change to the 8B's frames, data or self-checks got it past its plain prompt. The best local setup stays at 56 to 59%, for $0.
 
-A paid model would break two of the project's rules: $0 compute, and footage only on my own machines. So **the decision is still open**. These numbers are the evidence it will rest on, and it will get its own ADR. The [full comparison](https://github.com/Sour-Dev-Home/gpu-fleet/blob/main/docs/research/2026-12-10-pass1-model-comparison.md) lists every try, its intervals and its paired tests.
+**The decision (ADR 0104, accepted).** The description step runs Sonnet through Claude Code on my own Claude subscription, not a metered API. Each shot is its own isolated call, from dense frames (4 per second, at most 16). Frames of the game leave my machines for Anthropic for this one step. That amends the rule that footage stays on my own machines, and the ADR records the trade-offs.
 
-One caveat: the judge was a Claude model. Blinding hides the labels, but it may not remove a preference for prose in its own style.
+**What it measured.** On a validation scene of 77 shots, the shipped step caught 79% of 86 events, with one false claim. On the 40-shot action subset it caught 73% of 64 events, with three false claims. That misses the 78% target I set, and I haven't closed the gap. Pass 2 now reads the descriptions, with any sentence that quotes dialogue removed. The [full comparison](https://github.com/Sour-Dev-Home/gpu-fleet/blob/main/docs/research/2026-12-10-pass1-model-comparison.md) lists every try, its intervals and its paired tests.
+
+Two caveats. The judge was a Claude model: blinding hides the labels, but it may not remove a preference for prose in its own style. And the judges differed by about 5 points on identical text, so only comparisons made by one judge hold.
 
 ### The human in the loop
 
