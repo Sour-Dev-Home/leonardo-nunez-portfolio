@@ -14,7 +14,8 @@
     "test:e2e": "playwright test",
     "lhci": "npx -y @lhci/cli@0.15.1 autorun",
     "render:covers": "node scripts/render-covers.mjs",
-    "render:diagram-covers": "node scripts/render-diagram-covers.mjs"
+    "render:diagram-covers": "node scripts/render-diagram-covers.mjs",
+    "render:og": "node scripts/render-og.mjs"
   },
   "dependencies": {
     "@astrojs/mdx": "8.1.1",

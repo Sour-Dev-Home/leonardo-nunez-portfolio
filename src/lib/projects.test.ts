@@ -52,6 +52,13 @@ describe("projectSchema", () => {
     expect(projectSchema.parse({ ...valid, ogImage: "/og.png" }).ogImage).toBe("/og.png");
   });
 
+  it("accepts an optional share-picture alt text and rejects an empty one", () => {
+    expect(projectSchema.parse({ ...valid, ogImageAlt: "A picture" }).ogImageAlt).toBe("A picture");
+    expect(projectSchema.parse(valid).ogImageAlt).toBeUndefined();
+    expect(() => projectSchema.parse({ ...valid, ogImageAlt: "" })).toThrow();
+    expect(() => projectSchema.parse({ ...valid, ogImageAlt: "x".repeat(161) })).toThrow();
+  });
+
   it("accepts a cover with a root-relative src and an optional focus point", () => {
     expect(projectSchema.parse({ ...valid, cover: { src: "/covers/p.webp" } }).cover).toEqual({ src: "/covers/p.webp" });
     expect(projectSchema.parse({ ...valid, cover: { src: "/c.png", focus: "50% 20%" } }).cover?.focus).toBe("50% 20%");

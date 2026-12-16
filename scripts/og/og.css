@@ -1,0 +1,50 @@
+/* Share pictures F1 to F4, 1200 x 630. Direction 3 ("Loud"). Light theme only: link previews have no dark mode.
+   Colours and type are the site's own tokens (src/design/tokens.css) plus the direction 3 axes ("SOFT" 30). */
+/* The @font-face rules are added by scripts/render-og.mjs, which inlines public/fonts/. */
+:root {
+  --paper: #f3efe6; --ink: #141414; --ink-soft: #26241f; --muted: #5c574f; --accent: #b83a14; --rule: #141414; --rule-soft: #d8d1c2;
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-text: "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --display-axes: "SOFT" 30, "WONK" 1;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; background: var(--paper); color: var(--ink); }
+body { font-family: var(--font-text); padding: 52px 64px 48px; display: flex; flex-direction: column; text-rendering: optimizeLegibility; }
+/* Smallest text is 28px, so it is about 9.5px when the picture is shown 400px wide. */
+.top { display: flex; justify-content: space-between; align-items: baseline; border-top: 4px solid var(--rule); padding-top: 18px; font: 750 28px/1.2 var(--font-text); }
+.top .site { font-weight: 500; color: var(--muted); }
+.say { font: 300 100px/0.98 var(--font-display); font-variation-settings: var(--display-axes); letter-spacing: -0.035em; margin: auto 0 0; }
+.say b { font-weight: 800; }
+.foot { margin-top: 34px; display: flex; justify-content: space-between; align-items: baseline; border-top: 1px solid var(--rule); padding-top: 16px; font: 500 28px/1.2 var(--font-text); color: var(--ink-soft); }
+.foot b { font: 750 34px/1 var(--font-display); font-variation-settings: var(--display-axes); letter-spacing: -0.02em; color: var(--ink); }
+.name { font: 800 84px/0.95 var(--font-display); font-variation-settings: var(--display-axes); letter-spacing: -0.04em; margin: 30px 0 0; }
+.num { font: 800 190px/0.8 var(--font-display); font-variation-settings: var(--display-axes); letter-spacing: -0.05em; color: var(--accent); font-variant-numeric: lining-nums; }
+.numrow { display: flex; align-items: flex-end; gap: 36px; margin: 34px 0 0; }
+.numrow p { margin: 0 0 6px; font: 300 46px/1.05 var(--font-display); font-variation-settings: var(--display-axes); letter-spacing: -0.03em; }
+.numrow p b { font-weight: 800; }
+/* F2: the two worker rows. One bar per shot, from lease to done. */
+.lanes { margin: auto 0 0; display: grid; grid-template-columns: max-content 1fr; gap: 14px 24px; align-items: center; }
+.lanes .who { font: 750 28px/1.1 var(--font-text); }
+.lanes .who span { font-weight: 400; color: var(--muted); }
+.lanes svg { display: block; width: 100%; height: 46px; }
+.lanes svg rect { fill: var(--ink); }
+.lanes svg.is-slow rect { fill: var(--accent); }
+/* F4: the count bar. */
+.tally-bar { display: flex; gap: 6px; height: 44px; margin: auto 0 0; }
+.tally-bar i { display: block; background: var(--ink); }
+.tally-bar i:nth-child(2) { opacity: 0.74; } .tally-bar i:nth-child(3) { opacity: 0.5; } .tally-bar i:nth-child(4) { opacity: 0.32; }
+/* Four equal columns, not one under each segment: the two short segments are narrower than their names. */
+.tally-list { display: grid; grid-template-columns: repeat(4, max-content); justify-content: space-between; margin: 14px 0 0; padding: 0; list-style: none; font: 500 28px/1.15 var(--font-text); }
+.tally-list li { white-space: nowrap; display: grid; grid-template-columns: 22px auto; column-gap: 10px; align-items: center; }
+.tally-list li i { width: 22px; height: 22px; background: var(--ink); }
+.tally-list li:nth-child(2) i { opacity: 0.74; } .tally-list li:nth-child(3) i { opacity: 0.5; } .tally-list li:nth-child(4) i { opacity: 0.32; }
+.tally-list b { font: 800 40px/1 var(--font-display); font-variation-settings: var(--display-axes); letter-spacing: -0.03em; }
+.tally-list span { grid-column: 2; }
+/* F3: the walk frame beside the words. */
+.split { display: grid; grid-template-columns: 1fr 540px; gap: 44px; margin: 26px 0 0; flex: 1; min-height: 0; }
+.split .words { display: flex; flex-direction: column; }
+.split .name { font-size: 64px; margin: 0; }
+.split .say { font-size: 76px; }
+.frame { border: 4px solid var(--rule); background: #faf7f0; align-self: end; }
+.frame svg { display: block; width: 100%; height: auto; }
+.frame p { margin: 0; padding: 10px 16px 12px; border-top: 1px solid var(--rule); font: 500 28px/1.2 var(--font-text); color: var(--ink-soft); }

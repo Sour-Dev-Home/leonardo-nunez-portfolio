@@ -19,6 +19,8 @@ export const projectSchema = z.object({
   order: z.number().int(),
   world: z.boolean().default(false),
   ogImage: z.string().startsWith("/").optional(),
+  // Describes the ogImage for link previews (og:image:alt). Omit it rather than guess.
+  ogImageAlt: z.string().min(1).max(160).optional(),
   // The work card's picture: shown in a 16:9 slot, cropped to fit (see docs/STYLE.md,
   // "Card covers"). `focus` is a CSS object-position, e.g. "50% 20%", for crops
   // that must keep a particular part in view.
