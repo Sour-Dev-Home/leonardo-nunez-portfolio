@@ -20,6 +20,10 @@ describe("stale facts", () => {
     const metaphor = text("projects/metaphor-refantazio.html");
     expect(metaphor).not.toContain("will be chapter 1 playable blind");
     expect(metaphor).toContain("v0.1.0");
+    expect(metaphor).not.toContain("57 of 108");
+    expect(metaphor).not.toContain("pre-releases only");
+    // v0.1.0 reaches the first boss; chapter 1 itself is still open
+    expect(metaphor).toContain("Chapter 1, playable blind to its end.");
   });
 
   it("the Metaphor card on Home reads Released · v0.1.0", () => {
