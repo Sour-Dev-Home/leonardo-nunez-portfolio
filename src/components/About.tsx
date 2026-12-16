@@ -21,10 +21,11 @@ export function About() {
           backups, network monitoring) as a long-running side project.
         </p>
         <p>
-          I'm currently deepening full-stack web development — React,
-          TypeScript, backend APIs, databases, and cloud deployment — with the
-          goal of bringing that same security-conscious, test-driven approach to
-          production web software.
+          My recent work is full-stack and infrastructure: a React and
+          TypeScript dashboard with an Express backend on AWS, a FastAPI job
+          broker on Google Cloud Run with PostgreSQL and Terraform, and a C#
+          mod for blind players. Each one has tests, CI and its decisions
+          written down.
         </p>
       </div>
     </section>
