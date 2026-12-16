@@ -20,9 +20,19 @@ for (const { name, path, status } of PAGES) {
     await page.keyboard.press("Tab");
     const skip = page.locator("a.skip");
     await expect(skip).toBeFocused();
-    await expect(skip).toBeInViewport();
+    // In view is not enough: the sticky header could still cover it.
+    const onTop = await skip.evaluate((link) => {
+      const box = link.getBoundingClientRect();
+      const hit = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+      return hit === link;
+    });
+    expect(onTop).toBe(true);
     await page.keyboard.press("Enter");
     await expect(page.locator("main")).toBeFocused();
+    if ((await page.locator("main a, main button").count()) > 0) {
+      await page.keyboard.press("Tab");
+      await expect(page.locator("main :focus")).toHaveCount(1);
+    }
   });
 
   test(`${name}: the page title starts at the left edge of the content`, { tag: pageTag(name) }, async ({ page }) => {
