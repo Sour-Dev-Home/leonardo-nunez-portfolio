@@ -9,11 +9,13 @@ describe("home page", () => {
   const doc = page("index.html");
 
   it("has the site title and absolute link-preview tags", () => {
-    expect(doc.querySelector("title")?.text).toBe("Leonardo Nunez — Full-Stack Developer");
+    expect(doc.querySelector("title")?.text).toBe(
+      "Leonardo Nunez | Full-stack, backend and platform developer",
+    );
     expect(doc.querySelector('link[rel="canonical"]')?.getAttribute("href")).toBe(`${SITE}/`);
     expect(metaContent(doc, 'meta[property="og:url"]')).toBe(`${SITE}/`);
     expect(metaContent(doc, 'meta[property="og:image"]')).toBe(`${SITE}/og/default.png`);
-    expect(metaContent(doc, 'meta[name="description"]')).toMatch(/portfolio/);
+    expect(metaContent(doc, 'meta[name="description"]')).toMatch(/AI coding agents/);
   });
 
   it("lists every project in order", () => {

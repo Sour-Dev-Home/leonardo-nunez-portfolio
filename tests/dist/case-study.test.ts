@@ -10,7 +10,7 @@ describe("satisfactory-dash case study", () => {
   const doc = page("projects/satisfactory-dash.html");
 
   it("has its own title, canonical URL and article preview", () => {
-    expect(doc.querySelector("title")?.text).toBe("satisfactory-dash — Case Study | Leonardo Nunez");
+    expect(doc.querySelector("title")?.text).toBe("satisfactory-dash | Leonardo Nunez");
     expect(doc.querySelector('link[rel="canonical"]')?.getAttribute("href")).toBe(
       `${SITE}/projects/satisfactory-dash`,
     );

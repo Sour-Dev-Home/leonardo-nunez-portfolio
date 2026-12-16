@@ -24,8 +24,10 @@ describe("buildMeta", () => {
     expect(tag(home, "og:image")).toBe(`https://example.pages.dev${DEFAULT_OG_IMAGE}`);
   });
 
-  it("uses website for the home page and article elsewhere", () => {
+  it("uses article for case studies and website elsewhere", () => {
+    const about = buildMeta({ title: "About", description: "D", path: "/about" }, SITE);
     expect(tag(home, "og:type")).toBe("website");
+    expect(tag(about, "og:type")).toBe("website");
     expect(tag(page, "og:type")).toBe("article");
   });
 
