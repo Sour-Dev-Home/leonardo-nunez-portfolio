@@ -11,7 +11,7 @@ export function Contact() {
       <p>Open to full-stack developer roles — reach out any of these ways.</p>
       <ul className="contact-list">
         <li>
-          <a href="mailto:soure393@gmail.com">soure393@gmail.com</a>
+          <a href="mailto:leonunez9821@gmail.com">leonunez9821@gmail.com</a>
         </li>
         <li>
           <a href="https://github.com/Sour-Dev-Home" target="_blank" rel="noreferrer">

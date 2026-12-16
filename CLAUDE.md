@@ -29,7 +29,7 @@ this repo's own verified setup, since it's ahead of `satisfactory-dash` on most 
    only.
 3. **No PII or hardcoded local paths, with one deliberate exception.** This site
    intentionally displays Leonardo's real name, professional email
-   (`soure393@gmail.com`), GitHub, and LinkedIn — that's the site's purpose, not a
+   (`leonunez9821@gmail.com`), GitHub, and LinkedIn — that's the site's purpose, not a
    leak. Everything else follows the normal rule: no phone number, no other personal
    email, no absolute local filesystem paths (`C:\Users\...`) in anything committed.
    Bio content is written as portfolio copy sourced from `../about-me.md` (which stays

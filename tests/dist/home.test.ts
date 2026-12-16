@@ -35,7 +35,7 @@ describe("home page", () => {
       "https://demo.satis-manager.com",
       "https://github.com/Sour-Dev-Home/lanes",
       "https://github.com/Sour-Dev-Home/local-worker",
-      "mailto:soure393@gmail.com",
+      "mailto:leonunez9821@gmail.com",
       "https://github.com/Sour-Dev-Home",
       "https://www.linkedin.com/in/leonardo-nunez-708634248",
       "https://github.com/Sour-Dev-Home/leonardo-nunez-portfolio",
