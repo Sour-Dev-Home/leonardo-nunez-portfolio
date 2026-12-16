@@ -15,6 +15,16 @@ for (const { name, path, status } of PAGES) {
     expect(overflow).toBeLessThanOrEqual(0);
   });
 
+  test(`${name}: Tab shows the skip link and Enter moves focus to the content`, { tag: pageTag(name) }, async ({ page }) => {
+    await page.goto(path, { waitUntil: "networkidle" });
+    await page.keyboard.press("Tab");
+    const skip = page.locator("a.skip");
+    await expect(skip).toBeFocused();
+    await expect(skip).toBeInViewport();
+    await page.keyboard.press("Enter");
+    await expect(page.locator("main")).toBeFocused();
+  });
+
   test(`${name}: the page title starts at the left edge of the content`, { tag: pageTag(name) }, async ({ page }) => {
     await page.goto(path, { waitUntil: "networkidle" });
     // Caught on /about and /kit: a grid meant for the home hero's portrait put the

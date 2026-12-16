@@ -90,6 +90,12 @@ describe("404 page", () => {
     expect(hrefs(doc)).toContain("/");
   });
 
+  it("links to three case studies that exist", () => {
+    const targets = hrefs(doc).filter((h) => h.startsWith("/projects/"));
+    expect(targets).toHaveLength(3);
+    for (const target of targets) expect(distFileExists(`${target.slice(1)}.html`), target).toBe(true);
+  });
+
   it("is built where Cloudflare Pages looks for it", () => {
     expect(distFileExists("404.html")).toBe(true);
   });

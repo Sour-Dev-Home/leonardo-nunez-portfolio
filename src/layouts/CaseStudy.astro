@@ -20,7 +20,7 @@ const { project, slug, world } = Astro.props;
   image={project.ogImage}
   noteFont
 >
-  <main>
+  <main id="content" tabindex="-1">
     <article class:list={["case-study page", world && `world-${world}`]}>
       <header class="case-study-head reveal">
         <p class="case-study-back"><a href="/">← Back to all projects</a></p>

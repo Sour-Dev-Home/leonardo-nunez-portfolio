@@ -25,7 +25,7 @@ const person = {
   path="/"
 >
   <script slot="head" is:inline type="application/ld+json" set:html={JSON.stringify(person)} />
-  <main>
+  <main id="content" tabindex="-1">
     <Hero />
     <Projects projects={projects} />
     <Contact />
