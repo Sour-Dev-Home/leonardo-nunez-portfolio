@@ -37,6 +37,7 @@ export const SPECS: Record<string, readonly string[] | "tagged"> = {
   "prerender.spec.ts": ["home", "case-study"],
   "sidenote.spec.ts": ["kit"],
   "site-figure.spec.ts": ["site"],
+  "type.spec.ts": ["home", "case-study", "about"],
   "visual.spec.ts": "tagged",
   "walk-replay.spec.ts": ["metaphor"],
   "work.spec.ts": ["home"],

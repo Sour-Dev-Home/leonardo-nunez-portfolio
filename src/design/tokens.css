@@ -16,7 +16,21 @@
   --font-display: "Fraunces", Georgia, "Times New Roman", serif;
   --font-text: "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-note: "Gochi Hand", "Comic Sans MS", cursive;
-  --display-axes: "SOFT" 50, "WONK" 1;
+  --display-axes: "SOFT" 30, "WONK" 1;
+
+  /* Fraunces weights (one variable file, 100 to 900). */
+  --w-light: 300;
+  --w-bold: 750;
+  --w-black: 800;
+
+  /* The heavy rule between sections. */
+  --rule-heavy: 4px;
+
+  /* Width of the margin column that later steps hang figures in; none on phones. */
+  --hang: 0rem;
+
+  /* Text on the filled button (--accent background). */
+  --on-accent: #f3efe6;
 
   /* Fluid type: 360 px phones to 1280 px desktops. */
   --step--1: clamp(0.83rem, 0.8rem + 0.15vw, 0.9rem);
@@ -59,6 +73,13 @@
     --fail: #ff7584;
     --rule: #f3efe6;
     --rule-soft: #3a352b;
+    --on-accent: #17150f;
+  }
+}
+
+@media (min-width: 64rem) {
+  :root {
+    --hang: 7rem;
   }
 }
 

@@ -61,6 +61,13 @@ describe("the sidenote font", () => {
   });
 });
 
+describe("the display face", () => {
+  it("is set with SOFT 30 (direction 3)", () => {
+    expect(css).toContain('"SOFT" 30');
+    expect(css).not.toContain('"SOFT" 50');
+  });
+});
+
 describe("the 404 page", () => {
   it("asks search engines not to index it", () => {
     expect(page("404.html").querySelector('meta[name="robots"]')?.getAttribute("content")).toBe("noindex");
