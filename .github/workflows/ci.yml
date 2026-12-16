@@ -326,7 +326,15 @@ jobs:
             # tr: CRLF would leave "\r" on every pattern so none match; sed: an empty
             # line is an empty fixed string, which matches every line.
             printf '%s\n' "$PII_PATTERNS" | tr -d '\r' | sed '/^[[:space:]]*$/d' > "$PATTERN_FILE"
-            PII_HITS=$(echo "$FILES" | xargs -r grep -Hn -iF -f "$PATTERN_FILE" 2>/dev/null | cut -d: -f1,2 || true)
+            # The public contact address is allowed in these two files only (CLAUDE.md rule 3); they are
+            # still scanned for everything else, with the address taken out first.
+            CONTACT='^(src/components/Contact\.tsx|tests/dist/home\.test\.ts)$'
+            PII_HITS=$({
+              echo "$FILES" | grep -vE "$CONTACT" | xargs -r grep -Hn -iF -f "$PATTERN_FILE" 2>/dev/null || true
+              echo "$FILES" | { grep -E "$CONTACT" || true; } | while IFS= read -r f; do
+                sed 's/leonunez9821@gmail\.com//g' "$f" | grep -Hn --label="$f" -iF -f "$PATTERN_FILE" || true
+              done
+            } | cut -d: -f1,2)
           else
             echo "::warning::PII_PATTERNS secret is not available (expected on fork PRs) — skipping identifier check, only checking local paths."
           fi
