@@ -41,9 +41,16 @@ describe("home page", () => {
       "https://github.com/Sour-Dev-Home",
       "https://www.linkedin.com/in/leonardo-nunez-708634248",
       "https://github.com/Sour-Dev-Home/leonardo-nunez-portfolio",
+      "/resume/leonardo-nunez-resume.pdf",
     ]) {
       expect(links).toContain(href);
     }
+  });
+
+  it("links the résumé in the same tab", () => {
+    const link = doc.querySelectorAll("a").find((a) => a.getAttribute("href") === "/resume/leonardo-nunez-resume.pdf");
+    expect(link?.text.trim()).toBe("Résumé (PDF)");
+    expect(link?.getAttribute("target")).toBeUndefined();
   });
 
   it("links only to case studies that exist", () => {

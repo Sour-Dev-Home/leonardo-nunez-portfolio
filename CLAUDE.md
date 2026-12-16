@@ -33,7 +33,9 @@ this repo's own verified setup, since it's ahead of `satisfactory-dash` on most 
    leak. Everything else follows the normal rule: no phone number, no other personal
    email, no absolute local filesystem paths (`C:\Users\...`) in anything committed.
    Bio content is written as portfolio copy sourced from `../about-me.md` (which stays
-   outside this repo) — never commit `about-me.md` or the raw resume PDF here.
+   outside this repo) — never commit `about-me.md` or the original résumé here. The one
+   résumé file allowed is the public copy at `public/resume/leonardo-nunez-resume.pdf`,
+   which has no phone number; replace it only with a copy the owner has checked.
 4. **Don't claim what isn't verified.** A project's `status`/`liveUrl` in its
    frontmatter should only say "shipped" or link to a live demo once that's
    actually true — checked, not assumed. Same principle as `satisfactory-dash`'s

@@ -15,7 +15,13 @@ describe("prerendering", () => {
       expect(rules).toEqual({
         prerender: [
           {
-            where: { and: [{ href_matches: "/*" }, { not: { selector_matches: "[target=_blank], [download]" } }] },
+            where: {
+              and: [
+                { href_matches: "/*" },
+                { not: { selector_matches: "[target=_blank], [download]" } },
+                { not: { href_matches: "/resume/*" } },
+              ],
+            },
             eagerness: "moderate",
           },
         ],

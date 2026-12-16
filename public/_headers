@@ -29,3 +29,7 @@
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 /sitemap.xml
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+# The résumé: short on purpose, so a new copy reaches people within the hour.
+/resume/*
+  Cache-Control: public, max-age=3600
