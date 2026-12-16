@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, it, expect } from "vitest";
 import { page } from "./helpers";
 
@@ -30,5 +31,9 @@ describe("stale facts", () => {
     const cards = page("index.html").querySelectorAll(".project-card");
     const card = cards.find((c) => c.querySelector("h3")?.text.includes("Metaphor"));
     expect(card?.querySelector(".badge")?.text.trim()).toBe("Released · v0.1.0");
+  });
+
+  it("the drawing behind the Metaphor cover says released", () => {
+    expect(readFileSync("scripts/covers/metaphor-refantazio.svg", "utf8")).toContain("CASE STUDY · RELEASED");
   });
 });
