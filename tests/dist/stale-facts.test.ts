@@ -19,7 +19,7 @@ describe("stale facts", () => {
   it("the Metaphor page says v0.1.0 has shipped", () => {
     const metaphor = text("projects/metaphor-refantazio.html");
     expect(metaphor).not.toContain("will be chapter 1 playable blind");
-    expect(metaphor).toContain("v0.1.0");
+    expect(metaphor).toContain("v0.1.0, on 9 December 2026: with a screen reader, playable from a new game through the first boss.");
     expect(metaphor).not.toContain("57 of 108");
     expect(metaphor).not.toContain("pre-releases only");
     // v0.1.0 reaches the first boss; chapter 1 itself is still open
