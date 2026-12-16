@@ -9,14 +9,16 @@ describe("share pictures", () => {
     expect(metaContent(metaphor, 'meta[property="og:image"]')).toBe(`${SITE}/og/metaphor-refantazio.png`);
   });
 
-  it.each(["index.html", "about.html", "projects/gpu-fleet.html", "projects/metaphor-refantazio.html"])(
-    "%s has exactly one non-empty og:image:alt",
-    (file) => {
-      const doc = page(file);
-      expect(doc.querySelectorAll('meta[property="og:image:alt"]')).toHaveLength(1);
-      expect(metaContent(doc, 'meta[property="og:image:alt"]')?.trim().length).toBeGreaterThan(0);
-    },
-  );
+  it.each([
+    ["index.html", "Leonardo Nunez. I build software with AI coding agents and run it in production."],
+    ["about.html", "Leonardo Nunez. I build software with AI coding agents and run it in production."],
+    ["projects/gpu-fleet.html", "gpu-fleet: 89 shots described in 11 minutes 59 seconds on two GPUs."],
+    ["projects/metaphor-refantazio.html", "Metaphor: ReFantazio accessibility mod. The game spoken and played by ear."],
+  ])("%s describes its picture, once", (file, alt) => {
+    const doc = page(file);
+    expect(doc.querySelectorAll('meta[property="og:image:alt"]')).toHaveLength(1);
+    expect(metaContent(doc, 'meta[property="og:image:alt"]')).toBe(alt);
+  });
 
   it("keeps the older pictures without a made-up alt text", () => {
     expect(page("projects/satisfactory-dash.html").querySelectorAll('meta[property="og:image:alt"]')).toHaveLength(0);
