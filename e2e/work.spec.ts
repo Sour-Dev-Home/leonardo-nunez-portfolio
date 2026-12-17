@@ -20,6 +20,20 @@ test("an animated cover is in colour at rest too", async ({ page }) => {
   expect(f).toBe("none");
 });
 
+test("the hidden project name leaves the card links looking the same", async ({ page }) => {
+  await page.goto("/", { waitUntil: "networkidle" });
+  const widths = await page.locator(`.work-card .project-links a:has(.visually-hidden)`).evaluateAll((links) =>
+    links.map((link) => {
+      const before = link.getBoundingClientRect().width;
+      // What a sighted reader should see: the same words with no hidden text in them.
+      link.textContent = link.textContent!.replace(link.querySelector(".visually-hidden")!.textContent!, "");
+      return [before, link.getBoundingClientRect().width];
+    }),
+  );
+  expect(widths).toHaveLength(6);
+  for (const [before, plain] of widths) expect(Math.abs(before - plain)).toBeLessThan(0.5);
+});
+
 test("the 'Read the case study →' link is visible at rest, and is the accent colour", async ({ page }) => {
   await page.goto("/");
   const read = page.locator(`${card} a.read`).first();
@@ -71,7 +85,7 @@ test("the repository and demo links on a clickable card stay clickable", async (
       const r = el.getBoundingClientRect();
       el.scrollIntoView({ block: "center" });
       const s = el.getBoundingClientRect();
-      return document.elementFromPoint(s.left + s.width / 2, s.top + s.height / 2) === el && r.width > 0;
+      return el.contains(document.elementFromPoint(s.left + s.width / 2, s.top + s.height / 2)) && r.width > 0;
     });
     expect(onTop).toBe(true);
   }

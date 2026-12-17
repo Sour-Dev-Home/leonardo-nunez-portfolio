@@ -19,7 +19,8 @@ export function ProjectLinks({ project, card = false }: ProjectLinksProps) {
     <div className="project-links">
       {readable && (
         <a className="read" href={`/projects/${project.slug}`}>
-          Read the case study{name} →
+          {/* One span: the link is a flex box, which would drop the space before the arrow. */}
+          <span>Read the case study{name} →</span>
         </a>
       )}
       {project.liveUrl && <a href={project.liveUrl}>Open the demo</a>}
