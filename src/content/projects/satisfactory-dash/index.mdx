@@ -98,7 +98,7 @@ Then comes the question of what counts as one factory. The first rule was distan
 
 </details>
 
-That is the logical factory. Each group is assigned by its share of output to each final product, worked out from the machines' maximum rates, so there is no live belt polling. A remote raw-material farm joins the factory it feeds, not the one it stands near. Try it, on a made-up example:
+The Planner sorts machines into logical factories. Each group is assigned by its share of output to each final product, worked out from the machines' maximum rates, so there is no live belt polling. A remote raw-material farm joins the factory it feeds, not the one it stands near. Try it, on a made-up example:
 
 <div class="wide">
 
@@ -133,7 +133,7 @@ The canvas has grown since. An owner can designate which groups make a factory, 
 
 ### How data gets in
 
-The game only answers on the machine that runs it, so the agent has to sit there too. Today that agent is SatisDashAgent, a server mod in C++ for Unreal Engine 5 and the game's mod loader, SML. The cloud never connects in to the game server, and the mod only ever calls out, over HTTPS.
+The game only answers on the machine that runs it, so the program that reads it, the agent, has to run there too. Today that agent is SatisDashAgent, a server mod in C++ for Unreal Engine 5 and the game's mod loader, SML. The cloud never connects in to the game server, and the mod only ever calls out, over HTTPS.
 
 <details>
 <summary>More detail: the queue and the retries</summary>
@@ -258,7 +258,7 @@ Modding is thinly documented, and an AI assistant will happily invent an engine 
 
 <Hang kind="note" label="True story">The harness refused its very first run: my own game server was still up.</Hang>
 
-The questions were answered by small throwaway mods, each run by a harness against a separate test server, which produces a pass or a fail plus the logs behind it. First, a mod loads on the dedicated server and can send an HTTP request.
+Small throwaway mods tested one claim at a time, each run by a harness against a separate test server, which produces a pass or a fail plus the logs behind it. The first showed that a mod loads on the dedicated server and can send an HTTP request.
 
 <details>
 <summary>More detail: why a mod, the evidence rule, the second round and the build</summary>
@@ -301,7 +301,7 @@ The mod also has a gate the dashboard can't have. A harness in GitHub Actions ru
 
 ### One way in
 
-With the mod doing everything the Node agent did, I retired the other paths: the Node agent, the Electron app that ran it, and the backend polling a server's API itself.
+The mod now does everything its predecessor did, so I retired the other paths: the Node agent, a small program that ran beside the game, the Electron app that ran it, and the backend polling a server's API itself.
 
 <details>
 <summary>More detail: why fewer ways in, and the ten-PR plan</summary>
@@ -359,8 +359,8 @@ The rules every session follows:
 
 - **In production.** It runs in production at [satis-manager.com](https://satis-manager.com), and a [public demo](https://demo.satis-manager.com) shows it without a game server.
 - **Deploys.** Several runs on 2026-10-25 went resolve, staging, production, all green. In production, the new task started 50 seconds before the old one stopped, and the outside health check recorded no incident.
-- **The mod on a Linux server.** The game ticked at 29.925 with and without the mod, its longest step was 1.14 ms, and it used 6.2 MB of extra memory ([release notes](https://github.com/Sour-Dev-Home/satisfactory-dash-mod/blob/main/docs/releases/0.3.0.md)).
-- **The restore check.** The restore check I ran on 2026-11-09, which the last retirement step waits on, passed.
+- **The mod on a Linux server.** With mod 0.3.0, not released yet, the game ticked at 29.925 with and without it, its longest step was 1.14 ms, and it used 6.2 MB of extra memory ([release notes](https://github.com/Sour-Dev-Home/satisfactory-dash-mod/blob/main/docs/releases/0.3.0.md)).
+- **The restore check.** The check that a backup restores, run on 2026-11-09, passed. Deleting the old connection details waits on it.
 
 <details>
 <summary>More detail: two more results, the Planner's routing and CI</summary>

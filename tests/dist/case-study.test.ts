@@ -2,6 +2,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it, expect } from "vitest";
 import { SITE, page, metaContent, hrefs, distFileExists, builtPages, isOrderedSubset, SECTION_NAMES, READ_LIMIT, visibleReadWords } from "./helpers";
+import linksBefore from "./satisfactory-links.json";
 import { RUNNABLE_SCRIPTS } from "./budget";
 
 const GH = "https://github.com/Sour-Dev-Home/satisfactory-dash/blob/main/";
@@ -128,6 +129,21 @@ describe("satisfactory-dash case study", () => {
     }
     expect(links).toContain("https://demo.satis-manager.com");
     expect(links).toContain("https://satis-manager.com");
+  });
+
+  // The source links the page had before the content pass (step 14), as paths under the GitHub organisation.
+  it("keeps every source link the page had before it was shortened", () => {
+    const links = new Set(hrefs(doc));
+    expect(linksBefore.filter((path) => !links.has(`https://github.com/Sour-Dev-Home/${path}`))).toEqual([]);
+  });
+
+  // With every "More detail" closed, a sentence may not lean on something inside one.
+  it("makes sense with everything closed", () => {
+    const body = doc.querySelector(".case-study-body")!;
+    const open = body.querySelectorAll("p, li").filter((p) => !p.closest("details")).map((p) => p.text);
+    for (const dangling of [/^That is the logical factory/, /^The questions were answered/, /last retirement step/]) {
+      expect(open.filter((t) => dangling.test(t.trim()))).toEqual([]);
+    }
   });
 
   it("links an issue number to that issue, not to a file", () => {
