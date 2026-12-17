@@ -37,8 +37,21 @@ for (const { name, path } of STUDIES) {
     const gaps = await page
       .locator(".case-study-body h2")
       .evaluateAll((els) => els.map((el) => [parseFloat(getComputedStyle(el).marginTop), parseFloat(getComputedStyle(el).marginBottom)]));
-    expect(gaps.length).toBeGreaterThan(0);
-    for (const [above, below] of gaps) expect(above).toBeGreaterThanOrEqual(2 * below);
+    expect(gaps.length).toBeGreaterThan(1);
+    // The first one follows the head's rule, not a section; the test below measures it.
+    for (const [above, below] of gaps.slice(1)) expect(above).toBeGreaterThanOrEqual(2 * below);
+  });
+
+  test(`${name}: the first section starts close under the head`, { tag: pageTag(name) }, async ({ page }) => {
+    await page.goto(path, { waitUntil: "networkidle" });
+    const gap = await page.evaluate(() => {
+      const h2 = document.querySelector(".case-study-body h2")!.getBoundingClientRect();
+      // On a phone "On this page" sits between the two; on a wide screen it is beside the text.
+      const above = [...document.querySelectorAll(".cs-head, .toc")].map((el) => el.getBoundingClientRect().bottom);
+      return h2.top - Math.max(...above.filter((bottom) => bottom <= h2.top));
+    });
+    expect(gap).toBeGreaterThanOrEqual(24);
+    expect(gap).toBeLessThanOrEqual(48);
   });
 }
 

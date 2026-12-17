@@ -58,6 +58,10 @@
   margin: var(--space-7) 0 var(--space-4) calc(-1 * var(--hang));
   clear: both;
 }
+/* The first section follows the head's rule and the body's own padding, so it needs no more space above. */
+.case-study-body > h2:first-child {
+  margin-top: 0;
+}
 .prose h3 {
   margin-top: var(--space-6);
   clear: both;
@@ -238,11 +242,10 @@
 .cs-body {
   display: block;
 }
+/* On a phone it sits straight under the head, whose rule is its top line. */
 .toc {
   font-size: var(--step--1);
-  border-top: 1px solid var(--rule);
   border-bottom: 1px solid var(--rule);
-  margin-top: var(--space-5);
 }
 .toc summary {
   font-weight: 600;
@@ -287,6 +290,7 @@
     grid-row: 1;
   }
   .toc {
+    border-top: 1px solid var(--rule);
     border-bottom: 0;
     margin: var(--space-6) 0 0;
   }
