@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { holdMedia, scrubAnimations } from "./loading";
+import { holdMedia, realFonts, scrubAnimations } from "./loading";
 import { PAGES, pageTag } from "./pages";
 
 // Fonts render differently per OS, so baselines exist only for the Playwright
@@ -27,6 +27,7 @@ async function warm(page: Page, path: string) {
 
 for (const { name, path } of PAGES) {
   test(`${name} looks the same when loaded`, { tag: pageTag(name) }, async ({ page }) => {
+    await realFonts(page);
     await page.emulateMedia({ reducedMotion: "reduce" });
     await warm(page, path);
     await page.goto(path, { waitUntil: "networkidle" });
