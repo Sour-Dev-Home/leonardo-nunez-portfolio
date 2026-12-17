@@ -86,17 +86,27 @@ test("no sideways page scroll at 320, 360, 390, 768 and 1280 px, in light and da
         const out = [...document.querySelectorAll(".case-study-body *")]
           .filter((el) => !inside(el) && el.getBoundingClientRect().right > doc.clientWidth + 1)
           .map((el) => `${el.tagName.toLowerCase()}.${String(el.getAttribute("class") ?? "").split(" ")[0]}`);
-        // The site header (on every page, not this one's) is a few px too wide at 320: 2 on Windows, 4 in CI's
-        // fonts. Measure it rather than hard-code it; this page may add no overflow of its own.
+        // The site header fits at every width, with any font state, so it may not reach past the viewport at all.
         const header = document.querySelector("body > header");
         const headerOverflow = header ? Math.max(0, Math.ceil(Math.max(...[header, ...header.querySelectorAll("*")].map((el) => el.getBoundingClientRect().right)) - doc.clientWidth)) : 0;
         return { scroll: doc.scrollWidth - doc.clientWidth, out, headerOverflow };
       });
       expect(wide.out, `${width}px ${colorScheme}`).toEqual([]);
-      expect(wide.headerOverflow, `${width}px header`).toBeLessThanOrEqual(width === 320 ? 8 : 0);
+      expect(wide.headerOverflow, `${width}px header`).toBe(0);
       expect(wide.scroll, `${width}px ${colorScheme}`).toBeLessThanOrEqual(wide.headerOverflow);
     }
   }
+});
+
+test("the site header fits 320 px with no web fonts either", async ({ page }) => {
+  await page.route(/\.(woff2?|ttf|otf)(\?.*)?$/, (route) => route.abort());
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto(PATH, { waitUntil: "load" });
+  const right = await page.evaluate(() => {
+    const header = document.querySelector("body > header")!;
+    return Math.ceil(Math.max(...[header, ...header.querySelectorAll("*")].map((el) => el.getBoundingClientRect().right)));
+  });
+  expect(right).toBeLessThanOrEqual(320);
 });
 
 test("a wide code block or picture can be focused, so a keyboard can scroll it", async ({ page }) => {

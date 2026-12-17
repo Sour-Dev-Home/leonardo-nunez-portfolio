@@ -151,11 +151,30 @@ test.describe("the card stack on Home", () => {
     expect(await card.evaluate((el) => getComputedStyle(el).boxShadow)).toBe("none");
   });
 
+  test("on an opened card, 'Read the case study' and the links share one wrapping row", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const card = page.locator('#work .work-card[data-skin="satisfactory-dash"]');
+    await card.scrollIntoViewIfNeeded();
+    const hoverable = await page.evaluate(() => matchMedia("(hover: hover)").matches);
+    if (hoverable) await card.hover({ position: { x: 20, y: 20 } });
+    const cta = (await card.locator(".work-card-cta").boundingBox())!;
+    for (const name of ["Open the demo", "Repository"]) {
+      const b = (await card.locator(`a:has-text("${name}")`).boundingBox())!;
+      const sameRow = Math.abs(b.y + b.height / 2 - (cta.y + cta.height / 2)) < 4;
+      // On one row, or wrapped to the next with the normal gap (the 44px links are taller than the line they follow).
+      expect(sameRow || b.y - (cta.y + cta.height) <= 16, `${name}: cta bottom ${cta.y + cta.height}, link top ${b.y}`).toBe(true);
+    }
+  });
+
   test("keyboard focus opens the card too", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     const card = page.locator('#work .work-card[data-skin="satisfactory-dash"]');
     await card.locator(".work-card-link").focus();
     await expect(card.locator(".work-card-fact")).toBeVisible();
+    // Playwright counts opacity 0 as visible, so read the box: it must be open (tall) and fully opaque.
+    const more = card.locator(".work-card-more");
+    await expect.poll(() => more.evaluate((el) => el.getBoundingClientRect().height)).toBeGreaterThan(40);
+    expect(await more.evaluate((el) => getComputedStyle(el).opacity)).toBe("1");
   });
 
   test("on touch every card shows everything and sits apart", async ({ browser }) => {
@@ -166,6 +185,10 @@ test.describe("the card stack on Home", () => {
     const gaps = await cards.evaluateAll((els) => els.slice(1).map((el, i) => el.getBoundingClientRect().top - els[i].getBoundingClientRect().bottom));
     for (const gap of gaps) expect(gap).toBeGreaterThan(0);
     for (const fact of await page.locator("#work .work-card-fact").all()) await expect(fact).toBeVisible();
+    for (const more of await page.locator("#work .work-card-more").all()) {
+      expect(await more.evaluate((el) => el.getBoundingClientRect().height)).toBeGreaterThan(40);
+      expect(await more.evaluate((el) => getComputedStyle(el).opacity)).toBe("1");
+    }
     await ctx.close();
   });
 
@@ -251,5 +274,56 @@ test.describe("the transition", () => {
     await expect(page).toHaveURL(/\/$/);
     await page.waitForTimeout(300);
     expect(Math.abs((await page.evaluate(() => Math.round(scrollY))) - y)).toBeLessThan(80);
+  });
+});
+
+// A project's box is the same in light and dark, so its edge is what keeps it apart from the page: the page's ink
+// token (dark in light mode, light in dark mode). WCAG's 3:1 is the floor for a boundary you need to see.
+const luminance = (rgb: string) => {
+  const [r, g, b] = (rgb.match(/[\d.]+/g) ?? []).slice(0, 3).map((v) => {
+    const c = Number(v) / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+const contrast = (a: string, b: string) => {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+};
+
+test.describe("the edge of a project's box, in dark mode", () => {
+  test.use({ colorScheme: "dark" });
+
+  test("every Home card has an edge at least 3:1 against the page", async ({ page }) => {
+    await page.goto("/", { waitUntil: "networkidle" });
+    const pageBg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    const cards = page.locator("#work .work-card");
+    await expect(cards).toHaveCount(3);
+    for (const card of await cards.all()) {
+      const edge = await card.evaluate((el) => getComputedStyle(el).borderTopColor);
+      const slug = await card.getAttribute("data-skin");
+      expect(contrast(edge, pageBg), `${slug} edge ${edge} on ${pageBg}`).toBeGreaterThanOrEqual(3);
+    }
+  });
+
+  for (const slug of ["gpu-fleet", "satisfactory-dash", "metaphor-refantazio"]) {
+    test(`the ${slug} case header has an edge at least 3:1 against the page`, async ({ page }) => {
+      await page.goto(`/projects/${slug}`, { waitUntil: "networkidle" });
+      const pageBg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+      const [edge, width] = await page.locator(".phead").evaluate((el) => [getComputedStyle(el).borderTopColor, getComputedStyle(el).borderTopWidth]);
+      expect(Number.parseFloat(width), `${slug} border width`).toBeGreaterThanOrEqual(1);
+      expect(contrast(edge, pageBg), `${slug} edge ${edge} on ${pageBg}`).toBeGreaterThanOrEqual(3);
+    });
+  }
+});
+
+test.describe("the edge of a case header, in light mode", () => {
+  test.use({ colorScheme: "light" });
+  test("only gpu-fleet's header has a border", async ({ page }) => {
+    for (const [slug, has] of [["gpu-fleet", true], ["satisfactory-dash", false], ["metaphor-refantazio", false]] as const) {
+      await page.goto(`/projects/${slug}`, { waitUntil: "networkidle" });
+      const w = await page.locator(".phead").evaluate((el) => getComputedStyle(el).borderTopWidth);
+      expect(Number.parseFloat(w) > 0, slug).toBe(has);
+    }
   });
 });

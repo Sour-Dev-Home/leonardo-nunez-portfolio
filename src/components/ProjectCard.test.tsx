@@ -44,6 +44,20 @@ describe("ProjectCard", () => {
     expect(container.querySelector("a a")).toBeNull();
   });
 
+  it("puts 'Read the case study' and the links on one row, with no extra anchors", () => {
+    const { container } = renderCard({ ...baseProject, slug: "test-project", liveUrl: "https://demo.example.com" });
+    const row = container.querySelector(".work-card-more .project-links")!;
+    expect(row.querySelector(".work-card-cta")).toHaveTextContent("Read the case study →");
+    expect(row.querySelectorAll("a")).toHaveLength(2);
+    expect(row.firstElementChild).toHaveClass("work-card-cta");
+    expect(container.querySelector("a a")).toBeNull();
+  });
+
+  it("still shows 'Read the case study' when a project has no links", () => {
+    const { container } = renderCard({ ...baseProject, slug: "test-project", repoUrl: undefined, liveUrl: undefined });
+    expect(container.querySelector(".work-card-cta")).toHaveTextContent("Read the case study →");
+  });
+
   it("leaves the title plain, and has no 'Read' link, without a case study", () => {
     renderCard(baseProject);
     expect(screen.queryByRole("link", { name: /^test project$/i })).not.toBeInTheDocument();

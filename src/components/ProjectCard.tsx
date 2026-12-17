@@ -52,13 +52,19 @@ export function ProjectCard({ project }: ProjectCardProps) {
             {/* Five tools at most: the case study has the full stack. */}
             <StackList stack={(project.cardStack ?? project.stack).slice(0, 5)} />
             {project.fact && <p className="work-card-fact">{project.fact}</p>}
-            {slug && (
-              // Said in words, but not a link: the title link under it covers the card, and a second link to the same page is noise.
-              <p className="work-card-cta" aria-hidden="true">
-                Read the case study →
-              </p>
-            )}
-            <ProjectLinks project={project} card />
+            {/* "Read the case study" opens the row of links, so they wrap together. It is said in words, but not a link:
+                the title link under it covers the card, and a second link to the same page is noise. */}
+            <ProjectLinks
+              project={project}
+              card
+              lead={
+                slug && (
+                  <span className="work-card-cta" aria-hidden="true">
+                    Read the case study →
+                  </span>
+                )
+              }
+            />
           </div>
         </div>
       </div>

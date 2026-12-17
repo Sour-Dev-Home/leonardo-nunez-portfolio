@@ -6,9 +6,9 @@ import { footerMotif, SIGNATURES, slugFromPath } from "../components/signature/d
 
 // signature.css reads like a design rule book, so these read the stylesheet itself: a regression fails here before
 // anyone looks at a picture (the pictures are checked in e2e/signature.spec.ts).
-const css = readFileSync(join(process.cwd(), "src/design/signature.css"), "utf-8");
+const css = readFileSync(join(process.cwd(), "src/design/signature.css"), "utf-8").replace(/\r\n/g, "\n");
 const code = css.replace(/\/\*[\s\S]*?\*\//g, ""); // the rules, without the comments that name what they avoid
-const fonts = readFileSync(join(process.cwd(), "src/design/signature-fonts.css"), "utf-8");
+const fonts = readFileSync(join(process.cwd(), "src/design/signature-fonts.css"), "utf-8").replace(/\r\n/g, "\n");
 const SLUGS = ["gpu-fleet", "satisfactory-dash", "metaphor-refantazio"];
 
 describe("signature.css keeps the site's anti-AI rules", () => {
@@ -18,7 +18,8 @@ describe("signature.css keeps the site's anti-AI rules", () => {
 
   it("gives every stacked card a 1.5px ink border, and the splat no filter (it is a mask)", () => {
     expect(css).toMatch(/\.work-card \{[^}]*border: 1\.5px solid var\(--sg-edge\)/);
-    expect(css).toMatch(/--sg-edge: #141414/);
+    expect(css).toMatch(/:root \{\s*--sg-edge: var\(--ink\);/);
+    expect(css).not.toMatch(/\[data-skin\] \{\s*--sg-edge/);
     const hl = css.slice(css.indexOf(".hl::before"), css.indexOf("/* ---------- the drawings"));
     expect(hl).toMatch(/background: #f3efe6/);
     expect(hl).toMatch(/-webkit-mask: url\("\/images\/metaphor\/splat-shard14-core\.webp"\)/);

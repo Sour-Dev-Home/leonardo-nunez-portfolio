@@ -5,8 +5,10 @@
    "glow" is a flat fill change. Everything decorative is aria-hidden with pointer events off. */
 
 /* ---------- the three skins: a box's own colours, and the site tokens re-scoped to match inside it ---------- */
-[data-skin] {
-  --sg-edge: #141414;
+/* The edge of a box is the PAGE's ink token (dark in light mode, light in dark mode), read here at the root so a
+   skin's own re-scoped --ink cannot reach it. A box on the page always has a 3:1 edge. */
+:root {
+  --sg-edge: var(--ink);
 }
 [data-skin="gpu-fleet"] {
   --sg-bg: #f3efe6;
@@ -222,8 +224,15 @@
   flex-direction: column;
   justify-content: flex-end;
 }
+/* Light: gpu-fleet's paper box is the only one that needs a border. Dark: black and rust are both too close to the
+   dark page, so all three have one. */
 [data-skin="gpu-fleet"].phead {
   border: 1.5px solid var(--sg-edge);
+}
+@media (prefers-color-scheme: dark) {
+  .phead[data-skin] {
+    border: 1.5px solid var(--sg-edge);
+  }
 }
 .phead .sig-title {
   font-size: clamp(2.5rem, 7.6vw, 5.5rem);
@@ -307,9 +316,6 @@
 }
 
 /* ---------- Home: the card stack ---------- */
-.work-list {
-  --sg-edge: var(--ink);
-}
 .work-card {
   border: 1.5px solid var(--sg-edge);
   border-radius: 16px;
@@ -381,9 +387,19 @@
   font-size: var(--step--1);
   font-weight: 700;
 }
+/* One wrapping row: "Read the case study →" first, then the links, 16px apart (the prototype's .links). The words are
+   not a link and the row sits above the stretched title link, so a click on them must fall through to it. */
+.work-card .project-links {
+  align-items: center;
+  gap: 0 var(--space-4);
+}
 .work-card-cta {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
   color: var(--sg-ac);
   font-weight: 700;
+  pointer-events: none;
 }
 .work-card .project-links a {
   color: var(--sg-ac);
