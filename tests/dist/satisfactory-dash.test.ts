@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, it, expect } from "vitest";
 import type { HTMLElement } from "node-html-parser";
 import { page, hrefs, SATISFACTORY_READ_LIMIT, visibleReadWords, distFileExists, railStudies } from "./helpers";
@@ -244,5 +245,14 @@ describe("satisfactory-dash case study: concept D", () => {
     // sign-up opened on 2026-11-10 (satisfactory-dash #895, at the pinned commit)
     expect(text).not.toMatch(/invite-only|aren’t open yet/);
     expect(text).toMatch(/open to anyone with a Google account/);
+  });
+});
+
+describe("satisfactory-dash source description", () => {
+  // Not shown on the site, but other agents read it as the project's summary: it must not contradict the page.
+  const front = readFileSync("src/content/projects/satisfactory-dash/index.mdx", "utf8").split(/^---$/m)[1];
+  it("says 0.3.0 is published and all ten retirement PRs merged", () => {
+    expect(front).not.toMatch(/waits on the owner|six have merged|48 tests/);
+    expect(front).toMatch(/all ten have merged/);
   });
 });
