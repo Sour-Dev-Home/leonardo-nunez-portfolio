@@ -23,13 +23,14 @@ test.describe("gpu-fleet pipeline figure", () => {
     await expect(heading(page)).toHaveText("2. Scene borders");
     await expect(page.locator(`${FIG} [data-station="1"]`)).toBeFocused();
     await expect(page.locator(`${FIG} [data-station="1"]`)).toHaveAttribute("aria-current", "true");
+    // station 2, Scene borders, is where code proposes and I decide
+    await expect(page.locator('[data-goal="both"] [data-done]')).toHaveText(" (done)");
     await page.keyboard.press("End");
     await expect(heading(page)).toHaveText("11. In game");
     await expect(page.locator('[data-goal="end"]')).toHaveClass(/done/);
     await page.locator(`${FIG} [data-station="7"]`).focus();
     await page.keyboard.press("Enter");
     await expect(heading(page)).toHaveText("8. Pass 2");
-    await expect(page.locator('[data-goal="unbuilt"] [data-done]')).toHaveText(" (done)");
     await expect(page.locator(`${FIG} [data-scene]:visible`)).toHaveCount(1);
   });
 

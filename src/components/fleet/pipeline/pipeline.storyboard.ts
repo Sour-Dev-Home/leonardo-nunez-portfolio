@@ -1,7 +1,7 @@
 // The pipeline figure's storyboard (PipelineFigure.astro). The question, in the case study's words: how does one
 // cutscene get from a recorded playthrough to a description a blind player hears? The model is pipeline.ts: the
-// figure's state is the station showing. Every fact comes from the gpu-fleet session's explainer of 5 December 2026,
-// checked against gpu-fleet's main branch (214d14d) and its feat/pass2-v2 branch.
+// figure's state is the station showing. The facts come from the gpu-fleet session's explainer of 5 December 2026,
+// brought up to date on 16 December 2026 from gpu-fleet's learning log and records (see pipeline.ts).
 import { STATIONS, headingFor, viewAt, type PipelineView } from "./pipeline";
 import type { Input, Storyboard } from "../../../design/figure/storyboard";
 
@@ -46,11 +46,11 @@ export const pipelineStoryboard: Storyboard<PipelineView> = {
     },
     {
       id: "pass2",
-      teaches: "The step that writes the words is the one not built yet.",
+      teaches: "Claude writes the words, a scene at a time; I review every text before it is exported.",
       caption: headingFor(7),
       at: 7,
       enter: { ...cut, moves: "the frame rides to station 8; the entries type out" },
-      holds: (s) => (on(7)(s) === true && STATIONS[s.station].built === "none") || "station 8 should be pass 2, not built",
+      holds: (s) => (on(7)(s) === true && STATIONS[s.station].name === "Pass 2") || "station 8 should be pass 2",
     },
     {
       id: "in-game",

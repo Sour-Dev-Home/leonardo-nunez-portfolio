@@ -37,7 +37,7 @@ export function mount(root: HTMLElement): () => void {
     fill.style.width = `${v.filled * 100}%`;
     place();
     if (cur === last) tickGoal(root, "end");
-    if (STATIONS[cur].built === "none") tickGoal(root, "unbuilt");
+    if (STATIONS[cur].who === "both") tickGoal(root, "both");
   }
 
   // Playing: dwell on a station, then step; at the last one, stop (the play button turns back to Play).

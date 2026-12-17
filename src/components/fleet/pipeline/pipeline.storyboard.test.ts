@@ -19,6 +19,10 @@ describe("pipeline storyboard", () => {
     for (const b of board.beats.slice(1)) expect(b.enter?.reduced).toBe("instant");
   });
 
+  it("no longer teaches that the step that writes the words is unbuilt", () => {
+    for (const b of board.beats) expect(b.teaches).not.toMatch(/not built|unbuilt/i);
+  });
+
   it("lists its stills in time order", () => {
     expect(framesOf(board).map((f) => f.name)).toEqual(["01-footage", "02-borders", "03-bible", "04-pass2", "05-in-game"]);
   });

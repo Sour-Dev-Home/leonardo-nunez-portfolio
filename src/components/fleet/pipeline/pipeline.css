@@ -1,6 +1,6 @@
 /* The pipeline figure (PipelineFigure.astro). No world of its own: it is drawn in the site's paper and ink, so it
-   follows light and dark mode. Colour means who does the work: ink for code, the accent for me, hatching for a
-   station that isn't built yet. Site tokens and color-mix only; no raw colours. */
+   follows light and dark mode. Colour means who does the work: ink for code, the accent for me; a ring pill marks
+   a station that is only partly built. Site tokens and color-mix only; no raw colours. */
 [data-figure="pipeline"] {
   --pl-code: var(--ink);
   --pl-me: var(--accent);
@@ -49,11 +49,6 @@
 }
 .pl-sw.me {
   background: var(--pl-me);
-}
-.pl-sw.none,
-.pl-st.none .pl-disc {
-  background: repeating-linear-gradient(45deg, var(--pl-none) 0 2px, transparent 2px 5px);
-  box-shadow: inset 0 0 0 1.5px var(--pl-none);
 }
 
 /* The route: one rail, 11 stations, and a film frame that rides to the current one. */
@@ -137,10 +132,6 @@
 .pl-st.both .pl-disc {
   background: linear-gradient(90deg, var(--pl-code) 50%, var(--pl-me) 50%);
 }
-.pl-st.none .pl-disc {
-  color: var(--ink);
-  background-color: var(--fig-bg);
-}
 .pl-st[aria-current="true"] {
   color: var(--fig-ink);
   font-weight: 700;
@@ -208,16 +199,9 @@
 .pl-pill.both {
   background: var(--pl-mebg);
 }
-.pl-pill.none,
-.pl-pill.merge,
 .pl-pill.part {
   background: none;
   box-shadow: inset 0 0 0 1px var(--pl-none);
-}
-.pl-pill.none {
-  box-shadow: none;
-  outline: 1px dashed var(--pl-none);
-  outline-offset: -1px;
 }
 .pl-note p {
   margin: 0 0 var(--space-3);

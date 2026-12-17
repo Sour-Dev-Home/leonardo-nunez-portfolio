@@ -5,24 +5,16 @@
 import Goals from "../../../design/figure/Goals.astro";
 import Controls from "../../../design/figure/Controls.astro";
 import PipelineScene from "./PipelineScene.astro";
-import { AS_OF, BUILT_LABEL, STATIONS, WHO_LABEL, headingFor } from "./pipeline";
+import { AS_OF, BUILT_LABEL, GOALS, STATIONS, WHO_LABEL, headingFor } from "./pipeline";
 import "../../../design/figure/figure.css";
 import "./pipeline.css";
-
-const kind = (s: (typeof STATIONS)[number]) => (s.built === "none" ? "none" : s.who);
 ---
 
-<Goals
-  goals={[
-    { id: "end", text: "Follow the cutscene all the way to the player." },
-    { id: "unbuilt", text: "Find a station that isn't built yet." },
-  ]}
-/>
+<Goals goals={GOALS} />
 <figure class="fig" data-figure="pipeline" aria-label={`The cutscene description pipeline, as of ${AS_OF}`}>
   <ul class="pl-key">
     <li><span class="pl-sw code" aria-hidden="true"></span>code runs it</li>
     <li><span class="pl-sw me" aria-hidden="true"></span>I decide</li>
-    <li><span class="pl-sw none" aria-hidden="true"></span>not built yet</li>
   </ul>
   <div class="pl-route">
     <div class="pl-rail" aria-hidden="true"><i data-fill></i></div>
@@ -31,7 +23,7 @@ const kind = (s: (typeof STATIONS)[number]) => (s.built === "none" ? "none" : s.
       {
         STATIONS.map((s, i) => (
           <li>
-            <button class={`pl-st ${kind(s)}`} type="button" data-station={i} aria-current={i === 0 ? "true" : "false"}>
+            <button class={`pl-st ${s.who}`} type="button" data-station={i} aria-current={i === 0 ? "true" : "false"}>
               <span class="pl-disc" aria-hidden="true">
                 {i + 1}
               </span>

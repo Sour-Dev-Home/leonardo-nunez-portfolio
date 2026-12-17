@@ -1,10 +1,10 @@
 ---
 // The pipeline's standing, from the one dated data spot (pipeline.ts): chapter 1's progress, what stays manual at
 // full scale, and what comes next. Static; no script.
-import { AS_OF, GAME, MANUAL, NEXT, PROGRESS } from "./pipeline";
+import { GAME, MANUAL, NEXT, PROGRESS } from "./pipeline";
 
 interface Props {
-  part: "progress" | "manual" | "next";
+  part: "progress" | "scale" | "manual" | "next";
 }
 const { part } = Astro.props;
 ---
@@ -12,7 +12,7 @@ const { part } = Astro.props;
 {
   part === "progress" && (
     <div class="pl-progress">
-      <p class="pl-asof">{`As of ${AS_OF}. Chapter 1's opening, stage by stage:`}</p>
+      <p class="pl-asof">{`Chapter 1, with the date of each record:`}</p>
       <dl class="pl-bars">
         {PROGRESS.map((p) => (
           <div class="pl-bar">
@@ -21,13 +21,17 @@ const { part } = Astro.props;
               <span class="pl-track" aria-hidden="true">
                 <i style={`width:${(p.done / p.of) * 100}%`} />
               </span>
-              <span class="pl-val">{p.text ?? `${p.done} of ${p.of}`}</span>
+              <span class="pl-val">{`${p.text ?? `${p.done} of ${p.of}`}, ${p.date}`}</span>
             </dd>
           </div>
         ))}
       </dl>
-      <p class="pl-asof">{`The whole game is ${GAME.scenes} scenes and ${GAME.lines} lines, so the 8 scenes of chapter 1's opening are under 1% of it.`}</p>
     </div>
+  )
+}
+{
+  part === "scale" && (
+    <p>{`Counted on ${GAME.counted} 2026: the whole game is ${GAME.scenes} scenes and ${GAME.lines} lines, so chapter 1's 8 scenes are under 1% of it.`}</p>
   )
 }
 {

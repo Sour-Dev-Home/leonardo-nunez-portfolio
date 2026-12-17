@@ -4,14 +4,16 @@
 // a courier and a market square. Never swap in real dialogue, script-table text or descriptions made from footage
 // (gpu-fleet ADR 0081).
 //
-// The numbers change. They all live here, dated AS_OF, and the page shows that date.
+// The numbers change. They all live here. The stations' states are dated AS_OF (gpu-fleet's records, last entry
+// 16 December 2026); each progress bar carries the date of the record that states it.
+// Sources: docs/learning-log.md and the ADRs of github.com/Sour-Dev-Home/gpu-fleet, named beside each station.
 
-export const AS_OF = "5 December 2026";
+export const AS_OF = "16 December 2026";
 
 /** Who does a station's work: code, me, or code proposing and me deciding. */
 export type Who = "code" | "me" | "both";
-/** How far a station is built, on gpu-fleet's main branch. "merge": built and reviewed on a branch, not merged yet. */
-export type Built = "built" | "merge" | "part" | "none";
+/** How far a station is built, on gpu-fleet's main branch. "part": built, with a step still open. */
+export type Built = "built" | "part";
 /** Which animated example a station shows (PipelineScene.astro). */
 export type Scene = "film" | "wave" | "cut" | "fleet" | "bible" | "names" | "choice" | "write" | "listen" | "card" | "game";
 
@@ -34,10 +36,14 @@ export interface Station {
 export const WHO_LABEL: Record<Who, string> = { code: "code runs it", me: "I decide", both: "code proposes, I decide" };
 export const BUILT_LABEL: Record<Built, string> = {
   built: "built",
-  merge: "built, awaiting merge",
   part: "partly built",
-  none: "not built yet",
 };
+
+/** What to try. Each goal is ticked by pipeline-view.ts when the reader does it. */
+export const GOALS: { id: string; text: string }[] = [
+  { id: "end", text: "Follow the cutscene all the way to the player." },
+  { id: "both", text: "Find a station where code proposes and I decide." },
+];
 
 export const STATIONS: Station[] = [
   {
@@ -76,9 +82,9 @@ export const STATIONS: Station[] = [
   {
     name: "Pass 1",
     who: "code",
-    built: "part",
+    built: "built",
     by: "Code, on the fleet",
-    what: "Every shot goes to a vision model on one of the workers cleared for footage (my PC, my laptop or Colab) and comes back as a structured observation. Today I enqueue, watch and fetch by command; a runner will turn that into one button.",
+    what: "Every shot goes to a vision model on one of the workers cleared for footage (my PC, my laptop or Colab) and comes back as a structured observation. I start it from fleet-review's Pipeline page, which shows how far it has got (ADR 0110). A separate step then has Claude Sonnet write a prose description of each shot, through Claude Code on my own subscription (ADR 0104); pass 2 reads those.",
     in: "Shot clips",
     out: '{"setting":"a market square",\n "people":[{"appearance":"a courier\n   in a red scarf","position":"left",\n   "doing":"waiting"}],\n "camera":"wide","confidence":"high"}',
     scene: "fleet",
@@ -98,9 +104,9 @@ export const STATIONS: Station[] = [
   {
     name: "Names",
     who: "me",
-    built: "none",
+    built: "built",
     by: "Me, once for the whole game",
-    what: "I decide when the player learns each name, so a description never uses a name the player hasn't heard yet. A names page will propose the moment; I decide once per character.",
+    what: "I decide when the player learns each name, so a description never uses a name the player hasn't heard yet. The names page proposes the moment; I decide once per character (ADR 0070).",
     in: "Script table",
     out: 'Mara: "the hooded woman" until s004 line 3,\n      her name from then on',
     scene: "names",
@@ -120,10 +126,10 @@ export const STATIONS: Station[] = [
   {
     name: "Pass 2",
     who: "code",
-    built: "none",
-    by: "Code, on my GPU (next to build)",
-    what: "A runner will write each scene's texts from pass 1, the dialogue and the bible: an orientation, descriptions between lines, choice context, movie cards and recaps, each with an importance.",
-    in: "Pass 1 observations, dialogue, bible",
+    built: "built",
+    by: "Code, with Claude Sonnet through Claude Code",
+    what: "A runner writes each scene's texts, one call per scene, from the shot descriptions, pass 1's notes and the bible, with the game's own lines filtered out first: an orientation, descriptions between lines, choice context, movie cards and recaps, each with an importance. That scene's bundle goes to Anthropic, in this step only (ADR 0106).",
+    in: "Shot descriptions, pass 1 notes, bible",
     out: '{"type":"orientation","importance":"essential",\n "brief":"Night. A crowded tavern."}\n{"type":"between","after":3,\n "brief":"A hooded woman sits down across\n   from him."}',
     scene: "write",
     shows: 'Typed entries being written: an essential orientation, "Night. A crowded tavern. The knight sits alone."; between lines 3 and 4, "A hooded woman sits down across from him."; and on request, "She slides a sealed letter across."',
@@ -144,7 +150,7 @@ export const STATIONS: Station[] = [
     who: "code",
     built: "built",
     by: "Code",
-    what: "The export writes a scene card only for a scene reviewed on its current texts. An unreviewed or stale scene is refused, with the reason, so nothing unchecked reaches a player.",
+    what: "The export writes a scene card only for a scene reviewed on its current texts. An unreviewed or stale scene is refused, with the reason, so nothing unchecked reaches a player. It also writes a folder in the layout the mod reads (ADR 0113).",
     in: "Reviewed pass 2 texts",
     out: '{"schema":"scene-card-v2",\n "scene":"ch1-s002",\n "entries":[ ... 7 texts ... ]}',
     scene: "card",
@@ -155,7 +161,7 @@ export const STATIONS: Station[] = [
     who: "code",
     built: "part",
     by: "The mod; blind testers set the defaults",
-    what: "The mod reads the cards and speaks them at the right moments. A listening round with blind players on 5 to 10 reference scenes will decide what plays by itself and what waits for a key.",
+    what: "The mod reads the cards and speaks them at the right moments. Chapter 1's exported cards load in the mod's reader, but nobody has heard them in the game yet, and the mod's clock against the cards' times is still unchecked (ADR 0113). A listening round with blind players on 5 to 10 reference scenes will decide what plays by itself and what waits for a key.",
     in: "Scene cards",
     out: '♪ tone  "A hooded woman sits down across from him."\n(the box holds until it ends)',
     scene: "game",
@@ -163,17 +169,19 @@ export const STATIONS: Station[] = [
   },
 ];
 
-/** Chapter 1's opening, stage by stage. */
-export const PROGRESS: { stage: string; done: number; of: number; text?: string }[] = [
-  { stage: "Scenes found", done: 8, of: 8 },
-  { stage: "Borders confirmed", done: 5, of: 8 },
-  { stage: "Described by pass 1", done: 5, of: 8 },
-  { stage: "Story bible confirmed", done: 1, of: 1, text: "yes, 9 characters" },
-  { stage: "Pass 2 texts", done: 0, of: 8 },
-  { stage: "Scene cards", done: 0, of: 8 },
+/**
+ * Chapter 1, stage by stage. A bar is here only if a gpu-fleet record states it; `date` is that record's date and
+ * `source` names it. The 5 December bars (scenes found, borders confirmed, described, bible) were dropped on
+ * 16 December: no later record states them as counts.
+ */
+export const PROGRESS: { stage: string; done: number; of: number; text?: string; date: string; source: string }[] = [
+  { stage: "Pass 2 texts written", done: 8, of: 8, date: "15 Dec", source: "learning log, 2026-12-15 (ADR 0106): 8 of 8 scenes, 91 entries" },
+  { stage: "Scene cards exported", done: 8, of: 8, date: "16 Dec", source: "ADR 0113 and learning log, 2026-12-16: the first full export, 8 scenes" },
+  { stage: "Heard in the game", done: 0, of: 8, text: "not yet", date: "16 Dec", source: "ADR 0113: the mod's clock against the cards' times is still [NEEDS VERIFICATION]" },
 ];
 
-export const GAME = { scenes: "about 1,096", lines: "29,752", eventsParsed: 783, speakersLocated: "about 90%" };
+/** Counted on 5 December 2026 (learning log, "Game-wide check"): 1,096 scenes, 29,752 lines, 783 event files parsed. */
+export const GAME = { scenes: "about 1,096", lines: "29,752", eventsParsed: 783, speakersLocated: "about 90%", counted: "5 December" };
 
 /** What stays mine at full scale: reviewing, not writing. */
 export const MANUAL: { part: string; often: string; shrinks: string }[] = [
@@ -188,7 +196,7 @@ export const MANUAL: { part: string; often: string; shrinks: string }[] = [
 
 /** Next to build, in order, and what each waits on or unlocks. */
 export const NEXT: { item: string; note: string }[] = [
-  { item: "Chapter 1's opening, end to end", note: "the first scene card a player can hear" },
+  { item: "Chapter 1 in the game", note: "play the exported cards in the mod and hear them there" },
   { item: "Chapter 2", note: "its scenes and cast go through the same steps, from video to export" },
   { item: "The action-event gap", note: "pass 1 catches 73% of the events I checked, against the 78% I set" },
 ];
