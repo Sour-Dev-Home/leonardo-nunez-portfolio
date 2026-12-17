@@ -18,6 +18,7 @@ const { project, slug, world } = Astro.props;
   description={project.summary}
   path={`/projects/${slug}`}
   image={project.ogImage}
+  imageAlt={project.ogImageAlt}
   noteFont
 >
   <main id="content" tabindex="-1">

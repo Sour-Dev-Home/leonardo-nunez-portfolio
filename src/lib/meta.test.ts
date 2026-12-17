@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { buildMeta, DEFAULT_OG_IMAGE } from "./meta";
+import { buildMeta, DEFAULT_OG_IMAGE, DEFAULT_OG_IMAGE_ALT } from "./meta";
 
 const SITE = "https://example.pages.dev";
 
@@ -29,6 +29,22 @@ describe("buildMeta", () => {
     expect(tag(home, "og:type")).toBe("website");
     expect(tag(about, "og:type")).toBe("website");
     expect(tag(page, "og:type")).toBe("article");
+  });
+
+  it("puts og:image:alt right after og:image: the default alt with the default picture, the given alt otherwise", () => {
+    const order = (m: ReturnType<typeof buildMeta>) => m.tags.map((t) => t.property ?? t.name);
+    expect(order(home)).toContain("og:image:alt");
+    expect(order(home).indexOf("og:image:alt")).toBe(order(home).indexOf("og:image") + 1);
+    expect(tag(home, "og:image:alt")).toBe(DEFAULT_OG_IMAGE_ALT);
+    const withAlt = buildMeta(
+      { title: "C", description: "D", path: "/projects/x", image: "/img/x.png", imageAlt: "Custom alt" },
+      SITE,
+    );
+    expect(tag(withAlt, "og:image:alt")).toBe("Custom alt");
+  });
+
+  it("emits no alt tag when a custom picture has no alt", () => {
+    expect(tag(page, "og:image:alt")).toBeUndefined();
   });
 
   it("repeats title and description in the description, og and twitter tags", () => {

@@ -1,4 +1,4 @@
-import { readdirSync } from "node:fs";
+import { readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import sharp from "sharp";
 import { describe, it, expect } from "vitest";
@@ -36,6 +36,16 @@ describe("media reserves its space before it loads", () => {
     const og = await sharp(join(process.cwd(), "dist/og/leonardonunez-dev.png")).metadata();
     expect([card.width, card.height, og.width, og.height]).toEqual([1600, 900, 1200, 630]);
   });
+
+  it.each(["default", "gpu-fleet", "metaphor-refantazio"])(
+    "ships og/%s.png at 1200 × 630, under 300,000 bytes",
+    async (name) => {
+      const file = join(process.cwd(), `dist/og/${name}.png`);
+      const meta = await sharp(file).metadata();
+      expect([meta.width, meta.height]).toEqual([1200, 630]);
+      expect(statSync(file).size).toBeLessThan(300_000);
+    },
+  );
 
   it.each(["gpu-fleet", "metaphor-refantazio"])("ships the %s diagram cover at 1600 × 900", async (name) => {
     const card = await sharp(join(process.cwd(), `dist/covers/${name}.webp`)).metadata();
