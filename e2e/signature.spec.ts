@@ -166,6 +166,59 @@ test.describe("the card stack on Home", () => {
     }
   });
 
+  for (const how of ["click", "tap"] as const) {
+    test.describe(`${how}ing the words and the links of an opened card`, () => {
+      test.use({ hasTouch: how === "tap" });
+
+      const open = async (page: Page) => {
+        await page.emulateMedia({ reducedMotion: "reduce" });
+        const card = page.locator('#work .work-card[data-skin="satisfactory-dash"]');
+        await card.scrollIntoViewIfNeeded();
+        const hoverable = await page.evaluate(() => matchMedia("(hover: hover)").matches);
+        if (hoverable) await card.hover({ position: { x: 20, y: 20 } });
+        return card;
+      };
+      const centre = async (loc: ReturnType<Page["locator"]>) => {
+        const b = (await loc.boundingBox())!;
+        return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
+      };
+
+      test(`${how} on 'Read the case study →' opens the case study`, async ({ page }) => {
+        const card = await open(page);
+        const p = await centre(card.locator(".work-card-cta"));
+        if (how === "tap") await page.touchscreen.tap(p.x, p.y);
+        else await page.mouse.click(p.x, p.y);
+        await expect(page).toHaveURL(/\/projects\/satisfactory-dash$/);
+      });
+
+      test(`${how} on Repository goes to the repository, not the case study`, async ({ page }) => {
+        const card = await open(page);
+        const repo = card.locator('a:has-text("Repository")');
+        const href = await repo.getAttribute("href");
+        const p = await centre(repo);
+        // The click is caught before it leaves the site; the link it reached is what is checked.
+        await page.evaluate(() => {
+          (window as unknown as { __hit: string | null }).__hit = null;
+          document.addEventListener(
+            "click",
+            (e) => {
+              (window as unknown as { __hit: string | null }).__hit = (e.target as Element).closest("a")?.getAttribute("href") ?? null;
+              e.preventDefault();
+            },
+            true,
+          );
+        });
+        const top = await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.closest("a")?.getAttribute("href") ?? null, [p.x, p.y]);
+        expect(top).toBe(href);
+        if (how === "tap") await page.touchscreen.tap(p.x, p.y);
+        else await page.mouse.click(p.x, p.y);
+        expect(await page.evaluate(() => (window as unknown as { __hit: string | null }).__hit)).toBe(href);
+        expect(href).not.toMatch(/\/projects\//);
+        await expect(page).toHaveURL(/\/$/);
+      });
+    });
+  }
+
   test("keyboard focus opens the card too", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     const card = page.locator('#work .work-card[data-skin="satisfactory-dash"]');

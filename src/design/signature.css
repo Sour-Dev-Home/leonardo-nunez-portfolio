@@ -392,6 +392,10 @@
 .work-card .project-links {
   align-items: center;
   gap: 0 var(--space-4);
+  pointer-events: none; /* the row's empty space and the words fall through to the stretched link under it... */
+}
+.work-card .project-links a {
+  pointer-events: auto; /* ...and the real links stay clickable */
 }
 .work-card-cta {
   display: inline-flex;
@@ -399,7 +403,6 @@
   min-height: 2.75rem;
   color: var(--sg-ac);
   font-weight: 700;
-  pointer-events: none;
 }
 .work-card .project-links a {
   color: var(--sg-ac);

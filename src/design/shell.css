@@ -48,7 +48,7 @@
   }
 }
 /* The smallest phones: a smaller name and a tighter nav, so the header stays on one line inside its padding. */
-@media (max-width: 23.99rem) {
+@media (max-width: 22.49rem) {
   .brand {
     font-size: var(--step--1);
   }
