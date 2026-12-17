@@ -107,7 +107,7 @@ stacked above it under 60rem. Only gpu-fleet uses it so far (the owner approved 
 studies move later, one step each). Rules: it opens with Why, Who, How, What; no rules or borders; one closed
 `<details>` ("Sources and proof") holds every source; icons are Lucide (and the GitHub mark from Simple Icons), copied
 into `src/icons` and drawn at build time by `Icon`, always `aria-hidden`, so an icon-only link carries an `aria-label`.
-Its CSS ships with that page only (`src/components/fleet/case/case.css`). It is longer than the 1100-word limit of
+Its CSS ships with that page only (`src/components/case/case.css`, shared by the rail pages). It is longer than the 1100-word limit of
 the other pages on purpose (`GPU_FLEET_READ_LIMIT` in `tests/dist/helpers.ts`).
 
 ## Motion

@@ -1,5 +1,5 @@
-/* The gpu-fleet case study, concept D (approved 2026-12-17): a sticky rail beside one text column. Loaded only by this
-   page (FleetRail.astro imports it). Site tokens only, so light and dark both work; no rules or borders, and one
+/* The concept D case studies (approved 2026-12-17): a sticky rail beside one text column. Loaded only by the pages on
+   `frame: rail` (Rail.astro imports it). Site tokens only, so light and dark both work; no rules or borders, and one
    fold-out. Phones and tablets first: one column, the rail static above the text; from 60rem the rail sticks. */
 
 .rail-layout {

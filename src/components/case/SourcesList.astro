@@ -1,14 +1,18 @@
 ---
 // The page's one fold-out: every source, grouped by the section it supports. Closed, so the page reads without it;
-// nothing else on the page is a details.
-import Icon from "../../../design/components/Icon.astro";
-import { SOURCES } from "./data";
+// nothing else on the page is a details. The page passes its own groups.
+import Icon from "../../design/components/Icon.astro";
+
+interface Props {
+  groups: readonly { title: string; links: readonly { text: string; href: string }[] }[];
+}
+const { groups } = Astro.props;
 ---
 
 <details class="src">
   <summary><Icon name="chevron-right" size={18} /><span>Sources and proof</span></summary>
   {
-    SOURCES.map((g) => (
+    groups.map((g) => (
       <div class="src-group">
         <h3>{g.title}</h3>
         <ul>

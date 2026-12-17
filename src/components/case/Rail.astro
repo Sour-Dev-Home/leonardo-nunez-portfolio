@@ -1,0 +1,45 @@
+---
+// The rail of a concept D case study: the title, a one-line lead, the section list and the icon-only links. Sticky
+// beside the text on wide screens, stacked above it under 60rem. The layout (CaseStudy.astro, `frame: rail`) draws no
+// head, so this holds the page's h1. Its CSS is imported here, so only rail pages load it. The page passes its own
+// lead, section list and links (gpu-fleet: src/components/fleet/case/data.ts).
+import "./case.css";
+import Icon from "../../design/components/Icon.astro";
+import { StatusMark } from "../StatusMark";
+
+interface Props {
+  /** The page's frontmatter (MDX exposes it): the name, the status words and the "Last updated" date. */
+  frontmatter: { name: string; status: "in-progress" | "shipped"; statusLabel?: string; retired?: boolean; updated: Date | string };
+  /** One sentence under the name. */
+  lead: string;
+  /** The nav: each entry's id is the id of a section on the page. */
+  sections: readonly { id: string; title: string; icon: string }[];
+  /** The icon-only links under the nav. Each needs a label, because it has no text. */
+  links: readonly { label: string; href: string; icon: string; set: "brand" | "lucide" }[];
+}
+const { frontmatter, lead, sections, links } = Astro.props;
+
+// "17 Dec 2026": typed out, not Intl, because locales differ ("Sept") and the case-study head does the same.
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const day = new Date(frontmatter.updated);
+const iso = day.toISOString().slice(0, 10);
+const text = `${day.getUTCDate()} ${MONTHS[day.getUTCMonth()]} ${day.getUTCFullYear()}`;
+---
+
+<div class="rail-col">
+  <div class="rail">
+    <p class="cs-back"><a href="/">← All projects</a></p>
+    <h1>{frontmatter.name}</h1>
+    <p class="rail-lead">{lead}</p>
+    <nav aria-label="On this page">
+      {sections.map((s) => <a href={`#${s.id}`}><Icon name={s.icon} />{s.title}</a>)}
+    </nav>
+    <div class="links">
+      {links.map((l) => <a href={l.href} aria-label={l.label}><Icon name={l.icon} set={l.set} size={24} /></a>)}
+    </div>
+    <p class="rail-facts">
+      <StatusMark project={{ status: frontmatter.status, statusLabel: frontmatter.statusLabel, retired: frontmatter.retired ?? false }} />
+      <span class="meta">Last updated <b><time datetime={iso}>{text}</time></b></span>
+    </p>
+  </div>
+</div>

@@ -22,19 +22,19 @@ cover:
 ---
 
 import Icon from "../../../design/components/Icon.astro";
-import FleetRail from "../../../components/fleet/case/FleetRail.astro";
+import Rail from "../../../components/case/Rail.astro";
 import SystemDiagram from "../../../components/fleet/case/SystemDiagram.astro";
-import Problem from "../../../components/fleet/case/Problem.astro";
-import Proof from "../../../components/fleet/case/Proof.astro";
-import CodeSnippet from "../../../components/fleet/case/CodeSnippet.astro";
+import Problem from "../../../components/case/Problem.astro";
+import Proof from "../../../components/case/Proof.astro";
+import CodeSnippet from "../../../components/case/CodeSnippet.astro";
 import CredentialBars from "../../../components/fleet/case/CredentialBars.astro";
 import ModelTable from "../../../components/fleet/case/ModelTable.astro";
 import PipelineSteps from "../../../components/fleet/case/PipelineSteps.astro";
-import SourcesList from "../../../components/fleet/case/SourcesList.astro";
+import SourcesList from "../../../components/case/SourcesList.astro";
 import { CLAIM, RESULT_KEY } from "../../../components/fleet/case/snippets";
-import { AT_PINNED, RUNS } from "../../../components/fleet/case/data";
+import { AT_PINNED, RAIL_LEAD, RAIL_LINKS, RUNS, SECTIONS, SOURCES } from "../../../components/fleet/case/data";
 
-<FleetRail frontmatter={frontmatter} />
+<Rail frontmatter={frontmatter} lead={RAIL_LEAD} sections={SECTIONS} links={RAIL_LINKS} />
 
 <div class="rail-main">
 
@@ -271,6 +271,6 @@ Chapter 1’s cards are exported, but nobody has heard them in the game yet. Tha
 
 </section>
 
-<SourcesList />
+<SourcesList groups={SOURCES} />
 
 </div>
