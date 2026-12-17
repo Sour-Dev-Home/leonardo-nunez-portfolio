@@ -34,6 +34,49 @@ test.describe("loading helpers", () => {
     expect((await overlaps(page)).length).toBeGreaterThan(0);
   });
 
+  test("overlaps ignores a list item whose lines wrap round a floated part", async ({ page }) => {
+    await page.setContent(`
+      <aside style="float:left;width:100px;margin-right:20px"><p>Hung part</p></aside>
+      <ul style="width:400px;font:16px sans-serif;margin:0;padding:0;list-style:none"><li>${"An item that wraps round the floated part beside it. ".repeat(6)}</li></ul>`);
+    expect(await overlaps(page)).toEqual([]);
+  });
+
+  // The float's own box is short, but what it holds runs past it onto the text below.
+  test("overlaps reports a hung number that spills out of its float onto the text", async ({ page }) => {
+    await page.setContent(`
+      <aside class="hang" style="float:left;width:100px;height:30px"><b style="display:block;height:200px;font:16px sans-serif">11:59</b></aside>
+      <p style="width:400px;font:16px sans-serif">${"A paragraph that runs on under the spilled number. ".repeat(6)}</p>`);
+    expect((await overlaps(page)).length).toBeGreaterThan(0);
+  });
+
+  test("overlaps reports text inside a float that spills out of it onto a paragraph", async ({ page }) => {
+    await page.setContent(`
+      <aside style="float:left;width:100px;height:20px"><p style="font:16px sans-serif">${"Long hung text that runs past the bottom of its float. ".repeat(4)}</p></aside>
+      <p style="width:400px;font:16px sans-serif">${"A paragraph that runs on under the spilled text. ".repeat(6)}</p>`);
+    expect((await overlaps(page)).length).toBeGreaterThan(0);
+  });
+
+  test("overlaps reports a paragraph with a background drawn under a float, even when its lines wrap round it", async ({ page }) => {
+    await page.setContent(`
+      <aside style="float:left;width:100px;margin-right:20px"><p>Hung part</p></aside>
+      <p style="width:400px;font:16px sans-serif;background:#eee">${"A paragraph that wraps round the floated part beside it. ".repeat(6)}</p>`);
+    expect((await overlaps(page)).length).toBeGreaterThan(0);
+  });
+
+  test("overlaps reports a table whose box runs under a float although its text does not", async ({ page }) => {
+    await page.setContent(`
+      <aside style="float:left;width:100px;margin-right:20px"><p>Hung part</p></aside>
+      <table style="position:relative;left:-60px;width:400px;font:16px sans-serif;background:#eee"><tr><td style="text-align:right">Cell</td></tr></table>`);
+    expect((await overlaps(page)).length).toBeGreaterThan(0);
+  });
+
+  test("overlaps reports a figure that covers a float although its text does not", async ({ page }) => {
+    await page.setContent(`
+      <aside style="float:left;width:100px;margin-right:20px"><p>Hung part</p></aside>
+      <figure style="margin:0;width:400px;height:80px;text-align:right;font:16px sans-serif"><span>Caption</span></figure>`);
+    expect((await overlaps(page)).length).toBeGreaterThan(0);
+  });
+
   test("scrubAnimations freezes a CSS animation at the requested point", async ({ page }) => {
     await page.setContent(`
       <style>@keyframes slide { from { margin-left: 0 } to { margin-left: 100px } }</style>

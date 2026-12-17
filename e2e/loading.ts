@@ -36,7 +36,7 @@ export function mediaBoxes(page: Page) {
   return inPage(page, null, boxes);
 }
 
-const CONTENT = "h1, h2, h3, p, li, img, video, figure, pre, table, .button, .project-card, .sidenote-note";
+const CONTENT = "h1, h2, h3, p, li, img, video, figure, pre, table, .button, .project-card, .sidenote-note, .hang b";
 
 /** Pairs of visible, non-nested content elements whose boxes intersect. */
 export function overlaps(page: Page) {
@@ -59,6 +59,20 @@ export function overlaps(page: Page) {
       range.selectNodeContents(el);
       return [...range.getClientRects()].filter((r) => r.width > 0 && r.height > 0);
     };
+    const hit = (r: DOMRect, l: DOMRect) => Math.min(r.right, l.right) - Math.max(r.left, l.left) > 1 && Math.min(r.bottom, l.bottom) - Math.max(r.top, l.top) > 1;
+    // Only a p or li in normal flow, unpainted, is made to wrap round a float by the browser.
+    const wrapsRound = (el: Element) => {
+      if (el.tagName !== "P" && el.tagName !== "LI") return false;
+      const s = getComputedStyle(el);
+      const painted = s.backgroundImage !== "none" || !/^(transparent|rgba\(\s*\d+,\s*\d+,\s*\d+,\s*0\s*\))$/.test(s.backgroundColor);
+      return s.float === "none" && (s.position === "static" || s.position === "relative") && !painted;
+    };
+    // The float's border box, the box of everything inside it, and its text lines: content can run past the border box.
+    const floatBoxes = (float: Element) => [
+      float.getBoundingClientRect(),
+      ...[...float.querySelectorAll("*")].map((d) => d.getBoundingClientRect()).filter((r) => r.width > 0 && r.height > 0),
+      ...textLines(float),
+    ];
     for (let i = 0; i < els.length; i++) {
       for (let j = i + 1; j < els.length; j++) {
         const [a, b] = [els[i], els[j]];
@@ -68,14 +82,18 @@ export function overlaps(page: Page) {
         const x = Math.min(ra.right, rb.right) - Math.max(ra.left, rb.left);
         const y = Math.min(ra.bottom, rb.bottom) - Math.max(ra.top, rb.top);
         if (!(x > 1 && y > 1)) continue;
-        // A floated part (a hung quote, a sidenote) sits inside the box of the paragraph that wraps round it. What
-        // matters is whether that paragraph's lines of text reach the float, so compare those instead of its box.
+        // A floated part (a hung quote, a sidenote) sits inside the box of the paragraph that wraps round it. For a
+        // paragraph or list item in normal flow with no background of its own, what matters is whether its lines of
+        // text reach the float: the float's border box and everything inside it (which can spill out of that box).
+        // Anything else (a table, a figure, a positioned or painted box) is drawn over the float if its box is.
         const [fa, fb] = [floatOf(a), floatOf(b)];
         if (!!fa !== !!fb) {
           const [float, other] = fa ? [fa, b] : [fb!, a];
-          const fr = float.getBoundingClientRect();
-          const lines = textLines(other);
-          if (lines.length > 0 && !lines.some((l) => Math.min(fr.right, l.right) - Math.max(fr.left, l.left) > 1 && Math.min(fr.bottom, l.bottom) - Math.max(fr.top, l.top) > 1)) continue;
+          if (wrapsRound(other)) {
+            const lines = textLines(other);
+            const targets = floatBoxes(float);
+            if (lines.length > 0 && !lines.some((l) => targets.some((t) => hit(t, l)))) continue;
+          }
         }
         found.push(`${label(a)} overlaps ${label(b)}`);
       }
