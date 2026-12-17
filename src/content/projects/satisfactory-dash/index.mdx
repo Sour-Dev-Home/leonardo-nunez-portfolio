@@ -49,7 +49,7 @@ import { AT_PINNED, FLOW, RAIL_LEAD, RAIL_LINKS, SECTIONS, SOURCES } from "../..
 <div>
 <Icon name="users" size={32} />
 <dt>Who</dt>
-<dd>Me, on my own dedicated server, and the friends I invite to it. Sign-up is invite-only for now. Players who rent a server from a host matter too: they usually can’t run a second program there, which is why the agent became a mod.</dd>
+<dd>Me, on my own dedicated server, and other players who want the same view of theirs: sign-up has been open to anyone with a Google account since November 2026. Players who rent a server from a host matter too: they usually can’t run a second program there, which is why the agent became a mod.</dd>
 </div>
 <div>
 <Icon name="route" size={32} />
@@ -59,7 +59,7 @@ import { AT_PINNED, FLOW, RAIL_LEAD, RAIL_LINKS, SECTIONS, SOURCES } from "../..
 <div>
 <Icon name="package-check" size={32} />
 <dt>What</dt>
-<dd>A live dashboard for production, overflow and power, with a bottleneck finder, a production planner and a map with live trains. It runs in production at <a href="https://satis-manager.com">satis-manager.com</a>, and a <a href="https://demo.satis-manager.com">public demo</a> needs no game server. Mod 0.3.0 was published on 9 November 2026. New sign-ups aren’t open yet, so pairing works only with an existing account.</dd>
+<dd>A live dashboard for production, overflow and power, with a bottleneck finder, a production planner and a map with live trains. It runs in production at <a href="https://satis-manager.com">satis-manager.com</a>, and a <a href="https://demo.satis-manager.com">public demo</a> needs no game server. Mod 0.3.0 was published on 9 November 2026. Anyone with a Google account can sign up and pair a server.</dd>
 </div>
 </dl>
 
@@ -97,7 +97,7 @@ Knowing that doesn’t say why. The cause can be a mining node that’s too slow
 
 Before building the visible part I checked two things on a separate test server, never my own game: that a rebuilt belt shows up on the next read, and what unit a pipe’s speed is reported in. The second changed the design: a belt or pipe reports its tier’s maximum, not the flow moving through it.
 
-<Proof>A test builds three belts in a row, of 120, 270 and 60 items a minute, and requires the finder to name the 60 one (<a href={`${AT_PINNED}backend/src/modules/telemetry/services/bottleneckFinder.test.ts#L272-L278`}>the test</a>). Another generates a factory of 3,380 buildings, ten times my 338, and requires an answer within 5 seconds; it took about 50 ms on my PC (<a href={`${AT_PINNED}backend/src/modules/telemetry/services/bottleneckFinder.test.ts#L538-L549`}>the size test</a>).</Proof>
+<Proof>A test builds three belts in a row, of 120, 270 and 60 items a minute, and requires the finder to name the 60 one (<a href={`${AT_PINNED}backend/src/modules/telemetry/services/bottleneckFinder.test.ts#L272-L278`}>the test</a>). Another generates a factory of 3,380 buildings, ten times the 338 my save had when the test was written, and requires an answer within 5 seconds; it took about 50 ms on my PC (<a href={`${AT_PINNED}backend/src/modules/telemetry/services/bottleneckFinder.test.ts#L538-L549`}>the size test</a>).</Proof>
 
 </Problem>
 
@@ -151,7 +151,7 @@ The last piece closed the deploy gap. The ECS service starts the new task and le
 
 <Problem icon="cpu" title="The agent has to run inside the game" ask="The backend left the PC, but the agent couldn’t: it has to sit beside the game.">
 
-Modding is thinly documented, and an AI assistant will happily invent an engine call that doesn’t exist. So nothing got built on trust, and no product code was written until a decision record approved it. Seven small throwaway mods ran on a separate test server, each with a pass or a fail and the logs behind it: a mod loads, makes an HTTP and an HTTPS request, leaves the tick rate where it was, enrols with a one-time code, and reads the power grid within 1% of an existing monitoring mod. All seven held. Every engine call in the mod needs a row citing the header file and line that declares it, and CI fails any call without one.
+Modding is thinly documented, and an AI assistant will happily invent an engine call that doesn’t exist. So nothing got built on trust, and no product code was written until a decision record approved it. Seven claims were each tested by a small throwaway mod on a separate test server, with a pass or a fail and the logs behind it: a mod loads, reads a credential from its config without ever logging it, makes an HTTP and an HTTPS request, leaves the tick rate where it was, enrols with a one-time code, and reads the power grid within 1% of an existing monitoring mod. All seven held. Every engine call in the mod needs a row citing the header file and line that declares it, and CI fails any call without one.
 
 The first build read the game through a third-party monitoring mod that states no licence, so the mod got its own readers, written clean-room from the game’s headers. Each reader switched on only after a parity run and a tick-cost run. Mod 0.3.0 adds a Linux server build and device-code pairing: the host reads a pairing code in the server’s console or log, approves it on the site, and the mod saves its own credential. With the mod doing everything the Node agent did, the other ways in were retired in a ten-PR plan, each PR leaving production working. All ten have merged. The last one dropped the table that held the old connection details, which can’t be undone, after a backup I had proven could be restored.
 
@@ -214,7 +214,7 @@ The first build read the game through a third-party monitoring mod that states n
 <li>
 <Icon name="file-x" size={24} />
 <div>
-<h3>An overlapping deploy would have lost writes</h3>
+<h3>An overlapping deploy would have missed new servers</h3>
 <p>Each task loaded the server list once, at startup. During the overlap, a write served by the old task would have been missing on the new one.</p>
 <p class="lesson">Two copies running at once make everything held in memory suspect.</p>
 </div>

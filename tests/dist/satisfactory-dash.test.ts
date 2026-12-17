@@ -52,7 +52,8 @@ describe("satisfactory-dash case study: concept D", () => {
     const who = body.querySelectorAll("#start dl > div").find((d) => d.querySelector("dt")!.text.trim() === "Who")!;
     const text = who.querySelector("dd")!.text.replace(/\s+/g, " ");
     expect(text).toMatch(/\bme\b/i);
-    expect(text).toMatch(/friends/);
+    // no source says friends play on the server now; sign-up is open (satisfactory-dash #895)
+    expect(text).toMatch(/open to anyone with a Google account/);
     expect(text).not.toMatch(/\b(millions|thousands|enterprise|customers)\b/i);
   });
 
@@ -240,6 +241,8 @@ describe("satisfactory-dash case study: concept D", () => {
     expect(text).toMatch(/Mod 0\.3\.0 was published on 9 November 2026/);
     expect(text).not.toMatch(/waits on my go|isn’t released yet|Six have merged|Four PRs remain/);
     expect(text).toMatch(/All ten have merged/);
-    expect(text).toMatch(/New sign-ups aren’t open yet/);
+    // sign-up opened on 2026-11-10 (satisfactory-dash #895, at the pinned commit)
+    expect(text).not.toMatch(/invite-only|aren’t open yet/);
+    expect(text).toMatch(/open to anyone with a Google account/);
   });
 });
