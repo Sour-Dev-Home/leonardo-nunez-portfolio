@@ -1,0 +1,173 @@
+---
+// The eleven steps from a recording to a description, as a two-lane diagram: "Me" and "Code", one ink line through the
+// steps in order, moving between lanes. Drawn from STATIONS (pipeline.ts) by lanes.ts, so the picture, the list and
+// the Home cover read one source. The picture is aria-hidden and static; the same steps follow as a visually hidden
+// ordered list with who does each, which is what a screen reader reads. Wide: horizontal. Under 700px: vertical.
+import { STATIONS, whoChip } from "../pipeline/pipeline";
+import { laneLayout } from "../pipeline/lanes";
+
+const shapes = [
+  { name: "wide", lay: laneLayout(STATIONS, "wide") },
+  { name: "narrow", lay: laneLayout(STATIONS, "narrow") },
+] as const;
+---
+
+<div class="pipeline-fig" aria-hidden="true">
+  {
+    shapes.map(({ name, lay }) => (
+      <svg class={`pl-${name}`} viewBox={`0 0 ${lay.width} ${lay.height}`} focusable="false">
+        {lay.lanes.map((l) =>
+          name === "wide" ? (
+            <>
+              <text class={`pl-lane ${l.ink}`} x="0" y={l.at + 5}>{l.name}</text>
+              <line class="pl-guide" x1="48" y1={l.at} x2={lay.width - 6} y2={l.at} />
+            </>
+          ) : (
+            <text class={`pl-lane ${l.ink}`} x={l.at} y="16" text-anchor="middle">{l.name}</text>
+          ),
+        )}
+        <path class="pl-line" d={lay.path} />
+        {lay.points.map((p, i) => (
+          <g data-step={i + 1} data-kind={p.kind}>
+            {p.kind === "wait" ? (
+              <circle class="pl-dot pl-wait" cx={p.x} cy={p.y} r="9" />
+            ) : p.kind === "both" ? (
+              <>
+                <circle class="pl-dot pl-both" cx={p.x} cy={p.y} r="9" />
+                <circle class="pl-halo" cx={p.x} cy={p.y} r="12.5" />
+              </>
+            ) : (
+              <circle class={`pl-dot pl-${p.kind}`} cx={p.x} cy={p.y} r="9" />
+            )}
+            <text class="pl-label" x={p.labelX} y={p.labelY} text-anchor={p.anchor}>{p.name}</text>
+          </g>
+        ))}
+      </svg>
+    ))
+  }
+  <p class="pl-key">
+    <span><i class="kd me"></i>Me</span>
+    <span><i class="kd code"></i>Code</span>
+    <span><i class="kd both"></i>Code, then me</span>
+    <span><i class="kd wait"></i>In game: not heard yet</span>
+  </p>
+</div>
+<ol class="pipeline-list visually-hidden">
+  {
+    STATIONS.map((s) => (
+      <li>
+        <span class="step-name">{s.name}</span>: <span class="who">{whoChip(s).label}</span>
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  .pipeline-fig {
+    margin: var(--space-5) 0;
+    padding: 18px 18px 14px;
+    border: 1.5px solid var(--ink);
+    border-radius: 14px;
+    background: var(--raised);
+  }
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    font-family: var(--font-text);
+  }
+  .pl-narrow {
+    display: none;
+    max-width: 340px;
+    margin: 0 auto;
+  }
+  @media (max-width: 700px) {
+    .pl-wide {
+      display: none;
+    }
+    .pl-narrow {
+      display: block;
+    }
+  }
+  .pl-lane {
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .pl-lane.rust {
+    fill: var(--accent);
+  }
+  .pl-lane.teal {
+    fill: var(--sg-teal);
+  }
+  .pl-guide {
+    stroke: var(--rule-soft);
+    stroke-dasharray: 2 6;
+  }
+  .pl-line {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 2;
+    stroke-linejoin: round;
+  }
+  .pl-label {
+    font-size: 13.5px;
+    font-weight: 600;
+    fill: var(--ink);
+  }
+  .pl-me {
+    fill: var(--accent);
+  }
+  .pl-code {
+    fill: var(--sg-teal);
+  }
+  .pl-both {
+    fill: var(--raised);
+    stroke: var(--sg-teal);
+    stroke-width: 5;
+  }
+  .pl-halo {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 2;
+  }
+  .pl-wait {
+    fill: var(--raised);
+    stroke: var(--muted);
+    stroke-width: 2;
+    stroke-dasharray: 3 3;
+  }
+  .pl-key {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+    margin: 10px 0 0;
+    font-size: var(--step--1);
+    color: var(--ink-soft);
+  }
+  .pl-key span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .kd {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    box-sizing: border-box;
+  }
+  .kd.me {
+    background: var(--accent);
+  }
+  .kd.code {
+    background: var(--sg-teal);
+  }
+  .kd.both {
+    background: var(--raised);
+    border: 3px solid var(--sg-teal);
+    outline: 2px solid var(--accent);
+  }
+  .kd.wait {
+    border: 2px dashed var(--muted);
+  }
+</style>

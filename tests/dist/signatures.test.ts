@@ -1,13 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { builtCss, page } from "./helpers";
 
-// Step 17: the signature elements of the three rail case studies (header, rail marker, section dividers, next-project
+// Step 17: the signature elements of the three rail case studies (header, rail marker, next-project
 // footer) and the card-to-page transition. Order is Home's: gpu-fleet, Metaphor, satisfactory-dash.
 const PAGES = [
   { slug: "gpu-fleet", mark: ["LEASE EXPIRED", "RETRIED, NOT LOST"], motif: "leases", marker: "ticket", footer: "rings" },
   { slug: "metaphor-refantazio", mark: ["play it", "by ear"], motif: "rings", marker: "ping", footer: "belts" },
   { slug: "satisfactory-dash", mark: ["60 / min"], motif: "belts", marker: "item", footer: undefined },
 ] as const;
+
+const PROOF_KIND: Record<string, string> = { "gpu-fleet": "ticket", "satisfactory-dash": "tag", "metaphor-refantazio": "ping" };
 
 describe.each(PAGES)("signatures: $slug", ({ slug, mark, motif, marker, footer }) => {
   const doc = page(`projects/${slug}.html`);
@@ -30,6 +32,8 @@ describe.each(PAGES)("signatures: $slug", ({ slug, mark, motif, marker, footer }
     const svg = head.querySelector("svg.motif")!;
     expect(svg.classList.contains(`motif-${motif}`)).toBe(true);
     expect(svg.getAttribute("aria-hidden")).toBe("true");
+    // gpu-fleet's header fills the right half of the short header: the wide leases drawing (a wide viewBox).
+    expect(svg.classList.contains("motif-wide")).toBe(slug === "gpu-fleet");
     const fmark = head.querySelector(".fmark")!;
     expect(fmark.getAttribute("aria-hidden")).toBe("true");
     // The words are generated content (data-t), so they are pure decoration: nothing to read, nothing to contrast-check.
@@ -53,16 +57,25 @@ describe.each(PAGES)("signatures: $slug", ({ slug, mark, motif, marker, footer }
     expect(doc.querySelectorAll(".rail nav .rail-belt").length).toBe(marker === "item" ? 1 : 0);
   });
 
-  it("draws a divider above every main heading, aria-hidden, and only there", () => {
+  it("draws no divider above the main headings (they were removed in fix round 3)", () => {
     const h2s = doc.querySelectorAll(".rail-main h2:not(.visually-hidden)");
     expect(h2s.length).toBeGreaterThanOrEqual(6);
-    for (const h2 of h2s) {
-      const before = h2.previousElementSibling!;
-      expect(before.classList.contains("sdiv"), h2.text).toBe(true);
-      expect(before.getAttribute("aria-hidden")).toBe("true");
-      expect(before.querySelector("svg")).not.toBeNull();
+    expect(doc.querySelectorAll(".sdiv")).toHaveLength(0);
+    for (const h2 of h2s) expect(h2.previousElementSibling?.querySelector("svg") ?? null, h2.text).toBeNull();
+  });
+
+  it("gives every Proof line its project's own object: aria-hidden decoration, and the word Proof for a screen reader", () => {
+    const proofs = doc.querySelectorAll("p.proof");
+    expect(proofs.length).toBeGreaterThanOrEqual(5);
+    for (const p of proofs) {
+      expect(p.classList.contains(`proof-${PROOF_KIND[slug]}`)).toBe(true);
+      expect(p.querySelector(".visually-hidden")!.text.trim()).toBe("Proof:");
+      const deco = p.querySelectorAll(".proof-deco");
+      expect(deco.length).toBeGreaterThan(0);
+      for (const d of deco) expect(d.getAttribute("aria-hidden")).toBe("true");
+      // The words of the proof are not inside an aria-hidden part.
+      expect(p.querySelector(".proof-text")!.getAttribute("aria-hidden") ?? null).toBeNull();
     }
-    expect(doc.querySelectorAll(".sdiv")).toHaveLength(h2s.length);
   });
 
   it(footer ? `shows the next project's ${footer} drawing, aria-hidden, in the footer card` : "shows no drawing in the footer (lanes has none)", () => {

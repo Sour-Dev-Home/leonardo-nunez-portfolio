@@ -19,7 +19,7 @@ const mark = sig.mark;
 ---
 
 <header class="phead sig-box" data-skin={slug} data-vt={slug}>
-  <Motif kind={sig.motif} className="phead-motif" />
+  <Motif kind={sig.motif} className="phead-motif" wide={sig.motif === "leases"} />
   <div class={`fmark fm-${mark.kind}`} aria-hidden="true">
     {/* The words are generated content (data-t), not text: pure decoration, so a contrast checker has nothing to read. */}
     {mark.kind === "stamp" && (<><b data-t={mark.title}></b><span data-t={mark.sub}></span></>)}

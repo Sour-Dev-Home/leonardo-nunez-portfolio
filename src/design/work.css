@@ -250,19 +250,19 @@
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .work-card:hover .fc-tok,
-  .work-card:focus-within .fc-tok {
+  .work-card:has(:focus-visible) .fc-tok {
     animation: fc-tok var(--fc-loop) var(--ease-out) infinite;
   }
   .work-card:hover .fc-fill,
-  .work-card:focus-within .fc-fill {
+  .work-card:has(:focus-visible) .fc-fill {
     animation: fc-fill var(--fc-loop) linear infinite;
   }
   .work-card:hover .fc-line,
-  .work-card:focus-within .fc-line {
+  .work-card:has(:focus-visible) .fc-line {
     animation: fc-line var(--fc-loop) linear infinite;
   }
   .work-card:hover .fc-strip,
-  .work-card:focus-within .fc-strip {
+  .work-card:has(:focus-visible) .fc-strip {
     animation: fc-strip calc(var(--fc-loop) / 4) linear infinite;
   }
 }

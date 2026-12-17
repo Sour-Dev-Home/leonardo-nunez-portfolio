@@ -106,8 +106,8 @@ A project can ask for `frame: rail` in its frontmatter. The layout then draws no
 icons, icon-only links) beside one text column,
 stacked above it under 60rem. gpu-fleet, satisfactory-dash and Metaphor use it so far (the owner approved the layout on
 2026-12-17; the other case studies move later, one step each). The shared parts are in `src/components/case`
-(`Rail`, `Problem`, `Proof`, `CodeSnippet`, `SourcesList` and the CSS; the header, marker, dividers and footer drawing are in `src/components/signature`); a page passes its own lead, sections, links and
-sources as props. A page's Proof line names a test or a measurement in its repository, linked at one pinned commit. Rules: it opens with Why, Who, How, What; no rules or borders; one closed
+(`Rail`, `Problem`, `Proof`, `CodeSnippet`, `SourcesList` and the CSS; the header, marker and footer drawing are in `src/components/signature`); a page passes its own lead, sections, links and
+sources as props. A page's Proof line names a test or a measurement in its repository, linked at one pinned commit. Rules: it opens with Why, Who, How, What; no rules or borders in `case.css` (a Proof line has its own box, drawn in `signature.css`; see "Home cards and signatures"); one closed
 `<details>` ("Sources and proof") holds every source; icons are Lucide (and the GitHub mark from Simple Icons), copied
 into `src/icons` and drawn at build time by `Icon`, always `aria-hidden`, so an icon-only link carries an `aria-label`.
 Its CSS ships with the rail pages only (`src/components/case/case.css`). They are longer than the 1100-word limit of
@@ -170,7 +170,7 @@ as its card, so the card can become the page's header.
 
 | Project | Box colour | Drawing (teal) | Faded mark behind the header |
 |---|---|---|---|
-| gpu-fleet | paper `#f3efe6`, ink border | leases to GPU chips (case page only) | "LEASE EXPIRED / RETRIED, NOT LOST" stamp, Special Elite |
+| gpu-fleet | paper `#f3efe6`, ink border | leases to GPU chips (case page only; its header drawing is the wide form, filling the right half) | "LEASE EXPIRED / RETRIED, NOT LOST" stamp, Special Elite |
 | Metaphor | deep rust `#7a2810` | sonar rings | "play it by ear", Mrs Saint Delafield |
 | satisfactory-dash | `#141414` | belts, mirrored | "60 / min" with a hazard strip, Big Shoulders Stencil Display 800 |
 
@@ -197,9 +197,30 @@ as its card, so the card can become the page's header.
 - **On the case page (rail pages only):** the coloured header above the rail (status, the project's name as the h1, the
   lead, the drawing, the faded mark); a small title line in the rail; a marker beside the current rail section
   (a rust ticket; an item on a thin teal belt; a rust dot with a ping) that moves only when the section changes
-  (`rail-marker.ts`, IntersectionObserver); one thin teal divider above every markdown `##`, with one rust item, static;
-  and the next project's drawing, faded, off the top-right corner of the next-project card (gpu-fleet shows Metaphor's
-  rings, Metaphor shows the belts, satisfactory-dash and lanes show none).
+  (`rail-marker.ts`, IntersectionObserver); and the next project's drawing, faded, off the top-right corner of the
+  next-project card (gpu-fleet shows Metaphor's rings, Metaphor shows the belts, satisfactory-dash and lanes show
+  none). **No section dividers:** markdown `##` headings are plain (they had a drawn divider for a while; the owner
+  removed it on 2026-12-17).
+- **The header is as tall as its words:** no minimum height; padding `clamp(22px, 3.4vw, 34px) clamp(22px, 4vw, 40px)`;
+  the title `clamp(40px, 6vw, 68px)`; the corner drawing and the faded mark scale with it. Metaphor's lead sits 26px
+  under the title, clear of the splat. gpu-fleet's drawing is the wide leases drawing (`motif-wide`): it fills the
+  right half (stack at about 58% across, three chips near the right edge, dashed leases with rust tickets, the first
+  chip's inner square pulsing by fill-opacity only), never overlaps the title or lead, and on a phone fades to 0.45
+  behind the text. It moves only under `prefers-reduced-motion: no-preference`.
+- **Proof lines** have 20px of padding inside and 28px around, and one object per project (`signature.css`; markup in
+  `Proof.astro`; the decorations are `aria-hidden` and "Proof:" is visually hidden text): gpu-fleet a lease ticket (a
+  `--raised` box, 1.5px ink border, a left stub with a dashed perforation and two half-circle notches holding PROOF in
+  Special Elite, rust, boxed); satisfactory-dash a stencilled PROOF tag (Big Shoulders Stencil 800, rust, boxed,
+  rotated -4deg) with a 4px teal left edge and a thin teal belt along the bottom, small teal items and the last one
+  rust; Metaphor a ping (a rust dot with two teal waves) in a 1.5px teal box with a small "Proof" label above the text.
+  The selector is `p.proof`, so the Home proof row's rules in `shell.css` cannot reach it.
+- **gpu-fleet's pipeline** is a two-lane diagram (`PipelineDiagram.astro`, laid out by `lanes.ts` from the same
+  `STATIONS` as the Home cover): "Me" and "Code" lanes and one ink line through the 11 steps; a filled rust dot is me, a
+  filled teal dot code, a teal ring with a rust outer ring "code, then me", a dashed grey dot between the lanes the step
+  nobody has heard yet. Horizontal when wide, vertical under 700px (the lanes become columns). Static. The picture and
+  its key are `aria-hidden`; the steps follow as a visually hidden ordered list.
+- **A Home card opens on `:hover` or `:has(:focus-visible)`, never `:focus-within`**: a mouse click focuses the card's
+  link, and the back/forward cache restores that focus, which would hold the card open after Back.
 - **Faces:** Special Elite (Apache 2.0), Big Shoulders Stencil Display (OFL) and Mrs Saint Delafield (OFL), latin subset,
   `font-display: optional`, in `signature-fonts.css`, which only the rail pages load.
 

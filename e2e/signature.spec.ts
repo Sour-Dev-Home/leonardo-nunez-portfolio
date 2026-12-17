@@ -380,3 +380,162 @@ test.describe("the edge of a case header, in light mode", () => {
     }
   });
 });
+
+// ---------- fix round 3 ----------
+const SLUGS3 = ["gpu-fleet", "satisfactory-dash", "metaphor-refantazio"] as const;
+
+test.describe("a mouse click does not hold a Home card open", () => {
+  test("clicking a card's link (navigation prevented), then moving the pointer away, closes the card", async ({ page }) => {
+    const hoverable = await page.evaluate(() => matchMedia("(hover: hover)").matches);
+    test.skip(!hoverable, "touch screens show everything");
+    await page.goto("/", { waitUntil: "networkidle" });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    // The case page is not loaded: that is what the back/forward cache restores, a Home with the link still focused.
+    await page.evaluate(() => document.addEventListener("click", (e) => e.preventDefault(), true));
+    const card = page.locator('#work .work-card[data-skin="gpu-fleet"]');
+    const more = card.locator(".work-card-more");
+    await card.scrollIntoViewIfNeeded();
+    await card.hover({ position: { x: 20, y: 20 } });
+    await expect.poll(() => more.evaluate((el) => el.getBoundingClientRect().height)).toBeGreaterThan(40);
+    await card.locator(".work-card-link").click({ position: { x: 20, y: 20 } });
+    expect(await page.evaluate(() => document.activeElement?.className ?? "")).toContain("work-card-link");
+    await page.mouse.move(2, 2);
+    await expect.poll(() => more.evaluate((el) => el.getBoundingClientRect().height)).toBeLessThan(4);
+    expect(await more.evaluate((el) => getComputedStyle(el).opacity)).toBe("0");
+  });
+});
+
+test.describe("the case headers are as tall as their words", () => {
+  for (const slug of SLUGS3) {
+    test(`${slug}: no minimum height, and short`, async ({ page }) => {
+      await page.goto(`/projects/${slug}`, { waitUntil: "networkidle" });
+      const head = page.locator("header.phead");
+      expect(await head.evaluate((el) => getComputedStyle(el).minHeight)).toBe("0px");
+      const w = page.viewportSize()!.width;
+      const h = (await head.boundingBox())!.height;
+      // About 240px on a desktop (Metaphor's title takes two lines, about 350px); a phone wraps the lead onto more lines.
+      expect(h).toBeLessThan(w >= 768 ? 380 : 560);
+      const title = await head.locator(".sig-title").evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+      expect(title).toBeLessThanOrEqual(68.01);
+      // The padding is the short one: clamp(22px,3.4vw,34px) clamp(22px,4vw,40px).
+      const pad = await head.evaluate((el) => parseFloat(getComputedStyle(el).paddingTop));
+      expect(pad).toBeLessThanOrEqual(34.01);
+    });
+  }
+
+  test("Metaphor's lead is 26px or more under the title, clear of the splat", async ({ page }) => {
+    await page.goto("/projects/metaphor-refantazio", { waitUntil: "networkidle" });
+    const gap = await page.evaluate(() => {
+      const t = document.querySelector(".phead .sig-title")!.getBoundingClientRect();
+      const l = document.querySelector(".phead-lead")!.getBoundingClientRect();
+      return l.top - t.bottom;
+    });
+    expect(gap).toBeGreaterThanOrEqual(25.5);
+  });
+});
+
+test.describe("gpu-fleet's header drawing", () => {
+  test("never overlaps the title or the lead", async ({ page }) => {
+    const w = page.viewportSize()!.width;
+    test.skip(w < 700, "on phones the drawing fades behind the text instead");
+    await page.goto("/projects/gpu-fleet", { waitUntil: "networkidle" });
+    const hits = await page.evaluate(() => {
+      const text = [".phead-status", ".sig-title", ".phead-lead"].map((s) => {
+        const range = document.createRange();
+        range.selectNodeContents(document.querySelector(`.phead ${s}`)!);
+        return { s, rects: [...range.getClientRects()] };
+      });
+      const out: string[] = [];
+      for (const g of document.querySelectorAll(".phead .motif-wide :is(rect, path, line)")) {
+        const b = g.getBoundingClientRect();
+        if (!b.width && !b.height) continue;
+        // A moving ticket is inside its lease; the lease's own box is what is checked.
+        if (g.classList.contains("tk")) continue;
+        for (const t of text) for (const r of t.rects) if (b.left < r.right && b.right > r.left && b.top < r.bottom && b.bottom > r.top) out.push(`${g.tagName}.${g.getAttribute("class") ?? ""} x ${t.s}`);
+      }
+      return out;
+    });
+    expect(hits).toEqual([]);
+  });
+
+  test("fills the right half: the chips sit near the right edge", async ({ page }) => {
+    test.skip(page.viewportSize()!.width < 700, "phones fade it behind the text");
+    await page.goto("/projects/gpu-fleet", { waitUntil: "networkidle" });
+    const head = (await page.locator("header.phead").boundingBox())!;
+    const chips = await page.locator(".phead .motif-wide .chip").evaluateAll((els) => els.map((e) => e.getBoundingClientRect().right));
+    expect(chips).toHaveLength(3);
+    expect(Math.max(...chips)).toBeGreaterThan(head.x + head.width * 0.8);
+    const stack = (await page.locator(".phead .motif-wide .stack").boundingBox())!;
+    expect(stack.x).toBeGreaterThan(head.x + head.width * 0.4);
+  });
+
+  test("on a phone it fades behind the text, so the text keeps full contrast", async ({ page }) => {
+    test.skip(page.viewportSize()!.width > 640, "phones only");
+    await page.goto("/projects/gpu-fleet", { waitUntil: "networkidle" });
+    expect(await page.locator(".phead .motif-wide").evaluate((el) => getComputedStyle(el).opacity)).toBe("0.45");
+  });
+
+  test("its first chip pulses by fill-opacity only, with no glow", async ({ browser }) => {
+    const ctx = await browser.newContext({ reducedMotion: "no-preference" });
+    const page = await ctx.newPage();
+    await page.goto("/projects/gpu-fleet", { waitUntil: "networkidle" });
+    const holds = page.locator(".phead .motif-wide .hold");
+    await expect(holds).toHaveCount(1);
+    expect(await holds.evaluate((el) => getComputedStyle(el).animationName)).toBe("sg-hold");
+    expect(await holds.evaluate((el) => getComputedStyle(el).filter)).toBe("none");
+    await ctx.close();
+  });
+});
+
+test.describe("the pipeline diagram", () => {
+  test("is horizontal when wide and vertical when narrow, never wider than the page", async ({ page }) => {
+    await page.goto("/projects/gpu-fleet", { waitUntil: "networkidle" });
+    const w = page.viewportSize()!.width;
+    const fig = page.locator("#pipeline .pipeline-fig");
+    await fig.scrollIntoViewIfNeeded();
+    const wide = fig.locator("svg.pl-wide");
+    const narrow = fig.locator("svg.pl-narrow");
+    if (w > 700) {
+      await expect(wide).toBeVisible();
+      await expect(narrow).toBeHidden();
+    } else {
+      await expect(narrow).toBeVisible();
+      await expect(wide).toBeHidden();
+    }
+    const box = (await fig.boundingBox())!;
+    expect(box.x + box.width).toBeLessThanOrEqual(w + 0.5);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    // Eleven dots drawn, text at least 11px once scaled.
+    const svg = w > 700 ? wide : narrow;
+    expect(await svg.locator("[data-step]").count()).toBe(11);
+    const px = await svg.locator("text").first().evaluate((el) => el.getBoundingClientRect().height);
+    expect(px).toBeGreaterThan(9);
+  });
+
+  test("the plain list is there for screen readers and takes no room", async ({ page }) => {
+    await page.goto("/projects/gpu-fleet", { waitUntil: "networkidle" });
+    const list = page.locator("#pipeline ol.pipeline-list");
+    expect(await list.locator("li").count()).toBe(11);
+    expect(((await list.boundingBox()) ?? { width: 0 }).width).toBeLessThanOrEqual(1);
+  });
+});
+
+test.describe("Proof lines", () => {
+  for (const slug of SLUGS3) {
+    test(`${slug}: 20px inside, 28px around`, async ({ page }) => {
+      await page.goto(`/projects/${slug}`, { waitUntil: "networkidle" });
+      const p = page.locator("p.proof").first();
+      const s = await p.evaluate((el) => {
+        const cs = getComputedStyle(el);
+        return { pt: cs.paddingTop, mt: cs.marginTop, mb: cs.marginBottom, pb: cs.paddingBottom };
+      });
+      // The ticket carries its padding in the stub and the body; the others on the box.
+      expect(s.mt).toBe("28px");
+      expect(s.mb).toBe("28px");
+      if (slug !== "gpu-fleet") expect(s.pt).toBe("20px");
+      const w = page.viewportSize()!.width;
+      const box = (await p.boundingBox())!;
+      expect(box.x + box.width).toBeLessThanOrEqual(w + 0.5);
+    });
+  }
+});

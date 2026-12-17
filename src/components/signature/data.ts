@@ -17,7 +17,7 @@ export interface Signature {
   motif: MotifKind;
   /** The faded rust mark behind everything in the header. */
   mark: Mark;
-  /** The rail marker and the section divider. */
+  /** The rail marker. */
   marker: "ticket" | "item" | "ping";
 }
 

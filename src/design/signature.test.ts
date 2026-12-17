@@ -94,3 +94,42 @@ describe("signatures data", () => {
     expect(slugFromPath("/projects/gpu-fleet/")).toBe("gpu-fleet");
   });
 });
+
+describe("signature.css: fix round 3", () => {
+  it("has no section divider rules", () => {
+    expect(code).not.toContain(".sdiv");
+  });
+
+  it("opens a Home card on hover or keyboard focus (:focus-visible), never on :focus-within, so a clicked link that the back/forward cache restores does not hold it open", () => {
+    expect(code).not.toContain("focus-within");
+    expect(code).toContain(".work-card:is(:hover, :has(:focus-visible))");
+  });
+
+  it("lets the case header be as tall as its content, with short padding", () => {
+    const head = code.slice(code.indexOf(".phead {"), code.indexOf("}", code.indexOf(".phead {")));
+    expect(head).not.toMatch(/min-height/);
+    expect(head).toContain("padding: clamp(22px, 3.4vw, 34px) clamp(22px, 4vw, 40px)");
+    expect(code).toMatch(/\.phead \.sig-title \{[^}]*font-size: clamp\(40px, 6vw, 68px\)/);
+  });
+
+  it("gives each project's Proof its own box, with 20px inside and 28px around", () => {
+    for (const kind of ["ticket", "tag", "ping"]) expect(code).toContain(`.proof-${kind}`);
+    expect(code).toMatch(/\.proof \{[^}]*padding: 20px/);
+    expect(code).toMatch(/\.proof \{[^}]*margin: 28px 0/);
+    expect(code).toMatch(/\.proof-ticket \{[^}]*border: 1\.5px solid var\(--ink\)/);
+    expect(code).toMatch(/\.proof-ping \{[^}]*border: 1\.5px solid var\(--sg-teal\)/);
+    expect(code).toMatch(/\.proof-tag \{[^}]*border-left: 4px solid var\(--sg-teal\)/);
+  });
+
+  it("moves the gpu-fleet header drawing only under no-preference, and fades it on phones", () => {
+    expect(code).toMatch(/@media \(max-width: 40rem\)[\s\S]*\.motif-wide[\s\S]*opacity: 0\.45/);
+  });
+});
+
+describe("work.css: the cover animations follow the same open rule", () => {
+  it("run on hover or keyboard focus, not on :focus-within", () => {
+    const work = readFileSync(join(process.cwd(), "src/design/work.css"), "utf-8");
+    expect(work).not.toContain("focus-within");
+    expect(work).toContain(".work-card:has(:focus-visible) .fc-tok");
+  });
+});

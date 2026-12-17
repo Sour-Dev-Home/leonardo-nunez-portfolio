@@ -31,6 +31,34 @@ function leases(): string {
   return parts.join("") + stack;
 }
 
+/** The same leases drawing, scaled up for the short case header: a 1100 x 300 canvas pinned to the right, with the
+ *  stack at about 58% across and three chips near the right edge. The first chip holds a ticket (its inner square
+ *  pulses by fill-opacity, a flat change); the other two sit at rest. */
+function leasesWide(): string {
+  const chips: [number, number, number][] = [
+    [930, 40, 4],
+    [960, 120, 5.2],
+    [850, 200, 6.4],
+  ];
+  const T = "var(--sg-teal)";
+  const parts = chips.map(([x, y, d], i) => {
+    const path = `M 710 160 C 800 160, ${x - 80} ${y + 30}, ${x - 6} ${y + 30}`;
+    const pins = [1, 2, 3]
+      .map((n) => `<line x1="${x + 15 * n}" y1="${y - 6}" x2="${x + 15 * n}" y2="${y}"/><line x1="${x + 15 * n}" y1="${y + 60}" x2="${x + 15 * n}" y2="${y + 66}"/>`)
+      .join("");
+    const inner = `<rect${i === 0 ? ' class="hold"' : ""} x="${x + 15}" y="${y + 15}" width="30" height="30" rx="3" fill="${T}" fill-opacity="${i === 0 ? 0.5 : 0.25}" stroke="none" style="--dur:${d}s"/>`;
+    return (
+      `<path d="${path}" fill="none" stroke="${T}" stroke-width="1.6" stroke-dasharray="3 6"/>` +
+      `<g class="chip" stroke="${T}" stroke-width="1.8">${pins}<rect x="${x}" y="${y}" width="60" height="60" rx="5" fill="var(--sg-paper)"/>${inner}</g>` +
+      `<rect class="tk" x="-11" y="-7" width="22" height="14" rx="2" fill="var(--sg-rust)" style="offset-path:path('${path}');offset-distance:100%;--dur:${d}s"/>`
+    );
+  });
+  const stack = [0, 1, 2]
+    .map((i) => `<rect x="${640 + i * 4}" y="${150 - i * 6}" width="64" height="42" rx="3" fill="var(--sg-paper)" stroke="${T}" stroke-width="1.6"/>`)
+    .join("");
+  return parts.join("") + `<g class="stack">${stack}</g>`;
+}
+
 function belts(): string {
   let s = "";
   [60, 130, 200, 270, 340].forEach((y, i) => {
@@ -57,14 +85,17 @@ function rings(): string {
 
 const DRAW: Record<MotifKind, () => string> = { leases, belts, rings };
 
-export function Motif({ kind, className }: { kind: MotifKind; className?: string }) {
+export function Motif({ kind, className, wide }: { kind: MotifKind; className?: string; wide?: boolean }) {
+  // Only the leases drawing has a wide form (gpu-fleet's header); any other kind ignores the flag.
+  const isWide = wide && kind === "leases";
   return (
     <svg
-      className={["motif", `motif-${kind}`, className].filter(Boolean).join(" ")}
-      viewBox="0 0 400 400"
+      className={["motif", `motif-${kind}`, isWide && "motif-wide", className].filter(Boolean).join(" ")}
+      viewBox={isWide ? "0 0 1100 300" : "0 0 400 400"}
+      preserveAspectRatio={isWide ? "xMaxYMid slice" : undefined}
       aria-hidden="true"
       focusable="false"
-      dangerouslySetInnerHTML={{ __html: DRAW[kind]() }}
+      dangerouslySetInnerHTML={{ __html: isWide ? leasesWide() : DRAW[kind]() }}
     />
   );
 }

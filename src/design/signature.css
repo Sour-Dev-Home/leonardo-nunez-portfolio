@@ -191,19 +191,19 @@
    hovered or focused. None of it moves under reduced motion. */
 @media (prefers-reduced-motion: no-preference) {
   .phead .motif .item,
-  .work-card:is(:hover, :focus-within) .motif .item {
+  .work-card:is(:hover, :has(:focus-visible)) .motif .item {
     animation: sg-ride var(--dur) linear infinite;
   }
   .phead .motif .tk,
-  .work-card:is(:hover, :focus-within) .motif .tk {
+  .work-card:is(:hover, :has(:focus-visible)) .motif .tk {
     animation: sg-ticket var(--dur) cubic-bezier(0.5, 0, 0.3, 1) infinite;
   }
   .phead .motif .hold,
-  .work-card:is(:hover, :focus-within) .motif .hold {
+  .work-card:is(:hover, :has(:focus-visible)) .motif .hold {
     animation: sg-hold var(--dur) ease-in-out infinite;
   }
   .phead .motif .r,
-  .work-card:is(:hover, :focus-within) .motif .r {
+  .work-card:is(:hover, :has(:focus-visible)) .motif .r {
     animation: sg-ping 3.2s ease-out infinite;
   }
   .motif .r:nth-child(2) {
@@ -215,14 +215,11 @@
 }
 
 /* ---------- the case page's header ---------- */
+/* No minimum height: the header is as tall as its words (about 240px on a desktop). */
 .phead {
   border-radius: 18px;
-  padding: clamp(1.6rem, 5vw, 3.5rem);
-  min-height: clamp(22rem, 38vw, 30rem);
+  padding: clamp(22px, 3.4vw, 34px) clamp(22px, 4vw, 40px);
   margin-top: var(--space-4);
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
 }
 /* Light: gpu-fleet's paper box is the only one that needs a border. Dark: black and rust are both too close to the
    dark page, so all three have one. */
@@ -235,32 +232,55 @@
   }
 }
 .phead .sig-title {
-  font-size: clamp(2.5rem, 7.6vw, 5.5rem);
-  margin-bottom: var(--space-4);
+  font-size: clamp(40px, 6vw, 68px);
+  margin-bottom: 10px;
+}
+/* Metaphor's splat reaches below the word: the lead sits 26px under the title, clear of it (e2e/signature.spec.ts). */
+.phead[data-skin="metaphor-refantazio"] .sig-title {
+  margin-bottom: 26px;
 }
 .phead-status {
-  margin: 0 0 var(--space-3);
+  margin: 0 0 6px;
   font-size: var(--step--1);
 }
 .phead-lead {
   margin: 0;
-  max-width: 44ch;
-  font-size: clamp(1.0625rem, 1.5vw, 1.25rem);
+  max-width: 46ch;
+  font-size: clamp(16px, 1.6vw, 18px);
   line-height: 1.5;
   color: var(--sg-soft);
 }
+/* gpu-fleet's drawing fills the right half, so its words keep to the left 58%. */
+.phead[data-skin="gpu-fleet"] .phead-lead {
+  max-width: min(36ch, 58%);
+}
+/* The corner drawings (belts, rings) scale down with the short header. */
 .phead-motif {
-  width: min(460px, 56%);
-  right: -80px;
-  top: -70px;
+  width: min(250px, 34%);
+  right: -26px;
+  top: -34px;
   opacity: 0.85;
 }
-/* The faded rust mark: huge, angled, behind everything. */
+/* gpu-fleet's: the whole header is its canvas (viewBox 1100 x 300, pinned to the right), so the stack sits at about
+   58% across and the chips near the right edge. */
+.phead .motif-wide {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 1;
+}
+/* On a phone it fades behind the text, which keeps its full contrast. */
+@media (max-width: 40rem) {
+  .phead .motif-wide {
+    opacity: 0.45;
+  }
+}
+/* The faded rust mark: big, angled, behind everything. */
 .fmark {
   position: absolute;
   z-index: -1;
-  left: 24%;
-  top: 20%;
+  left: 34%;
+  top: 14%;
   transform: rotate(-10deg);
   transform-origin: left top;
   opacity: 0.16;
@@ -275,8 +295,13 @@
 .fm-script span {
   display: block;
 }
+/* The stamp stays off gpu-fleet's words: right of them, over the drawing. */
+.phead[data-skin="gpu-fleet"] .fmark {
+  left: 46%;
+  top: 12%;
+}
 .fm-stamp {
-  font: 400 clamp(1.5rem, 3.6vw, 2.75rem) / 1.05 "Special Elite", ui-monospace, monospace;
+  font: 400 clamp(20px, 2.6vw, 30px) / 1.05 "Special Elite", ui-monospace, monospace;
   border: 4px solid currentColor;
   border-radius: 6px;
   padding: 12px 18px 8px;
@@ -300,7 +325,7 @@
   margin-top: 6px;
 }
 .fm-stencil {
-  font: 800 clamp(5.6rem, 14vw, 12rem) / 0.8 "Big Shoulders Stencil Display", Impact, sans-serif;
+  font: 800 clamp(64px, 9vw, 120px) / 0.8 "Big Shoulders Stencil Display", Impact, sans-serif;
 }
 .fm-stencil b {
   display: block;
@@ -312,7 +337,7 @@
   color: currentColor;
 }
 .fm-script {
-  font: 400 clamp(5.6rem, 13vw, 10.5rem) / 0.8 "Mrs Saint Delafield", cursive;
+  font: 400 clamp(64px, 8vw, 110px) / 0.8 "Mrs Saint Delafield", cursive;
 }
 
 /* ---------- Home: the card stack ---------- */
@@ -331,7 +356,7 @@
 .work-card:last-child {
   padding-bottom: var(--space-5);
 }
-.work-card:is(:hover, :focus-within) {
+.work-card:is(:hover, :has(:focus-visible)) {
   z-index: 5;
   transform: translateY(-8px);
 }
@@ -367,7 +392,7 @@
     opacity var(--dur) var(--ease-out),
     margin-top var(--dur-slow) var(--ease-out);
 }
-.work-card:is(:hover, :focus-within) .work-card-more {
+.work-card:is(:hover, :has(:focus-visible)) .work-card-more {
   grid-template-rows: 1fr;
   opacity: 1;
   margin-top: var(--space-4);
@@ -431,7 +456,7 @@
   .work-card:last-child {
     padding-bottom: var(--space-5);
   }
-  .work-card:is(:hover, :focus-within) {
+  .work-card:is(:hover, :has(:focus-visible)) {
     transform: none;
   }
   .work-card-more {
@@ -445,7 +470,7 @@
   .work-card-more {
     transition: none;
   }
-  .work-card:is(:hover, :focus-within) {
+  .work-card:is(:hover, :has(:focus-visible)) {
     transform: none;
   }
 }
@@ -519,7 +544,7 @@
   animation: none;
 }
 
-/* ---------- the case page, on paper: rail marker, section dividers, next-project footer ---------- */
+/* ---------- the case page, on paper: rail marker, next-project footer ---------- */
 .case-study[data-sig] {
   --sg-teal: #00707e;
   --sg-rust: var(--accent);
@@ -602,33 +627,139 @@
     animation: none;
   }
 }
-/* One thin teal line above every main h2, with one rust item. Static. */
-.sdiv {
-  display: block;
-  height: 26px;
-  margin: 0 0 var(--space-3);
-  pointer-events: none;
+/* ---------- Proof lines: room (20px inside, 28px around) and one object per project ----------
+   `p.proof` (not `.proof`) so the Home page's proof-row rules in shell.css (two rules and three columns) cannot
+   reach a case page whatever the order of the stylesheets. The decorations are aria-hidden; "Proof:" is hidden text. */
+p.proof {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+  margin: 28px 0;
+  padding: 20px;
+  border: 0;
+  background: var(--raised);
+  color: var(--ink-soft);
+  line-height: 1.6;
 }
-.sdiv svg {
+p.proof .proof-text {
   display: block;
+  grid-column: auto;
+}
+/* gpu-fleet: a lease ticket. A box with a 1.5px ink border and a stub on the left (a dashed perforation, two
+   half-circle notches) that holds PROOF in the stamp face, boxed in rust. */
+p.proof-ticket {
+  position: relative;
+  grid-template-columns: 76px minmax(0, 1fr);
+  gap: 0;
+  padding: 0;
+  border: 1.5px solid var(--ink);
+  border-radius: 8px;
+}
+.proof-ticket .proof-stub {
+  display: grid;
+  place-items: center;
+  align-self: stretch;
+  padding: 16px 0;
+  border-right: 2px dashed var(--rule-soft);
+}
+.proof-ticket .proof-stub span {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font: 15px/1 "Special Elite", ui-monospace, monospace;
+  letter-spacing: 0.03em;
+  color: var(--accent);
+  border: 2px solid var(--accent);
+  border-radius: 3px;
+  padding: 8px 5px;
+}
+.proof-ticket .proof-text {
+  padding: 20px 22px;
+}
+.proof-ticket::before,
+.proof-ticket::after {
+  content: "";
+  position: absolute;
+  left: 68px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+}
+.proof-ticket::before {
+  top: -9px;
+  clip-path: inset(50% 0 0 0);
+}
+.proof-ticket::after {
+  bottom: -9px;
+  clip-path: inset(0 0 50% 0);
+}
+/* satisfactory-dash: a stencilled tag on a belt: a 4px teal edge on the left, a thin teal belt along the bottom with
+   small teal items and the last one rust. */
+p.proof-tag {
+  position: relative;
+  padding: 20px 22px 28px;
+  border-left: 4px solid var(--sg-teal);
+  border-radius: 0 8px 8px 0;
+}
+.proof-tag .proof-tagmark {
+  margin-top: 2px;
+  font: 800 26px/0.9 "Big Shoulders Stencil Display", Impact, sans-serif;
+  color: var(--accent);
+  border: 2px solid var(--accent);
+  padding: 6px 8px 4px;
+  transform: rotate(-4deg);
+}
+.proof-tag .proof-belt {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 6px;
   width: 100%;
-  height: 26px;
-  overflow: visible;
+  height: 12px;
 }
-.sdiv .teal {
+.proof-belt line {
   stroke: var(--sg-teal);
+  stroke-width: 1.5;
 }
-.sdiv .teal-fill {
+.proof-belt rect {
   fill: var(--sg-teal);
 }
-.sdiv .rust {
-  fill: var(--sg-rust);
+.proof-belt rect.last {
+  fill: var(--accent);
 }
-.sdiv .rust-line {
-  stroke: var(--sg-rust);
+/* Metaphor: the ping, a rust source and two teal waves, in a box with a 1.5px teal border and a small label above. */
+p.proof-ping {
+  border: 1.5px solid var(--sg-teal);
+  border-radius: 10px;
 }
-.sdiv .ground {
-  fill: var(--sg-paper);
+.proof-ping .proof-pingsvg {
+  display: block;
+  width: 44px;
+  height: 44px;
+}
+.proof-pingsvg .src {
+  fill: var(--accent);
+}
+.proof-pingsvg {
+  overflow: visible;
+}
+.proof-pingsvg path {
+  fill: none;
+  stroke: var(--sg-teal);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+.proof-pingsvg path.far {
+  opacity: 0.55;
+}
+.proof-ping .proof-label {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
 }
 /* The next project's drawing, faded, off the top-right corner of the next-project card. */
 .next.has-motif {

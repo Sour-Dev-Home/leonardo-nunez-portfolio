@@ -30,7 +30,7 @@ import Proof from "../../../components/case/Proof.astro";
 import CodeSnippet from "../../../components/case/CodeSnippet.astro";
 import CredentialBars from "../../../components/fleet/case/CredentialBars.astro";
 import ModelTable from "../../../components/fleet/case/ModelTable.astro";
-import PipelineSteps from "../../../components/fleet/case/PipelineSteps.astro";
+import PipelineDiagram from "../../../components/fleet/case/PipelineDiagram.astro";
 import SourcesList from "../../../components/case/SourcesList.astro";
 import { CLAIM, RESULT_KEY } from "../../../components/fleet/case/snippets";
 import { AT_PINNED, RAIL_LINKS, RUNS, SECTIONS, SOURCES } from "../../../components/fleet/case/data";
@@ -266,7 +266,7 @@ Every pull request runs secret scanning, linting, Terraform and container checks
 
 Eleven steps take a recording to a spoken description. I do some, code does the rest.
 
-<PipelineSteps />
+<PipelineDiagram />
 
 Chapter 1’s cards are exported, but nobody has heard them in the game yet. That’s the next test.
 

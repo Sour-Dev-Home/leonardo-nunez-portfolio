@@ -218,8 +218,7 @@
   gap: var(--space-4) var(--space-5);
   margin-top: var(--space-5);
 }
-.runs li,
-.steps li {
+.runs li {
   display: flex;
   align-items: center;
   gap: var(--space-3);
@@ -227,7 +226,6 @@
   font-weight: 600;
 }
 .runs .i,
-.steps .i,
 .items > li > .i,
 .prob h3 .i,
 .proof .i {
@@ -341,27 +339,6 @@
   font-weight: 600;
 }
 
-/* ---------- the pipeline ---------- */
-.steps {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.875rem var(--space-5);
-  margin: var(--space-5) 0;
-}
-.steps .who {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  margin-left: auto;
-  color: var(--muted);
-  font-size: var(--step--1);
-  font-weight: 400;
-  white-space: nowrap;
-}
-.steps .who .i {
-  color: var(--muted);
-}
-
 /* ---------- Sources and proof: the one fold-out ---------- */
 .src {
   margin-top: var(--space-6);
@@ -450,9 +427,6 @@
     display: block;
     max-width: 23.75rem;
     margin: auto;
-  }
-  .steps {
-    grid-template-columns: minmax(0, 1fr);
   }
   .runs {
     grid-template-columns: repeat(2, minmax(0, 1fr));
