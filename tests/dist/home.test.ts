@@ -137,23 +137,25 @@ describe("home page: hero and proof row", () => {
     expect(doc.text).not.toContain("Get in touch");
   });
 
-  it("puts the proof row straight after the hero, three facts with one link each", () => {
+  it("puts the proof row straight after the hero, three facts that link to where each can be checked", () => {
     const proof = hero.nextElementSibling?.querySelector("ul.proof") ?? hero.nextElementSibling;
     expect(proof?.classList.contains("proof")).toBe(true);
     // It fades in with the hero, not before it.
     expect(proof!.parentNode!.classList.contains("reveal")).toBe(true);
     const items = proof!.querySelectorAll("li");
     expect(items).toHaveLength(3);
-    for (const li of items) expect(li.querySelectorAll("a")).toHaveLength(1);
-    expect(items.map((li) => li.querySelector("a")!.getAttribute("href"))).toEqual([
-      "https://demo.satis-manager.com",
-      "/decisions",
-      "/projects/lanes",
+    // The demo runs on sample data and never mentions AWS, so "In production on AWS" goes to the case study.
+    expect(items.map((li) => li.querySelectorAll("a").map((a) => [a.text, a.getAttribute("href")]))).toEqual([
+      [
+        ["In production on AWS", "/projects/satisfactory-dash"],
+        ["public demo", "https://demo.satis-manager.com"],
+      ],
+      [["written decisions", "/decisions"]],
+      [["pull requests merged", "/projects/lanes"]],
     ]);
     expect(items.map((li) => li.querySelector(".proof-n")!.text)).toEqual(["Live", String(records.total), "368"]);
     expect(items[1].text).toContain("counted 16 Dec 2026");
     expect(items[2].text).toContain("pull requests merged in my own merge-gate project");
-    expect(items[0].querySelector("a")!.text).toBe("In production on AWS");
   });
 });
 
