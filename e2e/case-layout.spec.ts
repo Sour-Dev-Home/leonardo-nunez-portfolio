@@ -193,12 +193,12 @@ test("satisfactory-dash: the yellow notes never meet the contents list at 1280 a
   }
 });
 
-test("no JavaScript: \"On this page\" has the same shape", { tag: pageTag("gpu-fleet") }, async ({ browser }, testInfo) => {
+test("no JavaScript: \"On this page\" has the same shape", { tag: pageTag("gpu-fleet") }, async ({ browser, baseURL }, testInfo) => {
   test.skip(testInfo.project.name !== "phone-360", "this test sets its own widths");
   for (const width of [360, 1280]) {
     const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width, height: 800 } });
     const page = await context.newPage();
-    await page.goto("http://127.0.0.1:4500/projects/gpu-fleet", { waitUntil: "load" });
+    await page.goto(`${baseURL}/projects/gpu-fleet`, { waitUntil: "load" });
     await expectTocShape(page, width >= WIDE_FROM);
     await context.close();
   }
