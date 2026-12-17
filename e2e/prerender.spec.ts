@@ -31,7 +31,7 @@ test("links that open elsewhere are never prerendered", async ({ page }) => {
   await cdp.send("Preload.enable");
 
   await page.goto("/", { waitUntil: "networkidle" });
-  await page.getByRole("link", { name: "Live demo" }).first().hover();
+  await page.getByRole("link", { name: "Open the demo" }).first().hover();
   await page.waitForTimeout(500); // longer than "moderate"'s ~200 ms hover delay
   expect(attempts).toEqual([]);
 });
