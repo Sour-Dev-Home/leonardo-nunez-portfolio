@@ -63,3 +63,34 @@ export function isOrderedSubset(actual: string[], allowed: string[]): boolean {
   }
   return true;
 }
+
+/** The most words a case study may show, outside closed details, figures and Sources, up to the end of "Results". */
+export const READ_LIMIT = 1100;
+
+/**
+ * The words a visitor reads without opening anything, from the top of the case-study body to the next h2 after
+ * "Results" (Trade-offs). Closed `<details>`, figures (`figure`), Sources lines and the "Goals" list are left out.
+ */
+export function visibleReadWords(body: HTMLElement): number {
+  const skip = (el: HTMLElement) => ["DETAILS", "FIGURE", "SCRIPT", "STYLE"].includes(el.tagName) || /\b(sources|fig-goals)\b/.test(el.getAttribute("class") ?? "");
+  const words = (el: HTMLElement): number => {
+    let n = 0;
+    for (const child of el.childNodes) {
+      if (child.nodeType === 3) n += child.text.split(/\s+/).filter(Boolean).length;
+      else if (child.nodeType === 1 && !skip(child as HTMLElement)) n += words(child as HTMLElement);
+    }
+    return n;
+  };
+  let total = 0;
+  let seenResults = false;
+  for (const el of body.childNodes) {
+    if (el.nodeType !== 1) continue;
+    const e = el as HTMLElement;
+    if (e.tagName === "H2") {
+      if (seenResults) break;
+      if (e.text.trim() === "Results") seenResults = true;
+    }
+    if (!skip(e)) total += words(e);
+  }
+  return total;
+}

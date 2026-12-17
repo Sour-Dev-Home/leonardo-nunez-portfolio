@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { page, hrefs, isOrderedSubset, builtCss, SECTION_NAMES } from "./helpers";
+import { page, hrefs, isOrderedSubset, builtCss, SECTION_NAMES, READ_LIMIT, visibleReadWords } from "./helpers";
 
 const G = "https://github.com/Sour-Dev-Home/gpu-fleet/";
 
@@ -80,6 +80,12 @@ describe("gpu-fleet case study: the content pass", () => {
     expect(isOrderedSubset(h2, SECTION_NAMES)).toBe(true);
   });
 
+  it(`shows at most ${READ_LIMIT} words to the end of Results (closed details, figures and Sources not counted)`, () => {
+    const n = visibleReadWords(body);
+    expect(n, `${n} visible words`).toBeLessThanOrEqual(READ_LIMIT);
+    expect(n).toBeGreaterThan(500); // a page shortened to nothing would pass the limit
+  });
+
   it("has no Links section and no tradeoff-label lines", () => {
     expect(body.querySelectorAll("h2").map((h) => h.text.trim())).not.toContain("Links");
     expect(body.querySelectorAll(".tradeoff-label")).toHaveLength(0);
@@ -92,7 +98,29 @@ describe("gpu-fleet case study: the content pass", () => {
       .map((a) => a.text.trim())
       .filter((t) => !SUBJECT_LINKS.includes(t));
     expect(loose).toEqual([]);
-    expect(body.querySelectorAll("p.sources").length).toBeGreaterThanOrEqual(8);
+    // one line per section or group of parts, not one every few lines
+    const sources = body.querySelectorAll("p.sources");
+    expect(sources.length).toBeGreaterThanOrEqual(5);
+    expect(sources.length).toBeLessThanOrEqual(7);
+  });
+
+  it("shows the pipeline as of 16 December: no apology, no unbuilt station, and what is not proven", () => {
+    expect(text).not.toMatch(/dated 5 December 2026|still show pass 2|not built yet|The pipeline is built up to the step before the words/);
+    expect(body.querySelectorAll("h3").map((h) => h.text.trim())).toContain("The pipeline is built; the last step is hearing it in the game");
+    expect(text).toContain("nobody has yet heard them in the game");
+    const fig = body.querySelector('figure[data-figure="pipeline"]')!;
+    expect(fig.getAttribute("aria-label")).toContain("16 December 2026");
+    expect(fig.querySelector(".pl-key")!.text).not.toMatch(/not built/);
+    expect(fig.querySelectorAll(".pl-st.none, .pl-pill.none")).toHaveLength(0);
+    const states = fig.querySelectorAll(".pl-st .visually-hidden").map((s) => /partly built/.test(s.text) ? "part" : /built/.test(s.text) ? "built" : "other");
+    expect(states).toEqual([...Array(10).fill("built"), "part"]);
+    expect(body.querySelector(".fig-goals")!.text).not.toMatch(/isn't built/);
+    expect(builtCss()).not.toMatch(/\.pl-st\.none|\.pl-sw\.none/);
+  });
+
+  it("dates each progress bar with the record that states it", () => {
+    const bars = body.querySelectorAll(".pl-bar").map((b) => `${b.querySelector("dt")!.text.trim()}: ${b.querySelector("dd")!.text.trim()}`);
+    expect(bars).toEqual(["Pass 2 texts written: 8 of 8, 15 Dec", "Scene cards exported: 8 of 8, 16 Dec", "Heard in the game: not yet, 16 Dec"]);
   });
 
   it("keeps every link the page had, except the four records now on the Decisions page", () => {
@@ -162,6 +190,13 @@ describe("gpu-fleet case study: the content pass", () => {
     const more = body.querySelectorAll("details").filter((d) => /^More detail/.test(d.querySelector("summary")?.text.trim() ?? ""));
     expect(more.length).toBeGreaterThanOrEqual(5);
     for (const d of body.querySelectorAll("details")) expect(d.hasAttribute("open")).toBe(false);
+  });
+
+  it("never stacks closed lines: no details directly after a details", () => {
+    for (const d of body.querySelectorAll("details")) {
+      const next = d.nextElementSibling;
+      expect(next?.tagName === "DETAILS", d.querySelector("summary")?.text ?? "").toBe(false);
+    }
   });
 
   it("styles the h4 parts like the other headings (Fraunces, clear of floated parts)", () => {

@@ -76,8 +76,6 @@ Colab's free runtimes didn't make the cut: their FAQ rules out running workers w
 
 </details>
 
-<Sources><a href="/decisions#d-0002">Decision 0002</a> · <a href={DOCS + "adr/0006-lease-lifecycle.md"}>ADR 0006</a> · <a href={DOCS + "adr/0003-content-addressed-results.md"}>ADR 0003</a> · <a href={DOCS + "adr/0027-telemetry-destination.md"}>ADR 0027</a> · <a href="/decisions#d-0024">Decision 0024</a> · <a href={DOCS_DEC4 + "adr/0062-keep-aws-on-the-paid-plan.md"}>ADR 0062</a> · <a href={DOCS + "adr/0028-phase4-security-review.md"}>ADR 0028</a> · <a href={DOCS + "adr/0039-pass-1-footage-jobs.md"}>ADR 0039</a> · <a href={DOCS + "adr/0035-gke-autopilot-per-session.md"}>ADR 0035</a> · <a href={DOCS + "adr/0030-colab-notebook-workers.md"}>ADR 0030</a> · <a href={DOCS + "learning-log.md"}>Learning log, phase 4 checkpoint</a></Sources>
-
 ### Architecture
 
 <div class="wide">
@@ -86,10 +84,12 @@ Colab's free runtimes didn't make the cut: their FAQ rules out running workers w
 
 </div>
 
-The broker is a FastAPI service on Cloud Run, with its jobs in Cloud SQL PostgreSQL, reached through the Cloud SQL Auth Proxy with an IAM login, so there is no database password to store. It reaches AWS by *OIDC federation*: Google signs a token saying which service this is, and AWS trades it for credentials that last an hour. No cloud key is stored anywhere.
+The broker is a FastAPI service on Cloud Run, with its jobs in Cloud SQL PostgreSQL, reached through the Cloud SQL Auth Proxy with an IAM login, so there is no database password to store. No cloud key is stored anywhere.
 
 <details>
-<summary>More detail: where the workers run</summary>
+<summary>More detail: how it reaches AWS, and where the workers run</summary>
+
+It reaches AWS by *OIDC federation*: Google signs a token saying which service this is, and AWS trades it for credentials that last an hour.
 
 Workers are a small Python package. On my PC it runs in a container, with Ollama native on Windows and on the GPU. On Colab, a private notebook installs a release wheel pinned by its hash and signed with a build attestation. Phases 6 to 8 added backends that start only on demand, each to learn one platform:
 
@@ -99,9 +99,9 @@ Workers are a small Python package. On my PC it runs in a container, with Ollama
 
 </details>
 
-<Sources><a href={DOCS + "adr/0021-cloud-run-and-cloud-sql-deployment.md"}>ADR 0021</a> · <a href="/decisions#d-0025">Decision 0025</a> · <a href={DOCS + "adr/0014-container-images-and-compose.md"}>ADR 0014</a> · <a href={DOCS + "adr/0030-colab-notebook-workers.md"}>ADR 0030</a> · <a href={DOCS + "adr/0033-cloud-run-job-backend.md"}>ADR 0033</a> · <a href={DOCS + "adr/0034-kubernetes-workers-scaled-by-keda.md"}>ADR 0034</a> · <a href={DOCS + "adr/0036-homelab-workers-on-proxmox.md"}>ADR 0036</a> · <a href={DOCS + "adr/0037-ansible-converge-test-in-ci.md"}>ADR 0037</a></Sources>
-
 #### One job, start to finish
+
+The slowest job of one three-worker run took 310 ms, 291 ms of it the model call.
 
 <div class="wide">
 
@@ -124,15 +124,9 @@ Workers are a small Python package. On my PC it runs in a container, with Ollama
 
 </details>
 
-<Sources><a href={DOCS + "adr/0031-fleet-enqueue-upload-inputs.md"}>ADR 0031</a></Sources>
-
 #### When a worker dies
 
-<div class="wide">
-
-<WorkerDiesFigure />
-
-</div>
+A dead worker needs no reaper: its lease expires and the next claim hands the job out again.
 
 <details>
 <summary>More detail: leases, retries and the dead state</summary>
@@ -141,9 +135,18 @@ There is no reaper process. If a worker dies, its lease renewals stop, and the n
 
 </details>
 
-<Sources><a href={DOCS + "adr/0006-lease-lifecycle.md"}>ADR 0006</a> · <a href={DOCS + "adr/0039-pass-1-footage-jobs.md"}>ADR 0039</a></Sources>
+<div class="wide">
+
+<WorkerDiesFigure />
+
+</div>
 
 #### Who sees what
+
+Only machines I control get footage, and the broker decides which jobs a worker's token may receive.
+
+<details>
+<summary>More detail: data classes, the footage rules and the kill switch</summary>
 
 Each job has a *data class*: `open` (anything I may share), `footage` (copyrighted game video) or `derived` (text made from the footage). The broker, not the worker, decides which classes a worker's named token may receive, its *clearance*:
 
@@ -151,15 +154,14 @@ Each job has a *data class*: `open` (anything I may share), `footage` (copyright
 - the homelab VMs, the Cloud Run job and GKE: open only;
 - contributors: open only, one lease at a time.
 
-<details>
-<summary>More detail: the footage rules</summary>
-
-The rules, from the record that set them:
+The footage rules, from the record that set them:
 
 - **Only machines I control get it.** What counts is who controls the machine, not who owns the hardware.
 - **Nothing is kept longer than needed.** Clips are deleted from the worker after each job, and S3 deletes the uploaded copies after 14 days. The results, which double as the cache, are kept.
 - **Nothing about the footage reaches a log.** A failed job reports a reason code (`bad_output`, `bad_input`, `model_error`, `oom`, `timeout`) and counts, never the model's text.
 - **The clip is treated as hostile.** It is opened as mp4 only, from a local file, with its headers checked before decoding (at most 4K, 120 seconds, 4 streams) and a 200 MiB download cap.
+
+**The kill switch.** A private Cloud Run service listens for two alerts: the budget reaching 100% of $20, or a flood of rejected requests. Either one makes it remove public access from the broker, through a custom role with just the two permissions it needs. Restoring access is a reviewed `terraform apply`.
 
 </details>
 
@@ -169,16 +171,14 @@ The rules, from the record that set them:
 
 </div>
 
-**The kill switch.** A private Cloud Run service listens for two alerts: the budget reaching 100% of $20, or a flood of rejected requests. Either one makes it remove public access from the broker, through a custom role with just the two permissions it needs. Restoring access is a reviewed `terraform apply`.
-
-<Sources><a href={DOCS + "adr/0015-data-class-clearance-capabilities.md"}>ADR 0015</a> · <a href={DOCS + "adr/0029-named-worker-tokens.md"}>ADR 0029</a> · <a href={DOCS + "architecture.md#clearance-by-backend"}>Clearance by backend</a> · <a href={REPO + "pull/111"}>PR #111</a> · <a href={DOCS_DEC4 + "adr/0067-pass2-v2-typed-entries-dialogue-importance-bible.md"}>ADR 0067</a> · <a href={DOCS + "adr/0039-pass-1-footage-jobs.md"}>ADR 0039, the footage rules</a> · <a href="/decisions#d-0024">Decision 0024</a></Sources>
-
 #### Contributor mode
+
+Contributor mode is built, for open jobs only; no contributor has joined yet.
 
 <details>
 <summary>More detail: how a contributor joins</summary>
 
-A few people I know can lend a Windows PC's GPU, for open jobs only. It is built; no contributor has joined yet.
+A few people I know can lend a Windows PC's GPU, for open jobs only.
 
 - **An invite file, not a pasted token.** The installer checks it strictly, including that its broker address matches the one built into the installer, stores the token encrypted for that Windows user, and deletes the invite.
 - **One lease per contributor token,** so a forwarded invite exposes a single open-only job that shows up by name. Each token also gets its own rate-limit bucket.
@@ -187,11 +187,11 @@ A few people I know can lend a Windows PC's GPU, for open jobs only. It is built
 
 </details>
 
-<Sources><a href={DOCS + "adr/0044-contributor-mode.md"}>ADR 0044</a> · <a href={REPO + "pull/94"}>PR #94</a> · <a href={REPO + "pull/112"}>PR #112</a></Sources>
+<Sources><a href={DOCS + "adr/0003-content-addressed-results.md"}>ADR 0003</a> · <a href={DOCS + "adr/0006-lease-lifecycle.md"}>ADR 0006</a> · <a href={DOCS + "adr/0014-container-images-and-compose.md"}>ADR 0014</a> · <a href={DOCS + "adr/0015-data-class-clearance-capabilities.md"}>ADR 0015</a> · <a href={DOCS + "adr/0021-cloud-run-and-cloud-sql-deployment.md"}>ADR 0021</a> · <a href="/decisions#d-0002">Decision 0002</a> · <a href="/decisions#d-0024">Decision 0024</a> · <a href="/decisions#d-0025">Decision 0025</a> · <a href={DOCS + "adr/0027-telemetry-destination.md"}>ADR 0027</a> · <a href={DOCS + "adr/0028-phase4-security-review.md"}>ADR 0028</a> · <a href={DOCS + "adr/0029-named-worker-tokens.md"}>ADR 0029</a> · <a href={DOCS + "adr/0030-colab-notebook-workers.md"}>ADR 0030</a> · <a href={DOCS + "adr/0031-fleet-enqueue-upload-inputs.md"}>ADR 0031</a> · <a href={DOCS + "adr/0033-cloud-run-job-backend.md"}>ADR 0033</a> · <a href={DOCS + "adr/0034-kubernetes-workers-scaled-by-keda.md"}>ADR 0034</a> · <a href={DOCS + "adr/0035-gke-autopilot-per-session.md"}>ADR 0035</a> · <a href={DOCS + "adr/0036-homelab-workers-on-proxmox.md"}>ADR 0036</a> · <a href={DOCS + "adr/0037-ansible-converge-test-in-ci.md"}>ADR 0037</a> · <a href={DOCS + "adr/0039-pass-1-footage-jobs.md"}>ADR 0039, the footage rules</a> · <a href={DOCS + "adr/0044-contributor-mode.md"}>ADR 0044</a> · <a href={DOCS_DEC4 + "adr/0062-keep-aws-on-the-paid-plan.md"}>ADR 0062</a> · <a href={DOCS_DEC4 + "adr/0067-pass2-v2-typed-entries-dialogue-importance-bible.md"}>ADR 0067</a> · <a href={DOCS + "architecture.md#clearance-by-backend"}>Clearance by backend</a> · <a href={REPO + "pull/94"}>PR #94</a> · <a href={REPO + "pull/111"}>PR #111</a> · <a href={REPO + "pull/112"}>PR #112</a> · <a href={DOCS + "learning-log.md"}>Learning log, phase 4 checkpoint</a></Sources>
 
-### The pipeline is built up to the step before the words
+### The pipeline is built; the last step is hearing it in the game
 
-One cutscene goes through eleven stations between a recorded playthrough and a description a blind player hears. Code does most of them; at a few, I decide. Pick a station, or press Play, to see what goes in, what comes out and who does the work. Every example in the figure is invented.
+One cutscene goes through eleven stations between a recorded playthrough and a description a blind player hears. Code does most of them; at a few, I decide. Every example in the figure is invented.
 
 <div class="wide">
 
@@ -199,23 +199,18 @@ One cutscene goes through eleven stations between a recorded playthrough and a d
 
 </div>
 
-The story bible, choices, the names page, the pass 2 review with its listening room, and the scene-card export are built too. So is the pass 2 runner, which writes with Sonnet through Claude Code, and chapter 1 has been exported as a folder in the layout the mod reads. The figure and the progress below are dated 5 December 2026 and still show pass 2 and the names page as not built.
-
-<details>
-<summary>More detail: the first four stations</summary>
-
-The first four stations work like this: the **segmenter** finds where each cutscene starts and ends (voice lines anchor the scenes, the game's event timing predicts starts, and the picture snaps the borders); I confirm the borders in **fleet-review**, below; `fleet-segment shots` cuts the scenes into pieces; and the fleet runs **pass 1** on them. On chapter 1 the segmenter found 8 scenes (4 in-engine, 4 movies) and aligned 95 of 118 voice lines, in 65 seconds with the transcript cached.
-
-</details>
+Ten of the eleven stations are built. Chapter 1 has been exported in the layout the mod reads, and its cards load in the mod's reader, but nobody has yet heard them in the game.
 
 <PipelineStatus part="progress" />
 
-<Sources><a href={DOCS + "adr/0048-segmenter-voice-anchors-evt-timing-picture-snap.md"}>ADR 0048</a> · <a href={DOCS + "adr/0052-chapter-to-pass1-shots-enqueue-results.md"}>ADR 0052</a> · <a href={REPO + "pull/150"}>PR #150</a> · <a href={DOCS_DEC16 + "adr/0070-names-page-game-wide-reveals.md"}>ADR 0070</a> · <a href={DOCS_DEC16 + "adr/0106-pass2-written-by-sonnet-through-claude-code.md"}>ADR 0106</a> · <a href={DOCS_DEC16 + "adr/0113-the-export-writes-a-folder-the-mod-can-read.md"}>ADR 0113</a></Sources>
-
-#### What stays mine at full scale: reviewing, not writing
-
 <details>
-<summary>More detail: my parts, and what the mod does with a scene card</summary>
+<summary>More detail: the first four stations, what stays mine, and the mod's side</summary>
+
+The names page and pass 2, which Claude Sonnet writes through Claude Code, are built, and fleet-review can take a chapter from its video to its export. Reviewing, not writing, is what stays mine at full scale.
+
+The first four stations work like this: the **segmenter** finds where each cutscene starts and ends (voice lines anchor the scenes, the game's event timing predicts starts, and the picture snaps the borders); I confirm the borders in **fleet-review**, below; `fleet-segment shots` cuts the scenes into pieces; and the fleet runs **pass 1** on them. On chapter 1 the segmenter found 8 scenes (4 in-engine, 4 movies) and aligned 95 of 118 voice lines, in 65 seconds with the transcript cached.
+
+<PipelineStatus part="scale" />
 
 <PipelineStatus part="manual" />
 
@@ -225,14 +220,17 @@ When it's done, the mod reads each scene card. Before the first voice, a short o
 
 #### Pass 1
 
-The game's footage is copyrighted, so I can't show it here. To show the style, I ran the same pipeline on two minutes of the Blender Foundation's open film *Sintel*: 28 shots, a mean of 8.3 seconds each on my GPU.
+To show the style, I ran the same pipeline on two minutes of the Blender Foundation's open film *Sintel*: 28 shots, a mean of 8.3 seconds each on my GPU.
 
 <Figure caption="Shot 2 of the Sintel run: one of the three frames the model saw. The model took 8.2 seconds. Sintel © copyright Blender Foundation | durian.blender.org, CC BY 3.0.">
   <img src="/images/gpu-fleet/sintel-shot-2.webp" width="640" height="272" decoding="async" alt="A still from Sintel: a narrow, sunlit alley between old wooden buildings, littered with bricks and planks. A small figure with reddish-brown hair bends over a plank in the middle of the alley." style="width: 100%; max-width: 640px; height: auto" />
 </Figure>
 
 <details>
-<summary>More detail: how pass 1 works, and what it reported for that shot</summary>
+<summary>More detail: how pass 1 works, and five more shots</summary>
+
+The game's footage is copyrighted, so I can't show it here.
+
 
 Pass 1 is one job per shot. The input is the shot's clip, at most 30 seconds, with the sound removed. The worker samples a frame every 2 seconds (2 to 8 frames) and asks a vision model, Qwen3-VL 8B Instruct, for one JSON report of what is on screen: the people, what they do, the setting, the camera and any text. The prompt follows a checklist of 13 rules cited to the Netflix, DCMP and ACB audio-description guidelines: people are described by what can be seen, never by race or ethnicity, and gender only as "appears to be" when it is clear. A report that fails the schema gets one repair retry, then the job fails with a reason code.
 
@@ -245,10 +243,7 @@ What the model reported for that shot (the setting in full, the other fields sho
 > **Actions:** bends over and grips a large wooden plank; lifts it and begins to move it; continues to move it, shifting its position.<br />
 > **Camera:** Wide shot, still.
 
-</details>
-
-<details>
-<summary>More detail: five more shots from the Sintel run</summary>
+Five more shots from the Sintel run:
 
 <Figure caption="Shot 1, the opening wide shot: three frames, 10.2 seconds. Sintel © copyright Blender Foundation | durian.blender.org, CC BY 3.0.">
   <img src="/images/gpu-fleet/sintel-shot-1.webp" width="640" height="272" decoding="async" alt="A still from Sintel: a vast, densely packed city of small brown roofs under a hazy, pale sky, with a tall thin tower on the horizon at left and a large stepped ruin at right." style="width: 100%; max-width: 640px; height: auto" />
@@ -272,27 +267,17 @@ What the model reported for that shot (the setting in full, the other fields sho
 
 </details>
 
-<Sources><a href={DOCS + "adr/0040-final-pass-1-prompt.md"}>ADR 0040</a></Sources>
-
 ### Choosing the description model by measurement
 
-The pass 1 notes had a problem. They described poses and missed action: a creature lunging, a mouth opening, a fairy landing. Before I change the pipeline, I want to know whether a better prompt, better input or a different model fixes it, so I measured.
+The pass 1 notes described poses and missed action: a creature lunging, a mouth opening, a fairy landing. I measured whether a better prompt, better input or a different model fixes it.
 
 <Hang kind="note" label="A caveat">The judge was a Claude model. Blinding hides the labels, but it may not remove a preference for prose in its own style.</Hang>
 
-**The method.** The answer key is a set of events I checked by hand against the video. The action subset has 64 real events in 40 shots, 6 of them fast actions. Each try gets scored on how many of those events it caught, and on its false claims: statements the key contradicts. I didn't check appearance details, so false claims are a lower bound. For the final comparison the outputs were relabelled so the judge couldn't tell which model wrote which, and every pair was compared on the same events with a paired bootstrap and a sign test.
-
-**The local tries**, each with the research that inspired it:
-
-**Prompt, frames and data.** A plain "describe what happens, in order" prompt, from the audio-description guidelines, beat the shipped JSON prompt. Frames picked by motion, from keyframe selection, did not help, because in cutscenes the camera moves all the time. Neither did a cast list, two worked examples (in-context learning), or sound tags as an event finder: only 8% of events had a relevant tag nearby.
+**The method.** The answer key is a set of events I checked by hand against the video. Each try gets scored on how many of those events it caught, and on its false claims: statements the key contradicts. I didn't check appearance details, so false claims are a lower bound. For the final comparison the outputs were relabelled so the judge couldn't tell which model wrote which.
 
 <Hang kind="quote">A model shares the blind spots of its own claims.</Hang>
 
-**Self-checks did not help.** The model checking its own claims (chain-of-verification) passed 7 of 13 false claims. Two-run agreement (self-consistency) cut false claims by 27% and recall by 14%. Having the model propose events and confirm them itself matched the plain prompt, because it confirmed 83% of its own proposals. A model shares the blind spots of its own claims.
-
-**Native video.** Qwen3-VL's video mode, at up to 4 fps, scored 41% to 52%, against 59% for the plain prompt. At 4 fps it still wrote "remains still" over blinks and head turns. The errors are the model's, not the frame rate's.
-
-One try did better. A proposer outside the 8B listed candidate events and the 8B only said yes or no to each. It reached 75%. That worked because the 8B can confirm an event but can't produce it. It needs a proposer, though, and later chapters don't have one.
+**Self-checks did not help.** The model checking its own claims (chain-of-verification) passed 7 of 13 false claims. Two-run agreement (self-consistency) cut false claims by 27% and recall by 14%.
 
 **The blind scoreboard.** All four versions saw the same 220 frames and the same instruction.
 
@@ -314,33 +299,51 @@ The costs are estimates from published prices, not bills.
 
 <Hang kind="turn" date="10 Dec 2026" datetime="2026-12-10">Footage stayed on my own machines until this date. For this one step, frames now go to Anthropic.</Hang>
 
-**What it means.** The model is the limit, not the input. With the input held fixed, the model alone moved recall from 56% to 83%, and no change to the 8B's frames, data or self-checks got it past its plain prompt. The best local setup stays at 56 to 59%, for $0.
+**What it means.** The model is the limit, not the input. With the input held fixed, the model alone moved recall from 56% to 83%, and no change to the 8B's frames, data or self-checks got it past its plain prompt.
 
-**The decision (ADR 0104, accepted).** The description step runs Sonnet through Claude Code on my own Claude subscription, not a metered API. Each shot is its own isolated call, from dense frames (4 per second, at most 16). Frames of the game leave my machines for Anthropic for this one step. That amends the rule that footage stays on my own machines, and the ADR records the trade-offs.
+**The decision (ADR 0104, accepted).** The description step runs Sonnet through Claude Code on my own Claude subscription, not a metered API.
 
 <Hang kind="cost">About 8 points of recall against Opus. And frames of the game leave my machines, 1,558 in the first measured run.</Hang>
 
-**What it measured.** On a validation scene of 77 shots, the shipped step caught 79% of 86 events, with one false claim. On the 40-shot action subset it caught 73% of 64 events, with three false claims. That misses the 78% target I set, and I haven't closed the gap. Pass 2 now reads the descriptions, with any sentence that quotes dialogue removed. The [full comparison](https://github.com/Sour-Dev-Home/gpu-fleet/blob/main/docs/research/2026-12-10-pass1-model-comparison.md) lists every try, its intervals and its paired tests.
+**What it measured.** On a validation scene of 77 shots, the shipped step caught 79% of 86 events, with one false claim. On the 40-shot action subset it caught 73% of 64 events, with three false claims. That misses the 78% target I set, and I haven't closed the gap.
+
+<details>
+<summary>More detail: the other local tries, the full comparison and the judges</summary>
+
+The action subset has 64 real events in 40 shots, 6 of them fast actions. Pass 2 now reads the descriptions, with any sentence that quotes dialogue removed. The best local setup stays at 56 to 59%, for $0. Each shot is its own isolated call, from dense frames (4 per second, at most 16).
+
+**The local tries**, each with the research that inspired it:
+
+**Prompt, frames and data.** A plain "describe what happens, in order" prompt, from the audio-description guidelines, beat the shipped JSON prompt. Frames picked by motion, from keyframe selection, did not help, because in cutscenes the camera moves all the time. Neither did a cast list, two worked examples (in-context learning), or sound tags as an event finder: only 8% of events had a relevant tag nearby.
+
+Having the model propose events and confirm them itself matched the plain prompt, because it confirmed 83% of its own proposals.
+
+**Native video.** Qwen3-VL's video mode, at up to 4 fps, scored 41% to 52%, against 59% for the plain prompt. At 4 fps it still wrote "remains still" over blinks and head turns. The errors are the model's, not the frame rate's.
+
+One try did better. A proposer outside the 8B listed candidate events and the 8B only said yes or no to each. It reached 75%. That worked because the 8B can confirm an event but can't produce it. It needs a proposer, though, and later chapters don't have one.
+
+In the final comparison every pair was compared on the same events with a paired bootstrap and a sign test.
+
+The decision to run Sonnet amends the rule that footage stays on my own machines, and the ADR records the trade-offs. The [full comparison](https://github.com/Sour-Dev-Home/gpu-fleet/blob/main/docs/research/2026-12-10-pass1-model-comparison.md) lists every try, its intervals and its paired tests.
 
 The judges also differed by about 5 points on identical text, so only comparisons made by one judge hold.
 
-<Sources><a href="/decisions#d-0104">Decision 0104</a></Sources>
+</details>
 
 ### The human in the loop
 
-Someone has to check the machine's guesses, such as where each cutscene starts and ends. That used to mean editing files by hand. Now it's **fleet-review**, a small web app that runs only on my PC, because the footage can't leave it. Its first real use was confirming chapter 1's scene borders.
+Someone has to check the machine's guesses, such as where each cutscene starts and ends. Now it's **fleet-review**, a small web app that runs only on my PC, because the footage can't leave it.
 
 <Figure wide caption="Fixing a scene's borders in fleet-review. Made-up test data: the real tool runs only on my PC, because the footage is copyrighted.">
   <video width="1280" height="800" style="aspect-ratio: 1280 / 800" controls playsinline muted preload="none" poster="/demo/gpu-fleet-fix-a-border-poster.webp" aria-describedby="review-clip-description"><source src="/demo/gpu-fleet-fix-a-border.mp4" type="video/mp4" /></video>
 </Figure>
 
 <details>
-<summary>Text description of this video</summary>
-<p id="review-clip-description">A 13-second clip with no sound. On a dark timeline under a test-pattern video, a scene's end is pulled in frame by frame, its start is dragged to the right, and Save confirms both frame numbers.</p>
-</details>
+<summary>More detail: the video described, and how fleet-review stays safe</summary>
 
-<details>
-<summary>More detail: how fleet-review keeps its log, and stays safe</summary>
+Checking used to mean editing files by hand. Its first real use was confirming chapter 1's scene borders.
+
+<p id="review-clip-description">A 13-second clip with no sound. On a dark timeline under a test-pattern video, a scene's end is pulled in frame by frame, its start is dragged to the right, and Save confirms both frame numbers.</p>
 
 - **Every decision is a new row in a log that is never edited.** In SQLite, triggers abort any update or delete; in PostgreSQL the same rule would be a permission (`REVOKE UPDATE, DELETE`). An undo is a row that points at the row it undoes. Each row stores a hash of the machine output it corrects, so when the segmenter runs again, old corrections are marked **stale** instead of being applied silently.
 - **A queue ranked by why each item needs a look:** a conflict first, then a neighbour that changed, stale corrections, low confidence, and not reviewed.
@@ -351,7 +354,7 @@ The review app has 164 tests of its own and costs nothing to run. I haven't meas
 
 </details>
 
-<Sources><a href={DOCS + "adr/0046-local-review-app-and-corrections-log.md"}>ADR 0046</a> · <a href={REPO + "pull/100"}>PR #100</a> · <a href={DOCS + "adr/0056-review-chapter-proxy.md"}>ADR 0056</a> · <a href={REPO + "pull/114"}>PR #114</a></Sources>
+<Sources><a href={DOCS + "adr/0040-final-pass-1-prompt.md"}>ADR 0040</a> · <a href={DOCS + "adr/0046-local-review-app-and-corrections-log.md"}>ADR 0046</a> · <a href={DOCS + "adr/0048-segmenter-voice-anchors-evt-timing-picture-snap.md"}>ADR 0048</a> · <a href={DOCS + "adr/0052-chapter-to-pass1-shots-enqueue-results.md"}>ADR 0052</a> · <a href={DOCS + "adr/0056-review-chapter-proxy.md"}>ADR 0056</a> · <a href={DOCS_DEC16 + "adr/0070-names-page-game-wide-reveals.md"}>ADR 0070</a> · <a href="/decisions#d-0104">Decision 0104</a> · <a href={DOCS_DEC16 + "adr/0106-pass2-written-by-sonnet-through-claude-code.md"}>ADR 0106</a> · <a href={DOCS_DEC16 + "adr/0110-a-chapter-runs-from-fleet-review-one-step-at-a-time.md"}>ADR 0110</a> · <a href={DOCS_DEC16 + "adr/0113-the-export-writes-a-folder-the-mod-can-read.md"}>ADR 0113</a> · <a href={REPO + "pull/100"}>PR #100</a> · <a href={REPO + "pull/114"}>PR #114</a> · <a href={REPO + "pull/150"}>PR #150</a> · <a href={DOCS_DEC16 + "learning-log.md"}>Learning log, 15 and 16 December</a></Sources>
 
 ## Results
 
@@ -359,25 +362,32 @@ The review app has 164 tests of its own and costs nothing to run. I haven't meas
 
 <Hang kind="num" value="11:59">for 89 shots on two GPUs, with no scheduler</Hang>
 
-One complete cutscene from the game, 89 shots, shared between my RX 9070 and a Colab T4. All 89 finished in 11 minutes 59 seconds. The PC took a median of 10.7 seconds a shot and did 62, about 70%; the T4 took 17.3 seconds and did 27. No scheduler split the work: the faster GPU simply asked for jobs more often. The PC alone would have needed about 16.5 minutes, so adding the T4 made the batch 1.37 times faster, about 1.6 times without Colab's cold start. The first try failed completely (see [Lessons](#lessons-found-by-real-runs-not-by-tests)); after the fix and a requeue, every job finished on its first attempt.
+One complete cutscene from the game, 89 shots, shared between my RX 9070 and a Colab T4. All 89 finished in 11 minutes 59 seconds. No scheduler split the work: the faster GPU simply asked for jobs more often.
 
 <Figure wide caption="The trial cutscene as the broker recorded it: one bar per shot, from lease to done. Colab's long first bar is its cold start. Only shot numbers, workers and times are shown.">
   <img src="/images/gpu-fleet/trial-swimlane.svg" width="960" height="220" decoding="async" alt="A swimlane timeline titled Pass 1, one cutscene: 89 shots on two GPUs. The PC (RX 9070) row has 62 jobs with a median of 10.7 seconds; the Colab (T4) row has 27 jobs with a median of 17.3 seconds, starting with one long bar. The time axis runs from 0:00 to about 12:00. Footer: 89 jobs, 89 done, wall time 11:59." style="width: 100%; height: auto" />
 </Figure>
 
-<Sources><a href={DOCS + "learning-log.md"}>Learning log, with every measurement and its date</a></Sources>
-
 ### Chapter 1, 3 December
 
-21 pieces in 26 minutes, no retries. My RTX 4070 laptop did 20, at a median of 68.7 seconds (30 to 139); a Colab T4 did 1, in 225 seconds including a cold start; the PC worker wasn't running. The laptop's 8 GB card can't hold the model, which spills into system memory, so each piece took about six times the RX 9070's 10.7 seconds.
+21 pieces in 26 minutes, no retries.
+
+<details>
+<summary>More detail: the speed-up, the first failure and the laptop</summary>
+
+In the first cutscene, the PC took a median of 10.7 seconds a shot and did 62, about 70%; the T4 took 17.3 seconds and did 27.
+
+In chapter 1, my RTX 4070 laptop did 20, at a median of 68.7 seconds (30 to 139); a Colab T4 did 1, in 225 seconds including a cold start; the PC worker wasn't running.
+
+The PC alone would have needed about 16.5 minutes, so adding the T4 made the batch 1.37 times faster, about 1.6 times without Colab's cold start. The first try failed completely (see [Lessons](#lessons-found-by-real-runs-not-by-tests)); after the fix and a requeue, every job finished on its first attempt.
+
+On chapter 1, the laptop's 8 GB card can't hold the model, which spills into system memory, so each piece took about six times the RX 9070's 10.7 seconds.
+
+</details>
 
 ### Drills
 
-<div class="wide">
-
-<DrillClocksFigure />
-
-</div>
+On a real billing notification, the public endpoint returned 403 2 minutes 18 seconds after the message was published.
 
 <details>
 <summary>More detail: the five drills</summary>
@@ -392,29 +402,26 @@ Smaller numbers: a job across both clouds took about 1.4 seconds from lease to d
 
 </details>
 
-<Sources><a href={DOCS + "runbook.md"}>Runbook</a></Sources>
-
-### How it's checked
-
-Every pull request runs CI: secret scanning, linting, Terraform validation and tflint, Trivy and hadolint for the containers, a dependency audit, the tests and the image builds, with actions pinned to commits. On 5 December the five Python packages held 2,695 tests: broker 1,050, worker 794, review app 596, segmenter 178 and kill switch 77. A small mutation script breaks the code on purpose to check the tests catch it, and it has found real gaps, such as `<` where the dead-letter check needed `<=`. Infrastructure on both clouds goes through Terraform, always applied from a saved plan that a reviewer and I read first. Worker releases publish a signed build attestation. As of {COUNTED}: {GPU_RECORDS} decision records and 216 merged pull requests.
-
 <div class="wide">
 
-<AlertFigure />
+<DrillClocksFigure />
 
 </div>
 
+### How it's checked
+
+Every pull request runs CI: secret scanning, linting, Terraform validation and tflint, Trivy and hadolint for the containers, a dependency audit, the tests and the image builds, with actions pinned to commits.
+
 <details>
-<summary>More detail: telemetry and alerts</summary>
+<summary>More detail: tests, Terraform, telemetry and alerts</summary>
+
+On 5 December the five Python packages held 2,695 tests: broker 1,050, worker 794, review app 596, segmenter 178 and kill switch 77. A small mutation script breaks the code on purpose to check the tests catch it, and it has found real gaps, such as `<` where the dead-letter check needed `<=`. Infrastructure on both clouds goes through Terraform, always applied from a saved plan that a reviewer and I read first. Worker releases publish a signed build attestation. As of {COUNTED}: {GPU_RECORDS} decision records and 216 merged pull requests.
 
 Broker and workers send metrics, logs and traces with OpenTelemetry to Grafana Cloud's free tier. The dashboard, the alerts and the service-level objective (95% of jobs done within 15 minutes) are files in the repo. Colab sends no telemetry, so the broker records when each lease started, and `fleet-timeline` draws a batch as the swimlane above.
 
 Since 4 December, alerts reach me by email: on Google Cloud, an uptime check on the broker, a 5xx alert and two Cloud SQL alerts, plus an email contact point in Grafana. **fleet-dash**, built the same day, turns one render into both a live page for a batch and a snapshot of it.
 
-</details>
-
-<details>
-<summary>More detail: the dashboard and a firing alert (local stack, 25 November)</summary>
+The dashboard and a firing alert, on the local stack on 25 November:
 
 <Figure caption="The Fleet dashboard after the GPU runs. The stack had only just started, so the graphs hold a few minutes of data at their right edge.">
   <img src="/images/gpu-fleet/dashboard.webp" width="1538" height="456" decoding="async" alt="Grafana's Fleet dashboard. Stat panels read Queued 0, Oldest queued job 0 seconds, Dead letters 0, SLO done within 15 minutes 100.0 percent, and Error budget left 100 percent. Below, a Jobs by state graph rises to 40 done, and a Throughput by model graph shows one point for qwen3:8b." style="width: 100%; height: auto" />
@@ -426,7 +433,13 @@ Since 4 December, alerts reach me by email: on Google Cloud, an uptime check on 
 
 </details>
 
-<Sources><a href={DOCS + "adr/0017-terraform-aws-layout-and-state.md"}>ADR 0017</a> · <a href={DOCS + "adr/0041-job-timeline.md"}>ADR 0041</a> · <a href={DOCS_DEC4 + "adr/0061-alerts-reach-the-maintainer.md"}>ADR 0061</a> · <a href={DOCS_DEC4 + "adr/0057-fleet-dash-live-page-and-snapshot.md"}>ADR 0057</a> · <a href={REPO + "pull/128"}>PR #128</a> · <a href={DOCS + "evidence.md"}>Evidence, each claim tied to its proof (last checked 29 November)</a></Sources>
+<div class="wide">
+
+<AlertFigure />
+
+</div>
+
+<Sources><a href={DOCS + "learning-log.md"}>Learning log, with every measurement and its date</a> · <a href={DOCS + "runbook.md"}>Runbook</a> · <a href={DOCS + "adr/0017-terraform-aws-layout-and-state.md"}>ADR 0017</a> · <a href={DOCS + "adr/0041-job-timeline.md"}>ADR 0041</a> · <a href={DOCS_DEC4 + "adr/0061-alerts-reach-the-maintainer.md"}>ADR 0061</a> · <a href={DOCS_DEC4 + "adr/0057-fleet-dash-live-page-and-snapshot.md"}>ADR 0057</a> · <a href={REPO + "pull/128"}>PR #128</a> · <a href={DOCS + "evidence.md"}>Evidence, each claim tied to its proof (last checked 29 November)</a></Sources>
 
 ## Trade-offs
 
@@ -437,7 +450,7 @@ Every ADR now carries a trade-offs table; these are the ones that shaped the fle
 - **Content-addressed results.** "At least once" is enough, and every result doubles as a cache.
   <span class="tradeoff">Turned down: random result IDs with a "done" flag (duplicates leave orphans), and exactly-once delivery (expensive, and unneeded once duplicates don't matter).</span>
 - **One shot per job.** It fits a 16 GB card, and each failure stays small.
-  <span class="tradeoff"><span class="label">The cost</span>the model sees no context across shots. Pass 2 is designed to add scene context (ADR 0053, not built).</span>
+  <span class="tradeoff"><span class="label">The cost</span>the model sees no context across shots. Pass 2 adds scene context, and is built now (ADR 0053, then ADR 0067).</span>
 - **Short polling with capped, jittered backoff.** Ten idle workers polling every second would make about 26 million requests a month, roughly 13 times Cloud Run's free tier; backing off to at most 60 seconds comes to about 430,000.
   <span class="tradeoff"><span class="label">The cost</span>an idle worker can take up to about a minute to notice new work.</span>
 - **One Cloud SQL instance.** Real SQL and `SKIP LOCKED`, and Cloud Run has no shared disk for SQLite.
@@ -467,8 +480,6 @@ For fleet-review, each choice beat an alternative:
 
 </div>
 
-<Sources><a href={DOCS + "adr/0049-adr-trade-offs-and-decision-map.md"}>ADR 0049</a> · <a href="/decisions#d-0002">Decision 0002</a> · <a href={DOCS + "adr/0039-pass-1-footage-jobs.md"}>ADR 0039</a> · <a href={DOCS + "adr/0008-short-polling-with-backoff.md"}>ADR 0008</a> · <a href="/decisions#d-0005">Decision 0005 to 0020</a> · <a href="/decisions#d-0025">Decision 0025</a> · <a href={DOCS + "adr/0029-named-worker-tokens.md"}>ADR 0029</a> · <a href={DOCS + "adr/0019-public-broker-on-cloud-run.md"}>ADR 0019</a> · <a href={DOCS + "adr/0043-broker-role-signs-footage.md"}>ADR 0043</a> · <a href={DOCS + "adr/0047-review-app-look-demo-and-browser-check.md"}>ADR 0047</a></Sources>
-
 ### Lessons: found by real runs, not by tests
 
 - **The Ctrl+C that "failed" three times.** On Windows, Python runs a signal handler only between bytecodes, so a 60-second backoff wait left an idle worker deaf to Ctrl+C. The fix was waiting in 0.5-second slices (worker 0.0.7): Ctrl+C to "stopping" went from up to 60 seconds to at most 0.5, and the tests caught 5 of 5 mutants. Then the re-drill "failed" twice more, and three theories in a row were wrong, each built on a single run. The cause: with text selected in a console window, Ctrl+C copies instead of stopping. Lesson: repeat a surprising result before bisecting it, and list how a person's hands differ from the test's.
@@ -482,8 +493,6 @@ For fleet-review, each choice beat an alternative:
 - **The unit tests passed and the page was still wrong.** My first real fleet-review session found seven faults the reviews had missed, among them frame keys that moved a border instead of the video and a browser extension stealing the keys. A headless-Edge check written afterwards failed 12 of its checks on the old script.
 - **A check only counts if it can fail.** One broken version of the review script passed every browser check, because a clean browser never swallows a key; a test that simulates the extension made it fail. Now the 43 browser checks catch all 4 broken versions.
 
-<Sources><a href={DOCS + "adr/0043-broker-role-signs-footage.md"}>ADR 0043</a> · <a href={REPO + "pull/112"}>PR #112</a> · <a href={DOCS + "adr/0042-pass-1-instruct-model.md"}>ADR 0042</a> · <a href={DOCS + "adr/0032-live-stack-flags-in-one-wrapper.md"}>ADR 0032</a></Sources>
-
 ### Limits
 
 - Pass 1 sees still frames only, a few per shot, so motion between them is lost.
@@ -491,6 +500,8 @@ For fleet-review, each choice beat an alternative:
 - The flood trigger needs edge rate limiting before contributors depend on the broker.
 - Only a job's latest lease is stored, so an expired attempt shows up only as an attempt count above 1, and a batch's timeline must be saved before its jobs are cleaned up.
 - GPUs in the cloud wait for quota: Google refused an L4, so the Cloud Run job backend runs on CPU.
+
+<Sources><a href={DOCS + "adr/0008-short-polling-with-backoff.md"}>ADR 0008</a> · <a href={DOCS + "adr/0019-public-broker-on-cloud-run.md"}>ADR 0019</a> · <a href="/decisions#d-0002">Decision 0002</a> · <a href="/decisions#d-0005">Decision 0005 to 0020</a> · <a href="/decisions#d-0025">Decision 0025</a> · <a href={DOCS + "adr/0029-named-worker-tokens.md"}>ADR 0029</a> · <a href={DOCS + "adr/0032-live-stack-flags-in-one-wrapper.md"}>ADR 0032</a> · <a href={DOCS + "adr/0039-pass-1-footage-jobs.md"}>ADR 0039</a> · <a href={DOCS + "adr/0042-pass-1-instruct-model.md"}>ADR 0042</a> · <a href={DOCS + "adr/0043-broker-role-signs-footage.md"}>ADR 0043</a> · <a href={DOCS + "adr/0047-review-app-look-demo-and-browser-check.md"}>ADR 0047</a> · <a href={DOCS + "adr/0049-adr-trade-offs-and-decision-map.md"}>ADR 0049</a> · <a href={REPO + "pull/112"}>PR #112</a></Sources>
 
 ## What's next
 
