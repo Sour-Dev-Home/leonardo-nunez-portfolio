@@ -5,6 +5,7 @@ import { describe, it, expect } from "vitest";
 import { SITE, page, metaContent, hrefs, distFileExists } from "./helpers";
 import { RUNNABLE_SCRIPTS } from "./budget";
 import records from "../../src/data/records.json";
+import { CONTACT, REACH, ROLES } from "../../src/lib/contact";
 
 describe("home page", () => {
   const doc = page("index.html");
@@ -19,24 +20,87 @@ describe("home page", () => {
     expect(metaContent(doc, 'meta[name="description"]')).toMatch(/AI coding agents/);
   });
 
-  it("lists every project in order", () => {
-    const names = doc.querySelectorAll(".project-card h3").map((h) => h.text.trim());
-    expect(names).toEqual([
-      "gpu-fleet",
-      "Metaphor: ReFantazio accessibility mod",
-      "satisfactory-dash",
-      "lanes",
-      "leonardonunez.dev",
-      "local-worker",
-    ]);
+  it("runs work, more projects, contact, in that order", () => {
+    const ids = doc.querySelectorAll("section[id]").map((s) => s.id);
+    expect(ids).toEqual(["top", "work", "more", "contact"]);
   });
 
-  it("keeps every external link the old site had", () => {
+  it("gives the same merge count in the proof row and on the lanes line", () => {
+    const proof = doc.querySelectorAll(".proof-n").at(-1)!.text;
+    expect(doc.querySelector("#more")!.text).toContain(`${proof} PRs merged`);
+  });
+
+  it("lists every project in order", () => {
+    const cards = doc.querySelectorAll("#work .work-card h3").map((h) => h.text.trim());
+    expect(cards).toEqual(["gpu-fleet", "satisfactory-dash", "Metaphor: ReFantazio accessibility mod"]);
+    const more = doc.querySelectorAll("#more .more h3").map((h) => h.text.trim());
+    expect(more).toEqual(["lanes", "leonardonunez.dev", "local-worker"]);
+  });
+
+  it("heads the work 'Selected work' and 'More projects', with the count line", () => {
+    expect(doc.querySelector("#work h2")?.text).toBe("Selected work");
+    expect(doc.querySelector("#work .meta")?.text).toBe("3 of 6 projects. Each opens a case study.");
+    expect(doc.querySelector("#more h2")?.text).toBe("More projects");
+  });
+
+  it("puts 'Read the case study' straight after the stack on every card, and drops 'Repo' and the badge", () => {
+    const cards = doc.querySelectorAll("#work .work-card");
+    expect(cards).toHaveLength(3);
+    for (const card of cards) {
+      const after = card.querySelector(".work-card-summary")!.nextElementSibling!;
+      const next = after.classList.contains("stack-list") ? after.nextElementSibling! : after;
+      const read = next.querySelector("a.read");
+      const name = card.querySelector("h3")!.text.trim();
+      // The project's name is there for a screen reader's list of links; sighted readers have the card's heading.
+      expect(read?.text.trim()).toBe(`Read the case study: ${name} →`);
+      expect(card.querySelectorAll(".project-links a").at(-1)?.text.trim()).toBe(`Repository: ${name}`);
+      for (const hidden of card.querySelectorAll(".project-links .visually-hidden")) expect(hidden.text).toBe(`: ${name}`);
+      expect(read?.getAttribute("href")).toBe(card.querySelector("h3 a")!.getAttribute("href"));
+      expect(card.querySelectorAll(".stack-list li").length).toBeLessThanOrEqual(5);
+    }
+    expect(doc.querySelectorAll("a").filter((a) => a.text.trim() === "Repo")).toHaveLength(0);
+    expect(doc.querySelectorAll(".badge")).toHaveLength(0);
+  });
+
+  it("shows each card's state in words", () => {
+    const states = doc.querySelectorAll("#work .work-card .status").map((s) => [s.text, s.classList.contains("is-building")]);
+    expect(states).toEqual([
+      ["Core shipped · extending", true],
+      ["Shipped · public demo", false],
+      ["Released · v0.1.0", true],
+    ]);
+    expect(doc.querySelector("#more .status")?.text).toBe("Retired");
+    expect(doc.querySelectorAll("#more .status")).toHaveLength(1);
+  });
+
+  it("opens only satisfactory-dash's demo from a card", () => {
+    const demos = doc.querySelectorAll("#work .work-card a").filter((a) => a.text.trim() === "Open the demo");
+    expect(demos.map((a) => a.getAttribute("href"))).toEqual(["https://demo.satis-manager.com"]);
+  });
+
+  it("has one filled button in Contact, with the address as text", () => {
+    const contact = doc.querySelector("#contact")!;
+    expect(contact.querySelectorAll(".btn")).toHaveLength(1);
+    expect(contact.querySelector("h2")?.text).toBe("Contact");
+    expect(contact.text).not.toContain("Say hello");
+    expect(contact.text).toContain(CONTACT.email);
+    expect(contact.querySelector(".contact-say")?.text).toBe(`${ROLES} ${REACH}`);
+    expect(contact.querySelectorAll(".actions a").map((a) => a.text.trim())).toEqual([
+      "Email me",
+      "Résumé (PDF)",
+      "LinkedIn",
+      "GitHub",
+    ]);
+    // The address is also shown outside any link, so it can be selected and copied.
+    const outsideLinks = contact.querySelectorAll("*").filter((el) => el.tagName !== "A" && el.childNodes.some((n) => n.nodeType === 3 && n.text.includes(CONTACT.email)));
+    expect(outsideLinks.length).toBeGreaterThan(0);
+  });
+
+  it("keeps every external link the old site had, except lanes' repository (its case study has it)", () => {
     const links = hrefs(doc);
     for (const href of [
       "https://github.com/Sour-Dev-Home/satisfactory-dash",
       "https://demo.satis-manager.com",
-      "https://github.com/Sour-Dev-Home/lanes",
       "https://github.com/Sour-Dev-Home/local-worker",
       "mailto:leonunez9821@gmail.com",
       "https://github.com/Sour-Dev-Home",
@@ -55,12 +119,14 @@ describe("home page", () => {
   });
 
   it("links only to case studies that exist", () => {
-    // The proof row also links lanes, ahead of the list; the list itself is checked in #work.
-    const caseLinks = hrefs(doc.querySelector("#work")!).filter((h) => h.startsWith("/projects/"));
+    // The proof row also links lanes, ahead of the list; the list is the cards, then More projects. Each card
+    // links its case study twice (title and "Read"), so compare the de-duplicated list.
+    const inList = [...hrefs(doc.querySelector("#work")!), ...hrefs(doc.querySelector("#more")!)];
+    const caseLinks = [...new Set(inList.filter((h) => h.startsWith("/projects/")))];
     expect(caseLinks).toEqual([
       "/projects/gpu-fleet",
-      "/projects/metaphor-refantazio",
       "/projects/satisfactory-dash",
+      "/projects/metaphor-refantazio",
       "/projects/lanes",
       "/projects/leonardonunez-dev",
     ]);

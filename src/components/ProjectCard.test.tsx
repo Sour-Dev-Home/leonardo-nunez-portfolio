@@ -12,6 +12,8 @@ const baseProject: Project = {
   repoUrl: "https://github.com/example/test-project",
   order: 1,
   world: false,
+  featured: false,
+  retired: false,
 };
 
 function renderCard(project: Project) {
@@ -27,47 +29,80 @@ describe("ProjectCard", () => {
     expect(screen.getByText("React")).toBeInTheDocument();
   });
 
-  it("makes the title the case-study link when there is one, with no separate 'Read' link", () => {
-    renderCard({ ...baseProject, slug: "test-project" });
-    const link = screen.getByRole("link", { name: /test project/i });
-    expect(link).toHaveAttribute("href", "/projects/test-project");
-    expect(link).toHaveClass("work-card-link");
-    expect(screen.queryByText(/read case study/i)).not.toBeInTheDocument();
+  it("keeps the title a link to the case study and adds a 'Read the case study' link under the stack", () => {
+    const { container } = renderCard({ ...baseProject, slug: "test-project" });
+    const title = screen.getByRole("link", { name: /^test project$/i });
+    expect(title).toHaveAttribute("href", "/projects/test-project");
+    expect(title).toHaveClass("work-card-link");
+    const read = screen.getByRole("link", { name: /^Read the case study: test project →$/i });
+    expect(read).toHaveAttribute("href", "/projects/test-project");
+    expect(read).toHaveClass("read");
+    expect(container.querySelector(".stack-list + .project-links")).toContainElement(read);
   });
 
-  it("leaves the title plain without a case study", () => {
+  it("leaves the title plain, and has no 'Read' link, without a case study", () => {
     renderCard(baseProject);
-    expect(screen.queryByRole("link", { name: /test project/i })).not.toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Repo" })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /^test project$/i })).not.toBeInTheDocument();
+    expect(screen.queryByText(/read the case study/i)).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /^Repository: test project$/i })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Repo" })).not.toBeInTheDocument();
   });
 
-  it("badges an in-progress project", () => {
+  it("opens the demo in the same tab", () => {
+    renderCard({ ...baseProject, liveUrl: "https://demo.example.com" });
+    const demo = screen.getByRole("link", { name: "Open the demo" });
+    expect(demo).toHaveAttribute("href", "https://demo.example.com");
+    for (const a of screen.getAllByRole("link")) {
+      expect(a).not.toHaveAttribute("target");
+      expect(a).not.toHaveAttribute("rel");
+    }
+  });
+
+  it("marks an in-progress project with a ring", () => {
     renderCard({ ...baseProject, status: "in-progress" });
-    expect(screen.getByText("In progress")).toHaveClass("badge");
+    const mark = screen.getByText("In progress");
+    expect(mark).toHaveClass("status", "is-building");
   });
 
-  it("shows the status label in place of the default badge, shipped or not", () => {
-    const { unmount } = renderCard({ ...baseProject, status: "in-progress", statusLabel: "Pre-release · 6 builds" });
-    expect(screen.getByText("Pre-release · 6 builds")).toHaveClass("badge");
+  it("shows the status label as the mark, shipped (a dot) or not (a ring)", () => {
+    const { unmount } = renderCard({ ...baseProject, status: "in-progress", statusLabel: "Released · v0.1.0" });
+    expect(screen.getByText("Released · v0.1.0")).toHaveClass("status", "is-building");
     expect(screen.queryByText("In progress")).not.toBeInTheDocument();
     unmount();
-    renderCard({ ...baseProject, statusLabel: "v1.0" });
-    expect(screen.getByText("v1.0")).toHaveClass("badge");
+    renderCard({ ...baseProject, statusLabel: "Shipped · public demo" });
+    const mark = screen.getByText("Shipped · public demo");
+    expect(mark).toHaveClass("status");
+    expect(mark).not.toHaveClass("is-building");
   });
 
-  it("shows no badge for a shipped project without a label", () => {
+  it("marks a retired project 'Retired' with a grey ring", () => {
+    renderCard({ ...baseProject, retired: true });
+    expect(screen.getByText("Retired")).toHaveClass("status", "is-retired");
+  });
+
+  it("shows no mark for a shipped project without a label", () => {
     const { container } = renderCard(baseProject);
+    expect(container.querySelector(".status")).toBeNull();
     expect(container.querySelector(".badge")).toBeNull();
   });
 
-  it("applies a compact class when emphasis is secondary", () => {
-    const { container } = renderCard({ ...baseProject, emphasis: "secondary" });
-    expect(container.querySelector(".project-card-compact")).toBeInTheDocument();
+  it("renders at most five stack items, and they come from cardStack", () => {
+    const stack = ["A", "B", "C", "D", "E", "F", "G"];
+    const { container, unmount } = renderCard({ ...baseProject, stack, cardStack: ["G", "F", "E"] });
+    expect([...container.querySelectorAll(".stack-list li")].map((li) => li.textContent)).toEqual(["G", "F", "E"]);
+    unmount();
+    const plain = renderCard({ ...baseProject, stack });
+    expect(plain.container.querySelectorAll(".stack-list li")).toHaveLength(5);
   });
 
-  it("does not apply the compact class by default", () => {
+  it("applies is-compact when emphasis is secondary", () => {
+    const { container } = renderCard({ ...baseProject, emphasis: "secondary" });
+    expect(container.querySelector(".is-compact")).toBeInTheDocument();
+  });
+
+  it("does not apply is-compact by default", () => {
     const { container } = renderCard(baseProject);
-    expect(container.querySelector(".project-card-compact")).not.toBeInTheDocument();
+    expect(container.querySelector(".is-compact")).not.toBeInTheDocument();
   });
 
   it("shows the cover in the 16:9 media slot, decorative, at its focus point", () => {

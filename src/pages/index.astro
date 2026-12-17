@@ -5,6 +5,7 @@ import { Hero } from "../components/Hero";
 import { ProofRow } from "../components/ProofRow";
 import records from "../data/records.json";
 import { Projects } from "../components/Projects";
+import { MoreProjects } from "../components/MoreProjects";
 import { Contact } from "../components/Contact";
 import { toProjects } from "../lib/projects";
 import { CONTACT } from "../lib/contact";
@@ -33,6 +34,7 @@ const person = {
     <Hero />
     <ProofRow demoUrl={demoUrl} total={records.total} counted={records.counted} />
     <Projects projects={projects} />
+    <MoreProjects projects={projects} />
     <Contact />
   </main>
 </Shell>

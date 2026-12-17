@@ -1,6 +1,7 @@
 import type { Project } from "../lib/projects";
 import { StackList } from "./StackList";
 import { ProjectLinks } from "./ProjectLinks";
+import { StatusMark } from "./StatusMark";
 import { FleetPipelineCover } from "./covers/FleetPipelineCover";
 
 interface ProjectCardProps {
@@ -9,7 +10,7 @@ interface ProjectCardProps {
 
 export function ProjectCard({ project }: ProjectCardProps) {
   const isCompact = project.emphasis === "secondary";
-  const classes = ["work-card", "project-card", isCompact && "project-card-compact"].filter(Boolean).join(" ");
+  const classes = ["work-card", "project-card", isCompact && "is-compact"].filter(Boolean).join(" ");
 
   return (
     <article className={classes}>
@@ -46,15 +47,12 @@ export function ProjectCard({ project }: ProjectCardProps) {
               project.name
             )}
           </h3>
-          {project.statusLabel ? (
-            <span className="badge">{project.statusLabel}</span>
-          ) : (
-            project.status === "in-progress" && <span className="badge">In progress</span>
-          )}
+          <StatusMark project={project} />
         </div>
         <p className="work-card-summary">{project.summary}</p>
-        <StackList stack={project.stack} />
-        <ProjectLinks project={project} />
+        {/* Five tools at most: the case study has the full stack. */}
+        <StackList stack={(project.cardStack ?? project.stack).slice(0, 5)} />
+        <ProjectLinks project={project} card />
       </div>
     </article>
   );

@@ -6,6 +6,7 @@ description: >-
   A workflow for building software with parallel Claude Code sessions ("lanes"): one fresh session per GitHub issue, with contracts at every handoff (the task issue form, the PR template, reviewer verdicts tied to a commit) and required GitHub checks as the only gatekeeper, so low-risk work merges unattended. A lanes/gate status, computed from the live diff and the issue's labels, fails closed; reviewer agents (test-hunter, security, UI, architecture) are chosen by tier and by the files a change touches; files that set the rules always wait for the owner's code-owner review; and a merge queue re-checks the merged commit. Lanes act as a GitHub App, never as the owner. 365 lane PRs merged into lanes itself and 22 into satisfactory-dash by 2026-10-18, with its costs and limits measured and written down in 34 decision records and 7 history notes. Those measurements are why I stopped: the fixed cost of every lane, the serial splitting and the dependence on one machine were too much overhead, and the skills built into Claude Code now do the same work better with far less machinery.
 status: shipped
 stack: [Node.js, GitHub Actions, Claude Code]
+retired: true
 repoUrl: https://github.com/Sour-Dev-Home/lanes
 emphasis: secondary
 order: 4

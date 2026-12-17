@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it, expect } from "vitest";
 import { SITE, page, metaContent, hrefs, distFileExists, builtPages } from "./helpers";
@@ -128,5 +128,18 @@ describe("every case study", () => {
     const html = readFileSync(join(process.cwd(), "dist", file), "utf-8");
     const comments = [...html.matchAll(/<!--([\s\S]*?)-->/g)].map((m) => m[1].trim()).filter(Boolean);
     expect(comments).toEqual([]);
+  });
+});
+
+describe("every case study", () => {
+  const names = readdirSync(join(process.cwd(), "dist", "projects")).filter((f) => f.endsWith(".html"));
+
+  it("never links to itself from its own content", () => {
+    expect(names).toHaveLength(5);
+    for (const name of names) {
+      const self = `/projects/${name.replace(".html", "")}`;
+      const links = page(`projects/${name}`).querySelectorAll("main a").map((a) => a.getAttribute("href"));
+      expect(links, name).not.toContain(self);
+    }
   });
 });

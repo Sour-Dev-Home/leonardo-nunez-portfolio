@@ -13,6 +13,12 @@ export const projectSchema = z.object({
   // say what is checked (CLAUDE.md rule 4). Shown on the card whatever the status.
   statusLabel: z.string().min(1).max(32).optional(),
   stack: z.array(z.string().min(1)).min(1),
+  // Shown as a card under "Selected work" on Home; the others become plain lines under "More projects".
+  featured: z.boolean().default(false),
+  // The five tools a Home card shows (the case study keeps the full `stack`). Each must also be in `stack`.
+  cardStack: z.array(z.string().min(1)).max(5).optional(),
+  // Stopped on purpose: Home marks it "Retired".
+  retired: z.boolean().default(false),
   repoUrl: z.url().optional(),
   liveUrl: z.url().optional(),
   emphasis: z.enum(["primary", "secondary"]).optional(),
@@ -36,6 +42,9 @@ export const projectSchema = z.object({
       anim: z.enum(["gpu-fleet-pipeline"]).optional(),
     })
     .optional(),
+}).refine((p) => (p.cardStack ?? []).every((tool) => p.stack.includes(tool)), {
+  message: "every cardStack entry must also be in stack",
+  path: ["cardStack"],
 });
 
 export type ProjectData = z.infer<typeof projectSchema>;

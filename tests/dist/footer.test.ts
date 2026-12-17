@@ -5,11 +5,13 @@ import { builtPages, page } from "./helpers";
 describe("Contact section on Home", () => {
   it("says the roles and the fastest way, and still shows the address as text", () => {
     const section = page("index.html").querySelector("#contact");
-    expect(section!.querySelector(".contact-list")!.previousElementSibling!.text.replace(/\s+/g, " ")).toBe(
+    expect(section!.querySelector(".contact-say")!.text.replace(/\s+/g, " ")).toBe(
       "Open to full-stack, backend, platform and AI tooling roles. Email is the fastest way to reach me.",
     );
+    // The button says "Email me"; the address itself is plain text under it, to select and copy.
     const mail = section!.querySelectorAll("a").find((a) => a.getAttribute("href") === CONTACT.mailto);
-    expect(mail?.text.trim()).toBe(CONTACT.email);
+    expect(mail?.text.trim()).toBe("Email me");
+    expect(section!.querySelector(".contact-address")?.text.trim()).toBe(CONTACT.email);
   });
 });
 
