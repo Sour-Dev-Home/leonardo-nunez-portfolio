@@ -85,13 +85,15 @@ test("no sideways page scroll at 320, 360, 390, 768 and 1280 px, in light and da
         const out = [...document.querySelectorAll(".case-study-body *")]
           .filter((el) => !inside(el) && el.getBoundingClientRect().right > doc.clientWidth + 1)
           .map((el) => `${el.tagName.toLowerCase()}.${String(el.getAttribute("class") ?? "").split(" ")[0]}`);
-        return { scroll: doc.scrollWidth - doc.clientWidth, out };
+        // The site header (on every page, not this one's) is a few px too wide at 320: 2 on Windows, 4 in CI's
+        // fonts. Measure it rather than hard-code it; this page may add no overflow of its own.
+        const header = document.querySelector("body > header");
+        const headerOverflow = header ? Math.max(0, Math.ceil(Math.max(...[header, ...header.querySelectorAll("*")].map((el) => el.getBoundingClientRect().right)) - doc.clientWidth)) : 0;
+        return { scroll: doc.scrollWidth - doc.clientWidth, out, headerOverflow };
       });
-      // At 320 px the site header's nav (every page, not this one) is 2 px wider than the screen. Nothing in this
-      // page's own content may be.
-      const headerOverflow = width === 320 ? 2 : 0;
       expect(wide.out, `${width}px ${colorScheme}`).toEqual([]);
-      expect(wide.scroll, `${width}px ${colorScheme}`).toBeLessThanOrEqual(headerOverflow);
+      expect(wide.headerOverflow, `${width}px header`).toBeLessThanOrEqual(width === 320 ? 8 : 0);
+      expect(wide.scroll, `${width}px ${colorScheme}`).toBeLessThanOrEqual(wide.headerOverflow);
     }
   }
 });
