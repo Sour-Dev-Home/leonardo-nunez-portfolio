@@ -240,6 +240,10 @@ test.describe("where it breaks: one frame at a time", () => {
 
   test("draws the shown page at least half size on a wide screen", async ({ page, viewport }) => {
     test.skip(viewport!.width <= 640, "a phone is narrower than half of 1280 px");
+    // The column is 64ch wide, so the fallback font makes it narrower, and font-display: optional keeps the fallback
+    // when the font is late. Measure the second visit, with the fonts in the cache.
+    await page.goto(URL);
+    await page.evaluate(async () => void (await document.fonts.ready));
     const fig = await open(page);
     for (const w of [360, 390, 768, 1280]) {
       await fig.locator(`[data-pick="${w}"]`).click();

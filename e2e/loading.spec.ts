@@ -16,6 +16,11 @@ for (const { name, path } of pages) {
         new Set([...document.querySelectorAll("svg image[href]")].map((el) => el.getAttribute("href"))).size,
     );
     await expect.poll(media.held).toBe(expected);
+    // DOMContentLoaded doesn't wait for the stylesheet, though painting does. Measure the styled page, with its fonts.
+    await page.waitForFunction(() =>
+      [...document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]')].every((link) => link.sheet),
+    );
+    await page.evaluate(async () => void (await document.fonts.ready));
     const before = { boxes: await mediaBoxes(page), height: await page.evaluate(() => document.body.scrollHeight) };
 
     await media.release();
