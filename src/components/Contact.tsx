@@ -14,6 +14,9 @@ export function Contact() {
           <a href="mailto:leonunez9821@gmail.com">leonunez9821@gmail.com</a>
         </li>
         <li>
+          <a href="/resume/leonardo-nunez-resume.pdf">Résumé (PDF)</a>
+        </li>
+        <li>
           <a href="https://github.com/Sour-Dev-Home" target="_blank" rel="noreferrer">
             github.com/Sour-Dev-Home
           </a>

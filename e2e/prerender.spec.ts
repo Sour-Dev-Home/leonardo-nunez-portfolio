@@ -35,3 +35,16 @@ test("links that open elsewhere are never prerendered", async ({ page }) => {
   await page.waitForTimeout(500); // longer than "moderate"'s ~200 ms hover delay
   expect(attempts).toEqual([]);
 });
+
+test("the résumé PDF is never prerendered", async ({ page }) => {
+  test.skip(page.viewportSize()!.width < 768, "phones have no hover");
+  const cdp = await page.context().newCDPSession(page);
+  const attempts: string[] = [];
+  cdp.on("Preload.prerenderStatusUpdated", (e) => attempts.push(e.key.url));
+  await cdp.send("Preload.enable");
+
+  await page.goto("/", { waitUntil: "networkidle" });
+  await page.getByRole("link", { name: "Résumé (PDF)" }).hover();
+  await page.waitForTimeout(500);
+  expect(attempts).toEqual([]);
+});

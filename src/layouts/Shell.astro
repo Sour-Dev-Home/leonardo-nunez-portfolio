@@ -34,7 +34,14 @@ const meta = buildMeta({ title, description, path, image, imageAlt }, Astro.site
 const speculationRules = JSON.stringify({
   prerender: [
     {
-      where: { and: [{ href_matches: "/*" }, { not: { selector_matches: "[target=_blank], [download]" } }] },
+      where: {
+        and: [
+          { href_matches: "/*" },
+          { not: { selector_matches: "[target=_blank], [download]" } },
+          // The PDF is a download, not a page: never prerender it.
+          { not: { href_matches: "/resume/*" } },
+        ],
+      },
       eagerness: "moderate",
     },
   ],

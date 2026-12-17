@@ -1,5 +1,22 @@
+import { createHash } from "node:crypto";
+import { readFileSync, statSync } from "node:fs";
+import { join } from "node:path";
 import { describe, it, expect } from "vitest";
 import { builtPages, distFileExists, metaContent, page } from "./helpers";
+
+describe("the résumé", () => {
+  it("ships the one reviewed résumé", () => {
+    const file = "resume/leonardo-nunez-resume.pdf";
+    expect(distFileExists(file)).toBe(true);
+    const path = join(process.cwd(), "dist", file);
+    expect(statSync(path).size).toBeLessThan(300_000);
+    // A new résumé must be checked by the owner for a phone number and a street
+    // address before this hash changes.
+    expect(createHash("sha256").update(readFileSync(path)).digest("hex")).toBe(
+      "9a2e833aeb76ba4d7ae8bfc9e54030f15b6bca81519c4fec36f5b7456cf3821a",
+    );
+  });
+});
 
 describe("shared assets", () => {
   it("includes the default link-preview image every page without its own falls back to", () => {
