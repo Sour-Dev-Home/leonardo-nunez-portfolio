@@ -32,7 +32,8 @@ const tools = (project.cardStack ?? project.stack).join(" · ");
   path={`/projects/${slug}`}
   image={project.ogImage}
   imageAlt={project.ogImageAlt}
-  noteFont
+  noteFont={!showToc}
+  italicFont
 >
   <main id="content" tabindex="-1">
     <article class:list={["case-study page", showToc && "has-toc", world && `world-${world}`]}>

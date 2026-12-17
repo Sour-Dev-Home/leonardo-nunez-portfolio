@@ -22,11 +22,13 @@ interface Props {
   imageAlt?: string;
   /** Keep this page out of search results (the 404 and kit pages). */
   noindex?: boolean;
-  /** Preload the sidenote font: pages that can show sidenotes (font-display: optional). */
+  /** Preload the sidenote font and the italic face: pages that can show sidenotes (font-display: optional). */
   noteFont?: boolean;
+  /** Preload the italic face only: pages with hung notes, which are italic, but no sidenotes. */
+  italicFont?: boolean;
 }
 
-const { title, description, path, image, imageAlt, noindex, noteFont } = Astro.props;
+const { title, description, path, image, imageAlt, noindex, noteFont, italicFont } = Astro.props;
 const meta = buildMeta({ title, description, path, image, imageAlt }, Astro.site!);
 
 // Chrome prerenders a page of this site when a link to it is hovered (or pressed
@@ -56,14 +58,10 @@ const speculationRules = JSON.stringify({
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="preload" href="/fonts/fraunces-latin-full-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/public-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
-    {
-      noteFont && (
-        <>
-          <link rel="preload" href="/fonts/gochi-hand-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
-          <link rel="preload" href="/fonts/public-sans-latin-wght-italic.woff2" as="font" type="font/woff2" crossorigin />
-        </>
-      )
-    }
+    {noteFont && <link rel="preload" href="/fonts/gochi-hand-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />}
+    {(noteFont || italicFont) && (
+      <link rel="preload" href="/fonts/public-sans-latin-wght-italic.woff2" as="font" type="font/woff2" crossorigin />
+    )}
     {noindex && <meta name="robots" content="noindex" />}
     <script is:inline type="speculationrules" set:html={speculationRules} />
 

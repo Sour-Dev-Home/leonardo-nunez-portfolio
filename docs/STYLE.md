@@ -76,9 +76,9 @@ world", and anything that could describe anyone.
 - Only use it where the margin is free (case-study prose), not inside the
   two-column section grid; the overflow test fails if a note pushes off the page.
 - Yellow sidenotes are used only on pages without "On this page": that list takes the
-  right-hand column. On a page that has it, use the hung note (`Hang kind="note"`). Until
-  the content steps remove them, satisfactory-dash's two notes stay behind the "psst"
-  toggle at every width.
+  right-hand column. On a page that has it, use the hung note (`Hang kind="note"`). No case
+  study with "On this page" has a yellow note now, so only pages without it (and `/kit`)
+  preload the handwriting font; every case study preloads the italic face for hung notes.
 
 ## Case-study layout
 

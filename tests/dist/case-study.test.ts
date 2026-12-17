@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it, expect } from "vitest";
-import { SITE, page, metaContent, hrefs, distFileExists, builtPages } from "./helpers";
+import { SITE, page, metaContent, hrefs, distFileExists, builtPages, isOrderedSubset, SECTION_NAMES } from "./helpers";
 import { RUNNABLE_SCRIPTS } from "./budget";
 
 const GH = "https://github.com/Sour-Dev-Home/satisfactory-dash/blob/main/";
@@ -21,8 +21,12 @@ describe("satisfactory-dash case study", () => {
   it("renders the heading, stack and every section", () => {
     expect(doc.querySelector("h1")?.text).toBe("satisfactory-dash");
     expect(doc.querySelector(".cs-stack")?.text.split(" · ")).toContain("PostgreSQL");
-    expect(doc.querySelectorAll(".case-study-body h2").map((h) => h.text.trim())).toEqual([
-      "The problem",
+    const h2 = doc.querySelectorAll(".case-study-body h2").map((h) => h.text.trim());
+    expect(h2).toEqual(["In short", "The problem", "The approach", "Results", "Trade-offs"]);
+    expect(isOrderedSubset(h2, SECTION_NAMES)).toBe(true);
+    // There is no "What's next": the page has none and invents none.
+    expect(h2).not.toContain("What’s next");
+    expect(doc.querySelectorAll(".case-study-body h3").map((h) => h.text.trim())).toEqual([
       "Finding the bottleneck",
       "The production planner",
       "How data gets in",
@@ -33,9 +37,46 @@ describe("satisfactory-dash case study", () => {
       "The mod’s workflow",
       "One way in",
       "How to set it up",
-      "What I’d do differently",
       "How it was built",
     ]);
+  });
+
+  it("opens with In short: a paragraph of 80 words or fewer", () => {
+    const first = doc.querySelector(".case-study-body h2")!;
+    expect(first.text.trim()).toBe("In short");
+    const p = first.nextElementSibling!;
+    expect(p.tagName).toBe("P");
+    expect(p.text.split(/\s+/).filter(Boolean).length).toBeLessThanOrEqual(80);
+    expect(p.text).toContain("public demo");
+  });
+
+  it("states outcomes in Results, with at least three of them", () => {
+    const body = doc.querySelector(".case-study-body")!;
+    const h2 = body.querySelectorAll("h2").find((h) => h.text.trim() === "Results")!;
+    const items = h2.nextElementSibling!.querySelectorAll("li");
+    expect(items.length).toBeGreaterThanOrEqual(3);
+    expect(h2.nextElementSibling!.text).toContain("29.925");
+  });
+
+  it("keeps record and issue links out of sentences: they sit in a Sources line", () => {
+    const body = doc.querySelector(".case-study-body")!;
+    const loose = body
+      .querySelectorAll("a")
+      .filter((a) => !a.closest(".sources") && /^(ADR[ -]?\d|#\d+$)/.test(a.text.trim()))
+      .map((a) => a.text.trim());
+    expect(loose).toEqual([]);
+    expect(body.querySelectorAll("p.sources").length).toBeGreaterThanOrEqual(8);
+  });
+
+  it("writes a record as 'ADR 0055', never 'ADR-0055', and links 0034 and 0043 to the Decisions page first", () => {
+    expect(doc.querySelector(".case-study-body")!.text).not.toMatch(/ADR-\d/);
+    const links = hrefs(doc);
+    expect(links).toContain("/decisions#d-s0034");
+    expect(links).toContain("/decisions#d-s0043");
+    const labels = doc.querySelectorAll(".sources a").map((a) => a.text.trim());
+    expect(labels).toContain("Decision 0034");
+    expect(labels).toContain("Decision 0043");
+    expect(labels.indexOf("Decision 0034")).toBeLessThan(labels.indexOf("ADR 0034"));
   });
 
   // The cover repeated the page's own heading, so it only makes the card and preview stills.
@@ -79,9 +120,12 @@ describe("satisfactory-dash case study", () => {
     expect(a?.getAttribute("href")).toBe("https://github.com/Sour-Dev-Home/satisfactory-dash/issues/425");
   });
 
-  it("tells how it was built in a sidenote: three agents first, then lanes", () => {
-    const notes = doc.querySelectorAll(".case-study-body .sidenote-note").map((n) => n.text);
+  it("tells how it was built in a hung note: three agents first, then lanes", () => {
+    const notes = doc.querySelectorAll(".case-study-body .hang-note").map((n) => n.text);
     expect(notes.some((t) => /architect/.test(t) && /lanes/i.test(t))).toBe(true);
+    expect(doc.querySelectorAll(".case-study-body .hang-note .label").map((l) => l.text.trim())).toEqual(["True story", "How it was built"]);
+    expect(doc.querySelectorAll(".sidenote-note")).toHaveLength(0);
+    for (const h of doc.querySelectorAll(".hang")) expect(h.nextElementSibling?.tagName).toBe("P");
   });
 
   it("references media that is actually in the build", () => {
