@@ -150,8 +150,9 @@ describe("home page: hero and proof row", () => {
       "/decisions",
       "/projects/lanes",
     ]);
-    expect(items.map((li) => li.querySelector(".proof-n")!.text)).toEqual(["Live", String(records.total), "387"]);
+    expect(items.map((li) => li.querySelector(".proof-n")!.text)).toEqual(["Live", String(records.total), "368"]);
     expect(items[1].text).toContain("counted 16 Dec 2026");
+    expect(items[2].text).toContain("pull requests merged in my own merge-gate project");
     expect(items[0].querySelector("a")!.text).toBe("In production on AWS");
   });
 });

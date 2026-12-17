@@ -14,7 +14,7 @@ interface ProofRowProps {
   counted: string;
 }
 
-// Three facts, each a link to where it can be checked. The merge count is lanes' own summary figure.
+// Three facts, each a link to where it can be checked. The merge count is the lanes repository's merged pull requests.
 export function ProofRow({ demoUrl, total, counted }: ProofRowProps) {
   return (
     <div className="page reveal">
@@ -32,9 +32,9 @@ export function ProofRow({ demoUrl, total, counted }: ProofRowProps) {
           </span>
         </li>
         <li>
-          <span className="proof-n">387</span>
+          <span className="proof-n">368</span>
           <span className="proof-t">
-            <a href="/projects/lanes">pull requests merged</a> through my own merge gate
+            <a href="/projects/lanes">pull requests merged</a> in my own merge-gate project
           </span>
         </li>
       </ul>

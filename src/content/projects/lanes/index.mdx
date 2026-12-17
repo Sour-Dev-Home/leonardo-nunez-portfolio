@@ -1,7 +1,7 @@
 ---
 name: lanes
 summary: >-
-  Parallel Claude Code sessions behind required checks: 387 PRs merged, then retired for Claude Code's own skills.
+  Parallel Claude Code sessions behind required checks: 368 PRs merged, then retired for Claude Code's own skills.
 description: >-
   A workflow for building software with parallel Claude Code sessions ("lanes"): one fresh session per GitHub issue, with contracts at every handoff (the task issue form, the PR template, reviewer verdicts tied to a commit) and required GitHub checks as the only gatekeeper, so low-risk work merges unattended. A lanes/gate status, computed from the live diff and the issue's labels, fails closed; reviewer agents (test-hunter, security, UI, architecture) are chosen by tier and by the files a change touches; files that set the rules always wait for the owner's code-owner review; and a merge queue re-checks the merged commit. Lanes act as a GitHub App, never as the owner. 365 lane PRs merged into lanes itself and 22 into satisfactory-dash by 2026-10-18, with its costs and limits measured and written down in 34 decision records and 7 history notes. Those measurements are why I stopped: the fixed cost of every lane, the serial splitting and the dependence on one machine were too much overhead, and the skills built into Claude Code now do the same work better with far less machinery.
 status: shipped
@@ -25,7 +25,7 @@ I build with several Claude Code sessions at once. Each is fast, and none of the
 The answer is to make GitHub's required checks the only gatekeeper. No session can merge by being persuasive; a change merges only when the checks say so.
 
 <Aside title="Where it ended">
-lanes worked: 387 pull requests merged through its gate. But its own measurements showed the price, and the overhead was too large for what it bought. I no longer use it. The skills built into Claude Code (subagents, code review, shipping and watching a pull request) now cover the same ground with far less machinery, and they perform better. The trade-offs below are the reason, and the most useful thing the project produced. Its last change was on 19 October 2026.
+lanes worked: 368 pull requests merged in its own repository. But its own measurements showed the price, and the overhead was too large for what it bought. I no longer use it. The skills built into Claude Code (subagents, code review, shipping and watching a pull request) now cover the same ground with far less machinery, and they perform better. The trade-offs below are the reason, and the most useful thing the project produced. Its last change was on 19 October 2026.
 </Aside>
 
 ## How a lane ships

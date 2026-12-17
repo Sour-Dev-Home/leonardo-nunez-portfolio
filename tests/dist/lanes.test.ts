@@ -60,3 +60,11 @@ describe("lanes case study", () => {
     expect(distFileExists("covers/lanes.webp")).toBe(true);
   });
 });
+
+// 387 had no source. 368 is the repository's own count of merged pull requests (16 December 2026).
+describe("the lanes merge count", () => {
+  it("is 368 wherever it is said", () => {
+    expect(page("projects/lanes.html").text).toContain("368 pull requests merged in its own repository");
+    for (const file of ["index.html", "projects/lanes.html"]) expect(page(file).text, file).not.toMatch(/\b387\b/);
+  });
+});
