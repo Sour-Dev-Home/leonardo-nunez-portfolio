@@ -60,6 +60,10 @@ describe("cache headers", () => {
     }
   });
 
+  it("keep the résumé for an hour only: its name never changes, so a long cache would hide a new copy", () => {
+    expect(cacheFor("/resume/leonardo-nunez-resume.pdf").map((r) => r.headers["cache-control"])).toEqual(["public, max-age=3600"]);
+  });
+
   it("never let a browser keep a stale page: HTML keeps Cloudflare's revalidate-every-time default", () => {
     expect(pages.length).toBeGreaterThan(0);
     for (const url of pages) expect(cacheFor(url), url).toEqual([]);
