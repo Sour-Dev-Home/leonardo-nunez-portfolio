@@ -49,3 +49,17 @@ export function builtCss(): string {
     .flatMap((f) => page(f.replace(/\\/g, "/")).querySelectorAll("style").map((s) => s.text));
   return [...files, ...inline].join("\n");
 }
+
+/** The six section names every case study draws from, in the order they appear. */
+export const SECTION_NAMES = ["In short", "The problem", "The approach", "Results", "Trade-offs", "What’s next"];
+
+/** True when `actual` is a subset of `allowed` that keeps `allowed`'s order. */
+export function isOrderedSubset(actual: string[], allowed: string[]): boolean {
+  let from = 0;
+  for (const name of actual) {
+    const at = allowed.indexOf(name, from);
+    if (at === -1) return false;
+    from = at + 1;
+  }
+  return true;
+}

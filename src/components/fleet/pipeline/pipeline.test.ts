@@ -34,7 +34,14 @@ describe("pipeline data", () => {
     expect(AS_OF).toMatch(/^\d{1,2} \w+ \d{4}$/);
     for (const p of PROGRESS) expect(p.done).toBeLessThanOrEqual(p.of);
     expect(MANUAL).toHaveLength(7);
-    expect(NEXT).toHaveLength(4);
+    expect(NEXT).toHaveLength(3);
+  });
+
+  // gpu-fleet's learning log (2026-12-06, -15 and -16): the names page, the pass 2 runner (ADR 0106) and the export
+  // (ADR 0113) are built, so "what's next" must not list them as still to do.
+  it("does not list built work as next", () => {
+    const next = NEXT.map((n) => `${n.item} ${n.note}`).join(" ");
+    expect(next).not.toMatch(/pass 2 runner|names page|one-button/i);
   });
 
   it("holds no local paths or private links", () => {

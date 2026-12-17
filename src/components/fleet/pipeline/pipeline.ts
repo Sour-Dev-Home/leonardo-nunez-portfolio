@@ -188,10 +188,9 @@ export const MANUAL: { part: string; often: string; shrinks: string }[] = [
 
 /** Next to build, in order, and what each waits on or unlocks. */
 export const NEXT: { item: string; note: string }[] = [
-  { item: "The pass 2 runner", note: "the missing link to the first scene card" },
-  { item: "The names page", note: "waits on my sign-off on the plan" },
-  { item: "One-button pass 1", note: "waits on my review of its IAM plan" },
   { item: "Chapter 1's opening, end to end", note: "the first scene card a player can hear" },
+  { item: "Chapter 2", note: "its scenes and cast go through the same steps, from video to export" },
+  { item: "The action-event gap", note: "pass 1 catches 73% of the events I checked, against the 78% I set" },
 ];
 
 /** The figure's whole state is which station is showing. */

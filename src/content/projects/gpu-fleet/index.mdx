@@ -22,6 +22,9 @@ cover:
 ---
 
 import Figure from "../../../design/components/Figure.astro";
+import Hang from "../../../design/components/Hang.astro";
+import Sources from "../../../design/components/Sources.astro";
+import records from "../../../data/records.json";
 import ArchitectureFigure from "../../../components/fleet/ArchitectureFigure.astro";
 import PipelineFigure from "../../../components/fleet/pipeline/PipelineFigure.astro";
 import PipelineStatus from "../../../components/fleet/pipeline/PipelineStatus.astro";
@@ -31,6 +34,13 @@ import CredentialsFigure from "../../../components/fleet/figures/CredentialsFigu
 import DrillClocksFigure from "../../../components/fleet/figures/DrillClocksFigure.astro";
 import AlertFigure from "../../../components/fleet/figures/AlertFigure.astro";
 
+export const REPO = "https://github.com/Sour-Dev-Home/gpu-fleet/";
+export const DOCS = REPO + "blob/be143cd/docs/";
+export const DOCS_DEC4 = REPO + "blob/1ea6f9c/docs/";
+export const DOCS_DEC16 = REPO + "blob/237540af8fcdda29c4f45793062cce46c389dad2/docs/";
+export const GPU_RECORDS = records.projects.find((p) => p.slug === "gpu-fleet").count;
+export const COUNTED = new Date(records.counted).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+
 ## In short
 
 gpu-fleet hands GPU jobs to whatever hardware is free (my PC and laptop, Colab, Cloud Run, Kubernetes, homelab VMs) for $0 in compute. Workers pull jobs and never hold cloud keys. Its main job is describing a game's cutscenes for an accessibility mod: one cutscene's 89 shots took 12 minutes on two GPUs, and chapter 1's 21 pieces took 26 minutes.
@@ -39,32 +49,36 @@ gpu-fleet hands GPU jobs to whatever hardware is free (my PC and laptop, Colab, 
 
 My [Metaphor: ReFantazio accessibility mod](/projects/metaphor-refantazio) needs audio descriptions of its cutscenes for blind players. Making them is GPU work: many small jobs, each one a model call. I have one AMD GPU at home, a laptop, and GPU time I've already paid for in Colab notebooks, and none of them can be reached from outside.
 
-gpu-fleet is the system for that. It is also how I'm learning cloud and DevOps, phase by phase, on something real instead of a tutorial ([phases](https://github.com/Sour-Dev-Home/gpu-fleet/blob/be143cd/docs/phases.md)).
+gpu-fleet is the system for that. It is also how I'm learning cloud and DevOps, phase by phase, on something real instead of a tutorial.
+
+<Sources><a href={DOCS + "phases.md"}>Phases</a></Sources>
 
 ## The approach
 
 Three rules shape the design:
 
-- **Workers pull leased jobs from a broker.** A *lease* is a worker's time-limited right to run one job, proven by a token. Most places a worker runs sit behind NAT, so pulling is the only direction that works everywhere ([ADR 0002](https://github.com/Sour-Dev-Home/gpu-fleet/blob/be143cd/docs/adr/0002-pull-based-broker.md), [ADR 0006](https://github.com/Sour-Dev-Home/gpu-fleet/blob/be143cd/docs/adr/0006-lease-lifecycle.md)).
-- **Results are content-addressed,** named by a hash of their input, model and prompt version, so a duplicate is the same file and "at least once" delivery is enough ([ADR 0003](https://github.com/Sour-Dev-Home/gpu-fleet/blob/be143cd/docs/adr/0003-content-addressed-results.md)).
+- **Workers pull leased jobs from a broker.** A *lease* is a worker's time-limited right to run one job, proven by a token. Most places a worker runs sit behind NAT, so pulling is the only direction that works everywhere.
+- **Results are content-addressed,** named by a hash of their input, model and prompt version, so a duplicate is the same file and "at least once" delivery is enough.
 - **No metered compute bill.** The fleet runs on capacity that is already paid for (the GPU I own, a prepaid Colab balance, Google Cloud credits), and no bug, failure or attacker may turn into an open-ended bill. Every choice is priced before it's made.
 
 <details>
-<summary>How each cost was priced</summary>
+<summary>More detail: how each cost was priced</summary>
 
 - **The one fixed cost is the database.** Cloud SQL's smallest machine with 10 GB is about $9 a month, paid from credits. Everything else scales to zero: the broker bills per request, and at this load that's inside the free tier.
-- **Telemetry without an always-on CPU.** Exporting metrics in the background would need CPU allocated all the time, by my estimate about 5 million vCPU-seconds a month against 180,000 free. Instead Cloud Scheduler calls a flush route once a minute: 43,200 requests a month, inside the free tier ([ADR 0027](https://github.com/Sour-Dev-Home/gpu-fleet/blob/be143cd/docs/adr/0027-telemetry-destination.md)).
-- **A budget that actually fires.** The kill-switch budget is $20 a month counted before credits. Counted after credits, spending would read near $0 and the alert would never trigger ([ADR 0024](https://github.com/Sour-Dev-Home/gpu-fleet/blob/be143cd/docs/adr/0024-budget-kill-switch.md)). On AWS, a second budget of $5 a month, beside the $30 one, emails me on actual or forecast spend ([ADR 0062](https://github.com/Sour-Dev-Home/gpu-fleet/blob/1ea6f9c/docs/adr/0062-keep-aws-on-the-paid-plan.md)).
-- **A flood can cost uptime, not money.** Cloud Run bills rejected requests too: 50 a second for a month is about 130 million requests and $52 ([learning log](https://github.com/Sour-Dev-Home/gpu-fleet/blob/be143cd/docs/learning-log.md), phase 4 checkpoint), while budget data lags by hours. So an alert on rejected requests (more than 5 a second for 5 minutes) trips the same kill switch ([ADR 0028](https://github.com/Sour-Dev-Home/gpu-fleet/blob/be143cd/docs/adr/0028-phase4-security-review.md)).
-- **One shot per job, because of the card's memory.** Eight frames are about 8,000 image tokens and 1.2 GB of the model's working memory per request (its *KV cache*). A 15-shot cutscene in one request would need about 18 GB of KV cache on top of the weights, more than a 16 GB card holds ([ADR 0039](https://github.com/Sour-Dev-Home/gpu-fleet/blob/be143cd/docs/adr/0039-pass-1-footage-jobs.md)).
-- **Kubernetes only for a session.** The GKE Autopilot cluster is created at the start of a session and destroyed at the end: a forgotten cluster still bills KEDA's own pods, about $11 a month ([ADR 0035](https://github.com/Sour-Dev-Home/gpu-fleet/blob/be143cd/docs/adr/0035-gke-autopilot-per-session.md)).
-- **Colab units are the GPU budget.** 600 units at about 1.87 an hour on a T4 is roughly 320 GPU-hours. A worker leaves after 15 idle minutes instead of a forgotten tab burning units until Colab's 12-hour cap ([ADR 0030](https://github.com/Sour-Dev-Home/gpu-fleet/blob/be143cd/docs/adr/0030-colab-notebook-workers.md)).
+- **Telemetry without an always-on CPU.** Exporting metrics in the background would need CPU allocated all the time, by my estimate about 5 million vCPU-seconds a month against 180,000 free. Instead Cloud Scheduler calls a flush route once a minute: 43,200 requests a month, inside the free tier.
+- **A budget that actually fires.** The kill-switch budget is $20 a month counted before credits. Counted after credits, spending would read near $0 and the alert would never trigger. On AWS, a second budget of $5 a month, beside the $30 one, emails me on actual or forecast spend.
+- **A flood can cost uptime, not money.** Cloud Run bills rejected requests too: 50 a second for a month is about 130 million requests and $52, while budget data lags by hours. So an alert on rejected requests (more than 5 a second for 5 minutes) trips the same kill switch.
+- **One shot per job, because of the card's memory.** Eight frames are about 8,000 image tokens and 1.2 GB of the model's working memory per request (its *KV cache*). A 15-shot cutscene in one request would need about 18 GB of KV cache on top of the weights, more than a 16 GB card holds.
+- **Kubernetes only for a session.** The GKE Autopilot cluster is created at the start of a session and destroyed at the end: a forgotten cluster still bills KEDA's own pods, about $11 a month.
+- **Colab units are the GPU budget.** 600 units at about 1.87 an hour on a T4 is roughly 320 GPU-hours. A worker leaves after 15 idle minutes instead of a forgotten tab burning units until Colab's 12-hour cap.
 
 Colab's free runtimes didn't make the cut: their FAQ rules out running workers without a unit balance. Kaggle was dropped because its GPUs need photo-ID verification, a privacy cost I chose not to pay.
 
 </details>
 
-## Architecture
+<Sources><a href="/decisions#d-0002">Decision 0002</a> · <a href={DOCS + "adr/0006-lease-lifecycle.md"}>ADR 0006</a> · <a href={DOCS + "adr/0003-content-addressed-results.md"}>ADR 0003</a> · <a href={DOCS + "adr/0027-telemetry-destination.md"}>ADR 0027</a> · <a href="/decisions#d-0024">Decision 0024</a> · <a href={DOCS_DEC4 + "adr/0062-keep-aws-on-the-paid-plan.md"}>ADR 0062</a> · <a href={DOCS + "adr/0028-phase4-security-review.md"}>ADR 0028</a> · <a href={DOCS + "adr/0039-pass-1-footage-jobs.md"}>ADR 0039</a> · <a href={DOCS + "adr/0035-gke-autopilot-per-session.md"}>ADR 0035</a> · <a href={DOCS + "adr/0030-colab-notebook-workers.md"}>ADR 0030</a> · <a href={DOCS + "learning-log.md"}>Learning log, phase 4 checkpoint</a></Sources>
+
+### Architecture
 
 <div class="wide">
 
@@ -72,21 +86,22 @@ Colab's free runtimes didn't make the cut: their FAQ rules out running workers w
 
 </div>
 
-The broker is a FastAPI service on Cloud Run, with its jobs in Cloud SQL PostgreSQL, reached through the Cloud SQL Auth Proxy with an IAM login, so there is no database password to store ([ADR 0021](https://github.com/Sour-Dev-Home/gpu-fleet/blob/be143cd/docs/adr/0021-cloud-run-and-cloud-sql-deployment.md)). It reaches AWS by *OIDC federation*: Google signs a token saying which service this is, and AWS trades it for credentials that last an hour ([ADR 0025](https://github.com/Sour-Dev-Home/gpu-fleet/blob/be143cd/docs/adr/0025-presigned-urls-and-aws-federation.md)). No cloud key is stored anywhere.
+The broker is a FastAPI service on Cloud Run, with its jobs in Cloud SQL PostgreSQL, reached through the Cloud SQL Auth Proxy with an IAM login, so there is no database password to store. It reaches AWS by *OIDC federation*: Google signs a token saying which service this is, and AWS trades it for credentials that last an hour. No cloud key is stored anywhere.
 
-Workers are a small Python package. On my PC it runs in a container, with Ollama native on Windows and on the GPU ([ADR 0014](https://github.com/Sour-Dev-Home/gpu-fleet/blob/be143cd/docs/adr/0014-container-images-and-compose.md)). On Colab, a private notebook installs a release wheel pinned by its hash and signed with a build attestation ([ADR 0030](https://github.com/Sour-Dev-Home/gpu-fleet/blob/be143cd/docs/adr/0030-colab-notebook-workers.md)). Phases 6 to 8 added backends that start only on demand, each to learn one platform:
+<details>
+<summary>More detail: where the workers run</summary>
 
-- **Cloud Run jobs**, on CPU: Google refused GPU quota for an L4 ([ADR 0033](https://github.com/Sour-Dev-Home/gpu-fleet/blob/be143cd/docs/adr/0033-cloud-run-job-backend.md)).
-- **Kubernetes workers scaled by *KEDA*,** which scales pods from a number outside the cluster (here the queue depth) down to zero: first on *kind* (Kubernetes in Docker on my PC), then on GKE *Autopilot* (Google-managed nodes billed per pod) ([ADR 0034](https://github.com/Sour-Dev-Home/gpu-fleet/blob/be143cd/docs/adr/0034-kubernetes-workers-scaled-by-keda.md)).
-- **Two homelab VMs on Proxmox**, created by Terraform and configured by Ansible. CI runs the playbook twice and requires the second run to change nothing ([ADR 0036](https://github.com/Sour-Dev-Home/gpu-fleet/blob/be143cd/docs/adr/0036-homelab-workers-on-proxmox.md), [ADR 0037](https://github.com/Sour-Dev-Home/gpu-fleet/blob/be143cd/docs/adr/0037-ansible-converge-test-in-ci.md)).
+Workers are a small Python package. On my PC it runs in a container, with Ollama native on Windows and on the GPU. On Colab, a private notebook installs a release wheel pinned by its hash and signed with a build attestation. Phases 6 to 8 added backends that start only on demand, each to learn one platform:
 
-### One job, start to finish
+- **Cloud Run jobs**, on CPU: Google refused GPU quota for an L4.
+- **Kubernetes workers scaled by *KEDA*,** which scales pods from a number outside the cluster (here the queue depth) down to zero: first on *kind* (Kubernetes in Docker on my PC), then on GKE *Autopilot* (Google-managed nodes billed per pod).
+- **Two homelab VMs on Proxmox**, created by Terraform and configured by Ansible. CI runs the playbook twice and requires the second run to change nothing.
 
-1. `fleet-enqueue` uploads the job's input to S3, then posts the job: the input hash, the model, the prompt version and a data class. If any upload fails, it registers nothing ([ADR 0031](https://github.com/Sour-Dev-Home/gpu-fleet/blob/be143cd/docs/adr/0031-fleet-enqueue-upload-inputs.md)).
-2. A worker asks for work, naming the prompt versions and models it has. In one SQL statement the broker claims the oldest matching job the worker's token is cleared for. `FOR UPDATE SKIP LOCKED` is the PostgreSQL clause that lets many workers claim rows at once without waiting on, or double-taking, the same job. The reply carries a fresh lease token and a *presigned URL*: a link S3 signs for one object and one action, which expires, so the worker needs no AWS key.
-3. The worker checks the input's hash and computes the result's key. If that result already exists, it only reports the job done.
-4. Otherwise it runs the job, renewing the lease in the background, and asks for an upload link bound to the result's exact length and hash. S3 refuses anything else, and refuses a second write.
-5. On complete, the broker recomputes the key, checks the object is in S3, and accepts it only with the current lease token.
+</details>
+
+<Sources><a href={DOCS + "adr/0021-cloud-run-and-cloud-sql-deployment.md"}>ADR 0021</a> · <a href="/decisions#d-0025">Decision 0025</a> · <a href={DOCS + "adr/0014-container-images-and-compose.md"}>ADR 0014</a> · <a href={DOCS + "adr/0030-colab-notebook-workers.md"}>ADR 0030</a> · <a href={DOCS + "adr/0033-cloud-run-job-backend.md"}>ADR 0033</a> · <a href={DOCS + "adr/0034-kubernetes-workers-scaled-by-keda.md"}>ADR 0034</a> · <a href={DOCS + "adr/0036-homelab-workers-on-proxmox.md"}>ADR 0036</a> · <a href={DOCS + "adr/0037-ansible-converge-test-in-ci.md"}>ADR 0037</a></Sources>
+
+#### One job, start to finish
 
 <div class="wide">
 
@@ -98,9 +113,20 @@ Workers are a small Python package. On my PC it runs in a container, with Ollama
   <img src="/images/gpu-fleet/job-trace.webp" width="1368" height="556" decoding="async" alt="A Tempo trace waterfall for one fleet-worker job lasting 310 milliseconds. Its child spans are lease 6.8 ms, run 291 ms, store 4.8 ms and complete 6.8 ms, with the fleet-broker span POST /complete, 5.9 ms, nested under complete." style="width: 100%; height: auto" />
 </Figure>
 
-### When a worker dies
+<details>
+<summary>More detail: the five steps</summary>
 
-There is no reaper process. If a worker dies, its lease renewals stop, and the next claim treats the expired lease as free work and hands it out with a new token. After three attempts the job goes to `dead` ([ADR 0006](https://github.com/Sour-Dev-Home/gpu-fleet/blob/be143cd/docs/adr/0006-lease-lifecycle.md)). A worker that is alive but can't do a job calls `/fail` with a reason code, and an admin can requeue failed jobs ([ADR 0039](https://github.com/Sour-Dev-Home/gpu-fleet/blob/be143cd/docs/adr/0039-pass-1-footage-jobs.md)). An old worker that comes back can't finish, because its token is no longer current; even if both wrote a result, it would be the same file.
+1. `fleet-enqueue` uploads the job's input to S3, then posts the job: the input hash, the model, the prompt version and a data class. If any upload fails, it registers nothing.
+2. A worker asks for work, naming the prompt versions and models it has. In one SQL statement the broker claims the oldest matching job the worker's token is cleared for. `FOR UPDATE SKIP LOCKED` is the PostgreSQL clause that lets many workers claim rows at once without waiting on, or double-taking, the same job. The reply carries a fresh lease token and a *presigned URL*: a link S3 signs for one object and one action, which expires, so the worker needs no AWS key.
+3. The worker checks the input's hash and computes the result's key. If that result already exists, it only reports the job done.
+4. Otherwise it runs the job, renewing the lease in the background, and asks for an upload link bound to the result's exact length and hash. S3 refuses anything else, and refuses a second write.
+5. On complete, the broker recomputes the key, checks the object is in S3, and accepts it only with the current lease token.
+
+</details>
+
+<Sources><a href={DOCS + "adr/0031-fleet-enqueue-upload-inputs.md"}>ADR 0031</a></Sources>
+
+#### When a worker dies
 
 <div class="wide">
 
@@ -108,18 +134,27 @@ There is no reaper process. If a worker dies, its lease renewals stop, and the n
 
 </div>
 
-### Who sees what
+<details>
+<summary>More detail: leases, retries and the dead state</summary>
 
-Each job has a *data class*: `open` (anything I may share), `footage` (copyrighted game video) or `derived` (text made from the footage). The broker, not the worker, decides which classes a worker's named token may receive, its *clearance* ([ADR 0015](https://github.com/Sour-Dev-Home/gpu-fleet/blob/be143cd/docs/adr/0015-data-class-clearance-capabilities.md), [ADR 0029](https://github.com/Sour-Dev-Home/gpu-fleet/blob/be143cd/docs/adr/0029-named-worker-tokens.md), [clearance by backend](https://github.com/Sour-Dev-Home/gpu-fleet/blob/be143cd/docs/architecture.md#clearance-by-backend)):
+There is no reaper process. If a worker dies, its lease renewals stop, and the next claim treats the expired lease as free work and hands it out with a new token. After three attempts the job goes to `dead`. A worker that is alive but can't do a job calls `/fail` with a reason code, and an admin can requeue failed jobs. An old worker that comes back can't finish, because its token is no longer current; even if both wrote a result, it would be the same file.
 
-- my PC, my laptop and my Colab notebook: footage, derived and open (the laptop since [PR #111](https://github.com/Sour-Dev-Home/gpu-fleet/pull/111) and [ADR 0067](https://github.com/Sour-Dev-Home/gpu-fleet/blob/1ea6f9c/docs/adr/0067-pass2-v2-typed-entries-dialogue-importance-bible.md));
+</details>
+
+<Sources><a href={DOCS + "adr/0006-lease-lifecycle.md"}>ADR 0006</a> · <a href={DOCS + "adr/0039-pass-1-footage-jobs.md"}>ADR 0039</a></Sources>
+
+#### Who sees what
+
+Each job has a *data class*: `open` (anything I may share), `footage` (copyrighted game video) or `derived` (text made from the footage). The broker, not the worker, decides which classes a worker's named token may receive, its *clearance*:
+
+- my PC, my laptop and my Colab notebook: footage, derived and open (the laptop since the change that cleared it);
 - the homelab VMs, the Cloud Run job and GKE: open only;
 - contributors: open only, one lease at a time.
 
 <details>
-<summary>The footage rules</summary>
+<summary>More detail: the footage rules</summary>
 
-From [ADR 0039](https://github.com/Sour-Dev-Home/gpu-fleet/blob/be143cd/docs/adr/0039-pass-1-footage-jobs.md):
+The rules, from the record that set them:
 
 - **Only machines I control get it.** What counts is who controls the machine, not who owns the hardware.
 - **Nothing is kept longer than needed.** Clips are deleted from the worker after each job, and S3 deletes the uploaded copies after 14 days. The results, which double as the cache, are kept.
@@ -134,20 +169,27 @@ From [ADR 0039](https://github.com/Sour-Dev-Home/gpu-fleet/blob/be143cd/docs/adr
 
 </div>
 
-### The kill switch
+**The kill switch.** A private Cloud Run service listens for two alerts: the budget reaching 100% of $20, or a flood of rejected requests. Either one makes it remove public access from the broker, through a custom role with just the two permissions it needs. Restoring access is a reviewed `terraform apply`.
 
-A private Cloud Run service listens for two alerts: the budget reaching 100% of $20, or a flood of rejected requests. Either one makes it remove public access from the broker, through a custom role with just the two permissions it needs. Restoring access is a reviewed `terraform apply` ([ADR 0024](https://github.com/Sour-Dev-Home/gpu-fleet/blob/be143cd/docs/adr/0024-budget-kill-switch.md)).
+<Sources><a href={DOCS + "adr/0015-data-class-clearance-capabilities.md"}>ADR 0015</a> · <a href={DOCS + "adr/0029-named-worker-tokens.md"}>ADR 0029</a> · <a href={DOCS + "architecture.md#clearance-by-backend"}>Clearance by backend</a> · <a href={REPO + "pull/111"}>PR #111</a> · <a href={DOCS_DEC4 + "adr/0067-pass2-v2-typed-entries-dialogue-importance-bible.md"}>ADR 0067</a> · <a href={DOCS + "adr/0039-pass-1-footage-jobs.md"}>ADR 0039, the footage rules</a> · <a href="/decisions#d-0024">Decision 0024</a></Sources>
 
-### Contributor mode
+#### Contributor mode
 
-A few people I know can lend a Windows PC's GPU, for open jobs only ([ADR 0044](https://github.com/Sour-Dev-Home/gpu-fleet/blob/be143cd/docs/adr/0044-contributor-mode.md), [PR #94](https://github.com/Sour-Dev-Home/gpu-fleet/pull/94)). It is built; no contributor has joined yet.
+<details>
+<summary>More detail: how a contributor joins</summary>
+
+A few people I know can lend a Windows PC's GPU, for open jobs only. It is built; no contributor has joined yet.
 
 - **An invite file, not a pasted token.** The installer checks it strictly, including that its broker address matches the one built into the installer, stores the token encrypted for that Windows user, and deletes the invite.
 - **One lease per contributor token,** so a forwarded invite exposes a single open-only job that shows up by name. Each token also gets its own rate-limit bucket.
 - **A failure breaker.** The worker stops after a set number of failures in a row (`--max-consecutive-failures`), because on 1 December a broken setup burned three attempts on each of 89 jobs before anything stopped.
-- **A PowerShell installer,** per user and without admin rights. It checks the GPU (NVIDIA or AMD, an 8 GB card or larger; it accepts a card whose driver reports just under 8 GiB, from 7.5 GiB) and the disk before downloading anything, and pins every download by its hash ([PR #112](https://github.com/Sour-Dev-Home/gpu-fleet/pull/112)).
+- **A PowerShell installer,** per user and without admin rights. It checks the GPU (NVIDIA or AMD, an 8 GB card or larger; it accepts a card whose driver reports just under 8 GiB, from 7.5 GiB) and the disk before downloading anything, and pins every download by its hash.
 
-## The pipeline is built up to the step before the words
+</details>
+
+<Sources><a href={DOCS + "adr/0044-contributor-mode.md"}>ADR 0044</a> · <a href={REPO + "pull/94"}>PR #94</a> · <a href={REPO + "pull/112"}>PR #112</a></Sources>
+
+### The pipeline is built up to the step before the words
 
 One cutscene goes through eleven stations between a recorded playthrough and a description a blind player hears. Code does most of them; at a few, I decide. Pick a station, or press Play, to see what goes in, what comes out and who does the work. Every example in the figure is invented.
 
@@ -157,29 +199,44 @@ One cutscene goes through eleven stations between a recorded playthrough and a d
 
 </div>
 
-The first four stations work like this: the **segmenter** finds where each cutscene starts and ends (voice lines anchor the scenes, the game's event timing predicts starts, and the picture snaps the borders, [ADR 0048](https://github.com/Sour-Dev-Home/gpu-fleet/blob/be143cd/docs/adr/0048-segmenter-voice-anchors-evt-timing-picture-snap.md)); I confirm the borders in **fleet-review**, below; `fleet-segment shots` cuts the scenes into pieces; and the fleet runs **pass 1** on them ([ADR 0052](https://github.com/Sour-Dev-Home/gpu-fleet/blob/be143cd/docs/adr/0052-chapter-to-pass1-shots-enqueue-results.md)). On chapter 1 the segmenter found 8 scenes (4 in-engine, 4 movies) and aligned 95 of 118 voice lines, in 65 seconds with the transcript cached.
+The story bible, choices, the names page, the pass 2 review with its listening room, and the scene-card export are built too. So is the pass 2 runner, which writes with Sonnet through Claude Code, and chapter 1 has been exported as a folder in the layout the mod reads. The figure and the progress below are dated 5 December 2026 and still show pass 2 and the names page as not built.
 
-The story bible, choices, the pass 2 review with its listening room, and the scene-card export are built too ([PR #150](https://github.com/Sour-Dev-Home/gpu-fleet/pull/150)). Nothing yet writes a description a player can hear: that waits on the pass 2 runner, and on a names page.
+<details>
+<summary>More detail: the first four stations</summary>
+
+The first four stations work like this: the **segmenter** finds where each cutscene starts and ends (voice lines anchor the scenes, the game's event timing predicts starts, and the picture snaps the borders); I confirm the borders in **fleet-review**, below; `fleet-segment shots` cuts the scenes into pieces; and the fleet runs **pass 1** on them. On chapter 1 the segmenter found 8 scenes (4 in-engine, 4 movies) and aligned 95 of 118 voice lines, in 65 seconds with the transcript cached.
+
+</details>
 
 <PipelineStatus part="progress" />
 
-### What stays mine at full scale: reviewing, not writing
+<Sources><a href={DOCS + "adr/0048-segmenter-voice-anchors-evt-timing-picture-snap.md"}>ADR 0048</a> · <a href={DOCS + "adr/0052-chapter-to-pass1-shots-enqueue-results.md"}>ADR 0052</a> · <a href={REPO + "pull/150"}>PR #150</a> · <a href={DOCS_DEC16 + "adr/0070-names-page-game-wide-reveals.md"}>ADR 0070</a> · <a href={DOCS_DEC16 + "adr/0106-pass2-written-by-sonnet-through-claude-code.md"}>ADR 0106</a> · <a href={DOCS_DEC16 + "adr/0113-the-export-writes-a-folder-the-mod-can-read.md"}>ADR 0113</a></Sources>
+
+#### What stays mine at full scale: reviewing, not writing
+
+<details>
+<summary>More detail: my parts, and what the mod does with a scene card</summary>
 
 <PipelineStatus part="manual" />
 
 When it's done, the mod reads each scene card. Before the first voice, a short orientation; between dialogue boxes, what the words don't say, held until it finishes; before a movie, a card. A key repeats or deepens any description, and before a choice the player hears the context they need. Several of these are mod-side work.
 
-### Pass 1
+</details>
 
-Pass 1 is one job per shot. The input is the shot's clip, at most 30 seconds, with the sound removed. The worker samples a frame every 2 seconds (2 to 8 frames) and asks a vision model, Qwen3-VL 8B Instruct, for one JSON report of what is on screen: the people, what they do, the setting, the camera and any text. The prompt follows a checklist of 13 rules cited to the Netflix, DCMP and ACB audio-description guidelines: people are described by what can be seen, never by race or ethnicity, and gender only as "appears to be" when it is clear ([ADR 0040](https://github.com/Sour-Dev-Home/gpu-fleet/blob/be143cd/docs/adr/0040-final-pass-1-prompt.md)). A report that fails the schema gets one repair retry, then the job fails with a reason code.
-
-One guard came from reading how the model server fails. If a prompt outgrows the model's context window, Ollama silently drops the images, and the model invents an answer that still passes the schema. So the worker fails the job when the reply was cut off, or when the prompt counted fewer tokens than the frames must have used.
+#### Pass 1
 
 The game's footage is copyrighted, so I can't show it here. To show the style, I ran the same pipeline on two minutes of the Blender Foundation's open film *Sintel*: 28 shots, a mean of 8.3 seconds each on my GPU.
 
 <Figure caption="Shot 2 of the Sintel run: one of the three frames the model saw. The model took 8.2 seconds. Sintel © copyright Blender Foundation | durian.blender.org, CC BY 3.0.">
   <img src="/images/gpu-fleet/sintel-shot-2.webp" width="640" height="272" decoding="async" alt="A still from Sintel: a narrow, sunlit alley between old wooden buildings, littered with bricks and planks. A small figure with reddish-brown hair bends over a plank in the middle of the alley." style="width: 100%; max-width: 640px; height: auto" />
 </Figure>
+
+<details>
+<summary>More detail: how pass 1 works, and what it reported for that shot</summary>
+
+Pass 1 is one job per shot. The input is the shot's clip, at most 30 seconds, with the sound removed. The worker samples a frame every 2 seconds (2 to 8 frames) and asks a vision model, Qwen3-VL 8B Instruct, for one JSON report of what is on screen: the people, what they do, the setting, the camera and any text. The prompt follows a checklist of 13 rules cited to the Netflix, DCMP and ACB audio-description guidelines: people are described by what can be seen, never by race or ethnicity, and gender only as "appears to be" when it is clear. A report that fails the schema gets one repair retry, then the job fails with a reason code.
+
+One guard came from reading how the model server fails. If a prompt outgrows the model's context window, Ollama silently drops the images, and the model invents an answer that still passes the schema. So the worker fails the job when the reply was cut off, or when the prompt counted fewer tokens than the frames must have used.
 
 What the model reported for that shot (the setting in full, the other fields shortened):
 
@@ -188,8 +245,10 @@ What the model reported for that shot (the setting in full, the other fields sho
 > **Actions:** bends over and grips a large wooden plank; lifts it and begins to move it; continues to move it, shifting its position.<br />
 > **Camera:** Wide shot, still.
 
+</details>
+
 <details>
-<summary>Five more shots from the Sintel run</summary>
+<summary>More detail: five more shots from the Sintel run</summary>
 
 <Figure caption="Shot 1, the opening wide shot: three frames, 10.2 seconds. Sintel © copyright Blender Foundation | durian.blender.org, CC BY 3.0.">
   <img src="/images/gpu-fleet/sintel-shot-1.webp" width="640" height="272" decoding="async" alt="A still from Sintel: a vast, densely packed city of small brown roofs under a hazy, pale sky, with a tall thin tower on the horizon at left and a large stepped ruin at right." style="width: 100%; max-width: 640px; height: auto" />
@@ -213,46 +272,63 @@ What the model reported for that shot (the setting in full, the other fields sho
 
 </details>
 
+<Sources><a href={DOCS + "adr/0040-final-pass-1-prompt.md"}>ADR 0040</a></Sources>
+
 ### Choosing the description model by measurement
 
 The pass 1 notes had a problem. They described poses and missed action: a creature lunging, a mouth opening, a fairy landing. Before I change the pipeline, I want to know whether a better prompt, better input or a different model fixes it, so I measured.
+
+<Hang kind="note" label="A caveat">The judge was a Claude model. Blinding hides the labels, but it may not remove a preference for prose in its own style.</Hang>
 
 **The method.** The answer key is a set of events I checked by hand against the video. The action subset has 64 real events in 40 shots, 6 of them fast actions. Each try gets scored on how many of those events it caught, and on its false claims: statements the key contradicts. I didn't check appearance details, so false claims are a lower bound. For the final comparison the outputs were relabelled so the judge couldn't tell which model wrote which, and every pair was compared on the same events with a paired bootstrap and a sign test.
 
 **The local tries**, each with the research that inspired it:
 
-- **Prompt, frames and data.** A plain "describe what happens, in order" prompt, from the audio-description guidelines, beat the shipped JSON prompt. Frames picked by motion, from keyframe selection, did not help, because in cutscenes the camera moves all the time. Neither did a cast list, two worked examples (in-context learning), or sound tags as an event finder: only 8% of events had a relevant tag nearby.
-- **Self-checks.** The model checking its own claims (chain-of-verification) passed 7 of 13 false claims. Two-run agreement (self-consistency) cut false claims by 27% and recall by 14%. Having the model propose events and confirm them itself matched the plain prompt, because it confirmed 83% of its own proposals. A model shares the blind spots of its own claims.
-- **Native video.** Qwen3-VL's video mode, at up to 4 fps, scored 41% to 52%, against 59% for the plain prompt. At 4 fps it still wrote "remains still" over blinks and head turns. The errors are the model's, not the frame rate's.
+**Prompt, frames and data.** A plain "describe what happens, in order" prompt, from the audio-description guidelines, beat the shipped JSON prompt. Frames picked by motion, from keyframe selection, did not help, because in cutscenes the camera moves all the time. Neither did a cast list, two worked examples (in-context learning), or sound tags as an event finder: only 8% of events had a relevant tag nearby.
+
+<Hang kind="quote">A model shares the blind spots of its own claims.</Hang>
+
+**Self-checks did not help.** The model checking its own claims (chain-of-verification) passed 7 of 13 false claims. Two-run agreement (self-consistency) cut false claims by 27% and recall by 14%. Having the model propose events and confirm them itself matched the plain prompt, because it confirmed 83% of its own proposals. A model shares the blind spots of its own claims.
+
+**Native video.** Qwen3-VL's video mode, at up to 4 fps, scored 41% to 52%, against 59% for the plain prompt. At 4 fps it still wrote "remains still" over blinks and head turns. The errors are the model's, not the frame rate's.
 
 One try did better. A proposer outside the 8B listed candidate events and the 8B only said yes or no to each. It reached 75%. That worked because the 8B can confirm an event but can't produce it. It needs a proposer, though, and later chapters don't have one.
 
 **The blind scoreboard.** All four versions saw the same 220 frames and the same instruction.
 
 <div class="tablewrap wide">
-
-| Version | Recall | False claims | Cost per chapter |
-|---|---|---|---|
-| Local Qwen3-VL 8B | 56% | 12 | $0 |
-| Claude Haiku 5.5 | 67% | 8 | about $0.09 (batch) |
-| Claude Sonnet 5.5 | 75% | 1 | about $1.70 (batch) |
-| Claude Opus 5.5 | 83% | 3 | about $3.40 (batch) |
-
+<table>
+<thead>
+<tr><th>Version</th><th>Recall</th><th>False claims</th><th>Cost per chapter</th></tr>
+</thead>
+<tbody>
+<tr><td>Local Qwen3-VL 8B</td><td>56%</td><td>12</td><td>$0</td></tr>
+<tr><td>Claude Haiku 5.5</td><td>67%</td><td>8</td><td>about $0.09 (batch)</td></tr>
+<tr class="is-pick"><td>Claude Sonnet 5.5, chosen</td><td>75%</td><td>1</td><td>about $1.70 (batch)</td></tr>
+<tr><td>Claude Opus 5.5</td><td>83%</td><td>3</td><td>about $3.40 (batch)</td></tr>
+</tbody>
+</table>
 </div>
 
 The costs are estimates from published prices, not bills.
+
+<Hang kind="turn" date="10 Dec 2026" datetime="2026-12-10">Footage stayed on my own machines until this date. For this one step, frames now go to Anthropic.</Hang>
 
 **What it means.** The model is the limit, not the input. With the input held fixed, the model alone moved recall from 56% to 83%, and no change to the 8B's frames, data or self-checks got it past its plain prompt. The best local setup stays at 56 to 59%, for $0.
 
 **The decision (ADR 0104, accepted).** The description step runs Sonnet through Claude Code on my own Claude subscription, not a metered API. Each shot is its own isolated call, from dense frames (4 per second, at most 16). Frames of the game leave my machines for Anthropic for this one step. That amends the rule that footage stays on my own machines, and the ADR records the trade-offs.
 
+<Hang kind="cost">About 8 points of recall against Opus. And frames of the game leave my machines, 1,558 in the first measured run.</Hang>
+
 **What it measured.** On a validation scene of 77 shots, the shipped step caught 79% of 86 events, with one false claim. On the 40-shot action subset it caught 73% of 64 events, with three false claims. That misses the 78% target I set, and I haven't closed the gap. Pass 2 now reads the descriptions, with any sentence that quotes dialogue removed. The [full comparison](https://github.com/Sour-Dev-Home/gpu-fleet/blob/main/docs/research/2026-12-10-pass1-model-comparison.md) lists every try, its intervals and its paired tests.
 
-Two caveats. The judge was a Claude model: blinding hides the labels, but it may not remove a preference for prose in its own style. And the judges differed by about 5 points on identical text, so only comparisons made by one judge hold.
+The judges also differed by about 5 points on identical text, so only comparisons made by one judge hold.
+
+<Sources><a href="/decisions#d-0104">Decision 0104</a></Sources>
 
 ### The human in the loop
 
-Someone has to check the machine's guesses, such as where each cutscene starts and ends. That used to mean editing files by hand. Now it's **fleet-review**, a small web app that runs only on my PC, because the footage can't leave it ([ADR 0046](https://github.com/Sour-Dev-Home/gpu-fleet/blob/be143cd/docs/adr/0046-local-review-app-and-corrections-log.md), [PR #100](https://github.com/Sour-Dev-Home/gpu-fleet/pull/100)). Its first real use was confirming chapter 1's scene borders.
+Someone has to check the machine's guesses, such as where each cutscene starts and ends. That used to mean editing files by hand. Now it's **fleet-review**, a small web app that runs only on my PC, because the footage can't leave it. Its first real use was confirming chapter 1's scene borders.
 
 <Figure wide caption="Fixing a scene's borders in fleet-review. Made-up test data: the real tool runs only on my PC, because the footage is copyrighted.">
   <video width="1280" height="800" style="aspect-ratio: 1280 / 800" controls playsinline muted preload="none" poster="/demo/gpu-fleet-fix-a-border-poster.webp" aria-describedby="review-clip-description"><source src="/demo/gpu-fleet-fix-a-border.mp4" type="video/mp4" /></video>
@@ -263,22 +339,33 @@ Someone has to check the machine's guesses, such as where each cutscene starts a
 <p id="review-clip-description">A 13-second clip with no sound. On a dark timeline under a test-pattern video, a scene's end is pulled in frame by frame, its start is dragged to the right, and Save confirms both frame numbers.</p>
 </details>
 
+<details>
+<summary>More detail: how fleet-review keeps its log, and stays safe</summary>
+
 - **Every decision is a new row in a log that is never edited.** In SQLite, triggers abort any update or delete; in PostgreSQL the same rule would be a permission (`REVOKE UPDATE, DELETE`). An undo is a row that points at the row it undoes. Each row stores a hash of the machine output it corrects, so when the segmenter runs again, old corrections are marked **stale** instead of being applied silently.
 - **A queue ranked by why each item needs a look:** a conflict first, then a neighbour that changed, stale corrections, low confidence, and not reviewed.
 - **Safe on localhost.** Any website open in the same browser can send requests to 127.0.0.1. A random token for each start (moved into an HttpOnly, SameSite=Strict cookie after the first request) and checks on the `Origin` and `Host` headers stop cross-site posts and DNS rebinding.
-- **Fast previews.** Scene previews are cut from a per-chapter 540p proxy by stream copy: 0.06 seconds for 30 seconds of video, against 4.1 seconds re-encoding the 1080p source ([ADR 0056](https://github.com/Sour-Dev-Home/gpu-fleet/blob/be143cd/docs/adr/0056-review-chapter-proxy.md), [PR #114](https://github.com/Sour-Dev-Home/gpu-fleet/pull/114)).
+- **Fast previews.** Scene previews are cut from a per-chapter 540p proxy by stream copy: 0.06 seconds for 30 seconds of video, against 4.1 seconds re-encoding the 1080p source.
 
 The review app has 164 tests of its own and costs nothing to run. I haven't measured how long a scene takes to review yet.
+
+</details>
+
+<Sources><a href={DOCS + "adr/0046-local-review-app-and-corrections-log.md"}>ADR 0046</a> · <a href={REPO + "pull/100"}>PR #100</a> · <a href={DOCS + "adr/0056-review-chapter-proxy.md"}>ADR 0056</a> · <a href={REPO + "pull/114"}>PR #114</a></Sources>
 
 ## Results
 
 ### The first cutscene, 1 December
 
-One complete cutscene from the game, 89 shots, shared between my RX 9070 and a Colab T4. All 89 finished in 11 minutes 59 seconds. The PC took a median of 10.7 seconds a shot and did 62, about 70%; the T4 took 17.3 seconds and did 27. No scheduler split the work: the faster GPU simply asked for jobs more often. The PC alone would have needed about 16.5 minutes, so adding the T4 made the batch 1.37 times faster, about 1.6 times without Colab's cold start. The first try failed completely (see [Lessons](#lessons-found-by-real-runs-not-by-tests)); after the fix and a requeue, every job finished on its first attempt ([learning log](https://github.com/Sour-Dev-Home/gpu-fleet/blob/be143cd/docs/learning-log.md)).
+<Hang kind="num" value="11:59">for 89 shots on two GPUs, with no scheduler</Hang>
+
+One complete cutscene from the game, 89 shots, shared between my RX 9070 and a Colab T4. All 89 finished in 11 minutes 59 seconds. The PC took a median of 10.7 seconds a shot and did 62, about 70%; the T4 took 17.3 seconds and did 27. No scheduler split the work: the faster GPU simply asked for jobs more often. The PC alone would have needed about 16.5 minutes, so adding the T4 made the batch 1.37 times faster, about 1.6 times without Colab's cold start. The first try failed completely (see [Lessons](#lessons-found-by-real-runs-not-by-tests)); after the fix and a requeue, every job finished on its first attempt.
 
 <Figure wide caption="The trial cutscene as the broker recorded it: one bar per shot, from lease to done. Colab's long first bar is its cold start. Only shot numbers, workers and times are shown.">
   <img src="/images/gpu-fleet/trial-swimlane.svg" width="960" height="220" decoding="async" alt="A swimlane timeline titled Pass 1, one cutscene: 89 shots on two GPUs. The PC (RX 9070) row has 62 jobs with a median of 10.7 seconds; the Colab (T4) row has 27 jobs with a median of 17.3 seconds, starting with one long bar. The time axis runs from 0:00 to about 12:00. Footer: 89 jobs, 89 done, wall time 11:59." style="width: 100%; height: auto" />
 </Figure>
+
+<Sources><a href={DOCS + "learning-log.md"}>Learning log, with every measurement and its date</a></Sources>
 
 ### Chapter 1, 3 December
 
@@ -286,25 +373,30 @@ One complete cutscene from the game, 89 shots, shared between my RX 9070 and a C
 
 ### Drills
 
-- **Budget kill switch:** on a real billing notification, the public endpoint returned 403 2 minutes 18 seconds after the message was published, and the internal telemetry flush kept working throughout.
-- **Flood:** about 90 seconds from the alert to a blocked endpoint.
-- **Revoking a token:** 300 jobs on two workers. I published a new token registry at 18:30:30 UTC, the new revision served at 18:31:14, and the revoked token got a 401 at 18:31:30, about a minute end to end. 300 of 300 jobs finished, none lost.
-- **Contributor install:** in Windows Sandbox, 4 pinned downloads all matched their hashes, and 5 of 5 smoke jobs passed.
-- **A Colab restart mid-batch:** about two and a half minutes later its leases had expired, the new session picked the jobs up, and nothing was lost.
-
 <div class="wide">
 
 <DrillClocksFigure />
 
 </div>
 
+<details>
+<summary>More detail: the five drills</summary>
+
+- **Budget kill switch:** on a real billing notification, the public endpoint returned 403 2 minutes 18 seconds after the message was published, and the internal telemetry flush kept working throughout.
+- **Flood:** about 90 seconds from the alert to a blocked endpoint.
+- **Revoking a token:** 300 jobs on two workers. I published a new token registry at 18:30:30 UTC, the new revision served at 18:31:14, and the revoked token got a 401 at 18:31:30, about a minute end to end. 300 of 300 jobs finished, none lost.
+- **Contributor install:** in Windows Sandbox, 4 pinned downloads all matched their hashes, and 5 of 5 smoke jobs passed.
+- **A Colab restart mid-batch:** about two and a half minutes later its leases had expired, the new session picked the jobs up, and nothing was lost.
+
 Smaller numbers: a job across both clouds took about 1.4 seconds from lease to done, cold start included; warm Colab jobs took 1.5 to 3 seconds; a T4 generated about 38 tokens a second once the model had loaded. Every number above is in the [learning log](https://github.com/Sour-Dev-Home/gpu-fleet/blob/be143cd/docs/learning-log.md).
+
+</details>
+
+<Sources><a href={DOCS + "runbook.md"}>Runbook</a></Sources>
 
 ### How it's checked
 
-Every pull request runs CI: secret scanning, linting, Terraform validation and tflint, Trivy and hadolint for the containers, a dependency audit, the tests and the image builds, with actions pinned to commits. On 5 December the five Python packages held 2,695 tests: broker 1,050, worker 794, review app 596, segmenter 178 and kill switch 77. A small mutation script breaks the code on purpose to check the tests catch it, and it has found real gaps, such as `<` where the dead-letter check needed `<=`. Infrastructure on both clouds goes through Terraform, always applied from a saved plan that a reviewer and I read first ([ADR 0017](https://github.com/Sour-Dev-Home/gpu-fleet/blob/be143cd/docs/adr/0017-terraform-aws-layout-and-state.md)). Worker releases publish a signed build attestation. As of 16 December 2026: 112 decision records and 216 merged pull requests.
-
-Broker and workers send metrics, logs and traces with OpenTelemetry to Grafana Cloud's free tier. The dashboard, the alerts and the service-level objective (95% of jobs done within 15 minutes) are files in the repo. Colab sends no telemetry, so the broker records when each lease started, and `fleet-timeline` draws a batch as the swimlane above ([ADR 0041](https://github.com/Sour-Dev-Home/gpu-fleet/blob/be143cd/docs/adr/0041-job-timeline.md)).
+Every pull request runs CI: secret scanning, linting, Terraform validation and tflint, Trivy and hadolint for the containers, a dependency audit, the tests and the image builds, with actions pinned to commits. On 5 December the five Python packages held 2,695 tests: broker 1,050, worker 794, review app 596, segmenter 178 and kill switch 77. A small mutation script breaks the code on purpose to check the tests catch it, and it has found real gaps, such as `<` where the dead-letter check needed `<=`. Infrastructure on both clouds goes through Terraform, always applied from a saved plan that a reviewer and I read first. Worker releases publish a signed build attestation. As of {COUNTED}: {GPU_RECORDS} decision records and 216 merged pull requests.
 
 <div class="wide">
 
@@ -312,10 +404,17 @@ Broker and workers send metrics, logs and traces with OpenTelemetry to Grafana C
 
 </div>
 
-Since 4 December, alerts reach me by email: on Google Cloud, an uptime check on the broker, a 5xx alert and two Cloud SQL alerts, plus an email contact point in Grafana ([ADR 0061](https://github.com/Sour-Dev-Home/gpu-fleet/blob/1ea6f9c/docs/adr/0061-alerts-reach-the-maintainer.md)). **fleet-dash**, built the same day, turns one render into both a live page for a batch and a snapshot of it ([ADR 0057](https://github.com/Sour-Dev-Home/gpu-fleet/blob/1ea6f9c/docs/adr/0057-fleet-dash-live-page-and-snapshot.md), [PR #128](https://github.com/Sour-Dev-Home/gpu-fleet/pull/128)).
+<details>
+<summary>More detail: telemetry and alerts</summary>
+
+Broker and workers send metrics, logs and traces with OpenTelemetry to Grafana Cloud's free tier. The dashboard, the alerts and the service-level objective (95% of jobs done within 15 minutes) are files in the repo. Colab sends no telemetry, so the broker records when each lease started, and `fleet-timeline` draws a batch as the swimlane above.
+
+Since 4 December, alerts reach me by email: on Google Cloud, an uptime check on the broker, a 5xx alert and two Cloud SQL alerts, plus an email contact point in Grafana. **fleet-dash**, built the same day, turns one render into both a live page for a batch and a snapshot of it.
+
+</details>
 
 <details>
-<summary>The dashboard and a firing alert (local stack, 25 November)</summary>
+<summary>More detail: the dashboard and a firing alert (local stack, 25 November)</summary>
 
 <Figure caption="The Fleet dashboard after the GPU runs. The stack had only just started, so the graphs hold a few minutes of data at their right edge.">
   <img src="/images/gpu-fleet/dashboard.webp" width="1538" height="456" decoding="async" alt="Grafana's Fleet dashboard. Stat panels read Queued 0, Oldest queued job 0 seconds, Dead letters 0, SLO done within 15 minutes 100.0 percent, and Error budget left 100 percent. Below, a Jobs by state graph rises to 40 done, and a Throughput by model graph shows one point for qwen3:8b." style="width: 100%; height: auto" />
@@ -327,30 +426,32 @@ Since 4 December, alerts reach me by email: on Google Cloud, an uptime check on 
 
 </details>
 
+<Sources><a href={DOCS + "adr/0017-terraform-aws-layout-and-state.md"}>ADR 0017</a> · <a href={DOCS + "adr/0041-job-timeline.md"}>ADR 0041</a> · <a href={DOCS_DEC4 + "adr/0061-alerts-reach-the-maintainer.md"}>ADR 0061</a> · <a href={DOCS_DEC4 + "adr/0057-fleet-dash-live-page-and-snapshot.md"}>ADR 0057</a> · <a href={REPO + "pull/128"}>PR #128</a> · <a href={DOCS + "evidence.md"}>Evidence, each claim tied to its proof (last checked 29 November)</a></Sources>
+
 ## Trade-offs
 
-Every ADR now carries a trade-offs table ([ADR 0049](https://github.com/Sour-Dev-Home/gpu-fleet/blob/be143cd/docs/adr/0049-adr-trade-offs-and-decision-map.md)); these are the ones that shaped the fleet.
+Every ADR now carries a trade-offs table; these are the ones that shaped the fleet.
 
-- **Pull, not push.** No scheduler, and the fast GPU takes more work on its own ([ADR 0002](https://github.com/Sour-Dev-Home/gpu-fleet/blob/be143cd/docs/adr/0002-pull-based-broker.md)).
-  <span class="tradeoff"><span class="tradeoff-label">The cost</span>the broker can't tell a slow worker from a fast one. On chapter 1, with the PC off, the laptop took 20 of 21 pieces simply because it was the worker that was ready.</span>
+- **Pull, not push.** No scheduler, and the fast GPU takes more work on its own.
+  <span class="tradeoff"><span class="label">The cost</span>the broker can't tell a slow worker from a fast one. On chapter 1, with the PC off, the laptop took 20 of 21 pieces simply because it was the worker that was ready.</span>
 - **Content-addressed results.** "At least once" is enough, and every result doubles as a cache.
-  <span class="tradeoff"><span class="tradeoff-label">Turned down</span>random result IDs with a "done" flag (duplicates leave orphans), and exactly-once delivery (expensive, and unneeded once duplicates don't matter).</span>
-- **One shot per job.** It fits a 16 GB card, and each failure stays small ([ADR 0039](https://github.com/Sour-Dev-Home/gpu-fleet/blob/be143cd/docs/adr/0039-pass-1-footage-jobs.md)).
-  <span class="tradeoff"><span class="tradeoff-label">The cost</span>the model sees no context across shots. Pass 2 is designed to add scene context (ADR 0053, not built).</span>
-- **Short polling with capped, jittered backoff.** Ten idle workers polling every second would make about 26 million requests a month, roughly 13 times Cloud Run's free tier; backing off to at most 60 seconds comes to about 430,000 ([ADR 0008](https://github.com/Sour-Dev-Home/gpu-fleet/blob/be143cd/docs/adr/0008-short-polling-with-backoff.md)).
-  <span class="tradeoff"><span class="tradeoff-label">The cost</span>an idle worker can take up to about a minute to notice new work.</span>
-- **One Cloud SQL instance.** Real SQL and `SKIP LOCKED`, and Cloud Run has no shared disk for SQLite ([ADR 0020](https://github.com/Sour-Dev-Home/gpu-fleet/blob/be143cd/docs/adr/0020-postgres-job-store.md)).
-  <span class="tradeoff"><span class="tradeoff-label">The cost</span>about $9 a month fixed, the only thing that doesn't scale to zero, and it keeps billing through a kill switch. Turned down: Neon, Firestore and DynamoDB.</span>
-- **Identity federation, not a stored AWS key.** A stolen federated credential is useless after an hour ([ADR 0025](https://github.com/Sour-Dev-Home/gpu-fleet/blob/be143cd/docs/adr/0025-presigned-urls-and-aws-federation.md)).
-  <span class="tradeoff"><span class="tradeoff-label">Turned down</span>an AWS access key in Secret Manager, a long-lived target.</span>
-- **The broker decides clearance, per named token.** One device can be revoked without touching the others ([ADR 0029](https://github.com/Sour-Dev-Home/gpu-fleet/blob/be143cd/docs/adr/0029-named-worker-tokens.md)).
-  <span class="tradeoff"><span class="tradeoff-label">Turned down</span>letting workers declare their own clearance (a boundary the client declares isn't a boundary), and signed JWTs, which still need a deny list.</span>
-- **Rate limits in the app, not a paid edge firewall** ([ADR 0019](https://github.com/Sour-Dev-Home/gpu-fleet/blob/be143cd/docs/adr/0019-public-broker-on-cloud-run.md)).
-  <span class="tradeoff"><span class="tradeoff-label">The cost</span>a flood takes the broker offline until a reviewed apply: uptime is traded for cost on purpose. Cloud Armor needs a load balancer that would cost more than the rest of the stack.</span>
-- **One AWS role signs footage links too,** with derived text and every delete out of reach, and its exact permissions pinned in tests ([ADR 0043](https://github.com/Sour-Dev-Home/gpu-fleet/blob/be143cd/docs/adr/0043-broker-role-signs-footage.md)).
-  <span class="tradeoff"><span class="tradeoff-label">The cost</span>a stolen broker identity could read footage less than 14 days old. A footage-only role comes back before anything beyond my own machines touches the footage path.</span>
+  <span class="tradeoff">Turned down: random result IDs with a "done" flag (duplicates leave orphans), and exactly-once delivery (expensive, and unneeded once duplicates don't matter).</span>
+- **One shot per job.** It fits a 16 GB card, and each failure stays small.
+  <span class="tradeoff"><span class="label">The cost</span>the model sees no context across shots. Pass 2 is designed to add scene context (ADR 0053, not built).</span>
+- **Short polling with capped, jittered backoff.** Ten idle workers polling every second would make about 26 million requests a month, roughly 13 times Cloud Run's free tier; backing off to at most 60 seconds comes to about 430,000.
+  <span class="tradeoff"><span class="label">The cost</span>an idle worker can take up to about a minute to notice new work.</span>
+- **One Cloud SQL instance.** Real SQL and `SKIP LOCKED`, and Cloud Run has no shared disk for SQLite.
+  <span class="tradeoff"><span class="label">The cost</span>about $9 a month fixed, the only thing that doesn't scale to zero, and it keeps billing through a kill switch. Turned down: Neon, Firestore and DynamoDB.</span>
+- **Identity federation, not a stored AWS key.** A stolen federated credential is useless after an hour.
+  <span class="tradeoff">Turned down: an AWS access key in Secret Manager, a long-lived target.</span>
+- **The broker decides clearance, per named token.** One device can be revoked without touching the others.
+  <span class="tradeoff">Turned down: letting workers declare their own clearance (a boundary the client declares isn't a boundary), and signed JWTs, which still need a deny list.</span>
+- **Rate limits in the app, not a paid edge firewall.**
+  <span class="tradeoff"><span class="label">The cost</span>a flood takes the broker offline until a reviewed apply: uptime is traded for cost on purpose. Cloud Armor needs a load balancer that would cost more than the rest of the stack.</span>
+- **One AWS role signs footage links too,** with derived text and every delete out of reach, and its exact permissions pinned in tests.
+  <span class="tradeoff"><span class="label">The cost</span>a stolen broker identity could read footage less than 14 days old. A footage-only role comes back before anything beyond my own machines touches the footage path.</span>
 - **Attended Colab.** Prepaid units, no new bill.
-  <span class="tradeoff"><span class="tradeoff-label">The cost</span>the paid plan has no background execution, so a tab stays open for a batch.</span>
+  <span class="tradeoff"><span class="label">The cost</span>the paid plan has no background execution, so a tab stays open for a batch.</span>
 
 For fleet-review, each choice beat an alternative:
 
@@ -361,25 +462,29 @@ For fleet-review, each choice beat an alternative:
 | An append-only log, with the current state derived from it | Editing the pipeline's JSON files | History, undo and "the machine changed since you checked" come free |
 | A localhost app, with its data outside the repository | A hosted app | Copyrighted footage stays on machines I control |
 | Server-rendered HTML and one script | A framework and a bundler | No build to maintain for a one-person tool |
-| Headless Edge over the DevTools protocol | Playwright | No new dependency ([ADR 0047](https://github.com/Sour-Dev-Home/gpu-fleet/blob/be143cd/docs/adr/0047-review-app-look-demo-and-browser-check.md)) |
+| Headless Edge over the DevTools protocol | Playwright | No new dependency |
 | Portfolio images from a demo mode with made-up data | Screenshots of the real tool | Nothing from the game can appear |
 
 </div>
 
-## Lessons: found by real runs, not by tests
+<Sources><a href={DOCS + "adr/0049-adr-trade-offs-and-decision-map.md"}>ADR 0049</a> · <a href="/decisions#d-0002">Decision 0002</a> · <a href={DOCS + "adr/0039-pass-1-footage-jobs.md"}>ADR 0039</a> · <a href={DOCS + "adr/0008-short-polling-with-backoff.md"}>ADR 0008</a> · <a href="/decisions#d-0005">Decision 0005 to 0020</a> · <a href="/decisions#d-0025">Decision 0025</a> · <a href={DOCS + "adr/0029-named-worker-tokens.md"}>ADR 0029</a> · <a href={DOCS + "adr/0019-public-broker-on-cloud-run.md"}>ADR 0019</a> · <a href={DOCS + "adr/0043-broker-role-signs-footage.md"}>ADR 0043</a> · <a href={DOCS + "adr/0047-review-app-look-demo-and-browser-check.md"}>ADR 0047</a></Sources>
+
+### Lessons: found by real runs, not by tests
 
 - **The Ctrl+C that "failed" three times.** On Windows, Python runs a signal handler only between bytecodes, so a 60-second backoff wait left an idle worker deaf to Ctrl+C. The fix was waiting in 0.5-second slices (worker 0.0.7): Ctrl+C to "stopping" went from up to 60 seconds to at most 0.5, and the tests caught 5 of 5 mutants. Then the re-drill "failed" twice more, and three theories in a row were wrong, each built on a single run. The cause: with text selected in a console window, Ctrl+C copies instead of stopping. Lesson: repeat a surprising result before bisecting it, and list how a person's hands differ from the test's.
-- **The first trial died on S3 403s.** The broker leased all 89 jobs, and every input link was refused. One decision had kept the broker's AWS role to open data; a later one sent footage through the same broker without widening the role. Presigning is a local computation that always succeeds; only S3 checks the signer's permission, when the URL is used. Every other check passed. Lesson: when two decisions each look right, test the seam between them with a real request ([ADR 0043](https://github.com/Sour-Dev-Home/gpu-fleet/blob/be143cd/docs/adr/0043-broker-role-signs-footage.md)).
-- **An "8 GB" card reporting 8188 MiB was refused.** The installer's minimum was 8 GiB, and the tests had "exactly 8 GB" but nothing just under it. The minimum is now 7.5 GiB ([PR #112](https://github.com/Sour-Dev-Home/gpu-fleet/pull/112)).
-- **The default model tag was a reasoning model.** Ollama's `qwen3-vl:8b` is the Thinking model and ignores `think: false`. On the Sintel shots, 11 of 28 spent the whole token budget reasoning and returned nothing; the Instruct model did all 28 at a mean of 8.3 seconds, against 33.4 for the Thinking model's finished shots ([ADR 0042](https://github.com/Sour-Dev-Home/gpu-fleet/blob/be143cd/docs/adr/0042-pass-1-instruct-model.md)).
-- **Plan review caught three bad applies.** A stale file of image digests would have rolled the kill switch back; a plan that forgot two feature flags would have destroyed 8 resources ([ADR 0032](https://github.com/Sour-Dev-Home/gpu-fleet/blob/be143cd/docs/adr/0032-live-stack-flags-in-one-wrapper.md)); and on 3 December a plan built without the running image digests planned to destroy the broker.
+- **The first trial died on S3 403s.** The broker leased all 89 jobs, and every input link was refused. One decision had kept the broker's AWS role to open data; a later one sent footage through the same broker without widening the role. Presigning is a local computation that always succeeds; only S3 checks the signer's permission, when the URL is used. Every other check passed. Lesson: when two decisions each look right, test the seam between them with a real request.
+- **An "8 GB" card reporting 8188 MiB was refused.** The installer's minimum was 8 GiB, and the tests had "exactly 8 GB" but nothing just under it. The minimum is now 7.5 GiB.
+- **The default model tag was a reasoning model.** Ollama's `qwen3-vl:8b` is the Thinking model and ignores `think: false`. On the Sintel shots, 11 of 28 spent the whole token budget reasoning and returned nothing; the Instruct model did all 28 at a mean of 8.3 seconds, against 33.4 for the Thinking model's finished shots.
+- **Plan review caught three bad applies.** A stale file of image digests would have rolled the kill switch back; a plan that forgot two feature flags would have destroyed 8 resources; and on 3 December a plan built without the running image digests planned to destroy the broker.
 - **Two stale vault copies in one night.** A copy that nothing keeps in sync is wrong eventually; reading the live value removed both traps.
 - **Colab bills the runtime, not the process.** The worker's idle exit worked, but the notebook stayed connected, and that's what uses units. The notebook now releases the runtime.
 - **Cloud Run reserves paths ending in "z".** `/healthz` returned Google's own 404 on the public URL, so the route is `/health`, with a test that no route ends in "z".
 - **The unit tests passed and the page was still wrong.** My first real fleet-review session found seven faults the reviews had missed, among them frame keys that moved a border instead of the video and a browser extension stealing the keys. A headless-Edge check written afterwards failed 12 of its checks on the old script.
 - **A check only counts if it can fail.** One broken version of the review script passed every browser check, because a clean browser never swallows a key; a test that simulates the extension made it fail. Now the 43 browser checks catch all 4 broken versions.
 
-## Limits
+<Sources><a href={DOCS + "adr/0043-broker-role-signs-footage.md"}>ADR 0043</a> · <a href={REPO + "pull/112"}>PR #112</a> · <a href={DOCS + "adr/0042-pass-1-instruct-model.md"}>ADR 0042</a> · <a href={DOCS + "adr/0032-live-stack-flags-in-one-wrapper.md"}>ADR 0032</a></Sources>
+
+### Limits
 
 - Pass 1 sees still frames only, a few per shot, so motion between them is lost.
 - Colab runs are attended, and Cloud SQL keeps billing whatever the kill switch does.
@@ -398,11 +503,4 @@ On the fleet:
 - **Cloud Run jobs on an L4** (waiting for Google to grant quota).
 - **The first real contributor,** open jobs only (built, waiting for a contributor).
 
-## Links
-
-- [Repository](https://github.com/Sour-Dev-Home/gpu-fleet)
-- [Phases](https://github.com/Sour-Dev-Home/gpu-fleet/blob/be143cd/docs/phases.md)
-- [Architecture decisions](https://github.com/Sour-Dev-Home/gpu-fleet/tree/be143cd/docs/adr)
-- [Learning log](https://github.com/Sour-Dev-Home/gpu-fleet/blob/be143cd/docs/learning-log.md), with every measurement and its date
-- [Runbook](https://github.com/Sour-Dev-Home/gpu-fleet/blob/be143cd/docs/runbook.md)
-- [Evidence](https://github.com/Sour-Dev-Home/gpu-fleet/blob/be143cd/docs/evidence.md), each claim tied to its proof (last checked 29 November)
+<Sources><a href="/decisions">Architecture decisions</a> · <a href={REPO + "tree/be143cd/docs/adr"}>All records on GitHub</a></Sources>
