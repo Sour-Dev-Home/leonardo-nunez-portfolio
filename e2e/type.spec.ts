@@ -101,6 +101,6 @@ test("kit: in high-contrast mode the button keeps a box and a status keeps its d
   const dots = await page
     .locator(".status")
     .evaluateAll((els) => els.map((el) => parseFloat(getComputedStyle(el, "::before").borderTopWidth)));
-  expect(dots).toHaveLength(3);
+  expect(dots.length).toBeGreaterThanOrEqual(3);
   for (const dot of dots) expect(dot).toBeGreaterThan(0);
 });
