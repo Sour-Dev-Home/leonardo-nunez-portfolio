@@ -30,6 +30,15 @@ test("home: the hero sentence is at least 1.5 times the name", { tag: pageTag("h
   expect(await size(".hero-lede")).toBeGreaterThanOrEqual(1.5 * (await size(".hero h1")));
 });
 
+// On Home the h1 sits beside the portrait, so layout.spec's title check measures it against its own box.
+// This one measures what that check stands for: the portrait, the sentence and the proof row share one left edge.
+test("home: the hero's first block, its sentence and the proof row start at the same left edge", { tag: pageTag("home") }, async ({ page }) => {
+  await page.goto("/", { waitUntil: "networkidle" });
+  const left = (sel: string) => page.locator(sel).first().evaluate((el) => el.getBoundingClientRect().left);
+  expect(Math.abs((await left(".hero-id")) - (await left(".hero-lede")))).toBeLessThan(1);
+  expect(Math.abs((await left(".hero-id")) - (await left(".proof")))).toBeLessThan(1);
+});
+
 test("about: the Background label is not in capitals", { tag: pageTag("about") }, async ({ page }) => {
   await page.goto("/about");
   const t = await page.locator("#background .kicker").evaluate((el) => getComputedStyle(el).textTransform);
