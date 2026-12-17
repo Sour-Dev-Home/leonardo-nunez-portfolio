@@ -72,7 +72,7 @@
   list-style: none;
   padding: var(--space-3) 0;
   margin: var(--space-6) 0 0;
-  border-top: 1px solid var(--rule);
+  border-top: var(--rule-heavy) solid var(--rule);
   border-bottom: 1px solid var(--rule);
   font-weight: 600;
   font-size: var(--step--1);
@@ -283,6 +283,9 @@
     overflow-wrap: normal;
   }
   /* The quote takes the empty right-hand column beside the rows. */
+}
+/* The quote moves beside its decision once its column is wide enough to read. */
+@media (min-width: 75rem) {
   .dec.has-quote {
     max-width: none;
   }
@@ -314,7 +317,7 @@
 /* ---------- the ending: the next project, then how to reach me ---------- */
 .ending {
   margin-top: var(--space-7);
-  border-top: 1px solid var(--rule);
+  border-top: var(--rule-heavy) solid var(--rule);
   display: grid;
 }
 .next {

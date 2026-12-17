@@ -68,7 +68,7 @@ const meta = [d.project, d.record, d.dateShown, d.status].filter((m): m is strin
             {d.linkText}: <a href={d.recordUrl}>{adrName(d.recordUrl)}</a> · <a href={d.recordUrl2}>{adrName(d.recordUrl2)}</a>
           </>
         ) : (
-          <a href={d.recordUrl}>{d.linkText}</a>
+          <a href={d.recordUrl}>{d.linkText}<span class="visually-hidden">{`: ${d.project} ${d.record}`}</span></a>
         )
       }
     </p>

@@ -2,7 +2,7 @@
 {
   "anchor": "d-s0043", "group": "turns", "order": 3, "reversed": true,
   "project": "satisfactory-dash", "record": "ADR 0043", "date": "2026-10-20", "dateShown": "20 Oct 2026", "status": "Accepted",
-  "figure": { "value": "387", "label": "merges, then retired" },
+  "figure": { "value": "3", "label": "required checks replaced it" },
   "question": "My own merge gate, lanes, stood in front of every change. Was it still paying for itself?",
   "rows": [
     { "kind": "down", "label": "First chose", "text": "**lanes:** an issue queue for AI sessions, a gate on every pull request, reviewer agents and a merge queue." },

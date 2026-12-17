@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { pageTag } from "./pages";
 
 test.use({ reducedMotion: "reduce" }); // anchor jumps are instant, not smooth-scrolled
 
@@ -61,4 +62,19 @@ test("a sticky section heading never slides under the header", async ({ page, vi
   await page.goto("/");
   await page.locator("#work .work-card").last().scrollIntoViewIfNeeded();
   expect(await top(page, "#work h2")).toBeGreaterThanOrEqual(await headerBottom(page));
+});
+
+test("decisions: the Chose label is hidden from the eye only, and the approved heavy rules are there", { tag: pageTag("decisions") }, async ({ page }) => {
+  await page.goto("/decisions");
+  for (const dt of await page.locator(".dec-row.chose dt").all()) await expect(dt).not.toHaveCSS("display", "none");
+  await expect(page.locator(".jump")).toHaveCSS("border-top-width", "4px");
+  await expect(page.locator(".ending")).toHaveCSS("border-top-width", "4px");
+});
+
+test("decisions: the quote's column is wide enough to read", { tag: pageTag("decisions") }, async ({ page }) => {
+  for (const width of [1024, 1100, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/decisions");
+    expect((await page.locator(".dec-quote").boundingBox())!.width, `${width}px`).toBeGreaterThan(260);
+  }
 });

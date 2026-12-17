@@ -1,3 +1,4 @@
+import { readFileSync, readdirSync } from "node:fs";
 import { describe, it, expect } from "vitest";
 import records from "../../src/data/records.json";
 import { SITE, builtPages, metaContent, page } from "./helpers";
@@ -31,7 +32,7 @@ describe("decisions page: head", () => {
     expect(squash(h1.text)).toBe("Ten decisions, and what each one cost");
     expect(squash(h1.querySelector("b")!.text)).toBe("and what each one cost");
     expect(squash(doc.querySelector(".dp-lede")!.text)).toBe(
-      "I write a record before I build: the question, what I chose, what I turned down and what it costs. These ten are told in full, three of them reversals.",
+      "I write a record for each decision: the question, what I chose, what I turned down and what it costs. These ten are told in full, three of them changes of mind.",
     );
   });
 
@@ -167,7 +168,40 @@ describe("decisions page: groups and blocks", () => {
       "0005-sqlite-job-store.md",
       "0020-postgres-job-store.md",
     ]);
-    expect(squash(doc.querySelector("#d-0002 .dec-full")!.text)).toBe("Read the full record");
+    expect(squash(doc.querySelector("#d-0002 .dec-full")!.text)).toBe("Read the full record: gpu-fleet ADR 0002");
+    expect(doc.querySelector("#d-0002 .dec-full .visually-hidden")!.text).toBe(": gpu-fleet ADR 0002");
+  });
+
+  it("gives every record link a name of its own", () => {
+    const names = doc.querySelectorAll(".dec-full a").map((a) => squash(a.text));
+    expect(new Set(names).size).toBe(names.length);
+  });
+
+  it("links each block to the record it names, and shows the date it is filed under", () => {
+    const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    for (const file of readdirSync("src/content/decisions")) {
+      const d = JSON.parse(readFileSync(`src/content/decisions/${file}`, "utf8").split(/^---\r?$/m)[1]);
+      const linked = [d.recordUrl, d.recordUrl2].filter(Boolean).map((u: string) => /\/(\d{4})-[^/]+$/.exec(u)![1]);
+      expect(linked, file).toEqual(d.record.match(/\d{4}/g));
+      const [y, m, day] = d.date.split("-").map(Number);
+      expect(d.dateShown, file).toBe(`${day} ${months[m - 1]} ${y}`);
+    }
+  });
+
+  it("states only what the sources support", () => {
+    const sonnet = squash(doc.querySelector("#d-0104")!.text);
+    // One test set for all four models: the 64-event action subset.
+    expect(sonnet).toContain("The local model caught 56% of the action events");
+    expect(sonnet).toContain("it caught 75%; Haiku 67%, Opus 83%");
+    expect(sonnet).not.toContain("58%");
+    expect(sonnet).toContain("1,558 in the first measured run");
+    expect(sonnet).toContain("caught 79% of 86 events");
+    expect(sonnet).toContain("it caught 73%, short of the 78% I set");
+    expect(squash(doc.querySelector("#d-s0043")!.text)).not.toContain("387");
+    expect(squash(doc.querySelector("#d-s0043 .dec-fig")!.text)).toBe("3required checks replaced it");
+    expect(doc.querySelectorAll(DEC).map((b) => squash(b.querySelectorAll(".dec-meta .meta")[3]?.text ?? ""))).toEqual([
+      "Accepted", "Accepted", "", "Accepted", "Accepted", "Accepted", "Accepted", "Superseded", "Rejected a day later", "Accepted",
+    ]);
   });
 
   it("marks the reversals", () => {
