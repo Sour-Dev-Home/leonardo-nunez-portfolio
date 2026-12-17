@@ -78,7 +78,40 @@ test("about: light h1, 4px section rules, footer links tall enough to tap", { ta
 
 test("a case study: the way back is tall enough to tap", { tag: pageTag("case-study") }, async ({ page }) => {
   await page.goto("/projects/satisfactory-dash");
-  expect(Math.round((await page.locator("main a", { hasText: "Back to all projects" }).boundingBox())!.height)).toBeGreaterThanOrEqual(44);
+  expect(Math.round((await page.locator("main a", { hasText: "All projects" }).boundingBox())!.height)).toBeGreaterThanOrEqual(44);
+});
+
+// The head of every case study (drawing: mock-case.html): a very heavy name, a light Fraunces sentence one step
+// below it, the facts in the text face. Computed styles, so a rule that loses a cascade fight fails here.
+test("a case study: heavy name, light Fraunces sentence, facts in Public Sans", { tag: pageTag("case-study") }, async ({ page }) => {
+  await page.goto("/projects/satisfactory-dash");
+  const h1 = page.locator(".cs-head h1");
+  await expect(h1).toHaveCSS("font-weight", "800");
+  expect(await h1.evaluate((el) => getComputedStyle(el).fontFamily)).toContain("Fraunces");
+  const size = (sel: string) => page.locator(sel).first().evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+  const step4 = await page.evaluate(() => {
+    const probe = document.createElement("i");
+    probe.style.fontSize = "var(--step-4)";
+    document.body.append(probe);
+    const px = parseFloat(getComputedStyle(probe).fontSize);
+    probe.remove();
+    return px;
+  });
+  // --step-4, except on phones, where it is 5% smaller so "leonardonunez." fits (layout.spec: no sideways scroll).
+  const phone = (page.viewportSize()?.width ?? 0) <= 640;
+  expect(await size(".cs-head h1")).toBeCloseTo(phone ? step4 * 0.95 : step4, 1);
+  const sum = page.locator(".cs-sum");
+  await expect(sum).toHaveCSS("font-weight", "300");
+  expect(await sum.evaluate((el) => getComputedStyle(el).fontFamily)).toContain("Fraunces");
+  expect(await size(".cs-sum")).toBeGreaterThanOrEqual(1.5 * (await size(".cs-facts")));
+  expect(await page.locator(".cs-facts .meta").first().evaluate((el) => getComputedStyle(el).fontFamily)).toContain("Public Sans");
+});
+
+test("a case study ends with the next project's name in heavy Fraunces and one filled button", { tag: pageTag("case-study") }, async ({ page }) => {
+  await page.goto("/projects/satisfactory-dash");
+  await expect(page.locator(".ending .next strong")).toHaveCSS("font-weight", "800");
+  await expect(page.locator(".ending .next strong")).toContainText("Metaphor: ReFantazio accessibility mod →");
+  await expect(page.locator(".ending .btn")).toHaveCount(1);
 });
 
 test("kit: meta is muted, and every section has the 4px rule", { tag: pageTag("kit") }, async ({ page }) => {

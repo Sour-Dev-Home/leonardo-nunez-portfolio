@@ -134,7 +134,11 @@ cover:
 - `Callout`: `kind` `"note"` or `"warning"`.
 - `Figure`: `caption`; the image goes in the slot, with `width` and `height`.
 - `Sidenote`: unique `id`, optional `lead` (the small line above the note).
-- `CaseStudy` (`src/layouts`): `project`, `slug`; the article goes in the slot.
+- `CaseStudy` (`src/layouts`): `project`, `slug`, `next` (the project after this one in Home's order, derived
+  in `src/pages/projects/[slug].astro`); the article goes in the slot. The head (`.cs-head`) is the way back, the
+  label, the name (800), the `summary` as one light Fraunces sentence, then the facts: status mark, "Last
+  updated" from the project's `updated` date, at most five tools (`cardStack`, else `stack`), "Repository" and
+  "Open the demo". It ends with the `Ending`, with LinkedIn. Whoever changes a page's text changes `updated`.
 - `.label` (`base.css`; `.kicker` is the same role under its old name): names a group.
   Small, weight 750, in ink, sentence case.
 - `.meta`: facts about a thing (a date, a status, an id). Small, muted, tabular numbers.

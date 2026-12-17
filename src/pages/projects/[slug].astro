@@ -1,23 +1,36 @@
 ---
 import { getCollection, render, type CollectionEntry } from "astro:content";
 import CaseStudy from "../../layouts/CaseStudy.astro";
-import { hasCaseStudy } from "../../lib/projects";
+import { hasCaseStudy, toProjects } from "../../lib/projects";
 import { WORLDS } from "../../worlds";
 
 export async function getStaticPaths() {
   const entries = await getCollection("projects");
-  return entries.filter(hasCaseStudy).map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+  const studies = entries.filter(hasCaseStudy);
+  // The next project: the case studies in Home's order (`order`), wrapping round. Derived, so adding a case
+  // study needs no list to edit.
+  const ordered = toProjects(studies.map((e) => ({ id: e.id, body: e.body, data: e.data })));
+  return studies.map((entry) => {
+    const at = ordered.findIndex((p) => p.slug === entry.id);
+    const next = ordered[(at + 1) % ordered.length];
+    return {
+      params: { slug: entry.id },
+      props: { entry, next: { slug: next.slug!, name: next.name, summary: next.summary } },
+    };
+  });
 }
 
 interface Props {
   entry: CollectionEntry<"projects">;
+  next: { slug: string; name: string; summary: string };
 }
 
-const { entry } = Astro.props;
+const { entry, next } = Astro.props;
+if (!entry.data.updated) throw new Error(`${entry.id} has a case study, so its frontmatter needs "updated: YYYY-MM-DD".`);
 const { Content } = await render(entry);
 const project = { ...entry.data, slug: entry.id };
 ---
 
-<CaseStudy project={project} slug={entry.id} world={entry.data.world ? WORLDS[entry.id] : undefined}>
+<CaseStudy project={project} slug={entry.id} next={next} world={entry.data.world ? WORLDS[entry.id] : undefined}>
   <Content />
 </CaseStudy>
