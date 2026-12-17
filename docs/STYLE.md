@@ -42,6 +42,8 @@ filled button.
 - **Fraunces** for headings and the brand only, always with
   `font-variation-settings: var(--display-axes)` (`SOFT 30, WONK 1`), weights 300, 750
   and 800 (`--w-light`, `--w-bold`, `--w-black`): h1 is light, h2 and h3 heavy.
+  Exceptions: the header brand and the pipeline stations (600), and step numbers in the
+  gpu-fleet figures (500).
 - Labels are never in capitals.
 - Rules are 1px and 4px (`--rule-heavy`).
 - **Public Sans** for everything else.

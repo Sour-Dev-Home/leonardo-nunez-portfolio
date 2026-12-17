@@ -29,3 +29,43 @@ test("about: the Background label is not in capitals", { tag: pageTag("about") }
   const t = await page.locator("#background .kicker").evaluate((el) => getComputedStyle(el).textTransform);
   expect(t).toBe("none");
 });
+
+test("about: light h1, 4px section rules, footer links tall enough to tap", { tag: pageTag("about") }, async ({ page }) => {
+  await page.goto("/about");
+  await expect(page.locator("h1").first()).toHaveCSS("font-weight", "300");
+  const sections = page.locator("main .section");
+  expect(await sections.count()).toBeGreaterThan(0);
+  for (const section of await sections.all()) await expect(section).toHaveCSS("border-top-width", "4px");
+  for (const link of await page.locator(".site-footer a").all()) {
+    expect(Math.round((await link.boundingBox())!.height)).toBeGreaterThanOrEqual(44);
+  }
+});
+
+test("a case study: the way back is tall enough to tap", { tag: pageTag("case-study") }, async ({ page }) => {
+  await page.goto("/projects/satisfactory-dash");
+  expect(Math.round((await page.locator("main a", { hasText: "Back to all projects" }).boundingBox())!.height)).toBeGreaterThanOrEqual(44);
+});
+
+test("kit: meta is muted, and every section has the 4px rule", { tag: pageTag("kit") }, async ({ page }) => {
+  await page.goto("/kit");
+  const [meta, muted] = await page.locator("p.meta").first().evaluate((el) => {
+    const probe = document.createElement("i");
+    probe.style.color = "var(--muted)";
+    el.append(probe);
+    return [getComputedStyle(el).color, getComputedStyle(probe).color];
+  });
+  expect(meta).toBe(muted);
+  for (const section of await page.locator(".kit-writing").all()) await expect(section).toHaveCSS("border-top-width", "4px");
+});
+
+test("kit: in high-contrast mode the button keeps a box and a status keeps its dot", { tag: pageTag("kit") }, async ({ page }) => {
+  await page.emulateMedia({ forcedColors: "active" });
+  await page.goto("/kit");
+  // Forced colours drop backgrounds and shadows; borders stay.
+  await expect(page.locator(".btn").first()).toHaveCSS("border-top-width", "1px");
+  const dots = await page
+    .locator(".status")
+    .evaluateAll((els) => els.map((el) => parseFloat(getComputedStyle(el, "::before").borderTopWidth)));
+  expect(dots).toHaveLength(3);
+  for (const dot of dots) expect(dot).toBeGreaterThan(0);
+});
