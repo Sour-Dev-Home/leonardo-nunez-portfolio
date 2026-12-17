@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { builtCss, distFileExists, page } from "./helpers";
+import { builtCss, distFileExists, page, pageCss } from "./helpers";
 
 const css = builtCss();
 
@@ -18,8 +18,19 @@ describe("fonts", () => {
   it("never swap in late (font-display: optional on every face)", () => {
     // Inlined CSS repeats per page, so count distinct faces.
     const faces = [...new Set(css.match(/@font-face\s*{[^}]*}/g) ?? [])];
-    expect(faces.length).toBe(4);
+    // The site's four, and the three of the case-page headers' marks (signature-fonts.css).
+    expect(faces.length).toBe(7);
     for (const face of faces) expect(face).toMatch(/font-display:\s*optional/);
+  });
+
+  it("loads the header-mark faces on the three rail case pages only", () => {
+    const has = (file: string, name: string) => pageCss(file).includes(name);
+    for (const name of ["special-elite", "big-shoulders-stencil-display", "mrs-saint-delafield"]) {
+      expect(distFileExists(`fonts/${name}-latin-${name === "big-shoulders-stencil-display" ? 800 : 400}-normal.woff2`), name).toBe(true);
+      expect(distFileExists(`fonts/LICENSE-${name}.txt`), name).toBe(true);
+      for (const file of ["index.html", "about.html", "projects/lanes.html", "kit.html"]) expect(has(file, name), `${file} ${name}`).toBe(false);
+      for (const file of ["gpu-fleet", "satisfactory-dash", "metaphor-refantazio"]) expect(has(`projects/${file}.html`, name), file).toBe(true);
+    }
   });
 
   it("preloads the two faces every page uses", () => {

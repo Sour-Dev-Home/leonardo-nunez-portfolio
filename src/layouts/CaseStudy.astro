@@ -2,6 +2,9 @@
 import Shell from "./Shell.astro";
 import Ending from "../design/components/Ending.astro";
 import Toc from "../design/components/Toc.astro";
+import CaseHeader from "../components/signature/CaseHeader.astro";
+import { Motif } from "../components/signature/Motif";
+import { footerMotif } from "../components/signature/data";
 import { StatusMark } from "../components/StatusMark";
 import { REACH } from "../lib/contact";
 import type { Project } from "../lib/projects";
@@ -20,6 +23,8 @@ const { project, slug, next, sections = [], world } = Astro.props;
 // The rail frame (concept D, src/components/fleet/case): the page's own rail holds the title, a lead and the section
 // list, so there is no head and no "On this page" here. Opt-in per project (`frame: rail`).
 const rail = project.frame === "rail";
+// The next project's own drawing, faded in the footer (rail pages only; lanes has none).
+const nextMotif = rail ? footerMotif(next.slug) : undefined;
 const showToc = !rail && project.toc && sections.length > 0;
 
 // "10 Dec 2026": typed out, not Intl, because en-GB prints "Sept" and other locales order the parts differently.
@@ -38,7 +43,8 @@ const tools = (project.cardStack ?? project.stack).join(" · ");
   noteFont
 >
   <main id="content" tabindex="-1">
-    <article class:list={["case-study page", showToc && "has-toc", world && `world-${world}`]}>
+    <article class:list={["case-study page", showToc && "has-toc", world && `world-${world}`]} data-sig={rail ? slug : undefined}>
+      {rail && <CaseHeader project={project} slug={slug} />}
       {!rail && (
         <header class="cs-head reveal">
           <p class="cs-back"><a href="/">← All projects</a></p>
@@ -68,7 +74,10 @@ const tools = (project.cardStack ?? project.stack).join(" · ");
         href={`/projects/${next.slug}`}
         ask={`Questions about this project? ${REACH}`}
         linkedin
-      />
+        motif={!!nextMotif}
+      >
+        {nextMotif && <Fragment slot="motif"><Motif kind={nextMotif} /></Fragment>}
+      </Ending>
     </article>
   </main>
 </Shell>

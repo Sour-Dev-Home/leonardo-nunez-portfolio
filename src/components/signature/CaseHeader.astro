@@ -1,0 +1,46 @@
+---
+// The coloured header of a rail case page, above the rail and the text: the status, the project's name (large; the
+// rail keeps a small title line), the page's lead, the teal drawing off the top-right corner and the faded rust mark
+// behind everything. Its CSS (signature.css) is loaded by Rail.astro, so only rail pages carry it. Its colours are the project's (signature.css, data-skin), the same as its Home card, so the
+// browser can carry the card into this box. The drawing and the mark are decoration: aria-hidden, no pointer events.
+import { Motif } from "./Motif";
+import { ProjectTitle } from "./ProjectTitle";
+import { StatusMark } from "../StatusMark";
+import { SIGNATURES } from "./data";
+import type { Project } from "../../lib/projects";
+
+interface Props {
+  project: Project;
+  slug: string;
+}
+const { project, slug } = Astro.props;
+const sig = SIGNATURES[slug];
+const mark = sig.mark;
+---
+
+<header class="phead sig-box" data-skin={slug} data-vt={slug}>
+  <Motif kind={sig.motif} className="phead-motif" />
+  <div class={`fmark fm-${mark.kind}`} aria-hidden="true">
+    {/* The words are generated content (data-t), not text: pure decoration, so a contrast checker has nothing to read. */}
+    {mark.kind === "stamp" && (<><b data-t={mark.title}></b><span data-t={mark.sub}></span></>)}
+    {mark.kind === "stencil" && (
+      <>
+        <b data-t={mark.text}></b>
+        {/* The hazard strip: an SVG pattern, not a CSS gradient (docs/STYLE.md). */}
+        <svg class="hazard" width="100%" height="18" focusable="false">
+          <defs>
+            <pattern id="hazard-stripes" width="20" height="20" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+              <rect width="10" height="20" fill="currentColor" />
+              <rect x="10" width="10" height="20" fill="currentColor" opacity="0.55" />
+            </pattern>
+          </defs>
+          <rect width="100%" height="18" fill="url(#hazard-stripes)" />
+        </svg>
+      </>
+    )}
+    {mark.kind === "script" && (<><span data-t={mark.lines[0]}></span><span data-t={mark.lines[1]}></span></>)}
+  </div>
+  <p class="phead-status"><StatusMark project={project} /></p>
+  <h1><span class="sig-title"><ProjectTitle slug={slug} name={project.name} /></span></h1>
+  <p class="phead-lead sig-desc">{sig.lead}</p>
+</header>

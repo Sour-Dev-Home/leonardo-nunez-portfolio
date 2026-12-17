@@ -1,0 +1,253 @@
+import { expect, test, type Page } from "@playwright/test";
+
+// Step 17: the Home card stack, the signature headers and the rail marker, as a browser lays them out (the built HTML
+// is checked in tests/dist/signatures.test.ts, the stylesheet's rules in src/design/signature.test.ts). The viewport
+// projects (360, 390, 768, 1280) run every test; the ones that need a pointer or the sticky rail skip where they can't.
+
+/** Where the splat is, and what sits on it. The splat is the core picture used as a mask, stretched over a box that
+ *  extends past the word by the ::before's inset (-.7em -1.5em -.85em -1.25em), so a rectangle on the page is mapped into
+ *  the picture and its alpha read there. Rust text off the splat disappears into the rust card (so every letter of
+ *  "ReFantazio" must be on it), and light text ON the splat disappears into the paper (so "Metaphor:", the status and
+ *  the line under the title must be clear of it). Returns the offending letters or lines. */
+async function splatCheck(page: Page, scope: string, clear: string[]): Promise<{ off: string[]; covered: string[] }> {
+  return page.evaluate(
+    async ([scope, clear]) => {
+      const hl = document.querySelector<HTMLElement>(`${scope} .hl`)!;
+      const text = hl.firstChild as Text;
+      const em = parseFloat(getComputedStyle(hl).fontSize);
+      const box = hl.getBoundingClientRect();
+      const sp = { l: box.left - 1.25 * em, r: box.right + 1.5 * em, t: box.top - 0.7 * em, b: box.bottom + 0.85 * em };
+      const bitmap = await createImageBitmap(await (await fetch("/images/metaphor/splat-shard14-core.webp")).blob());
+      const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
+      const ctx = canvas.getContext("2d")!;
+      ctx.drawImage(bitmap, 0, 0);
+      const alphaAt = (x: number, y: number) => {
+        const px = Math.floor(((x - sp.l) / (sp.r - sp.l)) * bitmap.width);
+        const py = Math.floor(((y - sp.t) / (sp.b - sp.t)) * bitmap.height);
+        if (px < 0 || py < 0 || px >= bitmap.width || py >= bitmap.height) return 0;
+        return ctx.getImageData(px, py, 1, 1).data[3];
+      };
+      const off: string[] = [];
+      for (let i = 0; i < text.length; i++) {
+        const range = document.createRange();
+        range.setStart(text, i);
+        range.setEnd(text, i + 1);
+        const r = range.getBoundingClientRect();
+        // Corners pulled in a little, and the middle: the glyph's ink is inside its box.
+        const pts = [
+          [r.left + r.width * 0.15, r.top + r.height * 0.3],
+          [r.right - r.width * 0.15, r.top + r.height * 0.3],
+          [r.left + r.width * 0.15, r.bottom - r.height * 0.25],
+          [r.right - r.width * 0.15, r.bottom - r.height * 0.25],
+          [r.left + r.width / 2, r.top + r.height / 2],
+        ];
+        if (pts.some(([x, y]) => alphaAt(x, y) < 200)) off.push(text.data[i]);
+      }
+      // Light text: every line box of each element (its middle band, along its whole width) must be off the splat.
+      const covered: string[] = [];
+      for (const sel of clear) {
+        const el = document.querySelector(sel);
+        if (!el) continue;
+        const range = document.createRange();
+        // For the title, only its own first text ("Metaphor:"); for the others, all their text.
+        const node = sel.endsWith(".sig-title") ? [...el.childNodes].find((n) => n.nodeType === 3 && n.textContent!.trim()) : el;
+        range.selectNodeContents(node!);
+        for (const r of range.getClientRects()) {
+          for (let x = r.left; x <= r.right; x += 4) {
+            for (const f of [0.3, 0.5, 0.7]) {
+              if (alphaAt(x, r.top + r.height * f) > 30) {
+                covered.push(sel);
+                x = r.right + 1;
+                break;
+              }
+            }
+          }
+        }
+      }
+      return { off, covered: [...new Set(covered)] };
+    },
+    [scope, clear] as [string, string[]],
+  );
+}
+
+test.describe("Metaphor's title on the splat", () => {
+  test("every letter of ReFantazio sits on the splat, on the Home card", async ({ page }) => {
+    await page.goto("/", { waitUntil: "networkidle" });
+    await page.locator('.work-card[data-skin="metaphor-refantazio"]').scrollIntoViewIfNeeded();
+    const card = '.work-card[data-skin="metaphor-refantazio"]';
+    const r = await splatCheck(page, `${card} .sig-title`, [`${card} .sig-title`, `${card} .work-card-status`, `${card} .work-card-summary`]);
+    expect(r.off, "letters of ReFantazio off the splat").toEqual([]);
+    expect(r.covered, "light text on the splat").toEqual([]);
+  });
+
+  test("every letter of ReFantazio sits on the splat, in the case-page header", async ({ page }) => {
+    await page.goto("/projects/metaphor-refantazio", { waitUntil: "networkidle" });
+    const r = await splatCheck(page, ".phead .sig-title", [".phead .sig-title", ".phead-status", ".phead-lead"]);
+    expect(r.off, "letters of ReFantazio off the splat").toEqual([]);
+    expect(r.covered, "light text on the splat").toEqual([]);
+  });
+
+  test("the word is deep rust on a paper splat, 8.6:1 either way", async ({ page }) => {
+    await page.goto("/projects/metaphor-refantazio", { waitUntil: "networkidle" });
+    const [ink, splat] = await page.locator(".phead .hl").evaluate((el) => [
+      getComputedStyle(el).color,
+      getComputedStyle(el, "::before").backgroundColor,
+    ]);
+    expect(ink).toBe("rgb(122, 40, 16)");
+    expect(splat).toBe("rgb(243, 239, 230)");
+  });
+});
+
+test.describe("the card stack on Home", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto("/", { waitUntil: "networkidle" });
+  });
+
+  test("the cards overlap by 32px, covering only each card's bottom padding, in a 1.5px ink border", async ({ page }) => {
+    const hoverable = await page.evaluate(() => matchMedia("(hover: hover)").matches);
+    test.skip(!hoverable, "touch layouts lay the cards apart");
+    const cards = page.locator("#work .work-card");
+    await expect(cards).toHaveCount(3);
+    const info = await cards.evaluateAll((els) =>
+      els.map((el) => {
+        const box = el.getBoundingClientRect();
+        const body = el.querySelector(".work-card-body")!.getBoundingClientRect();
+        const cs = getComputedStyle(el);
+        return { top: box.top, bottom: box.bottom, contentBottom: body.bottom, border: cs.borderTopWidth, edge: cs.borderTopColor, z: cs.zIndex };
+      }),
+    );
+    for (let i = 0; i < 2; i++) {
+      expect(info[i].bottom - info[i + 1].top).toBeCloseTo(32, 0);
+      // The next card tucks over padding only: this card's content ends above where the next begins.
+      expect(info[i].contentBottom).toBeLessThanOrEqual(info[i + 1].top);
+    }
+    for (const card of info) {
+      // Chrome draws a 1.5px border at whole device pixels (1px on a 1x screen), so the width itself is read from the rule.
+      expect(Number.parseFloat(card.border)).toBeGreaterThanOrEqual(1);
+      expect(card.edge).toBe("rgb(20, 20, 20)");
+    }
+    const declared = await page.evaluate(() =>
+      [...document.styleSheets].flatMap((sheet) => [...sheet.cssRules]).filter((r): r is CSSStyleRule => r instanceof CSSStyleRule && r.selectorText === ".work-card").map((r) => r.style.borderTopWidth).find(Boolean),
+    );
+    expect(declared).toBe("1.5px");
+  });
+
+  test("hovering opens a card in one step: it comes to the front and shows its tools, fact and links", async ({ page }) => {
+    const hoverable = await page.evaluate(() => matchMedia("(hover: hover)").matches);
+    test.skip(!hoverable, "touch screens show everything");
+    await page.emulateMedia({ reducedMotion: "reduce" }); // end state at once
+    const card = page.locator('#work .work-card[data-skin="metaphor-refantazio"]');
+    const more = card.locator(".work-card-more");
+    expect(await more.evaluate((el) => el.getBoundingClientRect().height)).toBe(0);
+    await card.hover({ position: { x: 20, y: 20 } });
+    await expect(card.locator(".work-card-fact")).toBeVisible();
+    expect(await more.evaluate((el) => el.getBoundingClientRect().height)).toBeGreaterThan(40);
+    expect(await card.evaluate((el) => getComputedStyle(el).zIndex)).toBe("5");
+    await expect(card.locator('a:has-text("Repository")')).toBeVisible();
+    await expect(card.locator(".work-card-cta")).toBeVisible();
+    // No shadow, ever.
+    expect(await card.evaluate((el) => getComputedStyle(el).boxShadow)).toBe("none");
+  });
+
+  test("keyboard focus opens the card too", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const card = page.locator('#work .work-card[data-skin="satisfactory-dash"]');
+    await card.locator(".work-card-link").focus();
+    await expect(card.locator(".work-card-fact")).toBeVisible();
+  });
+
+  test("on touch every card shows everything and sits apart", async ({ browser }) => {
+    const ctx = await browser.newContext({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+    const page = await ctx.newPage();
+    await page.goto("/", { waitUntil: "networkidle" });
+    const cards = page.locator("#work .work-card");
+    const gaps = await cards.evaluateAll((els) => els.slice(1).map((el, i) => el.getBoundingClientRect().top - els[i].getBoundingClientRect().bottom));
+    for (const gap of gaps) expect(gap).toBeGreaterThan(0);
+    for (const fact of await page.locator("#work .work-card-fact").all()) await expect(fact).toBeVisible();
+    await ctx.close();
+  });
+
+  test("the title link covers the whole card, and the other links stay clickable above it", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const card = page.locator('#work .work-card[data-skin="satisfactory-dash"]');
+    await card.scrollIntoViewIfNeeded();
+    const hoverable = await page.evaluate(() => matchMedia("(hover: hover)").matches);
+    if (hoverable) await card.hover({ position: { x: 20, y: 20 } });
+    const demo = card.locator('a:has-text("Open the demo")');
+    await expect(demo).toBeVisible();
+    const demoBox = (await demo.boundingBox())!;
+    const hit = await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.closest("a")?.textContent ?? "", [demoBox.x + 4, demoBox.y + demoBox.height / 2]);
+    expect(hit).toContain("Open the demo");
+  });
+});
+
+test.describe("motion", () => {
+  test("a case header's drawing moves, and under reduced motion nothing does", async ({ browser }) => {
+    for (const [slug, selector] of [["satisfactory-dash", ".item"], ["metaphor-refantazio", ".r"], ["gpu-fleet", ".tk"]]) {
+      const run = async (reducedMotion: "reduce" | "no-preference") => {
+        const ctx = await browser.newContext({ reducedMotion });
+        const page = await ctx.newPage();
+        await page.goto(`/projects/${slug}`, { waitUntil: "networkidle" });
+        const names = await page.locator(`.phead .motif ${selector}`).evaluateAll((els) => els.map((el) => getComputedStyle(el).animationName));
+        await ctx.close();
+        return names;
+      };
+      expect((await run("no-preference")).every((n) => n !== "none"), `${slug} moves`).toBe(true);
+      expect((await run("reduce")).every((n) => n === "none"), `${slug} is still under reduced motion`).toBe(true);
+    }
+  });
+
+  test("a Home card's drawing is still at rest and under reduced motion", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/", { waitUntil: "networkidle" });
+    const names = await page.locator("#work .motif *").evaluateAll((els) => els.map((el) => getComputedStyle(el).animationName));
+    expect(names.every((n) => n === "none")).toBe(true);
+  });
+});
+
+test.describe("the rail marker", () => {
+  test("moves when the reader reaches another section, and only then", async ({ page }) => {
+    test.skip((page.viewportSize()?.width ?? 0) < 960, "the marker is shown beside the sticky rail, from 960px");
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/projects/gpu-fleet", { waitUntil: "networkidle" });
+    const y = () => page.locator(".rail nav").evaluate((el) => el.style.getPropertyValue("--mark-y"));
+    const current = () => page.locator('.rail nav a[aria-current="location"]').getAttribute("href");
+    expect(await current()).toBe("#start");
+    const first = await y();
+    // Into the second section: it moves.
+    await page.evaluate(() => window.scrollTo({ top: document.getElementById("system")!.getBoundingClientRect().top + scrollY - 200, behavior: "instant" }));
+    await expect.poll(current).toBe("#system");
+    const second = await y();
+    expect(second).not.toBe(first);
+    // Scrolling within it: it stays.
+    await page.evaluate(() => window.scrollBy(0, 40));
+    await page.waitForTimeout(150);
+    expect(await current()).toBe("#system");
+    expect(await y()).toBe(second);
+  });
+
+  test("is drawn beside the nav and never covers a link", async ({ page }) => {
+    test.skip((page.viewportSize()?.width ?? 0) < 960, "the marker is shown beside the sticky rail, from 960px");
+    await page.goto("/projects/metaphor-refantazio", { waitUntil: "networkidle" });
+    const mark = (await page.locator(".rail-mark").boundingBox())!;
+    const link = (await page.locator(".rail nav a").first().boundingBox())!;
+    expect(mark.x + mark.width).toBeLessThanOrEqual(link.x + 1);
+    expect(await page.locator(".rail-mark").evaluate((el) => getComputedStyle(el).pointerEvents)).toBe("none");
+  });
+});
+
+test.describe("the transition", () => {
+  test("a card click navigates to its case page and back restores Home's scroll", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/", { waitUntil: "networkidle" });
+    const card = page.locator('#work .work-card[data-skin="metaphor-refantazio"]');
+    await card.scrollIntoViewIfNeeded();
+    const y = await page.evaluate(() => Math.round(scrollY));
+    await card.locator(".work-card-link").click({ position: { x: 5, y: 5 }, force: true });
+    await expect(page).toHaveURL(/\/projects\/metaphor-refantazio$/);
+    await page.goBack();
+    await expect(page).toHaveURL(/\/$/);
+    await page.waitForTimeout(300);
+    expect(Math.abs((await page.evaluate(() => Math.round(scrollY))) - y)).toBeLessThan(80);
+  });
+});

@@ -129,12 +129,12 @@ test("the four figures sit inside the text column and keep their own look, light
   }
 });
 
-test("the h1 in the rail is the page's one h1, heavy and larger than the body text", async ({ page }) => {
+test("the h1 in the header is the page's one h1, heavy and larger than the body text", async ({ page }) => {
   await page.goto(PATH, { waitUntil: "networkidle" });
   await expect(page.locator("h1")).toHaveCount(1);
-  const [h1, body] = await page.evaluate(() => [parseFloat(getComputedStyle(document.querySelector(".rail h1")!).fontSize), parseFloat(getComputedStyle(document.body).fontSize)]);
+  const [h1, body] = await page.evaluate(() => [parseFloat(getComputedStyle(document.querySelector(".phead h1 .sig-title")!).fontSize), parseFloat(getComputedStyle(document.body).fontSize)]);
   expect(h1).toBeGreaterThanOrEqual(body * 1.5);
-  await expect(page.locator(".rail h1")).toHaveCSS("font-weight", /^(7|8)\d\d$/);
+  await expect(page.locator(".phead h1 .sig-title")).toHaveCSS("font-weight", /^(7|8)\d\d$/);
 });
 
 test("the closed list is the page's only fold-out, and opens", async ({ page }) => {

@@ -1,0 +1,53 @@
+// What each rail case page brings of its own signature: the corner drawing, the faded mark behind the header, the
+// next-project footer drawing and the rail marker. The leads are the pages' own (the header shows them; the rail
+// no longer does). Everything here is decoration or already-written copy; nothing is a claim.
+import { RAIL_LEAD as FLEET_LEAD } from "../fleet/case/data";
+import { RAIL_LEAD as SATIS_LEAD } from "../satis/data";
+import { RAIL_LEAD as METAPHOR_LEAD } from "../metaphor/case/data";
+import type { MotifKind } from "./Motif";
+
+export type Mark =
+  | { kind: "stamp"; title: string; sub: string }
+  | { kind: "stencil"; text: string }
+  | { kind: "script"; lines: [string, string] };
+
+export interface Signature {
+  lead: string;
+  /** The teal drawing off the header's top-right corner. */
+  motif: MotifKind;
+  /** The faded rust mark behind everything in the header. */
+  mark: Mark;
+  /** The rail marker and the section divider. */
+  marker: "ticket" | "item" | "ping";
+}
+
+export const SIGNATURES: Record<string, Signature> = {
+  "gpu-fleet": {
+    lead: FLEET_LEAD,
+    motif: "leases",
+    mark: { kind: "stamp", title: "LEASE EXPIRED", sub: "RETRIED, NOT LOST" },
+    marker: "ticket",
+  },
+  "satisfactory-dash": {
+    lead: SATIS_LEAD,
+    motif: "belts",
+    mark: { kind: "stencil", text: "60 / min" },
+    marker: "item",
+  },
+  "metaphor-refantazio": {
+    lead: METAPHOR_LEAD,
+    motif: "rings",
+    mark: { kind: "script", lines: ["play it", "by ear"] },
+    marker: "ping",
+  },
+};
+
+/** The drawing a next-project footer shows: the NEXT page's own. lanes (and anything else) has none. */
+export function footerMotif(nextSlug: string): MotifKind | undefined {
+  return SIGNATURES[nextSlug]?.motif;
+}
+
+/** The project's slug from a page URL's path: "/projects/gpu-fleet", "/projects/gpu-fleet.html" and a trailing slash all give "gpu-fleet". */
+export function slugFromPath(pathname: string): string {
+  return (pathname.split("/").filter(Boolean).pop() ?? "").replace(/\.html$/, "");
+}

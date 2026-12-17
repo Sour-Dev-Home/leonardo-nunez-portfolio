@@ -14,12 +14,14 @@ describe("gpu-fleet case study: concept D", () => {
   const doc = page("projects/gpu-fleet.html");
   const body = doc.querySelector(".case-study-body")!;
 
-  it("uses the rail layout, with the title, lead, sections and links in the rail", () => {
+  it("uses the rail layout: a small title, the sections and the links in the rail, the big title and lead in the header", () => {
     expect(body.classList.contains("rail-layout")).toBe(true);
     expect(doc.querySelector("header.cs-head")).toBeNull();
     const rail = body.querySelector(".rail")!;
-    expect(rail.querySelector("h1")?.text.trim()).toBe("gpu-fleet");
-    expect(rail.querySelector(".rail-lead")?.text.trim()).toBe(
+    expect(rail.querySelector("h1")).toBeNull();
+    expect(rail.querySelector(".rail-title")?.text.trim()).toBe("gpu-fleet");
+    expect(doc.querySelector(".phead h1")?.text.trim()).toBe("gpu-fleet");
+    expect(doc.querySelector(".phead .phead-lead")?.text.trim()).toBe(
       "A job queue that runs GPU work on whatever hardware is free, for $0 in compute, without giving any worker a cloud key.",
     );
     expect(doc.querySelectorAll("h1")).toHaveLength(1);

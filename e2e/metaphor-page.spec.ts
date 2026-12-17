@@ -130,27 +130,37 @@ test("the eight figures sit inside the text column and keep their own look, ligh
   }
 });
 
-test("the h1 in the rail is the page's one h1, heavy and larger than the body text", async ({ page }) => {
+test("the h1 in the header is the page's one h1, heavy and larger than the body text", async ({ page }) => {
   await page.goto(PATH, { waitUntil: "networkidle" });
   await expect(page.locator("h1")).toHaveCount(1);
-  const [h1, body] = await page.evaluate(() => [parseFloat(getComputedStyle(document.querySelector(".rail h1")!).fontSize), parseFloat(getComputedStyle(document.body).fontSize)]);
+  const [h1, body] = await page.evaluate(() => [parseFloat(getComputedStyle(document.querySelector(".phead h1 .sig-title")!).fontSize), parseFloat(getComputedStyle(document.body).fontSize)]);
   expect(h1).toBeGreaterThanOrEqual(body * 1.5);
-  await expect(page.locator(".rail h1")).toHaveCSS("font-weight", /^(7|8)\d\d$/);
+  await expect(page.locator(".phead h1 .sig-title")).toHaveCSS("font-weight", /^(7|8)\d\d$/);
 });
 
-// The name is long ("Metaphor: ReFantazio accessibility mod"): at the rail's width it must not be cut in the middle of
-// a word ("ReFantazi" / "o"). Before the smaller size for long names, the 4 rem name broke into "ReFantazi" and "o".
-test("the long name stays whole words at every width", async ({ page }) => {
+// The name is long ("Metaphor: ReFantazio accessibility mod"; the header shows "Metaphor:" and "ReFantazio" on two lines, the
+// rest read but not seen): at every width the title must stay inside the header's padding, and "ReFantazio" must not
+// break in the middle of the word.
+test("the title stays whole words, inside the header, at every width", async ({ page }) => {
   for (const width of [320, 390, 768, 959, 960, 1280, 1440]) {
     await page.setViewportSize({ width, height: 800 });
     await page.goto(PATH, { waitUntil: "load" });
     await page.evaluate(() => document.fonts.ready);
-    const wide = await page.evaluate(() => {
-      const h1 = document.querySelector(".rail h1") as HTMLElement;
-      h1.style.overflowWrap = "normal"; // a word wider than the box now overflows it instead of breaking
-      return h1.scrollWidth - h1.clientWidth;
+    const m = await page.evaluate(() => {
+      const head = document.querySelector(".phead")!.getBoundingClientRect();
+      const pad = parseFloat(getComputedStyle(document.querySelector(".phead")!).paddingRight);
+      const title = document.querySelector(".phead .sig-title")!.getBoundingClientRect();
+      const hl = document.querySelector(".phead .hl")!;
+      const lines = new Set([...Array(hl.firstChild!.textContent!.length).keys()].map((i) => {
+        const r = document.createRange();
+        r.setStart(hl.firstChild!, i);
+        r.setEnd(hl.firstChild!, i + 1);
+        return Math.round(r.getBoundingClientRect().top);
+      }));
+      return { over: title.right - (head.right - pad), lines: lines.size };
     });
-    expect(wide, `${width}px: a word of the name is wider than the rail`).toBeLessThanOrEqual(0);
+    expect(m.over, `${width}px: the title runs past the header's padding`).toBeLessThanOrEqual(1);
+    expect(m.lines, `${width}px: ReFantazio broke across lines`).toBe(1);
   }
 });
 

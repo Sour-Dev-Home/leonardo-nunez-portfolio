@@ -3,6 +3,7 @@ import { getCollection, render, type CollectionEntry } from "astro:content";
 import CaseStudy from "../../layouts/CaseStudy.astro";
 import { hasCaseStudy, toProjects } from "../../lib/projects";
 import { WORLDS } from "../../worlds";
+import SectionHeading from "../../components/signature/SectionHeading.astro";
 
 export async function getStaticPaths() {
   const entries = await getCollection("projects");
@@ -33,5 +34,6 @@ const project = { ...entry.data, slug: entry.id };
 ---
 
 <CaseStudy project={project} slug={entry.id} next={next} sections={sections} world={entry.data.world ? WORLDS[entry.id] : undefined}>
-  <Content />
+  {/* Every markdown ## gets its section divider (rail pages only; the others keep a plain h2). */}
+  <Content components={entry.data.frame === "rail" ? { h2: SectionHeading } : {}} />
 </CaseStudy>

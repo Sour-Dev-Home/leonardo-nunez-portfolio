@@ -1,0 +1,616 @@
+/* Signatures: what makes each of the three rail case studies its own, on the case page and on its Home card.
+   Loaded by the Home cards and the case header. Fixed colours on purpose: a project's coloured box (header and
+   card) looks the same in light and dark mode, so these are the only colours in the file besides the page-scope
+   teal below. No gradients, glows, blurs or shadows (docs/STYLE.md): the hazard strip is an SVG pattern and the chip
+   "glow" is a flat fill change. Everything decorative is aria-hidden with pointer events off. */
+
+/* ---------- the three skins: a box's own colours, and the site tokens re-scoped to match inside it ---------- */
+[data-skin] {
+  --sg-edge: #141414;
+}
+[data-skin="gpu-fleet"] {
+  --sg-bg: #f3efe6;
+  --sg-fg: #141414;
+  --sg-soft: #26241f;
+  --sg-ac: #b83a14;
+  --sg-teal: #00707e;
+  --sg-rust: #b83a14;
+  --sg-paper: #f3efe6;
+  --paper: #f3efe6;
+  --raised: #faf7f0;
+  --ink: #141414;
+  --ink-soft: #26241f;
+  --muted: #5c574f;
+  --accent: #b83a14;
+  --rule: #141414;
+  --rule-soft: #d8d1c2;
+  color-scheme: light;
+}
+[data-skin="satisfactory-dash"] {
+  --sg-bg: #141414;
+  --sg-fg: #f3efe6;
+  --sg-soft: #ddd6c8;
+  --sg-ac: #f2794a;
+  --sg-teal: #4fc6d0;
+  --sg-rust: #f2794a;
+  --sg-paper: #141414;
+  --paper: #141414;
+  --raised: #211e17;
+  --ink: #f3efe6;
+  --ink-soft: #ddd6c8;
+  --muted: #c9c1b3;
+  --accent: #f2794a;
+  --rule: #f3efe6;
+  --rule-soft: #3a352b;
+  color-scheme: dark;
+}
+[data-skin="metaphor-refantazio"] {
+  --sg-bg: #7a2810;
+  --sg-fg: #f7ece6;
+  --sg-soft: #f3dccf;
+  --sg-ac: #ffb08f;
+  --sg-teal: #9fe3e8;
+  --sg-rust: #ffb08f;
+  --sg-paper: #7a2810;
+  --paper: #7a2810;
+  --raised: #8c3217;
+  --ink: #f7ece6;
+  --ink-soft: #f3dccf;
+  --muted: #f3dccf;
+  --accent: #ffb08f;
+  --rule: #f7ece6;
+  --rule-soft: #a04a2c;
+  color-scheme: dark;
+}
+.sig-box {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--sg-bg);
+  color: var(--sg-fg);
+}
+
+/* ---------- the project's name: the same box on the card and on the page, so it can travel as one image ---------- */
+.work-card h3,
+.phead h1 {
+  margin: 0;
+  max-width: none;
+  font: inherit;
+}
+.sig-title {
+  display: block;
+  width: fit-content;
+  margin: 0 0 var(--space-2);
+  font-family: var(--font-display);
+  font-variation-settings: var(--display-axes);
+  font-weight: var(--w-black);
+  font-size: clamp(1.9rem, 3.6vw, 2.75rem);
+  line-height: 0.95;
+  letter-spacing: -0.035em;
+  color: var(--sg-fg);
+  overflow-wrap: normal;
+}
+/* Metaphor's "ReFantazio" on the Shard 14 ink splat (our own procedural art). On the rust ground the splat is paper
+   (#f3efe6) and the word deep rust (#7a2810): 8.6:1 both ways. The splat is the solid-core picture used as a mask,
+   so it takes any colour; no filter. Every letter must sit on it (e2e/signature.spec.ts checks). */
+.hl {
+  position: relative;
+  display: inline-block;
+  color: #7a2810;
+  padding: 0.02em 0.25em 0.08em 0.15em;
+  margin-left: -0.15em;
+  margin-top: 0.2em; /* room under "Metaphor:" for the taller splat */
+}
+.hl::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -0.7em -1.5em -0.85em -1.25em;
+  background: #f3efe6;
+  -webkit-mask: url("/images/metaphor/splat-shard14-core.webp") center / 100% 100% no-repeat;
+  mask: url("/images/metaphor/splat-shard14-core.webp") center / 100% 100% no-repeat;
+}
+
+/* The splat reaches below the word: leave room, so the status and the line under the title (light text) are clear of it. */
+[data-skin="metaphor-refantazio"] .sig-title {
+  margin-bottom: 0.5em;
+}
+.phead[data-skin="metaphor-refantazio"] .sig-title {
+  margin-bottom: 0.4em;
+}
+
+/* ---------- the drawings ---------- */
+.motif {
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  display: block;
+}
+.motif .item,
+.motif .tk {
+  offset-rotate: 0deg;
+}
+.motif .hold {
+  fill-opacity: 0.45;
+}
+.motif .r {
+  opacity: 0.6;
+}
+@keyframes sg-ride {
+  from {
+    offset-distance: 0%;
+  }
+  to {
+    offset-distance: 100%;
+  }
+}
+@keyframes sg-ticket {
+  0%,
+  8% {
+    offset-distance: 0%;
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  60%,
+  85% {
+    offset-distance: 100%;
+    opacity: 1;
+  }
+  95%,
+  100% {
+    offset-distance: 100%;
+    opacity: 0;
+  }
+}
+@keyframes sg-hold {
+  0%,
+  40% {
+    fill-opacity: 0.25;
+  }
+  55%,
+  90% {
+    fill-opacity: 0.95;
+  }
+  100% {
+    fill-opacity: 0.25;
+  }
+}
+@keyframes sg-ping {
+  0% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.25;
+  }
+}
+/* The one thing that moves on a case page is its header drawing; on Home a drawing moves only while its card is
+   hovered or focused. None of it moves under reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .phead .motif .item,
+  .work-card:is(:hover, :focus-within) .motif .item {
+    animation: sg-ride var(--dur) linear infinite;
+  }
+  .phead .motif .tk,
+  .work-card:is(:hover, :focus-within) .motif .tk {
+    animation: sg-ticket var(--dur) cubic-bezier(0.5, 0, 0.3, 1) infinite;
+  }
+  .phead .motif .hold,
+  .work-card:is(:hover, :focus-within) .motif .hold {
+    animation: sg-hold var(--dur) ease-in-out infinite;
+  }
+  .phead .motif .r,
+  .work-card:is(:hover, :focus-within) .motif .r {
+    animation: sg-ping 3.2s ease-out infinite;
+  }
+  .motif .r:nth-child(2) {
+    animation-delay: 0.8s;
+  }
+  .motif .r:nth-child(3) {
+    animation-delay: 1.6s;
+  }
+}
+
+/* ---------- the case page's header ---------- */
+.phead {
+  border-radius: 18px;
+  padding: clamp(1.6rem, 5vw, 3.5rem);
+  min-height: clamp(22rem, 38vw, 30rem);
+  margin-top: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+[data-skin="gpu-fleet"].phead {
+  border: 1.5px solid var(--sg-edge);
+}
+.phead .sig-title {
+  font-size: clamp(2.5rem, 7.6vw, 5.5rem);
+  margin-bottom: var(--space-4);
+}
+.phead-status {
+  margin: 0 0 var(--space-3);
+  font-size: var(--step--1);
+}
+.phead-lead {
+  margin: 0;
+  max-width: 44ch;
+  font-size: clamp(1.0625rem, 1.5vw, 1.25rem);
+  line-height: 1.5;
+  color: var(--sg-soft);
+}
+.phead-motif {
+  width: min(460px, 56%);
+  right: -80px;
+  top: -70px;
+  opacity: 0.85;
+}
+/* The faded rust mark: huge, angled, behind everything. */
+.fmark {
+  position: absolute;
+  z-index: -1;
+  left: 24%;
+  top: 20%;
+  transform: rotate(-10deg);
+  transform-origin: left top;
+  opacity: 0.16;
+  color: var(--sg-ac);
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+}
+.fmark [data-t]::before {
+  content: attr(data-t);
+}
+.fm-script span {
+  display: block;
+}
+.fm-stamp {
+  font: 400 clamp(1.5rem, 3.6vw, 2.75rem) / 1.05 "Special Elite", ui-monospace, monospace;
+  border: 4px solid currentColor;
+  border-radius: 6px;
+  padding: 12px 18px 8px;
+  text-align: center;
+}
+.fm-stamp::after {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border: 1.5px solid currentColor;
+  border-radius: 3px;
+}
+.fm-stamp b {
+  display: block;
+  font-weight: 400;
+}
+.fm-stamp span {
+  display: block;
+  font-size: 0.4em;
+  letter-spacing: 0.03em;
+  margin-top: 6px;
+}
+.fm-stencil {
+  font: 800 clamp(5.6rem, 14vw, 12rem) / 0.8 "Big Shoulders Stencil Display", Impact, sans-serif;
+}
+.fm-stencil b {
+  display: block;
+  font-weight: 800;
+}
+.fm-stencil .hazard {
+  display: block;
+  margin-top: 10px;
+  color: currentColor;
+}
+.fm-script {
+  font: 400 clamp(5.6rem, 13vw, 10.5rem) / 0.8 "Mrs Saint Delafield", cursive;
+}
+
+/* ---------- Home: the card stack ---------- */
+.work-list {
+  --sg-edge: var(--ink);
+}
+.work-card {
+  border: 1.5px solid var(--sg-edge);
+  border-radius: 16px;
+  background: var(--sg-bg);
+  color: var(--sg-fg);
+  /* Each card tucks 32px under the next; the overlap only ever covers the bottom padding. */
+  padding: var(--space-5) 1.625rem 3.375rem;
+  transition: transform var(--dur-slow) var(--ease-out);
+}
+.work-card + .work-card {
+  margin-top: -32px;
+}
+.work-card:last-child {
+  padding-bottom: var(--space-5);
+}
+.work-card:is(:hover, :focus-within) {
+  z-index: 5;
+  transform: translateY(-8px);
+}
+.work-card .sig-title a {
+  color: inherit;
+}
+.work-card-status {
+  margin: 0 0 var(--space-2);
+  font-size: var(--step--1);
+}
+.work-card-summary {
+  max-width: 46ch;
+  margin: 0;
+  font-size: var(--step-0);
+  line-height: 1.45;
+  color: var(--sg-soft);
+}
+/* The card's corner drawing: faded, off the top-right corner. */
+.work-card .motif {
+  width: min(300px, 46%);
+  right: -60px;
+  top: -50px;
+  opacity: 0.55;
+}
+/* The details open in one smooth step: the row grows from 0 to its height while the text fades in. */
+.work-card-more {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  margin-top: 0;
+  transition:
+    grid-template-rows var(--dur-slow) var(--ease-out),
+    opacity var(--dur) var(--ease-out),
+    margin-top var(--dur-slow) var(--ease-out);
+}
+.work-card:is(:hover, :focus-within) .work-card-more {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  margin-top: var(--space-4);
+}
+.work-card-more > div {
+  min-height: 0;
+  overflow: hidden;
+  display: grid;
+  gap: var(--space-2);
+}
+.work-card-more .stack-list {
+  margin: 0;
+  color: var(--sg-soft);
+}
+.work-card-fact {
+  margin: 0;
+  font-size: var(--step--1);
+  font-weight: 700;
+}
+.work-card-cta {
+  color: var(--sg-ac);
+  font-weight: 700;
+}
+.work-card .project-links a {
+  color: var(--sg-ac);
+  font-weight: 700;
+}
+.work-card .work-card-media {
+  margin-top: var(--space-4);
+  width: min(100%, 22rem);
+  border-color: var(--rule-soft);
+}
+/* Touch: no hover, so every card sits apart with everything shown. */
+@media (hover: none) {
+  .work-card + .work-card {
+    margin-top: var(--space-4);
+  }
+  .work-card,
+  .work-card:last-child {
+    padding-bottom: var(--space-5);
+  }
+  .work-card:is(:hover, :focus-within) {
+    transform: none;
+  }
+  .work-card-more {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    margin-top: var(--space-4);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .work-card,
+  .work-card-more {
+    transition: none;
+  }
+  .work-card:is(:hover, :focus-within) {
+    transform: none;
+  }
+}
+
+/* ---------- the card-to-page transition (native cross-document view transitions; motion.css turns navigation
+   off under reduced motion). The box and the title are paired by name; the title moves as ONE crisp image: the old
+   one is hidden and the new one is not animated. The card's text and the page's lead have names of their own, so
+   each fades in place. The drawings are not named: a named element escapes its box's clip. ---------- */
+[data-vt="gpu-fleet"] {
+  view-transition-name: card-gpu-fleet;
+}
+[data-vt="satisfactory-dash"] {
+  view-transition-name: card-satisfactory-dash;
+}
+[data-vt="metaphor-refantazio"] {
+  view-transition-name: card-metaphor-refantazio;
+}
+[data-vt="gpu-fleet"] .sig-title {
+  view-transition-name: title-gpu-fleet;
+}
+[data-vt="satisfactory-dash"] .sig-title {
+  view-transition-name: title-satisfactory-dash;
+}
+[data-vt="metaphor-refantazio"] .sig-title {
+  view-transition-name: title-metaphor-refantazio;
+}
+.work-card[data-vt="gpu-fleet"] .work-card-summary {
+  view-transition-name: desc-gpu-fleet;
+}
+.work-card[data-vt="satisfactory-dash"] .work-card-summary {
+  view-transition-name: desc-satisfactory-dash;
+}
+.work-card[data-vt="metaphor-refantazio"] .work-card-summary {
+  view-transition-name: desc-metaphor-refantazio;
+}
+.phead[data-vt="gpu-fleet"] .phead-lead {
+  view-transition-name: lead-gpu-fleet;
+}
+.phead[data-vt="satisfactory-dash"] .phead-lead {
+  view-transition-name: lead-satisfactory-dash;
+}
+.phead[data-vt="metaphor-refantazio"] .phead-lead {
+  view-transition-name: lead-metaphor-refantazio;
+}
+::view-transition-group(*) {
+  animation-duration: 0.55s;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.25s;
+}
+::view-transition-old(card-gpu-fleet),
+::view-transition-new(card-gpu-fleet),
+::view-transition-old(card-satisfactory-dash),
+::view-transition-new(card-satisfactory-dash),
+::view-transition-old(card-metaphor-refantazio),
+::view-transition-new(card-metaphor-refantazio) {
+  height: 100%;
+  animation-duration: 0.3s;
+}
+::view-transition-old(title-gpu-fleet),
+::view-transition-old(title-satisfactory-dash),
+::view-transition-old(title-metaphor-refantazio) {
+  animation: none;
+  opacity: 0;
+}
+::view-transition-new(title-gpu-fleet),
+::view-transition-new(title-satisfactory-dash),
+::view-transition-new(title-metaphor-refantazio) {
+  animation: none;
+}
+
+/* ---------- the case page, on paper: rail marker, section dividers, next-project footer ---------- */
+.case-study[data-sig] {
+  --sg-teal: #00707e;
+  --sg-rust: var(--accent);
+  --sg-paper: var(--paper);
+}
+@media (prefers-color-scheme: dark) {
+  .case-study[data-sig] {
+    --sg-teal: #4fc6d0;
+  }
+}
+/* The rail keeps a small title line; the big one is in the header. */
+.rail-title {
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-display);
+  font-variation-settings: var(--display-axes);
+  font-weight: var(--w-black);
+  font-size: var(--step-1);
+  line-height: 1.1;
+  color: var(--ink);
+}
+/* The marker moves only when the reader reaches another section (rail-marker.ts sets --mark-y). It needs the
+   sticky rail, so it shows from 60rem; the nav above that is a grid of links. */
+.rail-mark,
+.rail-belt {
+  display: none;
+}
+@media (min-width: 60rem) {
+  .rail nav {
+    position: relative;
+    padding-left: 1.5rem;
+  }
+  .rail-mark {
+    display: block;
+    position: absolute;
+    left: 0;
+    top: calc(var(--mark-y, 1.375rem) - 0.5rem);
+    width: 1.25rem;
+    height: 1rem;
+    pointer-events: none;
+    transition: top var(--dur-slow) var(--ease-in-out);
+  }
+  .rail-mark svg {
+    display: block;
+    overflow: visible;
+  }
+  .rail-belt {
+    display: block;
+    position: absolute;
+    left: 0.4rem;
+    top: 0;
+    bottom: 0;
+    width: 0.3rem;
+    border-left: 1.5px solid var(--sg-teal);
+    border-right: 1.5px solid var(--sg-teal);
+    pointer-events: none;
+  }
+  .rail-mark .ring {
+    transform-origin: 10px 8px;
+    opacity: 0;
+  }
+  .rail-mark.is-ping .ring {
+    animation: sg-pingring 1.2s ease-out 1;
+  }
+}
+@keyframes sg-pingring {
+  from {
+    transform: scale(0.4);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rail-mark {
+    transition: none;
+  }
+  .rail-mark.is-ping .ring {
+    animation: none;
+  }
+}
+/* One thin teal line above every main h2, with one rust item. Static. */
+.sdiv {
+  display: block;
+  height: 26px;
+  margin: 0 0 var(--space-3);
+  pointer-events: none;
+}
+.sdiv svg {
+  display: block;
+  width: 100%;
+  height: 26px;
+  overflow: visible;
+}
+.sdiv .teal {
+  stroke: var(--sg-teal);
+}
+.sdiv .teal-fill {
+  fill: var(--sg-teal);
+}
+.sdiv .rust {
+  fill: var(--sg-rust);
+}
+.sdiv .rust-line {
+  stroke: var(--sg-rust);
+}
+.sdiv .ground {
+  fill: var(--sg-paper);
+}
+/* The next project's drawing, faded, off the top-right corner of the next-project card. */
+.next.has-motif {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.next .motif {
+  width: 220px;
+  right: -50px;
+  top: -40px;
+  opacity: 0.45;
+}
