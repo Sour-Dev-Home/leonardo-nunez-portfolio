@@ -12,6 +12,8 @@ function data(over: Partial<ProjectData> = {}): ProjectData {
     stack: ["TS"],
     order: 1,
     world: false,
+    featured: false,
+    retired: false,
     ...over,
   };
 }
@@ -37,6 +39,28 @@ describe("projectSchema", () => {
     expect(projectSchema.parse(valid).statusLabel).toBeUndefined();
     expect(() => projectSchema.parse({ ...valid, statusLabel: "" })).toThrow();
     expect(() => projectSchema.parse({ ...valid, statusLabel: "x".repeat(33) })).toThrow();
+  });
+
+  it("defaults featured and retired to false", () => {
+    const parsed = projectSchema.parse(valid);
+    expect(parsed.featured).toBe(false);
+    expect(parsed.retired).toBe(false);
+    expect(projectSchema.parse({ ...valid, featured: true, retired: true })).toMatchObject({ featured: true, retired: true });
+  });
+
+  it("accepts up to five card tools, each one also in the stack", () => {
+    const stack = ["A", "B", "C", "D", "E", "F"];
+    expect(projectSchema.parse({ ...valid, stack, cardStack: ["A", "B", "C", "D", "E"] }).cardStack).toHaveLength(5);
+    expect(projectSchema.parse(valid).cardStack).toBeUndefined();
+  });
+
+  it("rejects six card tools", () => {
+    const stack = ["A", "B", "C", "D", "E", "F"];
+    expect(() => projectSchema.parse({ ...valid, stack, cardStack: stack })).toThrow();
+  });
+
+  it("rejects a card tool that is not in the stack", () => {
+    expect(() => projectSchema.parse({ ...valid, stack: ["TS"], cardStack: ["Rust"] })).toThrow(/stack/);
   });
 
   it("rejects a repoUrl that isn't a URL", () => {

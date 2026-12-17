@@ -4,31 +4,22 @@ export function Contact() {
   return (
     <section id="contact" className="section page reveal">
       <div className="section-head">
-        <p className="kicker">Say hello</p>
         <h2>Contact</h2>
       </div>
       <div>
-      <p>
-        {ROLES} {REACH}
-      </p>
-      <ul className="contact-list">
-        <li>
-          <a href={CONTACT.mailto}>{CONTACT.email}</a>
-        </li>
-        <li>
+        <p className="contact-say">
+          {ROLES} {REACH}
+        </p>
+        <p className="actions">
+          <a className="btn" href={CONTACT.mailto}>
+            Email me
+          </a>
           <a href={CONTACT.resume}>Résumé (PDF)</a>
-        </li>
-        <li>
-          <a href={CONTACT.github} target="_blank" rel="noreferrer">
-            github.com/Sour-Dev-Home
-          </a>
-        </li>
-        <li>
-          <a href={CONTACT.linkedin} target="_blank" rel="noreferrer">
-            LinkedIn
-          </a>
-        </li>
-      </ul>
+          <a href={CONTACT.linkedin}>LinkedIn</a>
+          <a href={CONTACT.github}>GitHub</a>
+        </p>
+        {/* Plain text too: a mailto: button does nothing for a person with no mail program. */}
+        <p className="contact-address">{CONTACT.email}</p>
       </div>
     </section>
   );

@@ -30,7 +30,7 @@ describe("stale facts", () => {
   it("the Metaphor card on Home reads Released · v0.1.0", () => {
     const cards = page("index.html").querySelectorAll(".project-card");
     const card = cards.find((c) => c.querySelector("h3")?.text.includes("Metaphor"));
-    expect(card?.querySelector(".badge")?.text.trim()).toBe("Released · v0.1.0");
+    expect(card?.querySelector(".status")?.text.trim()).toBe("Released · v0.1.0");
   });
 
   it("the drawing behind the Metaphor cover says released", () => {

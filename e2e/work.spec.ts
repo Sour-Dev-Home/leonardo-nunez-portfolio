@@ -4,43 +4,49 @@ import { expect, test, type Page } from "@playwright/test";
 const card = ".work-card:has(.work-card-link):has(.work-card-media img)";
 const media = `${card} .work-card-media img`;
 const filter = (page: Page) => page.locator(media).first().evaluate((el) => getComputedStyle(el).filter);
-const arrow = (page: Page) =>
-  page
-    .locator(`${card} .work-card-link`)
-    .first()
-    .evaluate((el) => getComputedStyle(el, "::after").opacity);
 
 test.use({ reducedMotion: "reduce" }); // no transition: the end state is immediate
 
-test("a work card's cover is grayscale until hovered", async ({ page }) => {
+test("a work card's cover is in colour at rest, and stays so on hover", async ({ page }) => {
   await page.goto("/");
-  expect(await filter(page)).toBe("grayscale(1)");
+  expect(await filter(page)).toBe("none");
   await page.locator(card).first().hover();
   expect(await filter(page)).toBe("none");
 });
 
-test("hovering a case-study card shows an arrow by its title", async ({ page }) => {
+test("an animated cover is in colour at rest too", async ({ page }) => {
   await page.goto("/");
-  expect(await arrow(page)).toBe("0");
-  await page.locator(card).first().hover();
-  expect(await arrow(page)).toBe("1");
+  const f = await page.locator(".work-card-media-anim .fc").first().evaluate((el) => getComputedStyle(el).filter);
+  expect(f).toBe("none");
 });
 
-test("keyboard focus colours the cover and outlines the whole card", async ({ page }) => {
+test("the 'Read the case study →' link is visible at rest, and is the accent colour", async ({ page }) => {
+  await page.goto("/");
+  const read = page.locator(`${card} a.read`).first();
+  await expect(read).toBeVisible();
+  await expect(read).toHaveText("Read the case study →");
+  const [link, ink] = await read.evaluate((el) => [
+    getComputedStyle(el).color,
+    getComputedStyle(el.closest(".work-card")!.querySelector(".work-card-summary")!).color,
+  ]);
+  expect(link).not.toBe(ink);
+});
+
+test("keyboard focus outlines the whole card", async ({ page }) => {
   await page.goto("/");
   await page.locator(`${card} .work-card-link`).first().focus();
-  expect(await filter(page)).toBe("none");
   const outline = await page.locator(card).first().evaluate((el) => getComputedStyle(el).outlineStyle);
   expect(outline).not.toBe("none");
 });
 
-test("a card's summary runs the width of its column, as wide as the cover", async ({ page }) => {
+test("a card's summary stays as wide as its text column allows, up to a readable line", async ({ page }) => {
   await page.goto("/");
   const [text, column] = await page
     .locator(`${card} .work-card-summary`)
     .first()
     .evaluate((p) => [p.getBoundingClientRect().width, p.parentElement!.getBoundingClientRect().width]);
-  expect(text / column).toBeGreaterThan(0.9);
+  // 60ch caps it on a wide column; on a narrow one it fills the column.
+  expect(text / column).toBeGreaterThan(0.6);
 });
 
 test("clicking anywhere on a case-study card opens the case study", async ({ page }) => {
@@ -56,7 +62,7 @@ test("clicking anywhere on a case-study card opens the case study", async ({ pag
   await expect(page).toHaveURL(new RegExp(`${href}$`));
 });
 
-test("the repo and demo links on a clickable card stay clickable", async ({ page }) => {
+test("the repository and demo links on a clickable card stay clickable", async ({ page }) => {
   await page.goto("/");
   const links = page.locator(`${card} .project-links a`);
   expect(await links.count()).toBeGreaterThan(0);
@@ -69,4 +75,12 @@ test("the repo and demo links on a clickable card stay clickable", async ({ page
     });
     expect(onTop).toBe(true);
   }
+});
+
+test("every card's text starts on the same left edge", async ({ page, viewport }) => {
+  test.skip(viewport!.width !== 1280, "checked at 1280, where the cards sit beside their heading");
+  await page.goto("/");
+  const lefts = await page.locator("#work .work-card .work-card-body").evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().left)));
+  expect(lefts).toHaveLength(3);
+  expect(new Set(lefts).size).toBe(1);
 });

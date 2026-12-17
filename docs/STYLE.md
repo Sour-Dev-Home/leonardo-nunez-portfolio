@@ -103,8 +103,7 @@ cover:
 - **Content:** something real from the project (a screen, a diagram, a frame of
   a demo), not decoration. Keep the subject inside the middle 80%: the card zooms
   3% on hover, and the compact thumbnail is small.
-- **Colour:** full colour in the file. The card shows it grayscale until hover or
-  focus (always in colour on touch screens), so it must still read in grayscale.
+- **Colour:** covers are in colour at rest and on hover; there is no grayscale state.
 - **Where it shows:** full width on main projects; a 14rem thumbnail beside the
   text on compact (secondary) cards from 48rem up.
 - **Diagram covers:** a project without a world on `/kit` can have a drawn
@@ -113,8 +112,8 @@ cover:
 - **Animated covers:** `cover.anim` (one of the names in `src/lib/projects.ts`)
   draws the cover in code (`src/components/covers/`) in place of `src`, which stays
   the still picture. Rules, from gpu-fleet's pipeline cover: the rest state is the
-  finished picture (first paint and the reduced-motion version); grey at rest and
-  played only while hovered or focused; on touch screens the pass follows the
+  finished picture (first paint and the reduced-motion version); in colour at
+  rest and played only while hovered or focused; on touch screens the pass follows the
   scroll (the home page runs no JavaScript), never a timed loop; decorative,
   site tokens only; below 300 px of slot (the compact thumbnail) the words drop
   out by container query and the shapes stay. Examples are invented.
@@ -123,12 +122,14 @@ cover:
 
 ## Components
 
-- `ProjectCard` (`src/components`): `project`. Title, the one-line `summary`
-  (never the long `description`), stack, repo/demo links. With a case study the
-  whole card is the link: hover or focus colours the cover, zooms it 3%, turns the
-  title accent and slides in an arrow. No "Read more" link. Compact for secondary
-  projects. The badge shows `statusLabel` when set (at most 32 characters, e.g.
-  "Pre-release · 6 builds"), otherwise "In progress" for an in-progress project.
+- `ProjectCard` (`src/components`): `project`. Text first, the cover below it (or to its right from
+  48rem on compact cards): title, a `StatusMark`, the one-line `summary` (never the long `description`), at most
+  five tools (`cardStack`), then "Read the case study →", "Open the demo" and "Repository". With a case study the
+  whole card is also the link: hover or focus zooms the cover 3% and turns the title accent. Only `featured`
+  projects are cards; the rest are plain lines in `MoreProjects`.
+- `StatusMark`: `.status` with the words `statusLabel` (at most 32 characters, e.g. "Released · v0.1.0"), else
+  "In progress" for an in-progress project, else "Retired" when `retired`; nothing for a shipped project with no
+  label. The state is in the words; the dot or ring only repeats it.
 - `Aside` (`src/design/components`): optional `title`. Context worth knowing.
 - `Callout`: `kind` `"note"` or `"warning"`.
 - `Figure`: `caption`; the image goes in the slot, with `width` and `height`.

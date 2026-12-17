@@ -1,7 +1,11 @@
 .work-list {
   display: grid;
   gap: 0;
-  border-top: 1px solid var(--rule);
+  border-top: var(--rule-heavy) solid var(--rule);
+}
+/* The heavy rule above the cards is the list's own, so the section beside its heading has none. */
+#work {
+  border-top: 0;
 }
 .work-card {
   position: relative; /* the stretched case-study link fills this box */
@@ -27,10 +31,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  filter: grayscale(1);
-  transition:
-    filter var(--dur) var(--ease-out),
-    scale var(--dur) var(--ease-out);
+  transition: scale var(--dur) var(--ease-out);
 }
 
 /* The title link covers the whole card, so a click anywhere opens the case study. */
@@ -44,16 +45,6 @@
   position: absolute;
   inset: 0;
 }
-.work-card-link::after {
-  content: "→";
-  display: inline-block;
-  margin-left: 0.3em;
-  opacity: 0;
-  translate: -0.3em 0;
-  transition:
-    opacity var(--dur-fast) var(--ease-out),
-    translate var(--dur) var(--ease-out);
-}
 .work-card-link:focus-visible {
   outline: none; /* the whole card gets the ring instead */
 }
@@ -62,11 +53,7 @@
   outline-offset: var(--space-2);
 }
 
-/* Hover or keyboard focus: the cover colours in, the title points the way. */
-.work-card:hover .work-card-media img,
-.work-card:focus-within .work-card-media img {
-  filter: none;
-}
+/* Hover or keyboard focus: the cover zooms a little and the title turns accent. */
 .work-card:has(.work-card-link):hover .work-card-media img,
 .work-card:has(.work-card-link:focus-visible) .work-card-media img {
   scale: 1.03;
@@ -75,51 +62,48 @@
 .work-card-link:focus-visible {
   color: var(--accent);
 }
-.work-card:hover .work-card-link::after,
-.work-card-link:focus-visible::after {
-  opacity: 1;
-  translate: 0 0;
-}
 @media (prefers-reduced-motion: reduce) {
   .work-card .work-card-media img {
     scale: none;
   }
 }
-/* Touch screens can't hover: show the colour (see the plan's ruling). */
-@media (hover: none) {
-  .work-card-media img {
-    filter: none;
-  }
-}
 
+/* Text first, the cover below it, so every card's text starts on one left edge. */
+.work-card-media {
+  order: 2;
+}
+.work-card-body {
+  order: 1;
+  min-width: 0;
+}
 .project-card-header {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: var(--space-3);
+  gap: var(--space-2) var(--space-4);
 }
 .project-card-header h3 {
   margin: 0;
-  font-size: var(--step-2);
+  font-size: var(--step-3);
+  font-weight: var(--w-black);
+  letter-spacing: -0.04em;
+  line-height: 0.95;
 }
-/* No reading-width cap: a summary is at most 125 characters (the schema), so it
-   runs the column's full width, as wide as the cover above it. */
+/* A summary is at most 125 characters (the schema); it runs the column's width up to a readable 60ch. */
 .work-card-summary {
-  margin: var(--space-2) 0;
-}
-.badge {
-  font-size: var(--step--1);
-  font-weight: 600;
-  color: var(--accent);
-  border: 1px solid currentColor;
-  padding: 0 var(--space-2);
+  margin: var(--space-2) 0 var(--space-3);
+  max-width: 60ch;
+  font-size: var(--step-1);
+  line-height: 1.35;
+  color: var(--ink);
 }
 .stack-list {
   list-style: none;
   padding: 0;
+  margin: 0 0 var(--space-3);
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2) var(--space-4);
+  gap: 0 var(--space-4);
   font-size: var(--step--1);
   color: var(--muted);
 }
@@ -128,26 +112,83 @@
   z-index: 1;
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-5);
+  gap: 0 var(--space-5);
+  font-weight: 500;
+}
+.project-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem; /* a 44 px tap target */
+  color: var(--ink);
+}
+.project-links .read {
+  color: var(--accent);
   font-weight: 600;
 }
 
-/* Secondary projects: smaller title; a cover becomes a thumbnail beside the text. */
-.project-card-compact .project-card-header h3 {
-  font-size: var(--step-1);
+/* Secondary projects: a smaller title and summary; a cover becomes a thumbnail to the right of the text. */
+.is-compact .project-card-header h3 {
+  font-size: var(--step-2);
+}
+.is-compact .work-card-summary {
+  font-size: var(--step-0);
+  line-height: 1.5;
+  color: var(--ink-soft);
 }
 @media (min-width: 48rem) {
-  .project-card-compact:has(.work-card-media) {
-    grid-template-columns: 14rem 1fr;
+  .is-compact:has(.work-card-media) {
+    grid-template-columns: 1fr 14rem;
     align-items: start;
     gap: var(--space-5);
+  }
+  .is-compact .work-card-body {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .is-compact .work-card-media {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
+
+/* More projects: a plain line each, the name on the left and its summary beside it. */
+.more {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  border-top: var(--rule-heavy) solid var(--rule);
+}
+.more li {
+  display: grid;
+  gap: var(--space-1) var(--space-5);
+  padding: var(--space-4) 0;
+  border-bottom: 1px solid var(--rule-soft);
+}
+.more h3 {
+  margin: 0;
+  font-size: var(--step-1);
+}
+.more h3 a {
+  color: var(--ink);
+  text-decoration: none;
+}
+.more h3 a:hover {
+  color: var(--accent);
+}
+.more p {
+  margin: 0;
+}
+@media (min-width: 48rem) {
+  .more li {
+    grid-template-columns: 14rem 1fr;
+    align-items: baseline;
   }
 }
 
 /* Animated covers (cover.anim; src/components/covers/). gpu-fleet's pipeline: drawn at rest as the finished picture
    (frame at Player, line filled, line spoken), which is also the reduced-motion picture.
-   - Hover screens: grey at rest like every cover; hover or keyboard focus colours it in and plays a 4.8 s loop for as
-     long as the reader stays (they started it).
+   - Hover screens: in colour at rest like every cover; hover or keyboard focus plays a 4.8 s loop for as long as the
+     reader stays (they started it).
    - Touch screens: the home page runs no JavaScript (tests/dist/budget.ts), so instead of a timed pass when the card
      scrolls into view, the pass is tied to the scroll: the frame travels as the card comes up and rests at Player once
      it is in view. Nothing moves unless the reader scrolls, so no pause control is needed (WCAG 2.2.2). A browser
@@ -163,8 +204,6 @@
   width: 100%;
   height: 100%;
   display: block;
-  filter: grayscale(1);
-  transition: filter var(--dur) var(--ease-out);
 }
 .fc-label {
   font: 600 11px var(--font-text);
@@ -226,10 +265,6 @@
   .fc-arcs {
     display: inline;
   }
-}
-.work-card:hover .fc,
-.work-card:focus-within .fc {
-  filter: none;
 }
 @keyframes fc-tok {
   0% {
@@ -308,12 +343,7 @@
     animation: fc-strip calc(var(--fc-loop) / 4) linear infinite;
   }
 }
-/* Touch: colour like the other covers, and the one pass driven by scrolling. */
-@media (hover: none) {
-  .fc {
-    filter: none;
-  }
-}
+/* Touch: the one pass driven by scrolling. */
 @supports (view-timeline: --a block) {
   @media (hover: none) and (prefers-reduced-motion: no-preference) {
     .work-card-media-anim {

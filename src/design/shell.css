@@ -188,13 +188,30 @@
 .section-head h2 {
   margin: 0;
 }
+.section-head .meta {
+  margin-top: var(--space-2);
+  max-width: 22ch;
+}
 
-.contact-list {
-  list-style: none;
-  padding: 0;
-  display: grid;
-  gap: var(--space-3);
-  font-size: var(--step-1);
+/* Contact: the sentence large and light, then the actions, then the address as text to select and copy. */
+.contact-say {
+  margin: 0;
+  max-width: 26ch;
+  font: var(--w-light) var(--step-2) / 1.12 var(--font-display);
+  font-variation-settings: var(--display-axes);
+  letter-spacing: -0.025em;
+  color: var(--ink);
+}
+/* The Home section headings are one size down from the page's own h2, so "Selected work" and "More projects" fit. */
+#work h2,
+#more h2,
+#contact h2 {
+  font-size: var(--step-2);
+}
+.contact-address {
+  margin: var(--space-3) 0 0;
+  color: var(--ink-soft);
+  user-select: all;
 }
 
 .not-found-links {
