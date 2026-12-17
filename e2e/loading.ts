@@ -17,7 +17,9 @@ export async function holdMedia(page: Page) {
       return route.fulfill({ path: join(process.cwd(), "dist", url.pathname), contentType: "font/woff2" });
     }
     const isFavicon = url.pathname === "/favicon.svg";
-    if (!released && (type === "image" || type === "media") && !isFavicon) waiting.push(route);
+    // The Metaphor splat is a CSS mask on an absolutely placed box: it can never move content, so it is not held.
+    const isDecoration = url.pathname.startsWith("/images/metaphor/splat");
+    if (!released && (type === "image" || type === "media") && !isFavicon && !isDecoration) waiting.push(route);
     else return route.continue();
   });
   return {
@@ -36,7 +38,9 @@ export function mediaBoxes(page: Page) {
   return inPage(page, null, boxes);
 }
 
-const CONTENT = "h1, h2, h3, p, li, img, video, figure, pre, table, .button, .project-card, .sidenote-note, .hang b";
+// The Home cards are not listed: they overlap by design (each tucks 32px under the next, over bottom padding only), so
+// it is their text that must not overlap. Anything outside an ancestor's clip (a card's closed details) is not visible.
+const CONTENT = "h1, h2, h3, p, li, img, video, figure, pre, table, .button, .sidenote-note, .hang b";
 
 /** Pairs of visible, non-nested content elements whose boxes intersect. */
 export function overlaps(page: Page) {
@@ -45,7 +49,13 @@ export function overlaps(page: Page) {
     // doesn't render, such as the inside of a closed <details>.
     const els = [...document.querySelectorAll(selector)].filter((el) => {
       const r = el.getBoundingClientRect();
-      return r.width > 0 && r.height > 0 && el.checkVisibility({ visibilityProperty: true });
+      if (!(r.width > 0 && r.height > 0 && el.checkVisibility({ visibilityProperty: true }))) return false;
+      for (let n = el.parentElement; n && n !== document.body; n = n.parentElement) {
+        if (getComputedStyle(n).overflow === "visible") continue;
+        const c = n.getBoundingClientRect();
+        if (r.bottom <= c.top + 1 || r.top >= c.bottom - 1 || r.right <= c.left + 1 || r.left >= c.right - 1) return false;
+      }
+      return true;
     });
     const label = (el: Element) =>
       `${el.tagName.toLowerCase()}${el.className ? "." + String(el.className).split(" ")[0] : ""} "${(el.textContent ?? "").trim().slice(0, 30)}"`;

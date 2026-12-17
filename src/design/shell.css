@@ -59,47 +59,32 @@
   max-width: 12ch;
 }
 
-/* The home hero (direction 3): a small portrait and the name, then the claim as the largest
-   thing on the page. /about, /kit and 404 reuse `.hero` for their page title and are not touched. */
+/* The home hero: portrait first. The headshot, larger, beside the headline; on a phone it sits above it, smaller.
+   /about, /kit and 404 reuse `.hero` for their page title and are not touched. */
 .hero-home {
   display: grid;
   gap: var(--space-5);
+  align-items: center;
   padding-top: var(--space-6);
   padding-bottom: var(--space-6);
 }
-.hero-id {
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
-}
 .hero-portrait {
-  flex: none;
-  width: 3.5rem;
+  width: 9rem;
   height: auto;
   aspect-ratio: 4 / 5;
   object-fit: cover;
   border: 1px solid var(--rule-soft);
   background: var(--raised);
 }
-.hero-idtext {
-  display: grid;
-  gap: 0.1rem;
+.hero-say {
   min-width: 0;
 }
-.hero-idtext .label {
-  margin: 0;
-}
-.hero-home h1 {
-  margin: 0;
-  max-width: none;
-  font-size: var(--step-1);
-  font-weight: 650;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
+.hero-say .label {
+  margin: 0 0 var(--space-3);
 }
 .hero-lede {
-  margin: var(--space-3) 0 var(--space-5);
-  max-width: 21ch;
+  margin: 0 0 var(--space-4);
+  max-width: 18ch;
   font-family: var(--font-display);
   font-variation-settings: var(--display-axes);
   font-size: var(--step-3);
@@ -113,17 +98,21 @@
   font-weight: var(--w-black);
 }
 .hero-more {
-  margin: 0;
-  max-width: 52ch;
+  margin: 0 0 var(--space-5);
+  max-width: 44ch;
+  font-size: var(--step-0);
+  line-height: 1.45;
 }
-@media (min-width: 48rem) {
+@media (min-width: 40rem) {
+  .hero-home {
+    grid-template-columns: minmax(13.75rem, 18.75rem) minmax(0, 1fr);
+    gap: clamp(var(--space-5), 5vw, var(--space-7));
+  }
   .hero-portrait {
-    width: 4.5rem;
+    width: 100%;
   }
   .hero-more {
-    max-width: 44ch;
     font-size: var(--step-1);
-    line-height: 1.4;
   }
 }
 

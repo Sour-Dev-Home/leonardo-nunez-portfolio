@@ -1,37 +1,26 @@
+/* Selected work: an overlapped stack of project cards (the look, colours and hover are in signature.css). Each card is
+   an <article class="work-card"> in its project's skin; the title link is stretched over the whole card. */
 .work-list {
   display: grid;
   gap: 0;
-  border-top: var(--rule-heavy) solid var(--rule);
+  padding-bottom: var(--space-4);
 }
-/* The heavy rule above the cards is the list's own, so the section beside its heading has none. */
 #work {
   border-top: 0;
 }
 .work-card {
   position: relative; /* the stretched case-study link fills this box */
-  display: grid;
-  gap: var(--space-4);
-  padding: var(--space-6) 0;
-  border-bottom: 1px solid var(--rule);
+  isolation: isolate;
+  overflow: hidden;
 }
 
-/* Card covers: one 16:9 slot for every card (see docs/STYLE.md, "Card covers"). */
+/* Card covers: gpu-fleet's animated pipeline (the only cover left on Home; see docs/STYLE.md, "Card covers"). */
 .work-card-media {
   position: relative;
   aspect-ratio: 16 / 9;
   overflow: hidden;
   background: var(--raised);
   border: 1px solid var(--rule-soft);
-}
-/* Absolutely placed: the slot alone sets the size, never the picture's own shape
-   (which changes the moment it loads). */
-.work-card-media img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: scale var(--dur) var(--ease-out);
 }
 
 /* The title link covers the whole card, so a click anywhere opens the case study. */
@@ -44,58 +33,21 @@
   content: "";
   position: absolute;
   inset: 0;
+  z-index: 1; /* above the card text, including the lines the view transition names (they get their own layer) */
 }
 .work-card-link:focus-visible {
   outline: none; /* the whole card gets the ring instead */
 }
 .work-card:has(.work-card-link:focus-visible) {
-  outline: 2px solid var(--accent);
-  outline-offset: var(--space-2);
-}
-
-/* Hover or keyboard focus: the cover zooms a little and the title turns accent. */
-.work-card:has(.work-card-link):hover .work-card-media img,
-.work-card:has(.work-card-link:focus-visible) .work-card-media img {
-  scale: 1.03;
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
 }
 .work-card:hover .work-card-link,
 .work-card-link:focus-visible {
   color: var(--accent);
 }
-@media (prefers-reduced-motion: reduce) {
-  .work-card .work-card-media img {
-    scale: none;
-  }
-}
-
-/* Text first, the cover below it, so every card's text starts on one left edge. */
-.work-card-media {
-  order: 2;
-}
 .work-card-body {
-  order: 1;
   min-width: 0;
-}
-.project-card-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--space-2) var(--space-4);
-}
-.project-card-header h3 {
-  margin: 0;
-  font-size: var(--step-3);
-  font-weight: var(--w-black);
-  letter-spacing: -0.04em;
-  line-height: 0.95;
-}
-/* A summary is at most 125 characters (the schema); it runs the column's width up to a readable 60ch. */
-.work-card-summary {
-  margin: var(--space-2) 0 var(--space-3);
-  max-width: 60ch;
-  font-size: var(--step-1);
-  line-height: 1.35;
-  color: var(--ink);
 }
 .stack-list {
   list-style: none;
@@ -121,34 +73,10 @@
   min-height: 2.75rem; /* a 44 px tap target */
   color: var(--ink);
 }
-.project-links .read {
-  color: var(--accent);
-  font-weight: 600;
-}
-
-/* Secondary projects: a smaller title and summary; a cover becomes a thumbnail to the right of the text. */
-.is-compact .project-card-header h3 {
-  font-size: var(--step-2);
-}
-.is-compact .work-card-summary {
-  font-size: var(--step-0);
-  line-height: 1.5;
-  color: var(--ink);
-}
-@media (min-width: 48rem) {
-  .is-compact:has(.work-card-media) {
-    grid-template-columns: 1fr 14rem;
-    align-items: start;
-    gap: var(--space-5);
-  }
-  .is-compact .work-card-body {
-    grid-column: 1;
-    grid-row: 1;
-  }
-  .is-compact .work-card-media {
-    grid-column: 2;
-    grid-row: 1;
-  }
+.project-links a:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 2px;
 }
 
 /* More projects: a plain line each, the name on the left and its summary beside it. */

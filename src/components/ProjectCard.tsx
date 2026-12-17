@@ -3,56 +3,64 @@ import { StackList } from "./StackList";
 import { ProjectLinks } from "./ProjectLinks";
 import { StatusMark } from "./StatusMark";
 import { FleetPipelineCover } from "./covers/FleetPipelineCover";
+import { Motif } from "./signature/Motif";
+import { ProjectTitle } from "./signature/ProjectTitle";
+import { SIGNATURES } from "./signature/data";
 
 interface ProjectCardProps {
   project: Project;
 }
 
+// A Home card (docs/STYLE.md, "Home cards"): in its project's colours, always showing the title, the status, the
+// one-line description and (gpu-fleet) the animated pipeline cover. On hover or keyboard focus it opens in one
+// smooth step to show its tools, one fact and the links; on touch it is open. The title link is stretched over
+// the card (work.css); the other links sit above it. The corner drawing (satisfactory-dash and Metaphor only) is
+// decoration. No JavaScript.
 export function ProjectCard({ project }: ProjectCardProps) {
-  const isCompact = project.emphasis === "secondary";
-  const classes = ["work-card", "project-card", isCompact && "is-compact"].filter(Boolean).join(" ");
+  const slug = project.slug;
+  const sig = slug ? SIGNATURES[slug] : undefined;
+  // gpu-fleet has the animated cover in the card, so it gets no corner drawing.
+  const corner = sig && project.cover?.anim !== "gpu-fleet-pipeline" ? sig.motif : undefined;
+  const title = <ProjectTitle slug={slug} name={project.name} />;
 
   return (
-    <article className={classes}>
-      {project.cover?.anim === "gpu-fleet-pipeline" ? (
-        // Drawn in code and played by work.css ("Animated covers"); decorative like any cover.
-        <div className="work-card-media work-card-media-anim" aria-hidden="true">
-          <FleetPipelineCover />
-        </div>
-      ) : (
-        project.cover && (
-        // Decorative: the title already names the project. Every cover gets the
-        // same 16:9 slot, so the width/height here only reserve its shape.
-        <div className="work-card-media" aria-hidden="true">
-          <img
-            src={project.cover.src}
-            alt=""
-            width={1600}
-            height={900}
-            decoding="async"
-            style={project.cover.focus ? { objectPosition: project.cover.focus } : undefined}
-          />
-        </div>
-        )
-      )}
+    <article className="work-card project-card sig-box" data-skin={slug} data-vt={slug}>
+      {corner && <Motif kind={corner} />}
       <div className="work-card-body">
-        <div className="project-card-header">
-          <h3>
-            {project.slug ? (
-              // Stretched over the whole card in work.css, so a click anywhere opens it.
-              <a className="work-card-link" href={`/projects/${project.slug}`}>
-                {project.name}
-              </a>
-            ) : (
-              project.name
-            )}
-          </h3>
+        <h3>
+          {slug ? (
+            // Stretched over the whole card in work.css, so a click anywhere opens it.
+            <a className="work-card-link" href={`/projects/${slug}`}>
+              <span className="sig-title">{title}</span>
+            </a>
+          ) : (
+            <span className="sig-title">{title}</span>
+          )}
+        </h3>
+        <p className="work-card-status">
           <StatusMark project={project} />
-        </div>
+        </p>
         <p className="work-card-summary">{project.summary}</p>
-        {/* Five tools at most: the case study has the full stack. */}
-        <StackList stack={(project.cardStack ?? project.stack).slice(0, 5)} />
-        <ProjectLinks project={project} card />
+        {project.cover?.anim === "gpu-fleet-pipeline" && (
+          // Drawn in code and played by work.css ("Animated covers"); decorative like any cover.
+          <div className="work-card-media work-card-media-anim" aria-hidden="true">
+            <FleetPipelineCover />
+          </div>
+        )}
+        <div className="work-card-more">
+          <div>
+            {/* Five tools at most: the case study has the full stack. */}
+            <StackList stack={(project.cardStack ?? project.stack).slice(0, 5)} />
+            {project.fact && <p className="work-card-fact">{project.fact}</p>}
+            {slug && (
+              // Said in words, but not a link: the title link under it covers the card, and a second link to the same page is noise.
+              <p className="work-card-cta" aria-hidden="true">
+                Read the case study →
+              </p>
+            )}
+            <ProjectLinks project={project} card />
+          </div>
+        </div>
       </div>
     </article>
   );
