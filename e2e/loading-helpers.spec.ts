@@ -64,9 +64,10 @@ test.describe("loading helpers", () => {
   });
 
   test("overlaps reports a table whose box runs under a float although its text does not", async ({ page }) => {
-    await page.setContent(`
+    // A fixed 700px box, so a phone-sized window does not push the table below the float.
+    await page.setContent(`<div style="width:700px">
       <aside style="float:left;width:100px;margin-right:20px"><p>Hung part</p></aside>
-      <table style="position:relative;left:-60px;width:400px;font:16px sans-serif;background:#eee"><tr><td style="text-align:right">Cell</td></tr></table>`);
+      <table style="position:relative;left:-60px;width:400px;font:16px sans-serif;background:#eee"><tr><td style="text-align:right">Cell</td></tr></table></div>`);
     expect((await overlaps(page)).length).toBeGreaterThan(0);
   });
 
