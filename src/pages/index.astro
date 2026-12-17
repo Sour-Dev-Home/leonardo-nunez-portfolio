@@ -7,13 +7,24 @@ import { Contact } from "../components/Contact";
 import { toProjects } from "../lib/projects";
 
 const projects = toProjects(await getCollection("projects"));
+
+// Who the site is about, for search engines. No email, address, phone or picture.
+const person = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: "Leonardo Nunez",
+  url: "https://leonardonunez.dev/",
+  jobTitle: "Software developer",
+  sameAs: ["https://www.linkedin.com/in/leonardo-nunez-708634248", "https://github.com/Sour-Dev-Home"],
+};
 ---
 
 <Shell
-  title="Leonardo Nunez — Full-Stack Developer"
-  description="Leonardo Nunez — full-stack developer portfolio: projects, background, and case studies."
+  title="Leonardo Nunez | Full-stack, backend and platform developer"
+  description="Software built with AI coding agents and run in production: an AWS dashboard, a GPU job broker, a mod for blind players."
   path="/"
 >
+  <script slot="head" is:inline type="application/ld+json" set:html={JSON.stringify(person)} />
   <main>
     <Hero />
     <Projects projects={projects} />

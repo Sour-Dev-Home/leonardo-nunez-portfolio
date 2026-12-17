@@ -31,7 +31,7 @@ export function buildMeta(input: MetaInput, site: URL | string): Meta {
     canonical,
     tags: [
       { name: "description", content: input.description },
-      { property: "og:type", content: input.path === "/" ? "website" : "article" },
+      { property: "og:type", content: input.path.startsWith("/projects/") ? "article" : "website" },
       { property: "og:site_name", content: "Leonardo Nunez" },
       { property: "og:title", content: input.title },
       { property: "og:description", content: input.description },
