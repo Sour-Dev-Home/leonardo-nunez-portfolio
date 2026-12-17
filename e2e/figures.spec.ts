@@ -16,6 +16,7 @@ test.describe("outage figure", () => {
   test("taking the backend down sends errors back and ticks the goals", async ({ page }) => {
     await page.goto("/kit");
     await page.locator(OUT).scrollIntoViewIfNeeded();
+    await expect(page.locator(`${OUT} button[data-playpause]`)).toHaveAttribute("data-ready", "");
     await page.locator(`${OUT} button[data-toggle="backend"]`).click();
     await expect(page.locator(`${OUT} button[data-toggle="backend"]`)).toHaveAttribute("aria-pressed", "true");
     await expect(page.locator('[data-goal="wait"]')).toHaveClass(/done/, { timeout: 15_000 });

@@ -16,6 +16,16 @@ for (const { name, path } of pages) {
         new Set([...document.querySelectorAll("svg image[href]")].map((el) => el.getAttribute("href"))).size,
     );
     await expect.poll(media.held).toBe(expected);
+    // DOMContentLoaded doesn't wait for the stylesheet, though painting does. Measure the styled page, with its fonts.
+    await page.waitForFunction(() =>
+      [...document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]')].every((link) => link.sheet),
+    );
+    await page.evaluate(async () => void (await document.fonts.ready));
+    // Sections slide in (motion.css). Mid-slide, a box at half a pixel can round either way, so let the slides end.
+    await page.evaluate(async () => {
+      const slides = document.getAnimations().filter((a) => (a as CSSAnimation).animationName === "reveal");
+      await Promise.all(slides.map((a) => a.finished));
+    });
     const before = { boxes: await mediaBoxes(page), height: await page.evaluate(() => document.body.scrollHeight) };
 
     await media.release();

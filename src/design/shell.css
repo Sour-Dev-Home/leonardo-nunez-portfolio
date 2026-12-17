@@ -54,55 +54,125 @@
   padding-top: var(--space-8);
   padding-bottom: var(--space-7);
 }
-/* Only the home hero has a portrait; the plain page titles (/about, /kit) keep
-   the kicker stacked above the h1. */
-.hero:has(.hero-portrait) {
+.hero h1 {
+  margin-top: var(--space-3);
+  max-width: 12ch;
+}
+
+/* The home hero (direction 3): a small portrait and the name, then the claim as the largest
+   thing on the page. /about, /kit and 404 reuse `.hero` for their page title and are not touched. */
+.hero-home {
   display: grid;
   gap: var(--space-5);
+  padding-top: var(--space-6);
+  padding-bottom: var(--space-6);
 }
-/* Phones: a small portrait above the name. From 48rem: beside it, top-aligned. */
+.hero-id {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
 .hero-portrait {
-  order: -1;
-  width: 7.5rem;
+  flex: none;
+  width: 3.5rem;
   height: auto;
   aspect-ratio: 4 / 5;
   object-fit: cover;
   border: 1px solid var(--rule-soft);
   background: var(--raised);
 }
-@media (min-width: 48rem) {
-  .hero:has(.hero-portrait) {
-    grid-template-columns: 1fr 13rem;
-    gap: var(--space-6);
-    align-items: start;
-  }
-  .hero-portrait {
-    order: 0;
-    width: 100%;
-    margin-top: var(--space-6);
-  }
+.hero-idtext {
+  display: grid;
+  gap: 0.1rem;
+  min-width: 0;
 }
-@media (min-width: 64rem) {
-  .hero:has(.hero-portrait) {
-    grid-template-columns: 1fr 18rem;
-  }
+.hero-idtext .label {
+  margin: 0;
 }
-.hero h1 {
-  margin-top: var(--space-3);
-  max-width: 12ch;
+.hero-home h1 {
+  margin: 0;
+  max-width: none;
+  font-size: var(--step-1);
+  font-weight: 650;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
 }
 .hero-lede {
-  font-size: var(--step-1);
-  line-height: 1.45;
-  max-width: 34ch;
-  color: var(--ink-soft);
+  margin: var(--space-3) 0 var(--space-5);
+  max-width: 21ch;
+  font-family: var(--font-display);
+  font-variation-settings: var(--display-axes);
+  font-size: var(--step-3);
+  font-weight: var(--w-light);
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  color: var(--ink);
+  text-wrap: balance;
 }
-.hero-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-5);
-  margin-top: var(--space-6);
-  font-weight: 600;
+.hero-lede b {
+  font-weight: var(--w-black);
+}
+.hero-more {
+  margin: 0;
+  max-width: 52ch;
+}
+@media (min-width: 48rem) {
+  .hero-portrait {
+    width: 4.5rem;
+  }
+  .hero-more {
+    max-width: 44ch;
+    font-size: var(--step-1);
+    line-height: 1.4;
+  }
+}
+
+/* The proof row: three checkable facts under the claim. A text row, not cards. */
+.proof {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: var(--rule-heavy) solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+}
+.proof li {
+  display: grid;
+  row-gap: var(--space-2);
+  padding: var(--space-4) 0;
+  border-top: 1px solid var(--rule-soft);
+}
+.proof li:first-child {
+  border-top: 0;
+}
+.proof-n {
+  font: var(--w-black) var(--step-3) / 1 var(--font-display);
+  font-variation-settings: var(--display-axes);
+  font-variant-numeric: lining-nums;
+  letter-spacing: -0.04em;
+  color: var(--accent);
+}
+.proof-t {
+  font-size: var(--step-0);
+  line-height: 1.35;
+}
+.proof-t a {
+  color: var(--ink);
+}
+.proof-t small {
+  display: block;
+  font-size: var(--step--1);
+  color: var(--muted);
+}
+@media (min-width: 48rem) {
+  .proof {
+    grid-template-columns: repeat(3, 1fr);
+    column-gap: var(--space-6);
+  }
+  .proof li {
+    padding: var(--space-5) 0;
+    border-top: 0;
+  }
 }
 
 .section {

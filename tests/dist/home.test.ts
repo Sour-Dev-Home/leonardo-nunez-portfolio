@@ -4,6 +4,7 @@ import sharp from "sharp";
 import { describe, it, expect } from "vitest";
 import { SITE, page, metaContent, hrefs, distFileExists } from "./helpers";
 import { RUNNABLE_SCRIPTS } from "./budget";
+import records from "../../src/data/records.json";
 
 describe("home page", () => {
   const doc = page("index.html");
@@ -54,7 +55,8 @@ describe("home page", () => {
   });
 
   it("links only to case studies that exist", () => {
-    const caseLinks = hrefs(doc).filter((h) => h.startsWith("/projects/"));
+    // The proof row also links lanes, ahead of the list; the list itself is checked in #work.
+    const caseLinks = hrefs(doc.querySelector("#work")!).filter((h) => h.startsWith("/projects/"));
     expect(caseLinks).toEqual([
       "/projects/gpu-fleet",
       "/projects/metaphor-refantazio",
@@ -62,6 +64,9 @@ describe("home page", () => {
       "/projects/lanes",
       "/projects/leonardonunez-dev",
     ]);
+    for (const h of hrefs(doc).filter((h) => h.startsWith("/projects/"))) {
+      expect(distFileExists(`${h.slice(1)}.html`), h).toBe(true);
+    }
   });
 
   it("keeps the section anchors the header links to", () => {
@@ -86,6 +91,71 @@ describe("home page", () => {
 
   it("ships no JavaScript", () => {
     expect(doc.querySelectorAll(RUNNABLE_SCRIPTS)).toHaveLength(0);
+  });
+});
+
+describe("home page: hero and proof row", () => {
+  const doc = page("index.html");
+  const hero = doc.querySelector("section#top")!;
+
+  it("has one filled button, and it opens an email", () => {
+    const buttons = hero.querySelectorAll(".btn");
+    expect(buttons).toHaveLength(1);
+    expect(buttons[0].getAttribute("href")).toMatch(/^mailto:/);
+    expect(buttons[0].text.trim()).toBe("Email me");
+  });
+
+  it("says what the owner does, in the largest sentence", () => {
+    const lede = hero.querySelector(".hero-lede")!;
+    expect(lede.text).toContain("AI coding agents");
+    expect(lede.text).toContain("run it in production");
+    expect(hero.querySelector(".label")?.text).toBe("Full-stack, backend, platform and AI tooling");
+    expect(hero.querySelector("h1")?.text).toBe("Leonardo Nunez");
+  });
+
+  it("describes the mod as it is today, not as playable blind as a whole", () => {
+    const more = hero.querySelector(".hero-more")!.text;
+    expect(more).toContain("required checks");
+    expect(more).toContain("from a new game through the first boss");
+    expect(more).not.toMatch(/playable blind/);
+  });
+
+  it("states the mod's reach as released: a screen reader, from a new game through the first boss", () => {
+    const text = doc.text;
+    expect(text).toContain("Lets blind players play Metaphor: ReFantazio with a screen reader, from a new game through the first boss.");
+    expect(text).not.toContain("playable blind");
+  });
+
+  it("offers the résumé and a jump to the work", () => {
+    const links = hero.querySelectorAll(".actions a").map((a) => [a.text.trim(), a.getAttribute("href")]);
+    expect(links).toContainEqual(["Résumé (PDF)", "/resume/leonardo-nunez-resume.pdf"]);
+    expect(links).toContainEqual(["See the work ↓", "#work"]);
+  });
+
+  it("no longer says 'Full-stack developer' or 'Get in touch'", () => {
+    expect(doc.text.match(/Full-stack developer/g) ?? []).toHaveLength(0);
+    expect(doc.text).not.toContain("Get in touch");
+  });
+
+  it("puts the proof row straight after the hero, three facts that link to where each can be checked", () => {
+    const proof = hero.nextElementSibling?.querySelector("ul.proof") ?? hero.nextElementSibling;
+    expect(proof?.classList.contains("proof")).toBe(true);
+    // It fades in with the hero, not before it.
+    expect(proof!.parentNode!.classList.contains("reveal")).toBe(true);
+    const items = proof!.querySelectorAll("li");
+    expect(items).toHaveLength(3);
+    // The demo runs on sample data and never mentions AWS, so "In production on AWS" goes to the case study.
+    expect(items.map((li) => li.querySelectorAll("a").map((a) => [a.text, a.getAttribute("href")]))).toEqual([
+      [
+        ["In production on AWS", "/projects/satisfactory-dash"],
+        ["public demo", "https://demo.satis-manager.com"],
+      ],
+      [["written decisions", "/decisions"]],
+      [["pull requests merged", "/projects/lanes"]],
+    ]);
+    expect(items.map((li) => li.querySelector(".proof-n")!.text)).toEqual(["Live", String(records.total), "368"]);
+    expect(items[1].text).toContain("counted 16 Dec 2026");
+    expect(items[2].text).toContain("pull requests merged in my own merge-gate project");
   });
 });
 

@@ -24,6 +24,41 @@ test("home: the menu is not in capitals", { tag: pageTag("home") }, async ({ pag
   for (const t of transforms) expect(t).toBe("none");
 });
 
+test("home: the hero sentence is at least 1.5 times the name", { tag: pageTag("home") }, async ({ page }) => {
+  await page.goto("/");
+  const size = (sel: string) => page.locator(sel).first().evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+  expect(await size(".hero-lede")).toBeGreaterThanOrEqual(1.5 * (await size(".hero h1")));
+});
+
+test("home: the hero sentence is in Fraunces, light with two heavy phrases", { tag: pageTag("home") }, async ({ page }) => {
+  await page.goto("/");
+  const font = (sel: string) =>
+    page.locator(sel).first().evaluate((el) => [getComputedStyle(el).fontFamily, getComputedStyle(el).fontVariationSettings]);
+  expect(await font(".hero-lede")).toEqual(await font(".proof-n"));
+  expect((await font(".hero-lede"))[0]).toContain("Fraunces");
+  await expect(page.locator(".hero-lede")).toHaveCSS("font-weight", "300");
+  await expect(page.locator(".hero-lede b").first()).toHaveCSS("font-weight", "800");
+});
+
+test("home: the name sits right under its label, and the sentence clears the portrait", { tag: pageTag("home") }, async ({ page }) => {
+  await page.goto("/", { waitUntil: "networkidle" });
+  const box = (sel: string) => page.locator(sel).first().evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    return { top: r.top, bottom: r.bottom };
+  });
+  expect((await box(".hero-idtext h1")).top - (await box(".hero-idtext .label")).bottom).toBeLessThan(6);
+  expect((await box(".hero-lede")).top - (await box(".hero-id")).bottom).toBeGreaterThanOrEqual(32);
+});
+
+// On Home the h1 sits beside the portrait, so layout.spec's title check measures it against its own box.
+// This one measures what that check stands for: the portrait, the sentence and the proof row share one left edge.
+test("home: the hero's first block, its sentence and the proof row start at the same left edge", { tag: pageTag("home") }, async ({ page }) => {
+  await page.goto("/", { waitUntil: "networkidle" });
+  const left = (sel: string) => page.locator(sel).first().evaluate((el) => el.getBoundingClientRect().left);
+  expect(Math.abs((await left(".hero-id")) - (await left(".hero-lede")))).toBeLessThan(1);
+  expect(Math.abs((await left(".hero-id")) - (await left(".proof")))).toBeLessThan(1);
+});
+
 test("about: the Background label is not in capitals", { tag: pageTag("about") }, async ({ page }) => {
   await page.goto("/about");
   const t = await page.locator("#background .kicker").evaluate((el) => getComputedStyle(el).textTransform);
