@@ -331,6 +331,9 @@ describe("metaphor: statements checked against the mod repo at a46f2960", () => 
   it("does not call shipped, on-by-default features a testing build", () => {
     expect(text).not.toMatch(/A testing build already speaks/);
     expect(text).not.toMatch(/the mod’s testing build reads/);
+    // settings.md at a46f2960: soundFiles and sampledSounds true, field.soundSet 3, so samples play by default
+    expect(text).not.toMatch(/generated in code by default|a testing sound set/);
+    expect(text).toMatch(/by default the third set adds recorded samples/);
     expect(text).not.toContain("Decided, in testing");
   });
 });

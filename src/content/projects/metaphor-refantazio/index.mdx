@@ -87,7 +87,7 @@ At startup, the hook loader checks the running game build (the SHA-256 of the ex
 
 <PathFigure />
 
-Every feature hands its announcements to one announcer, and unit tests check the exact text it would say, because no test can hear speech (ADR 0004). Behind the announcer is Prism, a speech library, pinned to v0.18.3, fetched by SHA-256 and loaded by full path (ADR 0005). Sound cues are generated in code by default, panned in stereo so a tone can say which side something is on, and a testing sound set adds samples from free licences (ADR 0033). The sonar has designed timbres: a mallet for people, a bell for objects and a plucked string for exits (ADR 0030).
+Every feature hands its announcements to one announcer, and unit tests check the exact text it would say, because no test can hear speech (ADR 0004). Behind the announcer is Prism, a speech library, pinned to v0.18.3, fetched by SHA-256 and loaded by full path (ADR 0005). Sound cues play from the mod’s designed sound sets, panned in stereo so a tone can say which side something is on, and by default the third set adds recorded samples from free licences (ADR 0033). The sonar has designed timbres: a mallet for people, a bell for objects and a plucked string for exits (ADR 0030).
 
 ### What it speaks
 
