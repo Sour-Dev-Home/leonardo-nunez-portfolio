@@ -97,6 +97,8 @@
 .hero-lede {
   margin: 0 0 var(--space-5);
   max-width: 21ch;
+  font-family: var(--font-display);
+  font-variation-settings: var(--display-axes);
   font-size: var(--step-3);
   font-weight: var(--w-light);
   line-height: 1.02;

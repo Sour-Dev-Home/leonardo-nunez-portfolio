@@ -30,6 +30,16 @@ test("home: the hero sentence is at least 1.5 times the name", { tag: pageTag("h
   expect(await size(".hero-lede")).toBeGreaterThanOrEqual(1.5 * (await size(".hero h1")));
 });
 
+test("home: the hero sentence is in Fraunces, light with two heavy phrases", { tag: pageTag("home") }, async ({ page }) => {
+  await page.goto("/");
+  const font = (sel: string) =>
+    page.locator(sel).first().evaluate((el) => [getComputedStyle(el).fontFamily, getComputedStyle(el).fontVariationSettings]);
+  expect(await font(".hero-lede")).toEqual(await font(".proof-n"));
+  expect((await font(".hero-lede"))[0]).toContain("Fraunces");
+  await expect(page.locator(".hero-lede")).toHaveCSS("font-weight", "300");
+  await expect(page.locator(".hero-lede b").first()).toHaveCSS("font-weight", "800");
+});
+
 // On Home the h1 sits beside the portrait, so layout.spec's title check measures it against its own box.
 // This one measures what that check stands for: the portrait, the sentence and the proof row share one left edge.
 test("home: the hero's first block, its sentence and the proof row start at the same left edge", { tag: pageTag("home") }, async ({ page }) => {
