@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it, expect } from "vitest";
-import { SITE, page, metaContent, hrefs, distFileExists, builtPages, isOrderedSubset, SECTION_NAMES } from "./helpers";
+import { SITE, page, metaContent, hrefs, distFileExists, builtPages, isOrderedSubset, SECTION_NAMES, READ_LIMIT, visibleReadWords } from "./helpers";
 import { RUNNABLE_SCRIPTS } from "./budget";
 
 const GH = "https://github.com/Sour-Dev-Home/satisfactory-dash/blob/main/";
@@ -50,6 +50,18 @@ describe("satisfactory-dash case study", () => {
     expect(p.text).toContain("public demo");
   });
 
+  it(`shows at most ${READ_LIMIT} words to the end of Results (closed details, figures and Sources not counted)`, () => {
+    const n = visibleReadWords(doc.querySelector(".case-study-body")!);
+    expect(n, `${n} visible words`).toBeLessThanOrEqual(READ_LIMIT);
+    expect(n).toBeGreaterThan(500); // a page shortened to nothing would pass the limit
+  });
+
+  it("never stacks closed lines: no details directly after a details", () => {
+    for (const d of doc.querySelectorAll(".case-study-body details")) {
+      expect(d.nextElementSibling?.tagName === "DETAILS", d.querySelector("summary")?.text ?? "").toBe(false);
+    }
+  });
+
   it("states outcomes in Results, with at least three of them", () => {
     const body = doc.querySelector(".case-study-body")!;
     const h2 = body.querySelectorAll("h2").find((h) => h.text.trim() === "Results")!;
@@ -65,7 +77,10 @@ describe("satisfactory-dash case study", () => {
       .filter((a) => !a.closest(".sources") && /^(ADR[ -]?\d|#\d+$)/.test(a.text.trim()))
       .map((a) => a.text.trim());
     expect(loose).toEqual([]);
-    expect(body.querySelectorAll("p.sources").length).toBeGreaterThanOrEqual(8);
+    // one line per group of parts, not one every few lines
+    const sources = body.querySelectorAll("p.sources").length;
+    expect(sources).toBeGreaterThanOrEqual(4);
+    expect(sources).toBeLessThanOrEqual(6);
   });
 
   it("writes a record as 'ADR 0055', never 'ADR-0055', and links 0034 and 0043 to the Decisions page first", () => {
