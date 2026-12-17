@@ -4,6 +4,8 @@ import { page, metaContent, distFileExists } from "./helpers";
 // Every case study starts (name, one sentence, the facts) and ends (next project, how to reach me) the same way.
 // The order is the one projects are listed in on Home, wrapping round.
 const SLUGS = ["gpu-fleet", "satisfactory-dash", "metaphor-refantazio", "lanes", "leonardonunez-dev"];
+// The pages on the rail frame (frontmatter `frame: rail`): the rail holds the name, a lead and the facts, not the head.
+const RAIL = ["gpu-fleet"];
 
 describe.each(SLUGS)("case-study frame: %s", (slug) => {
   const doc = page(`projects/${slug}.html`);
@@ -14,7 +16,10 @@ describe.each(SLUGS)("case-study frame: %s", (slug) => {
     expect(headings[0].tagName).toBe("H1");
   });
 
-  it("opens with the back link, the label, the name, the summary and then the facts", () => {
+  // gpu-fleet uses the rail frame (concept D): its own opening is tested in gpu-fleet.test.ts. These three are about the head.
+  const head = it.skipIf(RAIL.includes(slug));
+
+  head("opens with the back link, the label, the name, the summary and then the facts", () => {
     const head = doc.querySelector("header.cs-head");
     expect(head).not.toBeNull();
     const kids = head!.childNodes.filter((n) => "tagName" in n).map((n) => (n as unknown as { tagName: string; classNames: string }).classNames || (n as unknown as { tagName: string }).tagName);
@@ -24,14 +29,14 @@ describe.each(SLUGS)("case-study frame: %s", (slug) => {
     expect(head!.querySelector(".label")?.text.trim()).toBe("Case study");
   });
 
-  it("puts the summary, equal to the meta description, before the facts", () => {
+  head("puts the summary, equal to the meta description, before the facts", () => {
     const head = doc.querySelector("header.cs-head")!;
     const sum = head.querySelector(".cs-sum")!;
     expect(sum.text.trim()).toBe(metaContent(doc, 'meta[name="description"]'));
     expect(head.innerHTML.indexOf("cs-sum")).toBeLessThan(head.innerHTML.indexOf("cs-facts"));
   });
 
-  it("has facts: a status, a date that is not in the future, at most five tools and a Repository link", () => {
+  head("has facts: a status, a date that is not in the future, at most five tools and a Repository link", () => {
     const facts = doc.querySelector(".cs-facts")!;
     const time = facts.querySelector("time");
     expect(time).not.toBeNull();
@@ -89,7 +94,12 @@ describe("case-study frame: the five pages", () => {
     expect(text("lanes")).toContain("Retired");
     expect(text("lanes")).toContain("Node.js · GitHub Actions · Claude Code");
     expect(text("satisfactory-dash")).toContain("Open the demo");
-    expect(text("gpu-fleet")).not.toContain("Open the demo");
+    // gpu-fleet's facts are in its rail, which has no "Open the demo": there isn't one
+    const rail = page("projects/gpu-fleet.html").querySelector(".rail-facts")!;
+    expect(rail.text.replace(/\s+/g, " ")).toContain("Core shipped · extending");
+    expect(rail.text.replace(/\s+/g, " ")).toContain("Last updated 17 Dec 2026");
+    expect(rail.querySelector("time")!.getAttribute("datetime")).toBe("2026-12-17");
+    expect(rail.text).not.toContain("Open the demo");
     expect(text("leonardonunez-dev")).toContain("Astro · TypeScript · Playwright · Vitest · Cloudflare Workers");
     expect(text("metaphor-refantazio")).toContain("Released · v0.1.0");
   });

@@ -17,7 +17,10 @@ interface Props {
   world?: string;
 }
 const { project, slug, next, sections = [], world } = Astro.props;
-const showToc = project.toc && sections.length > 0;
+// The rail frame (concept D, src/components/fleet/case): the page's own rail holds the title, a lead and the section
+// list, so there is no head and no "On this page" here. Opt-in per project (`frame: rail`).
+const rail = project.frame === "rail";
+const showToc = !rail && project.toc && sections.length > 0;
 
 // "10 Dec 2026": typed out, not Intl, because en-GB prints "Sept" and other locales order the parts differently.
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -36,24 +39,27 @@ const tools = (project.cardStack ?? project.stack).join(" · ");
 >
   <main id="content" tabindex="-1">
     <article class:list={["case-study page", showToc && "has-toc", world && `world-${world}`]}>
-      <header class="cs-head reveal">
-        <p class="cs-back"><a href="/">← All projects</a></p>
-        <p class="label">Case study</p>
-        {/* A break point after each dot: "leonardonunez.dev" is one word, wider than a phone at this size. */}
-        <h1>{project.name.split(".").map((part, i, all) => (i < all.length - 1 ? <>{part}.<wbr /></> : part))}</h1>
-        <p class="cs-sum">{project.summary}</p>
-        <p class="cs-facts">
-          <StatusMark project={project} />
-          <span class="meta">Last updated <b><time datetime={updated.toISOString().slice(0, 10)}>{updatedText}</time></b></span>
-          <span class="meta cs-stack">{tools}</span>
-          {project.repoUrl && <span class="meta"><a href={project.repoUrl}>Repository</a></span>}
-          {project.liveUrl && <span class="meta"><a href={project.liveUrl}>Open the demo</a></span>}
-        </p>
-      </header>
+      {!rail && (
+        <header class="cs-head reveal">
+          <p class="cs-back"><a href="/">← All projects</a></p>
+          <p class="label">Case study</p>
+          {/* A break point after each dot: "leonardonunez.dev" is one word, wider than a phone at this size. */}
+          <h1>{project.name.split(".").map((part, i, all) => (i < all.length - 1 ? <>{part}.<wbr /></> : part))}</h1>
+          <p class="cs-sum">{project.summary}</p>
+          <p class="cs-facts">
+            <StatusMark project={project} />
+            <span class="meta">Last updated <b><time datetime={updated.toISOString().slice(0, 10)}>{updatedText}</time></b></span>
+            <span class="meta cs-stack">{tools}</span>
+            {project.repoUrl && <span class="meta"><a href={project.repoUrl}>Repository</a></span>}
+            {project.liveUrl && <span class="meta"><a href={project.liveUrl}>Open the demo</a></span>}
+          </p>
+        </header>
+      )}
       {/* No .reveal here: the body's first blocks stagger in on their own (motion.css). */}
-      <div class="cs-body">
+      {/* .cs-body reserves the right-hand column for "On this page"; the rail frame has none. */}
+      <div class:list={[!rail && "cs-body"]}>
         {showToc && <Toc headings={sections} />}
-        <div class="case-study-body prose"><slot /></div>
+        <div class:list={["case-study-body", rail ? "rail-layout" : "prose"]}><slot /></div>
       </div>
       <Ending
         label="Next project"

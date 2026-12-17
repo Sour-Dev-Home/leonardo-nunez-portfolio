@@ -1,5 +1,40 @@
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { AS_OF, BUILT_LABEL, GOALS, MANUAL, NEXT, PROGRESS, STATIONS, headingFor, viewAt } from "./pipeline";
+import { AS_OF, BUILT_LABEL, GOALS, MANUAL, NEXT, PROGRESS, STATIONS, headingFor, viewAt, whoChip } from "./pipeline";
+
+// The case study's list of eleven steps (concept D) reads its icon, one line and who-does-it chip from here, so the
+// status of each step has one source.
+describe("pipeline data: the short list on the case study", () => {
+  it("gives every station its own icon, and the file is in src/icons", () => {
+    for (const s of STATIONS) {
+      expect(existsSync(join(process.cwd(), "src/icons/lucide", `${s.icon}.svg`)), `${s.name}: ${s.icon}`).toBe(true);
+    }
+    expect(new Set(STATIONS.map((s) => s.icon)).size).toBe(STATIONS.length);
+  });
+
+  it("says who does each station, and that the game step has not been heard yet", () => {
+    expect(STATIONS.map((s) => whoChip(s).label)).toEqual([
+      "Me",
+      "Code, then me",
+      "Code",
+      "Code",
+      "Code, then me",
+      "Me",
+      "Me",
+      "Code",
+      "Me",
+      "Code",
+      "Not heard yet",
+    ]);
+    expect(whoChip(STATIONS[10]).icon).toBe("hourglass");
+  });
+
+  it("shows the heard-in-game state from the station's own state, not from a second list", () => {
+    expect(whoChip({ who: "code", built: "built" }).label).toBe("Code");
+    expect(whoChip({ who: "code", built: "part" }).label).toBe("Not heard yet");
+  });
+});
 
 describe("pipeline data", () => {
   it("has the eleven stations, each with every note filled", () => {

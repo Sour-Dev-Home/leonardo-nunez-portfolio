@@ -14,7 +14,7 @@ export const AS_OF = "16 December 2026";
 export type Who = "code" | "me" | "both";
 /** How far a station is built, on gpu-fleet's main branch. "part": built, with a step still open. */
 export type Built = "built" | "part";
-/** Which animated example a station shows (PipelineScene.astro). */
+/** Which animated example a station shows. */
 export type Scene = "film" | "wave" | "cut" | "fleet" | "bible" | "names" | "choice" | "write" | "listen" | "card" | "game";
 
 export interface Station {
@@ -31,6 +31,15 @@ export interface Station {
   /** Everything the animation shows, in words: the scene is decorative (aria-hidden), so this is what a screen
    *  reader gets instead. */
   shows: string;
+  /** The station's icon on the case study's short list: a file name in src/icons/lucide (without ".svg"). */
+  icon: string;
+}
+
+/** Who does a station, as the short list shows it: an icon from src/icons/lucide and a label. The game step reads
+ *  "Not heard yet" while it is only partly built, so the list never implies a player has heard it. */
+export function whoChip(s: Pick<Station, "who" | "built">): { icon: string; label: string } {
+  if (s.built === "part") return { icon: "hourglass", label: "Not heard yet" };
+  return { me: { icon: "user-round", label: "Me" }, code: { icon: "cpu", label: "Code" }, both: { icon: "users-round", label: "Code, then me" } }[s.who];
 }
 
 export const WHO_LABEL: Record<Who, string> = { code: "code runs it", me: "I decide", both: "code proposes, I decide" };
@@ -39,7 +48,7 @@ export const BUILT_LABEL: Record<Built, string> = {
   part: "partly built",
 };
 
-/** What to try. Each goal is ticked by pipeline-view.ts when the reader does it. */
+/** What to try. */
 export const GOALS: { id: string; text: string }[] = [
   { id: "end", text: "Follow the cutscene all the way to the player." },
   { id: "both", text: "Find a station where code proposes and I decide." },
@@ -55,6 +64,7 @@ export const STATIONS: Station[] = [
     in: "A long playthrough video",
     out: "playthrough.mkv\nscript-table.jsonl   29,752 lines\nevt-timeline.jsonl   783 events parsed",
     scene: "film",
+    icon: "clapperboard",
     shows: "A strip of film frames, hours long, beside two tables exported from the game: the script table and the event data.",
   },
   {
@@ -66,6 +76,7 @@ export const STATIONS: Station[] = [
     in: "Video and script table",
     out: '{"scene":"ch1-s002","kind":"evt",\n "start":100.0,"end":115.0}\nlines matched: 2, score 0.90',
     scene: "wave",
+    icon: "scissors",
     shows: "An audio waveform with two script lines pinned to it, and the scene's start at 100.0 s and end at 115.0 s marked around them, waiting for my confirmation.",
   },
   {
@@ -77,6 +88,7 @@ export const STATIONS: Station[] = [
     in: "Confirmed borders",
     out: "shot piece start   length file\n001  1     0.000   2.000  shots/3f9a….mp4\n002  1     2.000   2.000  shots/b71c….mp4\n003  1     4.000   2.500  shots/0d4e….mp4",
     scene: "cut",
+    icon: "layers",
     shows: "One scene split at each camera cut into five shot clips.",
   },
   {
@@ -88,6 +100,7 @@ export const STATIONS: Station[] = [
     in: "Shot clips",
     out: '{"setting":"a market square",\n "people":[{"appearance":"a courier\n   in a red scarf","position":"left",\n   "doing":"waiting"}],\n "camera":"wide","confidence":"high"}',
     scene: "fleet",
+    icon: "eye",
     shows: "Shot clips flying out to three workers, the PC, the laptop and Colab, and an observation coming back: a market square, a wide shot.",
   },
   {
@@ -99,6 +112,7 @@ export const STATIONS: Station[] = [
     in: "Script table, event data, frames",
     out: '{"id":"char-03","label":"the hooded woman",\n "full":"A woman in a dark hooded cloak,\n   a lantern at her belt.",\n "speaker":"Mara","appearances":[...]}',
     scene: "bible",
+    icon: "users",
     shows: "Two people in a frame. A crop box drawn from the event data closes on the hooded woman, and her card reads: a woman in a dark hooded cloak, a lantern at her belt. I confirm it.",
   },
   {
@@ -110,6 +124,7 @@ export const STATIONS: Station[] = [
     in: "Script table",
     out: 'Mara: "the hooded woman" until s004 line 3,\n      her name from then on',
     scene: "names",
+    icon: "tag",
     shows: 'The dialogue box over five scenes: the speaker is "???" for three of them, then "Mara". Descriptions say "the hooded woman" before scene 4 and "Mara" from then on.',
   },
   {
@@ -121,6 +136,7 @@ export const STATIONS: Station[] = [
     in: "A scene's lines",
     out: "ch1-s009 line 12: a choice, 2 answers",
     scene: "choice",
+    icon: "signpost",
     shows: 'A question, "Will you come with us?", with two answers, "I\'ll come." and "Not yet." I mark it, so the context plays before the answers.',
   },
   {
@@ -132,6 +148,7 @@ export const STATIONS: Station[] = [
     in: "Shot descriptions, pass 1 notes, bible",
     out: '{"type":"orientation","importance":"essential",\n "brief":"Night. A crowded tavern."}\n{"type":"between","after":3,\n "brief":"A hooded woman sits down across\n   from him."}',
     scene: "write",
+    icon: "pen-line",
     shows: 'Typed entries being written: an essential orientation, "Night. A crowded tavern. The knight sits alone."; between lines 3 and 4, "A hooded woman sits down across from him."; and on request, "She slides a sealed letter across."',
   },
   {
@@ -143,6 +160,7 @@ export const STATIONS: Station[] = [
     in: "Pass 2 texts, per scene",
     out: "ch1-s002  texts reviewed\n          importance confirmed\n          no entry marked wrong",
     scene: "listen",
+    icon: "headphones",
     shows: 'The listening room: a video with a timeline, three description marks on it, and "A hooded woman sits down" spoken at its place. The texts are marked reviewed.',
   },
   {
@@ -154,6 +172,7 @@ export const STATIONS: Station[] = [
     in: "Reviewed pass 2 texts",
     out: '{"schema":"scene-card-v2",\n "scene":"ch1-s002",\n "entries":[ ... 7 texts ... ]}',
     scene: "card",
+    icon: "file-check",
     shows: "A scene card for ch1-s002 goes to the export: a reviewed scene is written, a stale one is refused.",
   },
   {
@@ -165,6 +184,7 @@ export const STATIONS: Station[] = [
     in: "Scene cards",
     out: '♪ tone  "A hooded woman sits down across from him."\n(the box holds until it ends)',
     scene: "game",
+    icon: "gamepad-2",
     shows: 'The knight in a tavern says "…and nobody comes here by accident." A hooded woman appears; a tone plays, then "A hooded woman sits down across from him."',
   },
 ];

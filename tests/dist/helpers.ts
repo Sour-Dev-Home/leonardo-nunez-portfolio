@@ -68,6 +68,15 @@ export function isOrderedSubset(actual: string[], allowed: string[]): boolean {
 export const READ_LIMIT = 1100;
 
 /**
+ * The most words gpu-fleet shows without opening anything. The owner's decision of 2026-12-17: short pages don't
+ * showcase the engineering, so concept D (opens with Why, Who, How, What, then the system, six hard problems, what was
+ * measured, what broke, how it's checked, trade-offs and the pipeline) is longer than READ_LIMIT, which still holds
+ * for the other case studies. Measured with visibleReadWords on the built page: 1,637 words (the old page: 1,099);
+ * the limit is that plus about 10%.
+ */
+export const GPU_FLEET_READ_LIMIT = 1800;
+
+/**
  * The words a visitor reads without opening anything, from the top of the case-study body to the next h2 after
  * "Results" (Trade-offs). Closed `<details>`, figures (`figure`), Sources lines and the "Goals" list are left out.
  */

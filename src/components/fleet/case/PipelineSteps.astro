@@ -1,0 +1,21 @@
+---
+// The eleven steps from a recording to a description, with who does each. Read from pipeline.ts, so what is built
+// and who does it has one source (the Home cover and the status parts read it too).
+import Icon from "../../../design/components/Icon.astro";
+import { STATIONS, whoChip } from "../pipeline/pipeline";
+---
+
+<ol class="steps">
+  {
+    STATIONS.map((s) => {
+      const who = whoChip(s);
+      return (
+        <li>
+          <Icon name={s.icon} size={22} />
+          <span class="step-name">{s.name}</span>
+          <span class="who"><Icon name={who.icon} size={16} />{who.label}</span>
+        </li>
+      );
+    })
+  }
+</ol>

@@ -28,6 +28,10 @@ export const projectSchema = z.object({
   updated: z.coerce.date().optional(),
   // A long case study shows "On this page", a list of its h2 sections. Off unless the page asks.
   toc: z.boolean().default(false),
+  // "rail": the page brings its own rail (title, lead, section list) beside one text column (concept D, see
+  // src/components/fleet/case), so the layout draws neither the case-study head nor "On this page". Off unless the
+  // page asks. Not called `layout`: Astro's MDX reads that frontmatter key as a layout component to import.
+  frame: z.enum(["rail"]).optional(),
   world: z.boolean().default(false),
   ogImage: z.string().startsWith("/").optional(),
   // Describes the ogImage for link previews (og:image:alt). Omit it rather than guess.

@@ -2,8 +2,11 @@ import { expect, test, type Page } from "@playwright/test";
 import { PAGES, pageTag } from "./pages";
 
 // Case-study layout checks that need a real page: "On this page", the ending, hung numbers and wide figures.
-const STUDIES = PAGES.filter(({ path }) => path.startsWith("/projects/"));
-const ENDINGS = [...STUDIES, PAGES.find(({ name }) => name === "decisions")!];
+const ALL_STUDIES = PAGES.filter(({ path }) => path.startsWith("/projects/"));
+// gpu-fleet is on the rail frame (concept D): no "On this page" disclosure and no hung parts, so the tests about
+// those skip it (gpu-fleet-page.spec.ts checks its rail). Every study, it included, still ends the same way.
+const STUDIES = ALL_STUDIES.filter(({ name }) => name !== "gpu-fleet");
+const ENDINGS = [...ALL_STUDIES, PAGES.find(({ name }) => name === "decisions")!];
 const WIDTHS = [320, 360, 390, 600, 768, 900, 1024, 1152, 1280, 1440];
 const TOC = 'nav[aria-label="On this page"]';
 const WIDE_FROM = 1152; // 72rem: "On this page" moves to its own column
@@ -193,12 +196,12 @@ test("satisfactory-dash: the yellow notes never meet the contents list at 1280 a
   }
 });
 
-test("no JavaScript: \"On this page\" has the same shape", { tag: pageTag("gpu-fleet") }, async ({ browser, baseURL }, testInfo) => {
+test("no JavaScript: \"On this page\" has the same shape", { tag: pageTag("case-study") }, async ({ browser, baseURL }, testInfo) => {
   test.skip(testInfo.project.name !== "phone-360", "this test sets its own widths");
   for (const width of [360, 1280]) {
     const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width, height: 800 } });
     const page = await context.newPage();
-    await page.goto(`${baseURL}/projects/gpu-fleet`, { waitUntil: "load" });
+    await page.goto(`${baseURL}/projects/satisfactory-dash`, { waitUntil: "load" });
     await expectTocShape(page, width >= WIDE_FROM);
     await context.close();
   }

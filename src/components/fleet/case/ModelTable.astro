@@ -1,0 +1,26 @@
+---
+// The four models, side by side: events caught (a bar), false claims, cost per chapter. The chosen row is marked in
+// the accent colour and by its name ("chosen"). On a phone the header row is hidden and each cell says what it is.
+import { MODELS } from "./data";
+---
+
+<figure>
+  <table class="bars">
+    <thead>
+      <tr><th scope="col">Model</th><th scope="col">Events caught</th><th scope="col">False claims</th><th scope="col">Per chapter</th></tr>
+    </thead>
+    <tbody>
+      {
+        MODELS.map((m) => (
+          <tr class={m.chosen ? "pick" : undefined}>
+            <th scope="row">{m.name}</th>
+            <td><span class="bar"><i style={`width:${m.caught}px`}></i>{m.caught}%<span class="ph"> caught</span></span></td>
+            <td><span class="ph">False claims: </span>{m.falseClaims}</td>
+            <td><span class="ph">Per chapter: </span>{m.cost}</td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+  <figcaption>All four saw the same 220 frames and the same instruction. Costs are estimates from published batch prices. The judge was a Claude model that couldn’t see which model wrote what.</figcaption>
+</figure>
