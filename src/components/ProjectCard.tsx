@@ -52,7 +52,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
         <p className="work-card-summary">{project.summary}</p>
         {/* Five tools at most: the case study has the full stack. */}
         <StackList stack={(project.cardStack ?? project.stack).slice(0, 5)} />
-        <ProjectLinks project={project} />
+        <ProjectLinks project={project} card />
       </div>
     </article>
   );

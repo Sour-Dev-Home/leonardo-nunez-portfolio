@@ -24,7 +24,7 @@ test("the 'Read the case study →' link is visible at rest, and is the accent c
   await page.goto("/");
   const read = page.locator(`${card} a.read`).first();
   await expect(read).toBeVisible();
-  await expect(read).toHaveText("Read the case study →");
+  await expect(read).toHaveText(/^Read the case study: .+ →$/);
   const [link, ink] = await read.evaluate((el) => [
     getComputedStyle(el).color,
     getComputedStyle(el.closest(".work-card")!.querySelector(".work-card-summary")!).color,

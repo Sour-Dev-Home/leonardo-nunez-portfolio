@@ -181,7 +181,7 @@ hr,
   border-radius: 50%;
   /* drawn with the border: high-contrast mode drops backgrounds and shadows */
   box-sizing: border-box;
-  border: 0.275em solid var(--ink);
+  border: 0.3em solid var(--ink); /* over half the box, so rounding to whole pixels leaves no hole */
   vertical-align: 0.05em;
 }
 .status.is-building::before {

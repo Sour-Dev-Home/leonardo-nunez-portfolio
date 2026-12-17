@@ -104,3 +104,15 @@ test("kit: in high-contrast mode the button keeps a box and a status keeps its d
   expect(dots.length).toBeGreaterThanOrEqual(3);
   for (const dot of dots) expect(dot).toBeGreaterThan(0);
 });
+
+test("kit: a shipped project's dot is solid, and the other marks are rings", { tag: pageTag("kit") }, async ({ page }) => {
+  await page.goto("/kit");
+  const hole = (sel: string) =>
+    page.locator(sel).first().evaluate((el) => {
+      const s = getComputedStyle(el, "::before");
+      return parseFloat(s.width) - 2 * parseFloat(s.borderTopWidth);
+    });
+  expect(await hole(".status:not(.is-building, .is-retired)")).toBeLessThanOrEqual(0);
+  expect(await hole(".status.is-building")).toBeGreaterThan(2);
+  expect(await hole(".status.is-retired")).toBeGreaterThan(2);
+});

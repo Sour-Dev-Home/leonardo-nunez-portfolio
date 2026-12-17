@@ -31,10 +31,10 @@ describe("ProjectCard", () => {
 
   it("keeps the title a link to the case study and adds a 'Read the case study' link under the stack", () => {
     const { container } = renderCard({ ...baseProject, slug: "test-project" });
-    const title = screen.getByRole("link", { name: /test project/i });
+    const title = screen.getByRole("link", { name: /^test project$/i });
     expect(title).toHaveAttribute("href", "/projects/test-project");
     expect(title).toHaveClass("work-card-link");
-    const read = screen.getByRole("link", { name: "Read the case study →" });
+    const read = screen.getByRole("link", { name: /^Read the case study: test project →$/i });
     expect(read).toHaveAttribute("href", "/projects/test-project");
     expect(read).toHaveClass("read");
     expect(container.querySelector(".stack-list + .project-links")).toContainElement(read);
@@ -42,9 +42,9 @@ describe("ProjectCard", () => {
 
   it("leaves the title plain, and has no 'Read' link, without a case study", () => {
     renderCard(baseProject);
-    expect(screen.queryByRole("link", { name: /test project/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /^test project$/i })).not.toBeInTheDocument();
     expect(screen.queryByText(/read the case study/i)).not.toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Repository" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /^Repository: test project$/i })).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Repo" })).not.toBeInTheDocument();
   });
 

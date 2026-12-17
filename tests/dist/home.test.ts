@@ -20,6 +20,16 @@ describe("home page", () => {
     expect(metaContent(doc, 'meta[name="description"]')).toMatch(/AI coding agents/);
   });
 
+  it("runs work, more projects, contact, in that order", () => {
+    const ids = doc.querySelectorAll("section[id]").map((s) => s.id);
+    expect(ids).toEqual(["top", "work", "more", "contact"]);
+  });
+
+  it("gives the same merge count in the proof row and on the lanes line", () => {
+    const proof = doc.querySelectorAll(".proof-n").at(-1)!.text;
+    expect(doc.querySelector("#more")!.text).toContain(`${proof} PRs merged`);
+  });
+
   it("lists every project in order", () => {
     const cards = doc.querySelectorAll("#work .work-card h3").map((h) => h.text.trim());
     expect(cards).toEqual(["gpu-fleet", "satisfactory-dash", "Metaphor: ReFantazio accessibility mod"]);
@@ -40,7 +50,11 @@ describe("home page", () => {
       const after = card.querySelector(".work-card-summary")!.nextElementSibling!;
       const next = after.classList.contains("stack-list") ? after.nextElementSibling! : after;
       const read = next.querySelector("a.read");
-      expect(read?.text.trim()).toBe("Read the case study →");
+      const name = card.querySelector("h3")!.text.trim();
+      // The project's name is there for a screen reader's list of links; sighted readers have the card's heading.
+      expect(read?.text.trim()).toBe(`Read the case study: ${name} →`);
+      expect(card.querySelectorAll(".project-links a").at(-1)?.text.trim()).toBe(`Repository: ${name}`);
+      for (const hidden of card.querySelectorAll(".project-links .visually-hidden")) expect(hidden.text).toBe(`: ${name}`);
       expect(read?.getAttribute("href")).toBe(card.querySelector("h3 a")!.getAttribute("href"));
       expect(card.querySelectorAll(".stack-list li").length).toBeLessThanOrEqual(5);
     }
