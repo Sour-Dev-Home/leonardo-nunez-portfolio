@@ -17,7 +17,7 @@ interface ProofRowProps {
 // Three facts, each a link to where it can be checked. The merge count is lanes' own summary figure.
 export function ProofRow({ demoUrl, total, counted }: ProofRowProps) {
   return (
-    <div className="page">
+    <div className="page reveal">
       <ul className="proof" id="proof">
         <li>
           <span className="proof-n">Live</span>

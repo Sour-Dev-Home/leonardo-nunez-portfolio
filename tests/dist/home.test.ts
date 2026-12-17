@@ -140,6 +140,8 @@ describe("home page: hero and proof row", () => {
   it("puts the proof row straight after the hero, three facts with one link each", () => {
     const proof = hero.nextElementSibling?.querySelector("ul.proof") ?? hero.nextElementSibling;
     expect(proof?.classList.contains("proof")).toBe(true);
+    // It fades in with the hero, not before it.
+    expect(proof!.parentNode!.classList.contains("reveal")).toBe(true);
     const items = proof!.querySelectorAll("li");
     expect(items).toHaveLength(3);
     for (const li of items) expect(li.querySelectorAll("a")).toHaveLength(1);
