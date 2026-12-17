@@ -31,6 +31,8 @@ const settle = (page: Page) =>
 
 for (const { name, path } of STUDIES) {
   test(`${name}: clicking each "On this page" link leaves its heading in view below the sticky header`, { tag: pageTag(name) }, async ({ page }) => {
+    // Reduced motion makes each jump instant. It lands in the same place, and waiting out 14 smooth scrolls took 29 s.
+    await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto(path, { waitUntil: "networkidle" });
     test.skip(!(await hasToc(page)), "no contents list on this page");
     const hrefs = await page.locator(`${TOC} details.toc a`).evaluateAll((as) => as.map((a) => a.getAttribute("href")!));
@@ -42,7 +44,8 @@ for (const { name, path } of STUDIES) {
         if (!open) await page.locator(`${TOC} summary`).click();
       }
       await page.locator(`${TOC} a[href="${href}"]`).locator("visible=true").click();
-      await settle(page);
+      await expect(page).toHaveURL(new RegExp(`${href}$`));
+      await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
       const m = await page.evaluate((id) => {
         const h = document.getElementById(id)!.getBoundingClientRect();
         return { top: h.top, bottom: h.bottom, header: document.querySelector("header")!.getBoundingClientRect().bottom, height: innerHeight };
