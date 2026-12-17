@@ -44,7 +44,7 @@ test("the résumé PDF is never prerendered", async ({ page }) => {
   await cdp.send("Preload.enable");
 
   await page.goto("/", { waitUntil: "networkidle" });
-  await page.getByRole("link", { name: "Résumé (PDF)" }).hover();
+  await page.locator("#contact").getByRole("link", { name: "Résumé (PDF)" }).hover();
   await page.waitForTimeout(500);
   expect(attempts).toEqual([]);
 });
