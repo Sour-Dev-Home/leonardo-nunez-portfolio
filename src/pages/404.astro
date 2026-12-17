@@ -1,12 +1,26 @@
 ---
+import { getCollection } from "astro:content";
 import Shell from "../layouts/Shell.astro";
+import { toProjects } from "../lib/projects";
+
+// The first three projects by order that have a case study page.
+const projects = toProjects(await getCollection("projects"))
+  .filter((project) => project.slug)
+  .slice(0, 3);
 ---
 
 <Shell title="Page not found | Leonardo Nunez" description="This page doesn't exist." path="/404" noindex>
-  <main>
-    <section class="section">
+  <main id="content" tabindex="-1">
+    <header class="hero page reveal">
+      <p class="kicker">404</p>
       <h1>Page not found</h1>
-      <p><a href="/">Back home</a></p>
+    </header>
+    <section class="section page">
+      <p>That address does not exist. Here is the work.</p>
+      <ul class="not-found-links">
+        {projects.map((project) => <li><a href={`/projects/${project.slug}`}>{project.name}</a></li>)}
+        <li><a href="/">Back home</a></li>
+      </ul>
     </section>
   </main>
 </Shell>
