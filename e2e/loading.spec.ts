@@ -21,6 +21,11 @@ for (const { name, path } of pages) {
       [...document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]')].every((link) => link.sheet),
     );
     await page.evaluate(async () => void (await document.fonts.ready));
+    // Sections slide in (motion.css). Mid-slide, a box at half a pixel can round either way, so let the slides end.
+    await page.evaluate(async () => {
+      const slides = document.getAnimations().filter((a) => (a as CSSAnimation).animationName === "reveal");
+      await Promise.all(slides.map((a) => a.finished));
+    });
     const before = { boxes: await mediaBoxes(page), height: await page.evaluate(() => document.body.scrollHeight) };
 
     await media.release();
