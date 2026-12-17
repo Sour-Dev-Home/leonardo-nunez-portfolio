@@ -124,7 +124,7 @@
 }
 
 /* The proof row: three checkable facts under the claim. A text row, not cards. */
-.proof {
+.proof-row {
   display: grid;
   margin: 0;
   padding: 0;
@@ -132,13 +132,13 @@
   border-top: var(--rule-heavy) solid var(--rule);
   border-bottom: 1px solid var(--rule);
 }
-.proof li {
+.proof-row li {
   display: grid;
   row-gap: var(--space-2);
   padding: var(--space-4) 0;
   border-top: 1px solid var(--rule-soft);
 }
-.proof li:first-child {
+.proof-row li:first-child {
   border-top: 0;
 }
 .proof-n {
@@ -161,11 +161,11 @@
   color: var(--muted);
 }
 @media (min-width: 48rem) {
-  .proof {
+  .proof-row {
     grid-template-columns: repeat(3, 1fr);
     column-gap: var(--space-6);
   }
-  .proof li {
+  .proof-row li {
     padding: var(--space-5) 0;
     border-top: 0;
   }

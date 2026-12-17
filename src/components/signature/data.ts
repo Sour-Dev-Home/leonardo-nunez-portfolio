@@ -47,6 +47,13 @@ export function footerMotif(nextSlug: string): MotifKind | undefined {
   return SIGNATURES[nextSlug]?.motif;
 }
 
+/** The woff2 the page's faded mark is set in (preloaded: font-display: optional never swaps a late font in). */
+export function markFontFile(slug: string): string | undefined {
+  const kind = SIGNATURES[slug]?.mark.kind;
+  const file = { stamp: "special-elite-latin-400-normal", stencil: "big-shoulders-stencil-display-latin-800-normal", script: "mrs-saint-delafield-latin-400-normal" }[kind ?? "stamp"];
+  return kind ? `/fonts/${file}.woff2` : undefined;
+}
+
 /** The project's slug from a page URL's path: "/projects/gpu-fleet", "/projects/gpu-fleet.html" and a trailing slash all give "gpu-fleet". */
 export function slugFromPath(pathname: string): string {
   return (pathname.split("/").filter(Boolean).pop() ?? "").replace(/\.html$/, "");

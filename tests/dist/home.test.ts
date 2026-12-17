@@ -25,7 +25,7 @@ describe("home page", () => {
   });
 
   it("has no numbers row: the proof row is gone from Home", () => {
-    expect(doc.querySelectorAll(".proof, .proof-n")).toHaveLength(0);
+    expect(doc.querySelectorAll(".proof, .proof-row, .proof-n")).toHaveLength(0);
     expect(doc.text).not.toContain("pull requests merged in my own merge-gate project");
   });
 

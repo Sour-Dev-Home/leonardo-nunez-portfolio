@@ -44,6 +44,31 @@ describe("fonts", () => {
   });
 });
 
+// The faded header marks use faces with font-display: optional, which a late font never replaces; so each case
+// page preloads its own face (and no other page, and no other case page, preloads it).
+describe("the header-mark faces", () => {
+  const FACE: Record<string, string> = {
+    "gpu-fleet": "/fonts/special-elite-latin-400-normal.woff2",
+    "satisfactory-dash": "/fonts/big-shoulders-stencil-display-latin-800-normal.woff2",
+    "metaphor-refantazio": "/fonts/mrs-saint-delafield-latin-400-normal.woff2",
+  };
+  const markPreloads = (file: string) =>
+    page(file)
+      .querySelectorAll('link[rel="preload"][as="font"]')
+      .map((l) => l.getAttribute("href")!)
+      .filter((h) => Object.values(FACE).includes(h));
+
+  it("are preloaded each on its own case page only, as crossorigin woff2", () => {
+    for (const [slug, face] of Object.entries(FACE)) {
+      expect(markPreloads(`projects/${slug}.html`), slug).toEqual([face]);
+      const link = page(`projects/${slug}.html`).querySelector(`link[rel="preload"][href="${face}"]`)!;
+      expect(link.getAttribute("type")).toBe("font/woff2");
+      expect(link.hasAttribute("crossorigin")).toBe(true);
+    }
+    for (const file of ["index.html", "about.html", "kit.html", "projects/lanes.html"]) expect(markPreloads(file), file).toEqual([]);
+  });
+});
+
 describe("the sidenote font", () => {
   const preloads = (file: string) =>
     page(file)

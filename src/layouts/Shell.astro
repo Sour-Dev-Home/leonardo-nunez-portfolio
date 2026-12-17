@@ -24,9 +24,11 @@ interface Props {
   noindex?: boolean;
   /** Preload the sidenote font: pages that can show sidenotes (font-display: optional). */
   noteFont?: boolean;
+  /** Extra font files to preload (root-relative woff2), for a page's own display face. */
+  preloadFonts?: string[];
 }
 
-const { title, description, path, image, imageAlt, noindex, noteFont } = Astro.props;
+const { title, description, path, image, imageAlt, noindex, noteFont, preloadFonts = [] } = Astro.props;
 const meta = buildMeta({ title, description, path, image, imageAlt }, Astro.site!);
 
 // Chrome prerenders a page of this site when a link to it is hovered (or pressed
@@ -64,6 +66,7 @@ const speculationRules = JSON.stringify({
         </>
       )
     }
+    {preloadFonts.map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
     {noindex && <meta name="robots" content="noindex" />}
     <script is:inline type="speculationrules" set:html={speculationRules} />
 

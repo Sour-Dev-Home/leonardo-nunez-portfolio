@@ -133,3 +133,16 @@ describe("work.css: the cover animations follow the same open rule", () => {
     expect(work).toContain(".work-card:has(:focus-visible) .fc-tok");
   });
 });
+
+describe("the two proof classes never share a name", () => {
+  const read = (p: string) => readFileSync(join(process.cwd(), p), "utf-8");
+  it("the Home row is .proof-row; case Proof lines are .proof with no p. specificity trick", () => {
+    const shell = read("src/design/shell.css");
+    expect(shell).toContain(".proof-row {");
+    expect(shell).not.toMatch(/\.proof[\s{,:]/);
+    expect(read("src/components/ProofRow.tsx")).toContain('className="proof-row"');
+    expect(code).not.toMatch(/\bp\.proof/);
+    expect(code).toMatch(/\n\.proof \{/);
+    expect(read("src/components/case/case.css")).not.toMatch(/\.proof\b/);
+  });
+});

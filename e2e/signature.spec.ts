@@ -222,7 +222,11 @@ test.describe("the card stack on Home", () => {
   test("keyboard focus opens the card too", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     const card = page.locator('#work .work-card[data-skin="satisfactory-dash"]');
-    await card.locator(".work-card-link").focus();
+    // A real Tab, so :focus-visible is the keyboard's (a script's .focus() would not prove the keyboard path).
+    await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+    const isActive = () => card.locator(".work-card-link").evaluate((el) => el === document.activeElement);
+    for (let i = 0; i < 60 && !(await isActive()); i++) await page.keyboard.press("Tab");
+    expect(await isActive()).toBe(true);
     await expect(card.locator(".work-card-fact")).toBeVisible();
     // Playwright counts opacity 0 as visible, so read the box: it must be open (tall) and fully opaque.
     const more = card.locator(".work-card-more");
@@ -384,6 +388,9 @@ test.describe("the edge of a case header, in light mode", () => {
 // ---------- fix round 3 ----------
 const SLUGS3 = ["gpu-fleet", "satisfactory-dash", "metaphor-refantazio"] as const;
 
+// A stand-in, not the real thing: headless Chromium does not restore focus from the back/forward cache, so this
+// cannot reproduce the bfcache itself. It reproduces the cause instead (a link focused by a mouse click, the state
+// the bfcache would restore) and checks the card still closes when the pointer leaves.
 test.describe("a mouse click does not hold a Home card open", () => {
   test("clicking a card's link (navigation prevented), then moving the pointer away, closes the card", async ({ page }) => {
     const hoverable = await page.evaluate(() => matchMedia("(hover: hover)").matches);
@@ -413,8 +420,9 @@ test.describe("the case headers are as tall as their words", () => {
       expect(await head.evaluate((el) => getComputedStyle(el).minHeight)).toBe("0px");
       const w = page.viewportSize()!.width;
       const h = (await head.boundingBox())!.height;
-      // About 240px on a desktop (Metaphor's title takes two lines, about 350px); a phone wraps the lead onto more lines.
-      expect(h).toBeLessThan(w >= 768 ? 380 : 560);
+      // Per page, from the measured heights plus about 15% (at 768 and up: gpu-fleet 208-255, satisfactory-dash
+      // 182-226, Metaphor 280-354; phones 229-289, where the lead wraps onto more lines).
+      expect(h).toBeLessThan(w >= 768 ? (slug === "metaphor-refantazio" ? 400 : 300) : 330);
       const title = await head.locator(".sig-title").evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
       expect(title).toBeLessThanOrEqual(68.01);
       // The padding is the short one: clamp(22px,3.4vw,34px) clamp(22px,4vw,40px).
@@ -422,6 +430,16 @@ test.describe("the case headers are as tall as their words", () => {
       expect(pad).toBeLessThanOrEqual(34.01);
     });
   }
+
+  test("the faded mark sits wholly inside the header", async ({ page }) => {
+    await page.goto(`/projects/${"satisfactory-dash"}`, { waitUntil: "networkidle" });
+    const { head, mark } = await page.evaluate(() => ({
+      head: document.querySelector("header.phead")!.getBoundingClientRect().toJSON(),
+      mark: document.querySelector("header.phead .fmark")!.getBoundingClientRect().toJSON(),
+    }));
+    expect(mark.top).toBeGreaterThanOrEqual(head.top);
+    expect(mark.bottom).toBeLessThanOrEqual(head.bottom);
+  });
 
   test("Metaphor's lead is 26px or more under the title, clear of the splat", async ({ page }) => {
     await page.goto("/projects/metaphor-refantazio", { waitUntil: "networkidle" });

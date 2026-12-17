@@ -54,7 +54,7 @@ test("home: the portrait is larger (about 220-300px wide) beside the headline fr
 
 test("home: there is no numbers row", { tag: pageTag("home") }, async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator(".proof, .proof-n")).toHaveCount(0);
+  await expect(page.locator(".proof, .proof-row, .proof-n")).toHaveCount(0);
 });
 
 test("about: the Background label is not in capitals", { tag: pageTag("about") }, async ({ page }) => {

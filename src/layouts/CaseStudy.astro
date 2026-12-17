@@ -4,7 +4,7 @@ import Ending from "../design/components/Ending.astro";
 import Toc from "../design/components/Toc.astro";
 import CaseHeader from "../components/signature/CaseHeader.astro";
 import { Motif } from "../components/signature/Motif";
-import { footerMotif } from "../components/signature/data";
+import { footerMotif, markFontFile } from "../components/signature/data";
 import { StatusMark } from "../components/StatusMark";
 import { REACH } from "../lib/contact";
 import type { Project } from "../lib/projects";
@@ -41,6 +41,7 @@ const tools = (project.cardStack ?? project.stack).join(" · ");
   image={project.ogImage}
   imageAlt={project.ogImageAlt}
   noteFont
+  preloadFonts={rail && markFontFile(slug) ? [markFontFile(slug)!] : []}
 >
   <main id="content" tabindex="-1">
     <article class:list={["case-study page", showToc && "has-toc", world && `world-${world}`]} data-sig={rail ? slug : undefined}>

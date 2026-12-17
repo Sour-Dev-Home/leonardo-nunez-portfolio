@@ -300,6 +300,10 @@
   left: 46%;
   top: 12%;
 }
+/* The rotation lifts the stencil's right end above the header, so this one starts lower. */
+.phead[data-skin="satisfactory-dash"] .fmark {
+  top: 32%;
+}
 .fm-stamp {
   font: 400 clamp(20px, 2.6vw, 30px) / 1.05 "Special Elite", ui-monospace, monospace;
   border: 4px solid currentColor;
@@ -628,9 +632,9 @@
   }
 }
 /* ---------- Proof lines: room (20px inside, 28px around) and one object per project ----------
-   `p.proof` (not `.proof`) so the Home page's proof-row rules in shell.css (two rules and three columns) cannot
-   reach a case page whatever the order of the stylesheets. The decorations are aria-hidden; "Proof:" is hidden text. */
-p.proof {
+   The decorations are aria-hidden; "Proof:" is hidden text. (The Home proof row is `.proof-row`, so the two never
+   share a class.) */
+.proof {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   gap: 16px;
@@ -642,13 +646,13 @@ p.proof {
   color: var(--ink-soft);
   line-height: 1.6;
 }
-p.proof .proof-text {
+.proof .proof-text {
   display: block;
   grid-column: auto;
 }
 /* gpu-fleet: a lease ticket. A box with a 1.5px ink border and a stub on the left (a dashed perforation, two
    half-circle notches) that holds PROOF in the stamp face, boxed in rust. */
-p.proof-ticket {
+.proof-ticket {
   position: relative;
   grid-template-columns: 76px minmax(0, 1fr);
   gap: 0;
@@ -697,7 +701,7 @@ p.proof-ticket {
 }
 /* satisfactory-dash: a stencilled tag on a belt: a 4px teal edge on the left, a thin teal belt along the bottom with
    small teal items and the last one rust. */
-p.proof-tag {
+.proof-tag {
   position: relative;
   padding: 20px 22px 28px;
   border-left: 4px solid var(--sg-teal);
@@ -730,7 +734,7 @@ p.proof-tag {
   fill: var(--accent);
 }
 /* Metaphor: the ping, a rust source and two teal waves, in a box with a 1.5px teal border and a small label above. */
-p.proof-ping {
+.proof-ping {
   border: 1.5px solid var(--sg-teal);
   border-radius: 10px;
 }

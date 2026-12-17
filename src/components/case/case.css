@@ -227,8 +227,7 @@
 }
 .runs .i,
 .items > li > .i,
-.prob h3 .i,
-.proof .i {
+.prob h3 .i {
   color: var(--accent);
 }
 
@@ -246,15 +245,6 @@
 }
 .ask {
   color: var(--muted);
-}
-.proof {
-  display: flex;
-  gap: var(--space-3);
-  color: var(--ink);
-  margin: var(--space-5) 0 0;
-}
-.proof .i {
-  margin-top: 0.2rem;
 }
 .code figcaption {
   display: flex;
