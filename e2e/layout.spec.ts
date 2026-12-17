@@ -43,3 +43,12 @@ for (const { name, path, status } of PAGES) {
     expect(Math.abs(gap)).toBeLessThan(1);
   });
 }
+
+// On Home the h1 sits beside the portrait, so the check above measures it against its own box.
+// This one measures what it stands for: the portrait and the sentence share the content's left edge.
+test("home: the hero's first block and its sentence start at the same left edge", { tag: pageTag("home") }, async ({ page }) => {
+  await page.goto("/", { waitUntil: "networkidle" });
+  const left = (sel: string) => page.locator(sel).first().evaluate((el) => el.getBoundingClientRect().left);
+  expect(Math.abs((await left(".hero-id")) - (await left(".hero-lede")))).toBeLessThan(1);
+  expect(Math.abs((await left(".hero-id")) - (await left(".proof")))).toBeLessThan(1);
+});

@@ -24,6 +24,12 @@ test("home: the menu is not in capitals", { tag: pageTag("home") }, async ({ pag
   for (const t of transforms) expect(t).toBe("none");
 });
 
+test("home: the hero sentence is at least 1.5 times the name", { tag: pageTag("home") }, async ({ page }) => {
+  await page.goto("/");
+  const size = (sel: string) => page.locator(sel).first().evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+  expect(await size(".hero-lede")).toBeGreaterThanOrEqual(1.5 * (await size(".hero h1")));
+});
+
 test("about: the Background label is not in capitals", { tag: pageTag("about") }, async ({ page }) => {
   await page.goto("/about");
   const t = await page.locator("#background .kicker").evaluate((el) => getComputedStyle(el).textTransform);

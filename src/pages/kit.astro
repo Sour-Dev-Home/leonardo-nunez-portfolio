@@ -5,6 +5,8 @@ import DecisionBlock from "../components/decisions/DecisionBlock.astro";
 import Tally from "../components/decisions/Tally.astro";
 import Ending from "../design/components/Ending.astro";
 import { ProjectCard } from "../components/ProjectCard";
+import { ProofRow } from "../components/ProofRow";
+import records from "../data/records.json";
 import Aside from "../design/components/Aside.astro";
 import Callout from "../design/components/Callout.astro";
 import Figure from "../design/components/Figure.astro";
@@ -76,6 +78,11 @@ const swatches = ["paper", "raised", "ink", "ink-soft", "muted", "accent", "rule
           <span class="status is-retired">Retired</span>
         </p>
       </div>
+    </section>
+
+    <section class="section page reveal">
+      <div class="section-head"><p class="kicker">Home</p><h2>Proof row</h2></div>
+      <ProofRow demoUrl="https://demo.satis-manager.com" total={records.total} counted={records.counted} />
     </section>
 
     <section class="section page reveal">
