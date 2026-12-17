@@ -394,6 +394,15 @@
   width: min(100%, 22rem);
   border-color: var(--rule-soft);
 }
+/* On a phone the cover runs edge to edge in the card: its words drop out below 300px of slot (work.css), and the
+   card's own padding would leave about 275px. */
+@media (max-width: 30rem) {
+  .work-card .work-card-media {
+    width: auto;
+    margin-inline: -1.625rem;
+    border-inline: 0;
+  }
+}
 /* Touch: no hover, so every card sits apart with everything shown. */
 @media (hover: none) {
   .work-card + .work-card {

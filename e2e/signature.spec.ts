@@ -127,7 +127,9 @@ test.describe("the card stack on Home", () => {
       expect(card.edge).toBe("rgb(20, 20, 20)");
     }
     const declared = await page.evaluate(() =>
-      [...document.styleSheets].flatMap((sheet) => [...sheet.cssRules]).filter((r): r is CSSStyleRule => r instanceof CSSStyleRule && r.selectorText === ".work-card").map((r) => r.style.borderTopWidth).find(Boolean),
+      [...document.styleSheets].flatMap((sheet) => [...sheet.cssRules]).filter((r): r is CSSStyleRule => r instanceof CSSStyleRule && r.selectorText === ".work-card")
+        .map((r) => /border: ([\d.]+px) solid/.exec(r.cssText)?.[1])
+        .find(Boolean),
     );
     expect(declared).toBe("1.5px");
   });
