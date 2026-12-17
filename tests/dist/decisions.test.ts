@@ -227,4 +227,8 @@ describe("the menu on every page", () => {
       ["Contact", "/#contact"],
     ]);
   });
+
+  it("shows no Markdown marks as text", () => {
+    expect(page("decisions.html").querySelector("main")?.text).not.toContain("`");
+  });
 });
