@@ -42,19 +42,271 @@
   align-items: baseline;
   margin: 0;
 }
+/* Two left edges and no third. The page edge (the box's own left edge) holds headings, labels, hung parts and wide
+   figures. The text edge is --hang in from it (7rem from 64rem, 0 below) and holds reading text. */
 .prose {
   display: flow-root;
-  max-width: var(--measure);
+  max-width: calc(var(--hang) + var(--measure));
+  padding-left: var(--hang);
   padding-top: var(--space-6);
   padding-bottom: var(--space-7);
+  min-width: 0;
 }
 .prose h2 {
   font-size: var(--step-3);
   line-height: 0.98;
-  margin-top: var(--space-7);
+  margin: var(--space-7) 0 var(--space-4) calc(-1 * var(--hang));
+  clear: both;
 }
 .prose h3 {
   margin-top: var(--space-6);
+  clear: both;
+}
+/* Figures, tables and pictures that are wider than the text: from the page edge to the text's right edge. */
+.prose .wide {
+  margin-left: calc(-1 * var(--hang));
+  clear: both;
+}
+
+/* Tables: hairlines, tabular numbers, scrolling sideways inside their own box on a phone, never the page. */
+.prose .tablewrap {
+  overflow-x: auto;
+  margin-top: var(--space-5);
+  margin-bottom: var(--space-5);
+}
+.prose table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: var(--step--1);
+  font-variant-numeric: tabular-nums;
+}
+.prose th,
+.prose td {
+  text-align: left;
+  padding: var(--space-2) var(--space-4) var(--space-2) 0;
+  border-bottom: 1px solid var(--rule-soft);
+  vertical-align: baseline;
+}
+.prose thead th {
+  border-bottom: 1px solid var(--rule);
+  color: var(--muted);
+  font-weight: 600;
+}
+.prose td.n,
+.prose th.n {
+  text-align: right;
+}
+/* The row the page chose: heavy, with an accent bar. */
+.prose tr.is-pick td {
+  color: var(--ink);
+  font-weight: 650;
+}
+.prose tr.is-pick td:first-child {
+  box-shadow: inset 3px 0 0 var(--accent);
+  padding-left: var(--space-3);
+}
+
+/* The line that closes a section: where its claims come from. */
+.prose .sources {
+  font-size: var(--step--1);
+  color: var(--muted);
+  border-top: 1px solid var(--rule-soft);
+  padding-top: var(--space-2);
+  margin-top: var(--space-5);
+  clear: both;
+}
+.prose .sources a {
+  color: var(--ink-soft);
+}
+.prose .sources .label {
+  display: inline;
+  margin-right: var(--space-2);
+}
+
+/* ---------- the hang: text in another voice, on the page edge, with the paragraph after it wrapping round ---------- */
+/* Below 40rem it is a block with a bar on the left (the quote: a rule above and below instead). */
+.hang {
+  margin: var(--space-5) 0;
+  padding: var(--space-3) 0 var(--space-3) var(--space-4);
+  border-left: 6px solid var(--ink);
+  color: var(--ink);
+}
+.hang > :last-child {
+  margin-bottom: 0;
+}
+.hang-by {
+  display: block;
+  margin-top: var(--space-2);
+  font: 400 var(--step--1) / 1.4 var(--font-text);
+  color: var(--muted);
+}
+.hang figure {
+  margin: 0;
+}
+.hang blockquote {
+  margin: 0;
+}
+.hang-quote p {
+  font: var(--w-light) var(--step-2) / 1.04 var(--font-display);
+  font-variation-settings: var(--display-axes);
+  letter-spacing: -0.03em;
+  margin: 0;
+  text-wrap: balance;
+}
+.hang.pq {
+  border-left: 0;
+  padding-left: 0;
+}
+.hang-num {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-4);
+  align-items: center;
+}
+.hang-num b {
+  font: var(--w-black) clamp(3.2rem, 2rem + 5vw, 5.6rem) / 0.85 var(--font-display);
+  font-variation-settings: var(--display-axes);
+  letter-spacing: -0.05em;
+  font-variant-numeric: lining-nums;
+  color: var(--accent);
+  white-space: nowrap;
+}
+.hang-num span {
+  font-size: var(--step--1);
+  line-height: 1.4;
+  color: var(--ink-soft);
+}
+.hang-cost p,
+.hang-note p,
+.hang-turn p {
+  font-size: var(--step--1);
+  line-height: 1.45;
+  margin: 0;
+  color: var(--ink-soft);
+}
+.hang-cost .label,
+.hang-note .label,
+.hang-turn .label {
+  display: block;
+  margin-bottom: var(--space-1);
+}
+.hang-cost {
+  border-left-color: var(--accent);
+}
+.hang-cost .label {
+  color: var(--accent);
+}
+.hang-note {
+  border-left: 1px solid var(--rule-soft);
+  font-style: italic;
+}
+.hang-note .label {
+  font-style: normal;
+}
+.hang-turn time {
+  display: block;
+  font: var(--w-black) var(--step-2) / 1.1 var(--font-display);
+  font-variation-settings: var(--display-axes);
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  margin-bottom: var(--space-1);
+}
+/* From 40rem it floats. From 64rem it also starts on the page edge, --hang to the left of the text. */
+@media (min-width: 40rem) {
+  .hang {
+    float: left;
+    clear: left;
+    width: calc(var(--hang) + 9.5rem);
+    margin: 0.35rem var(--space-5) var(--space-3) calc(-1 * var(--hang));
+    padding: 0;
+    border-left: 0;
+  }
+  .hang-quote {
+    width: calc(var(--hang) + 14rem);
+  }
+  .hang-num {
+    display: block;
+    width: calc(var(--hang) + 9.5rem);
+  }
+  .hang-num b {
+    display: block;
+    margin-bottom: var(--space-2);
+  }
+}
+
+/* ---------- "On this page": a closed line under the head on phones; open and sticky in a right-hand column from 72rem ---------- */
+.cs-body {
+  display: block;
+}
+.toc {
+  font-size: var(--step--1);
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  margin-top: var(--space-5);
+}
+.toc summary {
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+  padding: var(--space-3) 0;
+  min-height: 2.75rem;
+}
+.toc ol {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.toc li {
+  margin: 0;
+}
+.toc li a {
+  display: block;
+  padding: 0.45rem 0;
+  color: var(--ink-soft);
+  text-decoration: none;
+  border-top: 1px solid var(--rule-soft);
+}
+.toc li a:hover {
+  color: var(--accent);
+}
+@media (min-width: 72rem) {
+  .cs-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 15rem;
+    column-gap: var(--space-6);
+    align-items: start;
+  }
+  .cs-body > nav {
+    grid-column: 2;
+    grid-row: 1;
+    position: sticky;
+    top: calc(var(--header-h) + var(--space-5));
+  }
+  .cs-body > .prose {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .toc {
+    border-bottom: 0;
+    margin: var(--space-6) 0 0;
+  }
+}
+/* Where the browser can show a closed <details>' content (Chrome, Safari 18.4, Firefox 143), the list is always
+   open here and its summary is a plain heading; elsewhere it stays a working disclosure. */
+@supports selector(::details-content) {
+  @media (min-width: 72rem) {
+    .toc::details-content {
+      content-visibility: visible;
+      display: block;
+    }
+    .toc summary {
+      pointer-events: none;
+      list-style: none;
+    }
+    .toc summary::-webkit-details-marker {
+      display: none;
+    }
+  }
 }
 /* :where() keeps this at a single class's weight, so a figure's own list (the cutover track) can set its items'
    margins without this article spacing reaching it. */
@@ -187,5 +439,28 @@ figcaption {
     width: 15rem;
     margin-right: calc(-15rem - var(--space-5));
     margin-top: var(--space-1);
+  }
+}
+
+/* A page with "On this page" has its right-hand column taken, so its yellow sidenotes stay behind the "psst"
+   toggle at every width instead of floating into the margin (docs/STYLE.md: use the hung note instead). */
+@media (min-width: 80rem) {
+  .has-toc .sidenote-toggle,
+  .has-toc .sidenote-checkbox {
+    display: inline-block;
+  }
+  .has-toc .sidenote-note {
+    display: none;
+    float: none;
+    clear: none;
+    width: auto;
+    margin: var(--space-3) 0;
+  }
+  .has-toc .sidenote-checkbox:checked ~ .sidenote-note {
+    display: block;
+  }
+  .has-toc .sidenote-checkbox:focus-visible + .sidenote-toggle {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
   }
 }

@@ -18,6 +18,22 @@ test.describe("loading helpers", () => {
     expect(await overlaps(page)).toEqual([]);
   });
 
+  // A hung part floats beside its paragraph, whose box still runs under it while its lines wrap round.
+  test("overlaps ignores a paragraph whose lines wrap round a floated part", async ({ page }) => {
+    await page.setContent(`
+      <aside style="float:left;width:100px;margin-right:20px"><p>Hung part</p></aside>
+      <p style="width:400px;font:16px sans-serif">${"A paragraph that wraps round the floated part beside it. ".repeat(6)}</p>`);
+    expect(await overlaps(page)).toEqual([]);
+  });
+
+  test("overlaps still reports a floated part drawn over a paragraph's text", async ({ page }) => {
+    await page.setContent(`
+      <aside style="float:left;width:100px;margin-right:20px"><p>Hung part</p></aside>
+      <p style="position:absolute;top:8px;left:20px;width:300px;font:16px sans-serif">
+        ${"A paragraph that is drawn straight over the floated part. ".repeat(3)}</p>`);
+    expect((await overlaps(page)).length).toBeGreaterThan(0);
+  });
+
   test("scrubAnimations freezes a CSS animation at the requested point", async ({ page }) => {
     await page.setContent(`
       <style>@keyframes slide { from { margin-left: 0 } to { margin-left: 100px } }</style>

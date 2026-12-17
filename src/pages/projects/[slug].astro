@@ -27,10 +27,11 @@ interface Props {
 
 const { entry, next } = Astro.props;
 if (!entry.data.updated) throw new Error(`${entry.id} has a case study, so its frontmatter needs "updated: YYYY-MM-DD".`);
-const { Content } = await render(entry);
+const { Content, headings } = await render(entry);
+const sections = headings.filter((h) => h.depth === 2).map(({ slug, text }) => ({ slug, text }));
 const project = { ...entry.data, slug: entry.id };
 ---
 
-<CaseStudy project={project} slug={entry.id} next={next} world={entry.data.world ? WORLDS[entry.id] : undefined}>
+<CaseStudy project={project} slug={entry.id} next={next} sections={sections} world={entry.data.world ? WORLDS[entry.id] : undefined}>
   <Content />
 </CaseStudy>

@@ -14,6 +14,7 @@ function data(over: Partial<ProjectData> = {}): ProjectData {
     world: false,
     featured: false,
     retired: false,
+    toc: false,
     ...over,
   };
 }
@@ -68,6 +69,11 @@ describe("projectSchema", () => {
     expect(projectSchema.parse(valid).updated).toBeUndefined();
     expect(() => projectSchema.parse({ ...valid, updated: "last Tuesday" })).toThrow();
     expect(() => projectSchema.parse({ ...valid, updated: "2026-13-45" })).toThrow();
+  });
+
+  it("shows no contents list unless a project asks for one", () => {
+    expect(projectSchema.parse(valid).toc).toBe(false);
+    expect(projectSchema.parse({ ...valid, toc: true }).toc).toBe(true);
   });
 
   it("rejects a repoUrl that isn't a URL", () => {

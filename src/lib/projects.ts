@@ -26,6 +26,8 @@ export const projectSchema = z.object({
   // The day the case study's content last changed (YYYY-MM-DD), shown in its head as "Last updated". The
   // case-study page refuses to build without it. Whoever changes the page's text changes it in the same PR.
   updated: z.coerce.date().optional(),
+  // A long case study shows "On this page", a list of its h2 sections. Off unless the page asks.
+  toc: z.boolean().default(false),
   world: z.boolean().default(false),
   ogImage: z.string().startsWith("/").optional(),
   // Describes the ogImage for link previews (og:image:alt). Omit it rather than guess.

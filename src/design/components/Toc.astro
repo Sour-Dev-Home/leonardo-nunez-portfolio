@@ -1,0 +1,18 @@
+---
+// "On this page": the page's own h2 list. A closed line on phones (it opens on tap); from 72rem it sits in the
+// right-hand column, open and sticky (prose.css). No current-section mark: that needs script, and the budget is
+// tests/dist/budget.ts.
+interface Props {
+  headings: { slug: string; text: string }[];
+}
+const { headings } = Astro.props;
+---
+
+<nav aria-label="On this page">
+  <details class="toc">
+    <summary>On this page</summary>
+    <ol>
+      {headings.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}
+    </ol>
+  </details>
+</nav>

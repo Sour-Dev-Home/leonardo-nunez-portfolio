@@ -74,6 +74,28 @@ world", and anything that could describe anyone.
   it floats into the margin beside the next paragraph.
 - Only use it where the margin is free (case-study prose), not inside the
   two-column section grid; the overflow test fails if a note pushes off the page.
+- Yellow sidenotes are used only on pages without "On this page": that list takes the
+  right-hand column. On a page that has it, use the hung note (`Hang kind="note"`). Until
+  the content steps remove them, satisfactory-dash's two notes stay behind the "psst"
+  toggle at every width.
+
+## Case-study layout
+
+Two left edges and no third. The **page edge** holds headings, labels, dates, hung parts and
+wide figures. The **text edge** is `--hang` in from it (7rem from 64rem, 0 below) and holds
+reading text. Nothing starts anywhere else unless it is inside a table or a figure.
+
+- `.wide`: a figure, table or `<Figure wide>` from the page edge to the text's right edge. Not
+  inside a `<details>`.
+- `Hang` (`src/design/components`): `kind` is `quote`, `num`, `cost`, `note` or `turn`. An `aside`
+  in the source directly before the paragraph it belongs to; from 40rem it floats left on the
+  page edge and the paragraph wraps round it. Skip it when the paragraph is under five lines at
+  1280 px; never beside a table or figure. It is read before its paragraph, so it must make sense
+  read first.
+- `Sources`: the closing line of a section, links in the slot separated by " · ".
+- `Toc` ("On this page"): built from the page's h2s when the project's `toc` is true. A closed
+  line under the head on phones; open and sticky in a right-hand column from 72rem. No
+  current-section mark (it needs script).
 
 ## Motion
 

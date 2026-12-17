@@ -34,7 +34,11 @@ lanes worked: 368 pull requests merged in its own repository. But its own measur
 
 A lane is one fresh Claude session for one GitHub issue, in its own worktree. It reads a task contract, writes the failing test first, then the code, and opens a pull request. Fresh reviewer agents read the diff: [test-hunter always, and the security, UI and architecture reviewers when the files call for them](https://github.com/Sour-Dev-Home/lanes/blob/main/scripts/lanes/lib.mjs). Then [`lanes/gate`](https://github.com/Sour-Dev-Home/lanes/blob/main/scripts/lanes/gate.mjs) decides, and the merge queue checks the merged result once more.
 
+<div class="wide">
+
 <LanePathFigure />
+
+</div>
 
 Each switch in the figure is a real rule, and every status line is the gate's own text.
 

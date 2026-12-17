@@ -50,6 +50,15 @@ export function overlaps(page: Page) {
     const label = (el: Element) =>
       `${el.tagName.toLowerCase()}${el.className ? "." + String(el.className).split(" ")[0] : ""} "${(el.textContent ?? "").trim().slice(0, 30)}"`;
     const found: string[] = [];
+    const floatOf = (el: Element) => {
+      for (let n: Element | null = el; n && n !== document.body; n = n.parentElement) if (getComputedStyle(n).float !== "none") return n;
+      return null;
+    };
+    const textLines = (el: Element) => {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      return [...range.getClientRects()].filter((r) => r.width > 0 && r.height > 0);
+    };
     for (let i = 0; i < els.length; i++) {
       for (let j = i + 1; j < els.length; j++) {
         const [a, b] = [els[i], els[j]];
@@ -58,7 +67,17 @@ export function overlaps(page: Page) {
         const rb = b.getBoundingClientRect();
         const x = Math.min(ra.right, rb.right) - Math.max(ra.left, rb.left);
         const y = Math.min(ra.bottom, rb.bottom) - Math.max(ra.top, rb.top);
-        if (x > 1 && y > 1) found.push(`${label(a)} overlaps ${label(b)}`);
+        if (!(x > 1 && y > 1)) continue;
+        // A floated part (a hung quote, a sidenote) sits inside the box of the paragraph that wraps round it. What
+        // matters is whether that paragraph's lines of text reach the float, so compare those instead of its box.
+        const [fa, fb] = [floatOf(a), floatOf(b)];
+        if (!!fa !== !!fb) {
+          const [float, other] = fa ? [fa, b] : [fb!, a];
+          const fr = float.getBoundingClientRect();
+          const lines = textLines(other);
+          if (lines.length > 0 && !lines.some((l) => Math.min(fr.right, l.right) - Math.max(fr.left, l.left) > 1 && Math.min(fr.bottom, l.bottom) - Math.max(fr.top, l.top) > 1)) continue;
+        }
+        found.push(`${label(a)} overlaps ${label(b)}`);
       }
     }
     return found;
