@@ -1,0 +1,23 @@
+{
+  "commit": "a46f296",
+  "files": {
+    "src/Metaphor.Core/HookPlanner.cs": 143,
+    "tests/Metaphor.Core.Tests/HookPlannerTests.cs": 286,
+    "tests/Metaphor.Core.Tests/HookInstallationTests.cs": 336,
+    "tests/Metaphor.Core.Tests/Announcements/PacedBackendTests.cs": 309,
+    "tests/Metaphor.Features.Field.Tests/BeaconTests.cs": 947,
+    "tests/Metaphor.Settings.Tests/FieldWalk/FieldWalkPlayerTests.cs": 635,
+    "tests/Metaphor.Features.Menus.Tests/ScreenCensusTests.cs": 223,
+    "docs/players/reference/keys-and-speech.md": 367,
+    "docs/coding-standards.md": 151,
+    "docs/contributors/reference/screen-census.md": 232,
+    "docs/raw-sources/game-builtin-accessibility-2026-11-15.md": 76,
+    "docs/agents/brief.md": 66,
+    "docs/contributors/how-to/add-a-hook.md": 102,
+    "docs/players/how-to/install-the-mod.md": 350,
+    "docs/findings/minimap-data-converts-map-points-to-world.md": 133,
+    "docs/findings/enemy-tables-affinities-exp-drops.md": 113,
+    ".github/rulesets/main.json": 66,
+    "README.md": 106
+  }
+}

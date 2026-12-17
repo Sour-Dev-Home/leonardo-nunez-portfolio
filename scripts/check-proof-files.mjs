@@ -3,15 +3,18 @@
 // (so a line range in a link can be checked in CI, which has no clone). Read only: it runs `git show`.
 //
 //   node scripts/check-proof-files.mjs <path to the satisfactory-dash clone>
+//   node scripts/check-proof-files.mjs <path to the metaphor-accessibility clone> metaphor
+// The optional second argument names the fixture, tests/dist/<name>-proof-files.json (default: satisfactory).
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 
 const repo = process.argv[2];
-if (!repo) {
-  console.error("usage: node scripts/check-proof-files.mjs <path to a satisfactory-dash clone>");
+const name = process.argv[3] ?? "satisfactory";
+if (!repo || !/^[a-z]+$/.test(name)) {
+  console.error("usage: node scripts/check-proof-files.mjs <path to a clone of the repository> [satisfactory|metaphor]");
   process.exit(2);
 }
-const { commit, files } = JSON.parse(readFileSync(new URL("../tests/dist/satisfactory-proof-files.json", import.meta.url), "utf8"));
+const { commit, files } = JSON.parse(readFileSync(new URL(`../tests/dist/${name}-proof-files.json`, import.meta.url), "utf8"));
 let bad = 0;
 for (const [path, lines] of Object.entries(files)) {
   let text;

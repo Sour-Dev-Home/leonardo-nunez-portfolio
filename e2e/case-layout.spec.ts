@@ -172,16 +172,31 @@ test("decisions: the ending fits the screen at every width", { tag: pageTag("dec
   await expectEndingFits(page);
 });
 
-test("no JavaScript: \"On this page\" has the same shape", { tag: pageTag("metaphor") }, async ({ browser, baseURL }, testInfo) => {
-  test.skip(testInfo.project.name !== "phone-360", "this test sets its own widths");
-  for (const width of [360, 1280]) {
-    const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width, height: 800 } });
-    const page = await context.newPage();
-    await page.goto(`${baseURL}/projects/metaphor-refantazio`, { waitUntil: "load" });
-    await expectTocShape(page, width >= WIDE_FROM);
-    await context.close();
-  }
-});
+// The rail pages (RAIL_PAGES) have no "On this page" disclosure: their section list is a plain nav in the rail, so with
+// no JavaScript it must still hold one visible link for each section, and every link must land on a section.
+for (const { name, path } of ALL_STUDIES.filter(({ name }) => RAIL_PAGES.includes(name))) {
+  test(`${name}: with no JavaScript the rail's section list has a visible link for each section`, { tag: pageTag(name) }, async ({ browser, baseURL }, testInfo) => {
+    test.skip(testInfo.project.name !== "phone-360", "this test sets its own widths");
+    for (const width of [360, 1280]) {
+      const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width, height: 800 } });
+      const page = await context.newPage();
+      await page.goto(`${baseURL}${path}`, { waitUntil: "load" });
+      const m = await page.evaluate((sel) => {
+        const links = [...document.querySelectorAll(`${sel} a`)];
+        return {
+          shown: links.filter((a) => a.checkVisibility({ visibilityProperty: true })).length,
+          total: links.length,
+          sections: document.querySelectorAll(".rail-main > section").length,
+          dead: links.filter((a) => !document.querySelector(a.getAttribute("href")!)).length,
+        };
+      }, TOC);
+      expect(m.total, `${name} at ${width}px`).toBe(m.sections);
+      expect(m.shown, `${name} at ${width}px`).toBe(m.sections);
+      expect(m.dead, `${name} at ${width}px`).toBe(0);
+      await context.close();
+    }
+  });
+}
 
 /** A wide screen: a plain heading and list, one link per section, nothing else to tab to. Below it: a closed disclosure. */
 async function expectTocShape(page: Page, wide: boolean) {

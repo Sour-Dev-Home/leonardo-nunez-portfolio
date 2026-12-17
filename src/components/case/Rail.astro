@@ -19,6 +19,10 @@ interface Props {
 }
 const { frontmatter, lead, sections, links } = Astro.props;
 
+// The h1 is sized for a short name ("gpu-fleet"). A name longer than this gets class "long", a smaller size that keeps
+// each word whole in the rail's width; shorter names carry no class, so their HTML is unchanged.
+const LONG_NAME = 24;
+
 // "17 Dec 2026": typed out, not Intl, because locales differ ("Sept") and the case-study head does the same.
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const day = new Date(frontmatter.updated);
@@ -29,7 +33,7 @@ const text = `${day.getUTCDate()} ${MONTHS[day.getUTCMonth()]} ${day.getUTCFullY
 <div class="rail-col">
   <div class="rail">
     <p class="cs-back"><a href="/">← All projects</a></p>
-    <h1>{frontmatter.name}</h1>
+    <h1 {...(frontmatter.name.length > LONG_NAME ? { class: "long" } : {})}>{frontmatter.name}</h1>
     <p class="rail-lead">{lead}</p>
     <nav aria-label="On this page">
       {sections.map((s) => <a href={`#${s.id}`}><Icon name={s.icon} />{s.title}</a>)}

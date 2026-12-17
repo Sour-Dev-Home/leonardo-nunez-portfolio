@@ -127,3 +127,11 @@ export function railStudies(): string[] {
  * words (the old page: 4,341); the limit is that plus about 10%.
  */
 export const SATISFACTORY_READ_LIMIT = 3200;
+
+/**
+ * The most words the Metaphor case study shows without opening anything. The owner's decision of 2026-12-17 (the same
+ * as GPU_FLEET_READ_LIMIT above): short pages don't showcase the engineering, so the concept D page is longer than
+ * READ_LIMIT, which still holds for the other case studies. Measured with visibleReadWords on the built page: 2,993
+ * words (the old page, counted the same way over its whole body: 2,177); the limit is that plus about 10%.
+ */
+export const METAPHOR_READ_LIMIT = 3300;
