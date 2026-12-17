@@ -143,6 +143,7 @@ export const SOURCES: SourceGroup[] = [
       adr("0052", "chapter-to-pass1-shots-enqueue-results"),
       decision("0104"),
       adr("0106", "pass2-written-by-sonnet-through-claude-code", DOCS_DEC16),
+      adr("0112", "claude-suggests-who-is-in-a-movie-scene", DOCS_DEC16),
       { text: "The full model comparison, with every try and its paired tests", href: `${REPO}/blob/main/docs/research/2026-12-10-pass1-model-comparison.md` },
       pr(128),
     ],

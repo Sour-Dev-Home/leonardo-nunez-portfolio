@@ -38,7 +38,8 @@ import { AT_PINNED, RUNS } from "../../../components/fleet/case/data";
 
 <div class="rail-main">
 
-<section id="start" class="why" aria-label="Why, who, how, what">
+<section id="start" class="why" aria-labelledby="start-h">
+<h2 id="start-h" class="visually-hidden">Why, who, how, what</h2>
 <dl>
 <div>
 <Icon name="heart-handshake" size={32} />
@@ -129,7 +130,7 @@ Idle workers were the quieter risk. Ten of them asking every second would make a
 
 The broker decides which class of job each worker’s token may receive; a worker can’t declare its own clearance. My PC, laptop and Colab notebook may get footage. Everything else gets open jobs only.
 
-A failed job reports a reason code such as `bad_output` or `oom`, never the model’s text, so nothing about the footage reaches a log. Two steps do send material off my machines: frames go to Anthropic to write the shot descriptions, and pass 2 sends each scene’s text there too. Apart from that, one Gemini test saw chapter 1 once.
+A failed job reports a reason code such as `bad_output` or `oom`, never the model’s text, so nothing about the footage reaches a log. Steps that use Claude send frames or a scene’s text to Anthropic: the shot descriptions, pass 2 and the movie-cast suggestions. Apart from that, footage goes only to machines I control, through S3, and one Gemini test saw chapter 1 once.
 
 <Proof>The broker role’s exact permissions are pinned in tests, so widening them by accident fails a test.</Proof>
 
@@ -268,8 +269,8 @@ Eleven steps take a recording to a spoken description. I do some, code does the 
 
 Chapter 1’s cards are exported, but nobody has heard them in the game yet. That’s the next test.
 
-<SourcesList />
-
 </section>
+
+<SourcesList />
 
 </div>

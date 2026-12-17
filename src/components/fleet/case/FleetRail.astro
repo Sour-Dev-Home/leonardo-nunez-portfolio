@@ -1,6 +1,6 @@
 ---
 // The rail of the gpu-fleet case study (concept D): the title, a one-line lead, the section list and three icon-only
-// links. Sticky beside the text on wide screens, stacked above it under 60rem. The layout (CaseStudy.astro, `layout:
+// links. Sticky beside the text on wide screens, stacked above it under 60rem. The layout (CaseStudy.astro, `frame:
 // rail`) draws no head, so this holds the page's h1. Its CSS is imported here, so only this page loads it.
 import "./case.css";
 import Icon from "../../../design/components/Icon.astro";
@@ -22,6 +22,7 @@ const text = `${day.getUTCDate()} ${MONTHS[day.getUTCMonth()]} ${day.getUTCFullY
 
 <div class="rail-col">
   <div class="rail">
+    <p class="cs-back"><a href="/">← All projects</a></p>
     <h1>{frontmatter.name}</h1>
     <p class="rail-lead">A job queue that runs GPU work on whatever hardware is free, for $0 in compute, without giving any worker a cloud key.</p>
     <nav aria-label="On this page">

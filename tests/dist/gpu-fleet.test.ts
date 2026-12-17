@@ -49,6 +49,7 @@ describe("gpu-fleet case study: concept D", () => {
 
   it("names the sections in order", () => {
     expect(body.querySelectorAll(".rail-main h2").map((h) => h.text.trim())).toEqual([
+      "Why, who, how, what", // visually hidden: it names the opening for heading navigation
       "The system",
       "Six hard problems",
       "What I measured",
@@ -134,7 +135,10 @@ describe("gpu-fleet case study: concept D", () => {
     const d = body.querySelector("details")!;
     expect(d.hasAttribute("open")).toBe(false);
     expect(d.querySelector("summary")!.text.trim()).toBe("Sources and proof");
-    expect(d.parentNode?.tagName).toBe("SECTION"); // after the pipeline, at the end of the page
+    // after the pipeline, at the end of the page, and outside every section, so its group headings belong to no h2
+    const parent = d.parentNode as HTMLElement;
+    expect(parent.classList.contains("rail-main")).toBe(true);
+    expect(parent.lastElementChild).toBe(d);
     const inside = new Set(hrefs(d as HTMLElement));
     const want = linksBefore.map((p) => (p.startsWith("/") ? p : p === "" ? G.slice(0, -1) : G + p));
     expect(want.filter((h) => !inside.has(h))).toEqual([]);
@@ -210,9 +214,11 @@ describe("gpu-fleet: where the footage goes", () => {
     }
   });
 
-  it("names the Gemini test and says what goes to Anthropic", () => {
+  it("names the Gemini test and every step that sends material to Anthropic", () => {
+    // ADR 0112 (16 December) added the movie-cast step: a third one, besides the shot descriptions and pass 2.
     expect(html).toMatch(/one Gemini test/);
-    expect(html).toMatch(/frames go to Anthropic/);
+    expect(html).toMatch(/to Anthropic: the shot descriptions, pass 2 and the movie-cast suggestions/);
+    expect(html).toMatch(/footage goes only to machines I control/);
   });
 
   it("gives the 73% to the description step, not to pass 1", () => {
