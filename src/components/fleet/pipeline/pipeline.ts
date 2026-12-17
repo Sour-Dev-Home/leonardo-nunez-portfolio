@@ -51,7 +51,7 @@ export const STATIONS: Station[] = [
     who: "me",
     built: "built",
     by: "Me, once per chapter (the tables once per game)",
-    what: "A recorded playthrough of the chapter goes into the footage folder, which never leaves my PC. The mod's repo exports the script table (every line and its speaker) and the game's event data (who stands where, where the camera is).",
+    what: "A recorded playthrough of the chapter goes into the footage folder on my PC; only clips and frames cut from it are sent on. The mod's repo exports the script table (every line and its speaker) and the game's event data (who stands where, where the camera is).",
     in: "A long playthrough video",
     out: "playthrough.mkv\nscript-table.jsonl   29,752 lines\nevt-timeline.jsonl   783 events parsed",
     scene: "film",
@@ -128,7 +128,7 @@ export const STATIONS: Station[] = [
     who: "code",
     built: "built",
     by: "Code, with Claude Sonnet through Claude Code",
-    what: "A runner writes each scene's texts, one call per scene, from the shot descriptions, pass 1's notes and the bible, with the game's own lines filtered out first: an orientation, descriptions between lines, choice context, movie cards and recaps, each with an importance. That scene's bundle goes to Anthropic, in this step only (ADR 0106).",
+    what: "A runner writes each scene's texts, one call per scene, from the shot descriptions, pass 1's notes and the bible, with the game's own lines filtered out first: an orientation, descriptions between lines, choice context, movie cards and recaps, each with an importance. That scene's bundle goes to Anthropic (ADR 0106). For movie scenes, the cast step also sends the cast's looks and the shot descriptions (ADR 0112).",
     in: "Shot descriptions, pass 1 notes, bible",
     out: '{"type":"orientation","importance":"essential",\n "brief":"Night. A crowded tavern."}\n{"type":"between","after":3,\n "brief":"A hooded woman sits down across\n   from him."}',
     scene: "write",
@@ -161,7 +161,7 @@ export const STATIONS: Station[] = [
     who: "code",
     built: "part",
     by: "The mod; blind testers set the defaults",
-    what: "The mod reads the cards and speaks them at the right moments. Chapter 1's exported cards load in the mod's reader, but nobody has heard them in the game yet, and the mod's clock against the cards' times is still unchecked (ADR 0113). A listening round with blind players on 5 to 10 reference scenes will decide what plays by itself and what waits for a key.",
+    what: "The mod reads the cards and speaks them at the right moments. Chapter 1's cards are exported in the layout the mod reads, but nobody has heard them in the game yet, and the mod's clock against the cards' times is still unchecked (ADR 0113). A listening round with blind players on 5 to 10 reference scenes will decide what plays by itself and what waits for a key.",
     in: "Scene cards",
     out: '♪ tone  "A hooded woman sits down across from him."\n(the box holds until it ends)',
     scene: "game",
@@ -198,7 +198,7 @@ export const MANUAL: { part: string; often: string; shrinks: string }[] = [
 export const NEXT: { item: string; note: string }[] = [
   { item: "Chapter 1 in the game", note: "play the exported cards in the mod and hear them there" },
   { item: "Chapter 2", note: "its scenes and cast go through the same steps, from video to export" },
-  { item: "The action-event gap", note: "pass 1 catches 73% of the events I checked, against the 78% I set" },
+  { item: "The action-event gap", note: "the description step catches 73% of the action events I checked, against the 78% I set" },
 ];
 
 /** The figure's whole state is which station is showing. */

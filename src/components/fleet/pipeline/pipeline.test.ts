@@ -38,9 +38,9 @@ describe("pipeline data", () => {
     expect(Object.keys(BUILT_LABEL)).not.toContain("none");
   });
 
-  it("says the exported cards load in the mod's reader but have not been heard in the game", () => {
+  it("says the cards are exported but have not been heard in the game", () => {
     const game = STATIONS.find((s) => s.name === "In game")!;
-    expect(game.what).toMatch(/load in the mod's reader/);
+    expect(game.what).toMatch(/exported in the layout the mod reads/);
     expect(game.what).toMatch(/nobody has heard them in the game/i);
   });
 

@@ -3,7 +3,7 @@ name: gpu-fleet
 summary: >-
   A $0-compute GPU job broker for whatever hardware is free; it has described real cutscenes on my PC, my laptop and Colab.
 description: >-
-  A job broker that farms GPU work out to whatever hardware is free (my PC and laptop, Colab, Cloud Run, Kubernetes, homelab VMs) with leases, retries and content-addressed results, for $0 in compute. Workers pull jobs and never hold cloud keys; copyrighted footage only reaches machines I control, with one exception: the frames and scene text sent to Claude to write the descriptions. It describes a game's cutscenes for an accessibility mod: 89 shots in 12 minutes on two GPUs, then chapter 1's pass 1. Its vision model was chosen by measurement: blind-judged against an answer key I checked by hand, with the same frames and instruction, the local Qwen3-VL 8B caught 56% of real events and Claude Opus 83%, and no change to the 8B's frames, data or self-checks beat its plain prompt, so the gap is the model, not the input. The description step now runs Claude Sonnet through Claude Code on my own subscription. A learning project for AWS, Google Cloud, Terraform, Ansible, Docker and Kubernetes.
+  A job broker that farms GPU work out to whatever hardware is free (my PC and laptop, Colab, Cloud Run, Kubernetes, homelab VMs) with leases, retries and content-addressed results, for $0 in compute. Workers pull jobs and never hold cloud keys; copyrighted footage only reaches machines I control, with two exceptions: a one-off Gemini test on chapter 1, and the frames and scene text sent to Claude to write the descriptions. It describes a game's cutscenes for an accessibility mod: 89 shots in 12 minutes on two GPUs, then chapter 1's pass 1. Its vision model was chosen by measurement: blind-judged against an answer key I checked by hand, with the same frames and instruction, the local Qwen3-VL 8B caught 56% of real events and Claude Opus 83%, and no change to the 8B's frames, data or self-checks beat its plain prompt, so the gap is the model, not the input. The description step now runs Claude Sonnet through Claude Code on my own subscription. A learning project for AWS, Google Cloud, Terraform, Ansible, Docker and Kubernetes.
 status: in-progress
 statusLabel: Core shipped · extending
 stack: [Python, FastAPI, PostgreSQL, Terraform, Google Cloud Run, AWS S3, Kubernetes (GKE Autopilot + KEDA), Ansible, Docker, Proxmox, Ollama, Qwen3-VL, OpenTelemetry]
@@ -43,7 +43,7 @@ export const COUNTED = new Date(records.counted).toLocaleDateString("en-GB", { d
 
 ## In short
 
-gpu-fleet hands GPU jobs to whatever hardware is free (my PC and laptop, Colab, Cloud Run, Kubernetes, homelab VMs) for $0 in compute. Workers pull jobs and never hold cloud keys. Its main job is describing a game's cutscenes for an accessibility mod: one cutscene's 89 shots took 12 minutes on two GPUs, and chapter 1's 21 pieces took 26 minutes.
+gpu-fleet hands GPU jobs to whatever hardware is free (my PC and laptop, Colab, Cloud Run, Kubernetes, homelab VMs) for $0 in compute. Workers pull jobs and never hold cloud keys. Its main job is describing a game's cutscenes for an accessibility mod: one cutscene's 89 shots took 12 minutes on two GPUs, and 21 pieces from chapter 1's four in-engine scenes took 26 minutes.
 
 ## The problem
 
@@ -143,7 +143,7 @@ There is no reaper process. If a worker dies, its lease renewals stop, and the n
 
 #### Who sees what
 
-Only machines I control get footage, and the broker decides which jobs a worker's token may receive.
+Only workers I control get footage jobs: the broker decides which jobs a worker's token may receive. The description step runs outside the fleet, and sends frames to Anthropic.
 
 <details>
 <summary>More detail: data classes, the footage rules and the kill switch</summary>
@@ -173,7 +173,7 @@ The footage rules, from the record that set them:
 
 #### Contributor mode
 
-Contributor mode is built, for open jobs only; no contributor has joined yet.
+Contributor mode is built, for open jobs only (work I may share, never footage); no contributor has joined yet.
 
 <details>
 <summary>More detail: how a contributor joins</summary>
@@ -199,7 +199,7 @@ One cutscene goes through eleven stations between a recorded playthrough and a d
 
 </div>
 
-Ten of the eleven stations are built. Chapter 1 has been exported in the layout the mod reads, and its cards load in the mod's reader, but nobody has yet heard them in the game.
+Ten of the eleven stations are built. Chapter 1 has been exported in the layout the mod reads, but nobody has yet heard it in the game.
 
 <PipelineStatus part="progress" />
 
@@ -220,7 +220,7 @@ When it's done, the mod reads each scene card. Before the first voice, a short o
 
 #### Pass 1
 
-To show the style, I ran the same pipeline on two minutes of the Blender Foundation's open film *Sintel*: 28 shots, a mean of 8.3 seconds each on my GPU.
+Pass 1 is one job per shot: a vision model looks at a few frames and reports what is on screen. The game's footage is copyrighted, so this is two minutes of the Blender Foundation's open film *Sintel*: 28 shots, a mean of 8.3 seconds each on my GPU.
 
 <Figure caption="Shot 2 of the Sintel run: one of the three frames the model saw. The model took 8.2 seconds. Sintel © copyright Blender Foundation | durian.blender.org, CC BY 3.0.">
   <img src="/images/gpu-fleet/sintel-shot-2.webp" width="640" height="272" decoding="async" alt="A still from Sintel: a narrow, sunlit alley between old wooden buildings, littered with bricks and planks. A small figure with reddish-brown hair bends over a plank in the middle of the alley." style="width: 100%; max-width: 640px; height: auto" />
@@ -271,9 +271,9 @@ Five more shots from the Sintel run:
 
 The pass 1 notes described poses and missed action: a creature lunging, a mouth opening, a fairy landing. I measured whether a better prompt, better input or a different model fixes it.
 
-<Hang kind="note" label="A caveat">The judge was a Claude model. Blinding hides the labels, but it may not remove a preference for prose in its own style.</Hang>
+<Hang kind="note" label="A caveat">A Claude model judged the comparison. The names were hidden, but it may still prefer prose in its own style.</Hang>
 
-**The method.** The answer key is a set of events I checked by hand against the video. Each try gets scored on how many of those events it caught, and on its false claims: statements the key contradicts. I didn't check appearance details, so false claims are a lower bound. For the final comparison the outputs were relabelled so the judge couldn't tell which model wrote which.
+**The method.** The answer key is a set of events I checked by hand against the video. Each try gets scored on how many of those events it caught, and on its false claims: statements the key contradicts.
 
 <Hang kind="quote">A model shares the blind spots of its own claims.</Hang>
 
@@ -297,18 +297,20 @@ The pass 1 notes described poses and missed action: a creature lunging, a mouth 
 
 The costs are estimates from published prices, not bills.
 
-<Hang kind="turn" date="10 Dec 2026" datetime="2026-12-10">Footage stayed on my own machines until this date. For this one step, frames now go to Anthropic.</Hang>
+<Hang kind="turn" date="10 Dec 2026" datetime="2026-12-10">Until this date footage went only to machines I control, apart from a one-off Gemini test on chapter 1 the day before. For this one step, frames now go to Anthropic.</Hang>
 
-**What it means.** The model is the limit, not the input. With the input held fixed, the model alone moved recall from 56% to 83%, and no change to the 8B's frames, data or self-checks got it past its plain prompt.
+**What it means.** The model is the limit, not the input. With the input held fixed, the model alone moved recall from 56% to 83%, and no change to the 8B's frames, data or self-checks got it past a plain “describe what happens, in order” prompt.
 
-**The decision (ADR 0104, accepted).** The description step runs Sonnet through Claude Code on my own Claude subscription, not a metered API.
+**The decision.** The description step runs Sonnet through Claude Code on my own Claude subscription, not a metered API.
 
 <Hang kind="cost">About 8 points of recall against Opus. And frames of the game leave my machines, 1,558 in the first measured run.</Hang>
 
-**What it measured.** On a validation scene of 77 shots, the shipped step caught 79% of 86 events, with one false claim. On the 40-shot action subset it caught 73% of 64 events, with three false claims. That misses the 78% target I set, and I haven't closed the gap.
+**What it measured.** On a validation scene of 77 shots, the shipped step caught 79% of 86 events, with one false claim. On 40 shots chosen for their action it caught 73% of 64 events, with three false claims. That misses the 78% target I set.
 
 <details>
 <summary>More detail: the other local tries, the full comparison and the judges</summary>
+
+I didn't check appearance details, so false claims are a lower bound. For the final comparison the outputs were relabelled so the judge couldn't tell which model wrote which.
 
 The action subset has 64 real events in 40 shots, 6 of them fast actions. Pass 2 now reads the descriptions, with any sentence that quotes dialogue removed. The best local setup stays at 56 to 59%, for $0. Each shot is its own isolated call, from dense frames (4 per second, at most 16).
 
@@ -324,7 +326,7 @@ One try did better. A proposer outside the 8B listed candidate events and the 8B
 
 In the final comparison every pair was compared on the same events with a paired bootstrap and a sign test.
 
-The decision to run Sonnet amends the rule that footage stays on my own machines, and the ADR records the trade-offs. The [full comparison](https://github.com/Sour-Dev-Home/gpu-fleet/blob/main/docs/research/2026-12-10-pass1-model-comparison.md) lists every try, its intervals and its paired tests.
+The decision to run Sonnet amends the rule that footage goes only to machines I control, and the ADR records the trade-offs. The [full comparison](https://github.com/Sour-Dev-Home/gpu-fleet/blob/main/docs/research/2026-12-10-pass1-model-comparison.md) lists every try, its intervals and its paired tests.
 
 The judges also differed by about 5 points on identical text, so only comparisons made by one judge hold.
 
@@ -332,7 +334,7 @@ The judges also differed by about 5 points on identical text, so only comparison
 
 ### The human in the loop
 
-Someone has to check the machine's guesses, such as where each cutscene starts and ends. Now it's **fleet-review**, a small web app that runs only on my PC, because the footage can't leave it.
+Someone has to check the machine's guesses, such as where each cutscene starts and ends. I do that in **fleet-review**, a small web app that runs only on my PC, because the footage is copyrighted.
 
 <Figure wide caption="Fixing a scene's borders in fleet-review. Made-up test data: the real tool runs only on my PC, because the footage is copyrighted.">
   <video width="1280" height="800" style="aspect-ratio: 1280 / 800" controls playsinline muted preload="none" poster="/demo/gpu-fleet-fix-a-border-poster.webp" aria-describedby="review-clip-description"><source src="/demo/gpu-fleet-fix-a-border.mp4" type="video/mp4" /></video>
@@ -350,7 +352,7 @@ Checking used to mean editing files by hand. Its first real use was confirming c
 - **Safe on localhost.** Any website open in the same browser can send requests to 127.0.0.1. A random token for each start (moved into an HttpOnly, SameSite=Strict cookie after the first request) and checks on the `Origin` and `Host` headers stop cross-site posts and DNS rebinding.
 - **Fast previews.** Scene previews are cut from a per-chapter 540p proxy by stream copy: 0.06 seconds for 30 seconds of video, against 4.1 seconds re-encoding the 1080p source.
 
-The review app has 164 tests of its own and costs nothing to run. I haven't measured how long a scene takes to review yet.
+The review app costs nothing to run. I haven't measured how long a scene takes to review yet.
 
 </details>
 
@@ -387,7 +389,7 @@ On chapter 1, the laptop's 8 GB card can't hold the model, which spills into sys
 
 ### Drills
 
-On a real billing notification, the public endpoint returned 403 2 minutes 18 seconds after the message was published.
+The kill switch takes the broker offline when the budget is spent or requests flood in. On a real billing notification, it took 2 minutes 18 seconds from the message to the first refused request.
 
 <details>
 <summary>More detail: the five drills</summary>
@@ -410,10 +412,12 @@ Smaller numbers: a job across both clouds took about 1.4 seconds from lease to d
 
 ### How it's checked
 
-Every pull request runs CI: secret scanning, linting, Terraform validation and tflint, Trivy and hadolint for the containers, a dependency audit, the tests and the image builds, with actions pinned to commits.
+Every pull request runs CI: secret scanning, linting, infrastructure checks, a dependency audit, the tests and the image builds.
 
 <details>
 <summary>More detail: tests, Terraform, telemetry and alerts</summary>
+
+The infrastructure checks are Terraform validation and tflint, with Trivy and hadolint for the containers. Actions are pinned to commits.
 
 On 5 December the five Python packages held 2,695 tests: broker 1,050, worker 794, review app 596, segmenter 178 and kill switch 77. A small mutation script breaks the code on purpose to check the tests catch it, and it has found real gaps, such as `<` where the dead-letter check needed `<=`. Infrastructure on both clouds goes through Terraform, always applied from a saved plan that a reviewer and I read first. Worker releases publish a signed build attestation. As of {COUNTED}: {GPU_RECORDS} decision records and 216 merged pull requests.
 

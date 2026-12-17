@@ -107,7 +107,7 @@ describe("gpu-fleet case study: the content pass", () => {
   it("shows the pipeline as of 16 December: no apology, no unbuilt station, and what is not proven", () => {
     expect(text).not.toMatch(/dated 5 December 2026|still show pass 2|not built yet|The pipeline is built up to the step before the words/);
     expect(body.querySelectorAll("h3").map((h) => h.text.trim())).toContain("The pipeline is built; the last step is hearing it in the game");
-    expect(text).toContain("nobody has yet heard them in the game");
+    expect(text).toContain("nobody has yet heard it in the game");
     const fig = body.querySelector('figure[data-figure="pipeline"]')!;
     expect(fig.getAttribute("aria-label")).toContain("16 December 2026");
     expect(fig.querySelector(".pl-key")!.text).not.toMatch(/not built/);
@@ -208,5 +208,27 @@ describe("gpu-fleet case study: the content pass", () => {
 
   it("keeps wide figures out of closed details", () => {
     expect(body.querySelectorAll("details .wide")).toHaveLength(0);
+  });
+});
+
+describe("gpu-fleet: where the footage goes", () => {
+  // ADR 0103 (Gemini saw chapter 1 once, 9 December), 0104 (frames to Anthropic) and 0112 (the cast step) in the
+  // gpu-fleet repository. The page must not claim more than they allow.
+  const html = page("projects/gpu-fleet.html").toString();
+
+  it("never says the footage stays on my machines", () => {
+    for (const claim of [/never leaves my PC/, /footage can(’|'|&#39;)t leave/, /stayed on my own machines/, /Only machines I control get footage/, /with one exception/]) {
+      expect(html).not.toMatch(claim);
+    }
+  });
+
+  it("names the Gemini test and the cast step", () => {
+    expect(html).toMatch(/one-off Gemini test/);
+    expect(html).toMatch(/ADR 0112/);
+  });
+
+  it("gives the 73% to the description step, not to pass 1", () => {
+    expect(html).not.toMatch(/pass 1 catches 73%/);
+    expect(html).toMatch(/description step catches 73%/);
   });
 });
