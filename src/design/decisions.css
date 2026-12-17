@@ -319,9 +319,14 @@
   margin-top: var(--space-7);
   border-top: var(--rule-heavy) solid var(--rule);
   display: grid;
+  /* minmax(0, ...): a long word must not stretch the track past the screen. */
+  grid-template-columns: minmax(0, 1fr);
 }
 .next {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  /* The right half can be the taller one; label, title and text stay together at the top instead of spreading. */
+  align-content: start;
   gap: var(--space-2);
   padding: var(--space-6) 0;
   text-decoration: none;
@@ -329,16 +334,24 @@
   border-bottom: 1px solid var(--rule-soft);
 }
 .next strong {
-  font: var(--w-black) var(--step-3) / 0.95 var(--font-display);
+  /* "leonardonunez." is about 9.3 times the type size wide: at 9vw it fits a 320px phone (288px of column), where the
+     full step is 36.8px and it would not. From 409px the step is the smaller of the two, as before. */
+  font: var(--w-black) min(var(--step-3), 9vw) / 0.95 var(--font-display);
+  overflow-wrap: break-word;
   font-variation-settings: var(--display-axes);
   letter-spacing: -0.035em;
   color: var(--ink);
   display: block;
 }
+/* The last word and the arrow after it stay on one line. */
+.next strong .nowrap {
+  white-space: nowrap;
+  font-weight: inherit;
+}
 .next:hover strong {
   color: var(--accent);
 }
-.next span:last-child {
+.next > span:last-child {
   max-width: 56ch;
 }
 .reach {
@@ -359,7 +372,7 @@
 }
 @media (min-width: 64rem) {
   .ending {
-    grid-template-columns: 7fr 5fr;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
     column-gap: var(--space-6);
   }
   .next {

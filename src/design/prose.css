@@ -228,9 +228,10 @@
   .hang-quote {
     width: calc(var(--hang) + 14rem);
   }
+  /* Below 64rem --hang is 0, which leaves 9.5rem: too narrow for "11:59" at 5vw type (about 11.4rem at 1023px). */
   .hang-num {
     display: block;
-    width: calc(var(--hang) + 9.5rem);
+    width: max(calc(var(--hang) + 9.5rem), 12rem);
   }
   .hang-num b {
     display: block;
@@ -238,38 +239,55 @@
   }
 }
 
-/* ---------- "On this page": a closed line under the head on phones; open and sticky in a right-hand column from 72rem ---------- */
+/* ---------- "On this page": a closed line under the head below 72rem; a plain list in a right-hand column from it ---------- */
 .cs-body {
   display: block;
 }
 /* On a phone it sits straight under the head, whose rule is its top line. */
-.toc {
+.toc,
+.toc-wide {
   font-size: var(--step--1);
+}
+.toc {
   border-bottom: 1px solid var(--rule);
 }
-.toc summary {
+/* The plain heading and list for wide screens (Toc.astro): hidden until 72rem, so nothing is read twice. */
+.toc-wide {
+  display: none;
+}
+.toc summary,
+.toc-title {
   font-weight: 600;
   color: var(--ink);
-  cursor: pointer;
   padding: var(--space-3) 0;
+}
+.toc summary {
+  cursor: pointer;
   min-height: 2.75rem;
 }
-.toc ol {
+.toc-title {
+  margin: 0;
+}
+.toc ol,
+.toc-wide ol {
   list-style: none;
   padding: 0;
   margin: 0;
 }
-.toc li {
+.toc li,
+.toc-wide li {
   margin: 0;
 }
-.toc li a {
+.toc li a,
+.toc-wide li a {
   display: block;
   padding: 0.45rem 0;
   color: var(--ink-soft);
   text-decoration: none;
   border-top: 1px solid var(--rule-soft);
 }
-.toc li a:hover {
+.toc li a:hover,
+.toc-wide li a:hover {
   color: var(--accent);
 }
 @media (min-width: 72rem) {
@@ -284,32 +302,27 @@
     grid-row: 1;
     position: sticky;
     top: calc(var(--header-h) + var(--space-5));
+    /* A window shorter than the list scrolls the list itself instead of cutting off its last links. */
+    max-height: calc(100vh - var(--header-h) - 2 * var(--space-5));
+    max-height: calc(100dvh - var(--header-h) - 2 * var(--space-5));
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
   .cs-body > .prose {
     grid-column: 1;
     grid-row: 1;
   }
   .toc {
+    display: none;
+  }
+  .toc-wide {
+    display: block;
     border-top: 1px solid var(--rule);
-    border-bottom: 0;
     margin: var(--space-6) 0 0;
   }
-}
-/* Where the browser can show a closed <details>' content (Chrome, Safari 18.4, Firefox 143), the list is always
-   open here and its summary is a plain heading; elsewhere it stays a working disclosure. */
-@supports selector(::details-content) {
-  @media (min-width: 72rem) {
-    .toc::details-content {
-      content-visibility: visible;
-      display: block;
-    }
-    .toc summary {
-      pointer-events: none;
-      list-style: none;
-    }
-    .toc summary::-webkit-details-marker {
-      display: none;
-    }
+  /* The list scrolls, so an outline outside a link would be clipped at the edge. */
+  .toc-wide a:focus-visible {
+    outline-offset: -2px;
   }
 }
 /* :where() keeps this at a single class's weight, so a figure's own list (the cutover track) can set its items'

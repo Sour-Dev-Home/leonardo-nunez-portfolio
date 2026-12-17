@@ -86,7 +86,8 @@ test("kit: on a wide screen the contents list stays in view while scrolling; on 
   const width = page.viewportSize()!.width;
   if (width >= 1152) {
     await expect(page.locator('.kit-prose-wrap > nav[aria-label="On this page"]')).toHaveCSS("position", "sticky");
-    await expect(toc.locator("li").first()).toBeVisible();
+    await expect(page.locator(".kit-prose-wrap .toc-wide li").first()).toBeVisible();
+    await expect(toc.locator("li").first()).toBeHidden();
   } else {
     expect(await toc.evaluate((el) => (el as HTMLDetailsElement).open)).toBe(false);
     await expect(toc.locator("li").first()).toBeHidden();

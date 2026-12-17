@@ -8,9 +8,13 @@ describe("case-study layout: On this page", () => {
     expect(navs).toHaveLength(1);
     expect(navs[0].querySelector("summary")?.text.trim()).toBe("On this page");
     const ids = doc.querySelectorAll(".case-study-body h2").map((h) => h.getAttribute("id"));
-    const links = navs[0].querySelectorAll("ol a").map((a) => a.getAttribute("href"));
+    const links = navs[0].querySelectorAll("details.toc ol a").map((a) => a.getAttribute("href"));
     expect(ids.length).toBeGreaterThan(3);
     expect(links).toEqual(ids.map((id) => `#${id}`));
+    // The wide-screen copy is the same list; CSS shows one of the two (a plain list has no summary to tab to).
+    expect(navs[0].querySelectorAll(".toc-wide ol a").map((a) => a.getAttribute("href"))).toEqual(links);
+    expect(navs[0].querySelectorAll(".toc-wide summary, .toc-wide details, .toc-wide [tabindex]")).toHaveLength(0);
+    expect(navs[0].querySelector(".toc-wide .toc-title")?.getAttribute("aria-hidden")).toBe("true");
     // The list comes before the body, so a phone sees it as one line under the head.
     const html = doc.querySelector("article")!.outerHTML;
     expect(html.indexOf("On this page")).toBeLessThan(html.indexOf("case-study-body"));

@@ -94,8 +94,9 @@ reading text. Nothing starts anywhere else unless it is inside a table or a figu
   read first.
 - `Sources`: the closing line of a section, links in the slot separated by " · ".
 - `Toc` ("On this page"): built from the page's h2s when the project's `toc` is true. A closed
-  line under the head on phones; open and sticky in a right-hand column from 72rem. No
-  current-section mark (it needs script).
+  line under the head on phones; from 72rem a plain heading and list, sticky in a right-hand column, scrolling
+  inside itself when the window is shorter than the list. Two copies of the list, one hidden at any width, so
+  the wide one has no disclosure to tab to and no link is read twice. No current-section mark (it needs script).
 
 ## Motion
 
