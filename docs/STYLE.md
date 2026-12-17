@@ -31,10 +31,21 @@ Type steps `--step--1` to `--step-4` are fluid (`clamp()`), from 360 px phones t
 `--dur-fast` (150 ms), `--dur` (250 ms), `--dur-slow` (600 ms), `--ease-out`,
 `--ease-in-out`; all durations are 0 under reduced motion.
 
+New with direction 3: `--w-light` (300), `--w-bold` (750), `--w-black` (800) name the
+three Fraunces weights; `--rule-heavy` (4px) is the section rule; `--hang` (0 on
+phones, 7rem from 64rem) is the margin column later steps hang figures in;
+`--on-accent` (`#f3efe6` light, `#17150f` dark; 5.0:1 / 6.6:1) is the text on the
+filled button.
+
 ## Type
 
 - **Fraunces** for headings and the brand only, always with
-  `font-variation-settings: var(--display-axes)` (`SOFT 50, WONK 1`), weight 500.
+  `font-variation-settings: var(--display-axes)` (`SOFT 30, WONK 1`), weights 300, 750
+  and 800 (`--w-light`, `--w-bold`, `--w-black`): h1 is light, h2 and h3 heavy.
+  Exceptions: the header brand and the pipeline stations (600), and step numbers in the
+  gpu-fleet figures (500).
+- Labels are never in capitals.
+- Rules are 1px and 4px (`--rule-heavy`).
 - **Public Sans** for everything else.
 - **Gochi Hand** only inside sidenotes.
 - Fonts are files in `public/fonts/` with `font-display: optional`: never add a
@@ -123,6 +134,13 @@ cover:
 - `Figure`: `caption`; the image goes in the slot, with `width` and `height`.
 - `Sidenote`: unique `id`, optional `lead` (the small line above the note).
 - `CaseStudy` (`src/layouts`): `project`, `slug`; the article goes in the slot.
+- `.label` (`base.css`; `.kicker` is the same role under its old name): names a group.
+  Small, weight 750, in ink, sentence case.
+- `.meta`: facts about a thing (a date, a status, an id). Small, muted, tabular numbers.
+- `.btn`: the one filled control on a screen ("Email me"). Beside it, `.actions` holds
+  plain links (`.actions a:not(.btn)`), each a 44 px tap target.
+- `.status`: a dot and a word. Filled dot by default; `.is-building` a ring in the accent
+  colour; `.is-retired` a thin muted ring and muted text.
 
 ## References
 

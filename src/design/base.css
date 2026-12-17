@@ -31,15 +31,22 @@ h2,
 h3 {
   font-family: var(--font-display);
   font-variation-settings: var(--display-axes);
-  font-weight: 500;
+  font-weight: var(--w-bold);
   color: var(--ink);
   line-height: 1.02;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.03em;
   margin: 0 0 var(--space-4);
   text-wrap: balance;
 }
 h1 {
   font-size: var(--step-4);
+  font-weight: var(--w-light);
+  letter-spacing: -0.035em;
+}
+h1 b,
+h1 strong {
+  font-weight: var(--w-black);
+  color: var(--ink);
 }
 h2 {
   font-size: var(--step-3);
@@ -111,12 +118,79 @@ hr,
   margin: var(--space-6) 0;
 }
 
-.kicker {
-  font-family: var(--font-text);
-  font-size: var(--step--1);
+/* label: names a group. Sentence case, never capitals. .kicker is the same role under its old name. */
+.kicker,
+.label {
+  font: 750 var(--step--1) / 1.3 var(--font-text);
+  color: var(--ink);
+  letter-spacing: 0;
+}
+/* meta: facts about a thing (date, status, id). */
+.meta {
+  font: 400 var(--step--1) / 1.4 var(--font-text);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  margin: 0;
+}
+.meta b {
   font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+}
+/* the one filled control on a screen */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 1.15rem;
+  background: var(--accent);
+  color: var(--on-accent);
+  font: 650 var(--step-0) / 1 var(--font-text);
+  text-decoration: none;
+  /* unseen, except in high-contrast mode, which drops the fill */
+  border: 1px solid transparent;
+}
+.btn:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-5);
+  margin: var(--space-5) 0 0;
+  font-weight: 600;
+}
+.actions a:not(.btn) {
+  color: var(--ink);
+  min-height: 2.75rem;
+  display: inline-flex;
+  align-items: center;
+}
+.status {
+  display: inline-block;
+  font: 600 var(--step--1) / 1.5 var(--font-text);
+  color: var(--ink);
+  white-space: nowrap;
+}
+.status::before {
+  content: "";
+  display: inline-block;
+  width: 0.55em;
+  height: 0.55em;
+  margin-right: 0.45em;
+  border-radius: 50%;
+  /* drawn with the border: high-contrast mode drops backgrounds and shadows */
+  box-sizing: border-box;
+  border: 0.275em solid var(--ink);
+  vertical-align: 0.05em;
+}
+.status.is-building::before {
+  border: 2px solid var(--accent);
+}
+.status.is-retired::before {
+  border: 1.5px solid var(--muted);
+}
+.status.is-retired {
   color: var(--muted);
 }
 

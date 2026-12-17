@@ -28,8 +28,6 @@
   gap: var(--space-4);
   font-size: var(--step--1);
   font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 .site-nav a {
   color: var(--ink);
@@ -43,7 +41,6 @@
 @media (max-width: 23.99rem) {
   .site-nav {
     gap: var(--space-3);
-    letter-spacing: 0.04em;
   }
 }
 
@@ -105,7 +102,7 @@
 .section {
   padding-top: var(--space-7);
   padding-bottom: var(--space-7);
-  border-top: 1px solid var(--rule);
+  border-top: var(--rule-heavy) solid var(--rule);
 }
 .section-head {
   display: grid;
@@ -141,6 +138,12 @@
   border-top: 1px solid var(--rule);
   font-size: var(--step--1);
   color: var(--muted);
+}
+/* 44 px tap targets. */
+.site-footer a {
+  min-height: 2.75rem;
+  display: inline-flex;
+  align-items: center;
 }
 
 /* Desktop: the asymmetric grid. Headings sit in a narrow left column (a quarter:

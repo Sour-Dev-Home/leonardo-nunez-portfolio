@@ -55,6 +55,24 @@ const swatches = ["paper", "raised", "ink", "ink-soft", "muted", "accent", "rule
     </section>
 
     <section class="section page reveal">
+      <div class="section-head"><p class="kicker">Type</p><h2>Roles</h2></div>
+      <div class="kit-type">
+        <p class="label">A label, naming a group</p>
+        <p class="meta">A meta line: <b>14 Nov 2026</b> · v0.1.0</p>
+        <p class="actions">
+          <a class="btn" href="#content">Primary action</a>
+          <a href="#content">A plain action</a>
+          <a href="#content">Another plain action</a>
+        </p>
+        <p style="display:flex;flex-wrap:wrap;gap:var(--space-2) var(--space-5)">
+          <span class="status">Shipped</span>
+          <span class="status is-building">Building</span>
+          <span class="status is-retired">Retired</span>
+        </p>
+      </div>
+    </section>
+
+    <section class="section page reveal">
       <div class="section-head"><p class="kicker">Colour</p><h2>Palette</h2></div>
       <ul class="kit-swatches">
         {swatches.map((s) => <li><span style={`background:var(--${s})`}></span>{s}</li>)}
