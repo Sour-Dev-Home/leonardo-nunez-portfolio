@@ -1,0 +1,24 @@
+---
+import records from "../../data/records.json";
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const [y, m, d] = records.counted.split("-").map(Number);
+const counted = `${d} ${MONTHS[m - 1]} ${y}`;
+const summary = records.projects.map((p) => `${p.label} ${p.count}`).join(", ");
+---
+
+<div class="tally" id="tally">
+  <p class="label">{records.total} decision records in four repositories, counted {counted}</p>
+  <div class="tally-bar" role="img" aria-label={summary}>
+    {records.projects.map((p) => <i style={`flex: ${p.count}`} />)}
+  </div>
+  <ul class="tally-list">
+    {
+      records.projects.map((p) => (
+        <li>
+          <b>{p.count}</b> <a href={p.indexUrl}>{p.label}</a>
+        </li>
+      ))
+    }
+  </ul>
+</div>

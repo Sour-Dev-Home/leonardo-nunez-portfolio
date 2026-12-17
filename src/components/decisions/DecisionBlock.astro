@@ -1,0 +1,76 @@
+---
+import { inlineBold, type DecisionData } from "../../lib/decisions";
+
+interface Props {
+  decision: DecisionData;
+}
+const { decision: d } = Astro.props;
+
+// "ADR 0005" for a link to .../0005-sqlite-job-store.md
+const adrName = (url: string) => `ADR ${/\/(\d{4})-[^/]+$/.exec(url)?.[1] ?? ""}`.trim();
+const meta = [d.project, d.record, d.dateShown, d.status].filter((m): m is string => Boolean(m));
+---
+
+<article class:list={["dec", { "is-reversed": d.reversed, "has-quote": d.quote }]} id={d.anchor}>
+  <div class="dec-meta">
+    {meta.map((m, i) => <span class:list={["meta", { "dec-proj": i === 0 }]}>{m}</span>)}
+  </div>
+  <div class="dec-main">
+    {
+      d.figure && (
+        <p class="dec-fig">
+          {d.figure.value}
+          <small>{d.figure.label}</small>
+        </p>
+      )
+    }
+    <h3 class="dec-q">{d.question}</h3>
+    <dl class="dec-body">
+      {
+        d.rows.map((row) => (
+          <div class={`dec-row ${row.kind}`}>
+            <dt>{row.label}</dt>
+            <dd>
+              {row.items ? (
+                <ul>
+                  {row.items.map((item) => (
+                    <li set:html={inlineBold(item)} />
+                  ))}
+                </ul>
+              ) : (
+                <Fragment set:html={inlineBold(row.text ?? "")} />
+              )}
+              {row.sourceLink && (
+                <>
+                  {" "}
+                  <a href={row.sourceLink.url}>{row.sourceLink.text}</a>
+                </>
+              )}
+            </dd>
+          </div>
+        ))
+      }
+    </dl>
+    {
+      d.quote && (
+        <figure class="dec-quote pq pq-a">
+          <blockquote>
+            <p>{`“${d.quote.text}”`}</p>
+          </blockquote>
+          <figcaption class="hang-by">{d.quote.by}</figcaption>
+        </figure>
+      )
+    }
+    <p class="dec-full">
+      {
+        d.recordUrl2 ? (
+          <>
+            {d.linkText}: <a href={d.recordUrl}>{adrName(d.recordUrl)}</a> · <a href={d.recordUrl2}>{adrName(d.recordUrl2)}</a>
+          </>
+        ) : (
+          <a href={d.recordUrl}>{d.linkText}</a>
+        )
+      }
+    </p>
+  </div>
+</article>

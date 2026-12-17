@@ -1,4 +1,4 @@
-// Renders the share pictures (1200 × 630 PNG) in public/og/: default, gpu-fleet, metaphor-refantazio.
+// Renders the share pictures (1200 × 630 PNG) in public/og/: default, gpu-fleet, metaphor-refantazio, decisions.
 // The other og pictures (satisfactory-dash, lanes, leonardonunez-dev) come from render-covers.mjs.
 // Templates and styles are in scripts/og/. Fonts come from public/fonts/; the gpu-fleet bars from
 // public/images/gpu-fleet/trial-swimlane.svg; the Metaphor walk from the site's walk data.
@@ -66,11 +66,24 @@ function walk() {
   };
 }
 
+// Decisions: the count bar, from the same file the page reads. Stops if the counts do not add up.
+function tally() {
+  const data = JSON.parse(read("src/data/records.json"));
+  const sum = data.projects.reduce((n, p) => n + p.count, 0);
+  if (sum !== data.total) throw new Error(`records.json: the counts add up to ${sum}, not ${data.total}`);
+  return {
+    TOTAL: String(data.total),
+    BAR: data.projects.map((p) => `<i style="flex: ${p.count}"></i>`).join(""),
+    LIST: data.projects.map((p) => `<li><i></i><b>${p.count}</b><span>${esc(p.label)}</span></li>`).join(""),
+  };
+}
+
 const fill = (tpl, map) => Object.entries(map).reduce((s, [k, v]) => s.replaceAll(`<!--${k}-->`, v), read(`scripts/og/${tpl}.tpl.html`));
 const pictures = {
   default: () => read("scripts/og/og-default.tpl.html"),
   "gpu-fleet": () => fill("og-gpu-fleet", { LANES: swimlane() }),
   "metaphor-refantazio": () => fill("og-metaphor-refantazio", walk()),
+  decisions: () => fill("og-decisions", tally()),
 };
 
 const css = read("scripts/og/og.css");

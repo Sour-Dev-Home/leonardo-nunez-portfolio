@@ -37,6 +37,12 @@
 .site-nav a:hover {
   color: var(--accent);
 }
+/* Phones: four links do not fit, so Contact leaves the bar. The footer's "Email me" reaches it on every page. */
+@media (max-width: 29.99rem) {
+  .site-nav a[href="/#contact"] {
+    display: none;
+  }
+}
 /* The smallest phones: tighten the nav so the header stays on one line. */
 @media (max-width: 23.99rem) {
   .site-nav {

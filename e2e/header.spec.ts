@@ -20,13 +20,41 @@ for (const [label, heading] of [
   ["Work", "#work h2"],
   ["Contact", "#contact h2"],
 ] as const) {
-  test(`the ${label} link lands with its heading below the header`, async ({ page }) => {
+  test(`the ${label} link lands with its heading below the header`, async ({ page, viewport }) => {
+    test.skip(label === "Contact" && viewport!.width < 480, "below 30rem the Contact link leaves the bar; the footer carries it");
     await page.goto("/about"); // from another page, so the jump is a full navigation
     await page.locator(".site-nav").getByRole("link", { name: label }).click();
     await expect(page.locator(heading)).toBeInViewport();
     expect(await top(page, heading)).toBeGreaterThanOrEqual(await headerBottom(page));
   });
 }
+
+test("the Decisions link opens the Decisions page and is marked as the current page", async ({ page }) => {
+  await page.goto("/about");
+  await page.locator(".site-nav").getByRole("link", { name: "Decisions" }).click();
+  await expect(page).toHaveURL(/\/decisions$/);
+  await expect(page.locator(".site-nav a[aria-current='page']")).toHaveText("Decisions");
+});
+
+test("the menu stays on one line", async ({ page }) => {
+  await page.goto("/decisions");
+  const tops = await page.locator(".site-nav a:visible").evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().top)));
+  expect(new Set(tops).size).toBe(1);
+});
+
+test("on a phone the Contact menu link is hidden and the footer's Email me is the way in", async ({ page, viewport }) => {
+  test.skip(viewport!.width >= 480, "from 30rem the Contact link is in the bar");
+  await page.goto("/decisions");
+  await expect(page.locator(".site-nav").getByRole("link", { name: "Contact" })).toBeHidden();
+  await expect(page.locator(".site-nav").getByRole("link", { name: "Decisions" })).toBeVisible();
+  await expect(page.locator("footer").getByRole("link", { name: "Email me" })).toBeVisible();
+});
+
+test("from 30rem the Contact link is in the bar", async ({ page, viewport }) => {
+  test.skip(viewport!.width < 480, "below 30rem it is hidden");
+  await page.goto("/decisions");
+  await expect(page.locator(".site-nav").getByRole("link", { name: "Contact" })).toBeVisible();
+});
 
 test("a sticky section heading never slides under the header", async ({ page, viewport }) => {
   test.skip(viewport!.width < 1024, "section headings are sticky only from 64rem");

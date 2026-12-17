@@ -6,6 +6,7 @@ export const PAGES = [
   { name: "metaphor", path: "/projects/metaphor-refantazio", status: 200 },
   { name: "gpu-fleet", path: "/projects/gpu-fleet", status: 200 },
   { name: "about", path: "/about", status: 200 },
+  { name: "decisions", path: "/decisions", status: 200 },
   { name: "kit", path: "/kit", status: 200 },
   { name: "not-found", path: "/no-such-page", status: 404 },
 ];
@@ -25,7 +26,7 @@ export const SPECS: Record<string, readonly string[] | "tagged"> = {
   "figures.spec.ts": ["kit", "case-study"],
   "fonts.spec.ts": "tagged",
   "frames.spec.ts": ["case-study", "gpu-fleet"],
-  "header.spec.ts": ["home", "about"],
+  "header.spec.ts": ["home", "about", "decisions"],
   "lanes-figure.spec.ts": ["kit"],
   "machine-states.spec.ts": ["case-study"],
   "pipeline-figure.spec.ts": ["gpu-fleet"],

@@ -1,0 +1,367 @@
+/* The Decisions page: head, count bar, jump list, groups, decision blocks, the pull quote and the ending.
+   Direction 3: a light question, a heavy answer, turned-down options struck through, the figure hung in the margin. */
+
+/* ---------- head ---------- */
+.dp-head {
+  padding-top: var(--space-7);
+  padding-bottom: var(--space-6);
+}
+.dp-head h1 {
+  font-size: var(--step-4);
+  line-height: 0.95;
+  max-width: 16ch;
+  margin: var(--space-2) 0 var(--space-4);
+}
+.dp-lede {
+  font: var(--w-light) var(--step-2) / 1.15 var(--font-display);
+  font-variation-settings: var(--display-axes);
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  max-width: 30ch;
+  margin: 0;
+}
+
+/* ---------- the count bar ---------- */
+.tally {
+  margin: var(--space-6) 0 0;
+}
+.tally-bar {
+  display: flex;
+  height: 0.75rem;
+  gap: 2px;
+  margin: var(--space-3) 0 var(--space-2);
+}
+.tally-bar i {
+  display: block;
+  background: var(--ink);
+  min-width: 2px;
+}
+.tally-bar i:nth-child(2) {
+  background: color-mix(in srgb, var(--ink) 72%, var(--paper));
+}
+.tally-bar i:nth-child(3) {
+  background: color-mix(in srgb, var(--ink) 50%, var(--paper));
+}
+.tally-bar i:nth-child(4) {
+  background: color-mix(in srgb, var(--ink) 36%, var(--paper));
+}
+.tally-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-5);
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  font-size: var(--step--1);
+}
+.tally-list a {
+  color: var(--ink-soft);
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
+.tally-list b {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- jump list ---------- */
+.jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  list-style: none;
+  padding: var(--space-3) 0;
+  margin: var(--space-6) 0 0;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  font-weight: 600;
+  font-size: var(--step--1);
+}
+.jump a {
+  color: var(--ink);
+  text-decoration: none;
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+}
+.jump a span {
+  color: var(--muted);
+  font-weight: 400;
+  margin-left: 0.4em;
+}
+
+/* ---------- groups ---------- */
+.group {
+  padding-top: var(--space-7);
+}
+.group-head {
+  display: grid;
+  gap: var(--space-2) var(--space-4);
+  border-top: var(--rule-heavy) solid var(--rule);
+  padding-top: var(--space-4);
+}
+.group-head h2 {
+  font-size: var(--step-4);
+  font-weight: var(--w-black);
+  letter-spacing: -0.035em;
+  line-height: 1;
+  margin: 0 0 var(--space-2);
+  overflow-wrap: break-word;
+}
+.group-head p {
+  margin: 0;
+  max-width: 48ch;
+  font-size: var(--step-1);
+  line-height: 1.35;
+  color: var(--ink);
+}
+
+/* ---------- a decision ---------- */
+.dec {
+  position: relative;
+  padding: var(--space-6) 0 var(--space-6) var(--hang);
+  max-width: calc(var(--hang) + 52rem);
+  border-bottom: 1px solid var(--rule);
+}
+.dec:last-child {
+  border-bottom: 0;
+}
+.dec-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-4);
+  margin-bottom: var(--space-2);
+}
+.dec-fig {
+  display: block;
+  font: var(--w-black) var(--step-3) / 0.9 var(--font-display);
+  font-variation-settings: var(--display-axes);
+  letter-spacing: -0.05em;
+  color: var(--accent);
+  margin: 0 0 var(--space-3);
+  font-variant-numeric: lining-nums;
+  overflow-wrap: anywhere;
+}
+.dec-fig small {
+  display: block;
+  font: 500 var(--step--1) / 1.3 var(--font-text);
+  letter-spacing: 0;
+  color: var(--muted);
+  margin-top: var(--space-2);
+  max-width: 14ch;
+}
+.dec-q {
+  font-size: clamp(1.9rem, 1.35rem + 2.2vw, 3.1rem);
+  font-weight: var(--w-light);
+  letter-spacing: -0.035em;
+  line-height: 1;
+  max-width: 22ch;
+  margin: 0 0 var(--space-5);
+  overflow-wrap: break-word;
+}
+.dec-body {
+  margin: 0;
+  display: grid;
+  gap: var(--space-4);
+}
+.dec-row {
+  display: grid;
+  gap: 0.1rem;
+  align-content: start;
+}
+.dec-row dt {
+  font: 750 var(--step--1) / 1.5 var(--font-text);
+  color: var(--ink);
+}
+.dec-row dd {
+  margin: 0;
+  max-width: 60ch;
+  overflow-wrap: break-word;
+}
+.dec-row ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.dec-row li + li {
+  margin-top: var(--space-1);
+}
+.dec-row dd a {
+  color: var(--accent);
+}
+/* "Chose" is hidden by sight only: the heavy type is its label. Never display: none. */
+.dec-row.chose dt {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.dec-row.chose dd {
+  font: 650 var(--step-1) / 1.22 var(--font-display);
+  font-variation-settings: var(--display-axes);
+  letter-spacing: -0.015em;
+  color: var(--ink);
+  max-width: 36ch;
+}
+.dec-row.chose dd b {
+  font-weight: 650;
+}
+/* Turned-down options are struck through. A screen reader does not announce a strike, so the row label
+   "Turned down" is the real text that carries the meaning. */
+.dec-row.down li b {
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+  text-decoration-color: var(--accent);
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+.dec-row.cost dt {
+  color: var(--accent);
+}
+.dec-full {
+  margin: var(--space-4) 0 0;
+  font-size: var(--step--1);
+  font-weight: 600;
+}
+.dec-full a {
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
+
+/* ---------- the pull quote: double rule, 4px over 1px above, 1px over 4px below ---------- */
+.pq p {
+  font: var(--w-light) var(--step-2) / 1.06 var(--font-display);
+  font-variation-settings: var(--display-axes);
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  margin: 0;
+  text-wrap: balance;
+}
+.pq figcaption {
+  margin-top: var(--space-3);
+  font: 400 var(--step--1) / 1.4 var(--font-text);
+  color: var(--muted);
+}
+.dec-quote {
+  margin: var(--space-5) 0 0;
+}
+.dec-quote blockquote {
+  margin: 0;
+}
+.dec-quote p {
+  font-size: clamp(1.45rem, 1.2rem + 1vw, 1.9rem);
+  line-height: 1.1;
+}
+.pq-a::before,
+.pq-a::after {
+  content: "";
+  display: block;
+  height: 9px;
+}
+.pq-a::before {
+  border-top: var(--rule-heavy) solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  margin-bottom: var(--space-4);
+}
+.pq-a::after {
+  border-top: 1px solid var(--rule);
+  border-bottom: var(--rule-heavy) solid var(--rule);
+  margin-top: var(--space-4);
+}
+
+@media (min-width: 64rem) {
+  .dec-fig {
+    position: absolute;
+    left: 0;
+    top: calc(var(--space-6) + 2.35rem);
+    width: calc(var(--hang) - var(--space-4));
+    font-size: clamp(1.8rem, 3.2vw, 2.7rem);
+    overflow-wrap: normal;
+  }
+  /* The quote takes the empty right-hand column beside the rows. */
+  .dec.has-quote {
+    max-width: none;
+  }
+  .dec.has-quote .dec-main {
+    display: grid;
+    grid-template-columns: minmax(0, 40rem) minmax(0, 1fr);
+    column-gap: var(--space-6);
+  }
+  .dec.has-quote .dec-main > * {
+    grid-column: 1;
+  }
+  .dec.has-quote .dec-q {
+    grid-row: 1;
+  }
+  .dec.has-quote .dec-body {
+    grid-row: 2;
+  }
+  .dec.has-quote .dec-full {
+    grid-row: 3;
+  }
+  .dec.has-quote .dec-quote {
+    grid-column: 2;
+    grid-row: 2 / span 2;
+    align-self: start;
+    margin: 0;
+  }
+}
+
+/* ---------- the ending: the next project, then how to reach me ---------- */
+.ending {
+  margin-top: var(--space-7);
+  border-top: 1px solid var(--rule);
+  display: grid;
+}
+.next {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-6) 0;
+  text-decoration: none;
+  color: var(--ink-soft);
+  border-bottom: 1px solid var(--rule-soft);
+}
+.next strong {
+  font: var(--w-black) var(--step-3) / 0.95 var(--font-display);
+  font-variation-settings: var(--display-axes);
+  letter-spacing: -0.035em;
+  color: var(--ink);
+  display: block;
+}
+.next:hover strong {
+  color: var(--accent);
+}
+.next span:last-child {
+  max-width: 56ch;
+}
+.reach {
+  padding: var(--space-6) 0 var(--space-7);
+}
+.reach p {
+  margin: 0;
+  max-width: 44ch;
+  font: var(--w-light) var(--step-2) / 1.12 var(--font-display);
+  font-variation-settings: var(--display-axes);
+  letter-spacing: -0.025em;
+  color: var(--ink);
+}
+.reach p.actions {
+  font: 600 var(--step-0) / 1.6 var(--font-text);
+  letter-spacing: 0;
+  margin-top: var(--space-5);
+}
+@media (min-width: 64rem) {
+  .ending {
+    grid-template-columns: 7fr 5fr;
+    column-gap: var(--space-6);
+  }
+  .next {
+    border-bottom: 0;
+    border-right: 1px solid var(--rule-soft);
+    padding-right: var(--space-6);
+  }
+}

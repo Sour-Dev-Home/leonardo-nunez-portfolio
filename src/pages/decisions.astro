@@ -1,0 +1,68 @@
+---
+import { getCollection } from "astro:content";
+import Shell from "../layouts/Shell.astro";
+import DecisionBlock from "../components/decisions/DecisionBlock.astro";
+import Tally from "../components/decisions/Tally.astro";
+import Ending from "../design/components/Ending.astro";
+import records from "../data/records.json";
+import { GROUPS, sortDecisions } from "../lib/decisions";
+
+const decisions = sortDecisions((await getCollection("decisions")).map((entry) => entry.data));
+const groups = GROUPS.map((group) => ({ ...group, decisions: decisions.filter((d) => d.group === group.id) }));
+---
+
+<Shell
+  title="Decisions | Leonardo Nunez"
+  description="Ten decisions from four projects, told in full: the question, the choice, what was turned down and what it cost."
+  path="/decisions"
+  image="/og/decisions.png"
+  imageAlt={`Ten decisions and what each one cost. ${records.total} written records in four projects.`}
+>
+  <main id="content" tabindex="-1">
+    <header class="dp-head page reveal" id="top">
+      <p class="label">Decisions</p>
+      <h1>Ten decisions, <b>and what each one cost</b></h1>
+      <p class="dp-lede">
+        I write a record before I build: the question, what I chose, what I turned down and what it costs. These ten are told in full,
+        three of them reversals.
+      </p>
+      <Tally />
+      <ul class="jump" aria-label="On this page">
+        {
+          groups.map((group) => (
+            <li>
+              <a href={`#${group.id}`}>
+                {group.title}
+                <span>{group.decisions.length}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </header>
+
+    {
+      groups.map((group) => (
+        <section class="group page" id={group.id}>
+          <div class="group-head">
+            <h2>{group.title}</h2>
+            <p class="meta">{group.meta}</p>
+          </div>
+          {group.decisions.map((decision) => (
+            <DecisionBlock decision={decision} />
+          ))}
+        </section>
+      ))
+    }
+
+    <div class="page">
+      <Ending
+        label="See a decision at work"
+        title="gpu-fleet →"
+        text="The case study shows these choices running: 89 shots in 12 minutes on two GPUs."
+        href="/projects/gpu-fleet"
+        ask="Want to talk through one of these? Email is the fastest way to reach me."
+      />
+    </div>
+  </main>
+</Shell>
