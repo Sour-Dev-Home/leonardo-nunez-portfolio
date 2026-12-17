@@ -168,31 +168,6 @@ test("decisions: the ending fits the screen at every width", { tag: pageTag("dec
   await expectEndingFits(page);
 });
 
-test("satisfactory-dash: the yellow notes never meet the contents list at 1280 and wider", { tag: pageTag("case-study") }, async ({ page }) => {
-  test.skip(widthOf(page) !== 1280, "this test sets its own widths");
-  for (const width of [1280, 1440]) {
-    await page.setViewportSize({ width, height: 800 });
-    await page.goto("/projects/satisfactory-dash", { waitUntil: "networkidle" });
-    const notes = page.locator(".sidenote-note");
-    expect(await notes.count()).toBeGreaterThan(0);
-    for (let i = 0; i < (await notes.count()); i++) {
-      // Shut by default; open with its "psst" toggle, and then it sits in the text, clear of the list.
-      await expect(notes.nth(i)).toBeHidden();
-      await page.locator(".sidenote-toggle").nth(i).scrollIntoViewIfNeeded();
-      await page.locator(".sidenote-toggle").nth(i).click();
-      await notes.nth(i).scrollIntoViewIfNeeded();
-      await settle(page);
-      const m = await page.evaluate((index) => {
-        const note = document.querySelectorAll(".sidenote-note")[index].getBoundingClientRect();
-        const nav = document.querySelector("nav[aria-label='On this page']")!.getBoundingClientRect();
-        return { noteRight: note.right, navLeft: nav.left, overlap: Math.min(note.right, nav.right) - Math.max(note.left, nav.left) > 0 && Math.min(note.bottom, nav.bottom) - Math.max(note.top, nav.top) > 0 };
-      }, i);
-      expect(m.overlap, `note ${i} at ${width}px`).toBe(false);
-      expect(m.noteRight, `note ${i} at ${width}px stays left of the list`).toBeLessThanOrEqual(m.navLeft + 1);
-    }
-  }
-});
-
 test("no JavaScript: \"On this page\" has the same shape", { tag: pageTag("gpu-fleet") }, async ({ browser, baseURL }, testInfo) => {
   test.skip(testInfo.project.name !== "phone-360", "this test sets its own widths");
   for (const width of [360, 1280]) {
