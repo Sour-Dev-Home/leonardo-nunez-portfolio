@@ -1,0 +1,29 @@
+---
+import { CONTACT } from "../../lib/contact";
+
+interface Props {
+  /** Left half: the label, the title and a sentence, all one link to `href`. */
+  label: string;
+  title: string;
+  text: string;
+  href: string;
+  /** Right half: a sentence, then "Email me" (the page's one filled button) and the résumé. */
+  ask: string;
+}
+const { label, title, text, href, ask } = Astro.props;
+---
+
+<div class="ending">
+  <a class="next" href={href}>
+    <span class="label">{label}</span>{" "}
+    <strong>{title}</strong>{" "}
+    <span>{text}</span>
+  </a>
+  <div class="reach">
+    <p>{ask}</p>
+    <p class="actions">
+      <a class="btn" href={CONTACT.mailto}>Email me</a>
+      <a href={CONTACT.resume}>Résumé (PDF)</a>
+    </p>
+  </div>
+</div>

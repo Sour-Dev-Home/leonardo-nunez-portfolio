@@ -1,0 +1,30 @@
+{
+  "counted": "2026-12-16",
+  "total": 248,
+  "projects": [
+    {
+      "slug": "gpu-fleet",
+      "label": "gpu-fleet",
+      "count": 112,
+      "indexUrl": "https://github.com/Sour-Dev-Home/gpu-fleet/blob/main/docs/adr/README.md"
+    },
+    {
+      "slug": "satisfactory-dash",
+      "label": "satisfactory-dash",
+      "count": 66,
+      "indexUrl": "https://github.com/Sour-Dev-Home/satisfactory-dash/blob/main/docs-vault/wiki/decisions/README.md"
+    },
+    {
+      "slug": "metaphor-refantazio",
+      "label": "Metaphor mod",
+      "count": 36,
+      "indexUrl": "https://github.com/Sour-Dev-Home/metaphor-accessibility/tree/main/docs/adr"
+    },
+    {
+      "slug": "lanes",
+      "label": "lanes",
+      "count": 34,
+      "indexUrl": "https://github.com/Sour-Dev-Home/lanes/tree/main/docs/adr"
+    }
+  ]
+}

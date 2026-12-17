@@ -37,7 +37,7 @@ describe("media reserves its space before it loads", () => {
     expect([card.width, card.height, og.width, og.height]).toEqual([1600, 900, 1200, 630]);
   });
 
-  it.each(["default", "gpu-fleet", "metaphor-refantazio"])(
+  it.each(["default", "gpu-fleet", "metaphor-refantazio", "decisions"])(
     "ships og/%s.png at 1200 × 630, under 300,000 bytes",
     async (name) => {
       const file = join(process.cwd(), `dist/og/${name}.png`);

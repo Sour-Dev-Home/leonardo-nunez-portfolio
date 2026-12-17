@@ -139,6 +139,16 @@ cover:
 - `.meta`: facts about a thing (a date, a status, an id). Small, muted, tabular numbers.
 - `.btn`: the one filled control on a screen ("Email me"). Beside it, `.actions` holds
   plain links (`.actions a:not(.btn)`), each a 44 px tap target.
+- `DecisionBlock` (`src/components/decisions`): one decision from `src/content/decisions/<id>.md`
+  (schema in `src/lib/decisions.ts`). A light question, a heavy answer (the "Chose" label is hidden by
+  sight only), turned-down options struck through under a real "Turned down" label, the cost label in
+  the accent colour, the figure hung in the margin from 64rem. A record link must be pinned to a commit.
+  With a `quote`, the block shows a `figure.dec-quote.pq` with the double rule: in the right-hand column
+  from 64rem, full width below it.
+- `Tally` (`src/components/decisions`): the count bar, drawn from `src/data/records.json`. Segment widths
+  are the counts; re-count with the command in the handoff before changing a number.
+- `Ending` (`src/design/components`): the next thing to read on the left, then "Email me" (the page's one
+  filled button) and the résumé on the right.
 - `.status`: a dot and a word. Filled dot by default; `.is-building` a ring in the accent
   colour; `.is-retired` a thin muted ring and muted text.
 

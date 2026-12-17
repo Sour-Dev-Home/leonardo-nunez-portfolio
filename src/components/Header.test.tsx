@@ -10,6 +10,23 @@ describe("Header", () => {
     expect(screen.getByRole("link", { name: "Contact" })).toHaveAttribute("href", "/#contact");
   });
 
+  it("has Work, Decisions, About and Contact, in that order, Decisions linking to /decisions", () => {
+    render(<Header />);
+    const nav = screen.getByRole("navigation", { name: "Main" });
+    const links = Array.from(nav.querySelectorAll("a")).map((a) => [a.textContent, a.getAttribute("href")]);
+    expect(links).toEqual([
+      ["Work", "/#work"],
+      ["Decisions", "/decisions"],
+      ["About", "/about"],
+      ["Contact", "/#contact"],
+    ]);
+  });
+
+  it("marks Decisions as the current page on /decisions", () => {
+    render(<Header current="/decisions" />);
+    expect(screen.getByRole("link", { name: "Decisions" })).toHaveAttribute("aria-current", "page");
+  });
+
   it("links the brand back to home, scrolling to top on a same-document navigation", () => {
     render(<Header />);
     expect(screen.getByRole("link", { name: "Leonardo Nunez" })).toHaveAttribute("href", "/#top");

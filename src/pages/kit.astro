@@ -1,5 +1,9 @@
 ---
+import { getCollection } from "astro:content";
 import Shell from "../layouts/Shell.astro";
+import DecisionBlock from "../components/decisions/DecisionBlock.astro";
+import Tally from "../components/decisions/Tally.astro";
+import Ending from "../design/components/Ending.astro";
 import { ProjectCard } from "../components/ProjectCard";
 import Aside from "../design/components/Aside.astro";
 import Callout from "../design/components/Callout.astro";
@@ -12,6 +16,8 @@ import LanePathFigure from "../worlds/lanes/figures/LanePathFigure.astro";
 import LanesCover from "../worlds/lanes/Cover.astro";
 import SiteFigure from "../worlds/site/figures/SiteFigure.astro";
 import SiteCover from "../worlds/site/Cover.astro";
+
+const decision = (await getCollection("decisions")).find((entry) => entry.id === "gpu-fleet-0002")!;
 
 const sample = {
   name: "Sample project",
@@ -132,6 +138,21 @@ const swatches = ["paper", "raised", "ink", "ink-soft", "muted", "accent", "rule
             alt="Component diagram of the satisfactory-dash backend. The web app calls eight modules: identity for sign-in and sessions, servers for the server list, telemetry for status, power, factory history and the production planner, map for the world map, alerts for alert rules sent to Discord and web push, agents for pairing edge agents, metrics for the operator metrics page, and settings for auto-pause. Only the gameserver module reaches the game, through the game-adapter package, which the edge agent also uses."
           />
         </Figure>
+      </div>
+    </section>
+
+    <section class="kit-writing page reveal">
+      <div class="section-head"><p class="kicker">Decisions page</p><h2>Count, decision, ending</h2></div>
+      <div>
+        <Tally />
+        <DecisionBlock decision={decision.data} />
+        <Ending
+          label="Next project"
+          title="gpu-fleet →"
+          text="A sample ending: the next thing to read, then how to reach me."
+          href="/projects/gpu-fleet"
+          ask="Want to talk it through? Email is the fastest way to reach me."
+        />
       </div>
     </section>
   </main>

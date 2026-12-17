@@ -1,5 +1,6 @@
 const NAV = [
   { label: "Work", href: "/#work" },
+  { label: "Decisions", href: "/decisions" },
   { label: "About", href: "/about" },
   { label: "Contact", href: "/#contact" },
 ];
