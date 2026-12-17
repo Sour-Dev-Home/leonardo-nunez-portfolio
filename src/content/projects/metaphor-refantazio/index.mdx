@@ -3,9 +3,9 @@ name: "Metaphor: ReFantazio accessibility mod"
 summary: >-
   Makes Metaphor: ReFantazio playable blind, by ear: dialogue, battles and the field spoken, with menus in progress.
 description: >-
-  Makes Metaphor: ReFantazio playable blind: dialogue, battles, the field and (in progress) menus are spoken through the player's screen reader, with spatial sound cues to find the way. The game has no screen-reader support and an undocumented engine, so every hook is found by reverse engineering, pinned to a game build and signature-checked before it patches. Seven pre-releases so far (21 November to 3 December 2026); as of 5 December 2026, 33 ADRs, over 5,000 test methods and 181 architecture tests.
+  Makes Metaphor: ReFantazio playable blind: dialogue, battles, the field and (in progress) menus are spoken through the player's screen reader, with spatial sound cues to find the way. The game has no screen-reader support and an undocumented engine, so every hook is found by reverse engineering, pinned to a game build and signature-checked before it patches. Seven pre-releases (21 November to 3 December 2026), then v0.1.0 on 9 December 2026. 36 decision records, counted 16 December 2026.
 status: in-progress
-statusLabel: Pre-release · 7 builds
+statusLabel: Released · v0.1.0
 stack: [C# / .NET 9, Reloaded-II hooks, Ghidra, xUnit + Stryker.NET, GitHub Actions merge queue, Claude Code multi-agent, NVDA screen reader]
 repoUrl: https://github.com/Sour-Dev-Home/metaphor-accessibility
 emphasis: secondary
@@ -25,7 +25,7 @@ import WalkReplay from "../../../components/metaphor/walk/WalkReplay.astro";
 
 ## In short
 
-A mod that makes Metaphor: ReFantazio playable blind, by ear. It hooks the game's text functions and speaks dialogue, battles, the field and (in progress) menus through the player's screen reader, with sound cues for navigation. Seven pre-releases since 21 November; the first release, v0.1.0, will be chapter 1 playable blind. Built with AI coding agents under a test-first workflow.
+A mod that makes Metaphor: ReFantazio playable blind, by ear. It hooks the game's text functions and speaks dialogue, battles, the field and (in progress) menus through the player's screen reader, with sound cues for navigation. Seven pre-releases from 21 November, then the first stable release, v0.1.0, on 9 December 2026: with a screen reader, playable from a new game through the first boss. Built with AI coding agents under a test-first workflow.
 
 ## The problem
 
@@ -110,7 +110,7 @@ In the working walk the player climbs the stairs and reaches the target in about
 - **A flaky CI, root-caused:** two parallel test shards each held NuGet's lock in their own TEMP folder, so both extracted the same package at once. A local harness failed 20 of 20 rounds before the fix and 0 of 15 after ([PR #805](https://github.com/Sour-Dev-Home/metaphor-accessibility/pull/805)).
 - **Game data decoded instead of mapped by hand:** the game's enemy table has 801 rows, read from its own files; the minimap-to-world conversion put 183 of 267 map points within 40 units of where they belong, across 93 fields, with a median error of 0.
 - **Listening:** over 150 "By ear" comments, mostly on the issue a change closes, record what I heard in the game.
-- **Scale:** seven pre-releases (21 November to 3 December). As of 5 December: 931 merged pull requests since 13 November, 33 ADRs, over 5,000 test methods and 181 architecture tests.
+- **Scale:** seven pre-releases (21 November to 3 December) and v0.1.0 (9 December). As of 16 December: 1,192 merged pull requests since 13 November and 36 decision records.
 
 ## Trade-offs
 
@@ -142,7 +142,7 @@ In the working walk the player climbs the stairs and reaches the target in about
 
 ## What's next
 
-- **v0.1.0, chapter 1 playable blind** ([#468](https://github.com/Sour-Dev-Home/metaphor-accessibility/issues/468)), released by chapter ([ADR 0016](https://github.com/Sour-Dev-Home/metaphor-accessibility/blob/2ef4a4c/docs/adr/0016-release-by-chapter.md)). Its checklist ([#546](https://github.com/Sour-Dev-Home/metaphor-accessibility/issues/546)) has 57 of 108 items done (as of 5 December), and it is done when one start-to-finish run from a new game works by ear ([#627](https://github.com/Sour-Dev-Home/metaphor-accessibility/issues/627)). 138 issues are open.
+- **Chapter 1, playable blind to its end.** [v0.1.0](https://github.com/Sour-Dev-Home/metaphor-accessibility/releases/tag/v0.1.0), released on 9 December 2026, is playable from a new game to the first boss; past it, some parts are read and some aren't yet. As of 16 December the chapter's milestone has 160 issues closed and 35 open ([tracking, #546](https://github.com/Sour-Dev-Home/metaphor-accessibility/issues/546)). It is done when one start-to-finish run from a new game works by ear ([#627](https://github.com/Sour-Dev-Home/metaphor-accessibility/issues/627)), and releases go chapter by chapter ([ADR 0016](https://github.com/Sour-Dev-Home/metaphor-accessibility/blob/2ef4a4c/docs/adr/0016-release-by-chapter.md)).
 - **Decided, in testing:** headphone 3D audio by the mod's own HRTF instead of Steam Audio ([ADR 0032](https://github.com/Sour-Dev-Home/metaphor-accessibility/blob/2ef4a4c/docs/adr/0032-hrtf-by-our-own-convolution-with-the-mit-kemar-set.md), [PR #1476](https://github.com/Sour-Dev-Home/metaphor-accessibility/pull/1476)).
 - **Proposed, not decided:** the mod's own text in per-language string tables (ADR 0025), cutscene audio descriptions placed by dialogue anchors (ADR 0027), and in-engine scene descriptions on a key, never over a voice ([ADR 0031](https://github.com/Sour-Dev-Home/metaphor-accessibility/blob/2ef4a4c/docs/adr/0031-in-engine-scene-descriptions-play-on-a-key-never-over-voice.md)). A testing build already speaks scene-card descriptions ([PR #1564](https://github.com/Sour-Dev-Home/metaphor-accessibility/pull/1564)).
 - **Collaboration:** the setup for a human collaborator (role, required reviews, code owners) was completed on 1 December ([#309](https://github.com/Sour-Dev-Home/metaphor-accessibility/issues/309)); no collaborator has joined.
@@ -155,5 +155,5 @@ In the working walk the player climbs the stairs and reaches the target in about
 The mod is a non-commercial, fan-made accessibility tool for blind and visually impaired players. It is not affiliated with, endorsed by or sponsored by ATLUS or SEGA.
 
 - [Repository](https://github.com/Sour-Dev-Home/metaphor-accessibility) (code GPL-3.0, docs CC BY 4.0)
-- [Releases](https://github.com/Sour-Dev-Home/metaphor-accessibility/releases) (pre-releases only)
+- [Releases](https://github.com/Sour-Dev-Home/metaphor-accessibility/releases)
 - [Architecture decisions](https://github.com/Sour-Dev-Home/metaphor-accessibility/tree/2ef4a4c/docs/adr)
