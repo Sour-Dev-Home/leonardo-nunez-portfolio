@@ -114,8 +114,6 @@ export const SOURCES: SourceGroup[] = [
       at("Test: the beep’s pan follows the bearing", "tests/Metaphor.Features.Field.Tests/BeaconTests.cs", "L24-L31"),
       at("Test: pitch is high ahead and low behind", "tests/Metaphor.Features.Field.Tests/BeaconTests.cs", "L51-L58"),
       at("Test: pulses come faster as the target nears", "tests/Metaphor.Features.Field.Tests/BeaconTests.cs", "L60-L68"),
-      adr("0032", "hrtf-by-our-own-convolution-with-the-mit-kemar-set"),
-      pr(1476),
     ],
   },
   {
@@ -187,6 +185,8 @@ export const SOURCES: SourceGroup[] = [
       issue(627, "the start-to-finish run by ear"),
       adr("0016", "release-by-chapter"),
       adr("0031", "in-engine-scene-descriptions-play-on-a-key-never-over-voice"),
+      adr("0032", "hrtf-by-our-own-convolution-with-the-mit-kemar-set"),
+      pr(1476),
       pr(1564),
       issue(309, "the setup for a human collaborator"),
     ],

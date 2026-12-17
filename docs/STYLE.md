@@ -97,6 +97,7 @@ reading text. Nothing starts anywhere else unless it is inside a table or a figu
   line under the head on phones; from 72rem a plain heading and list, sticky in a right-hand column, scrolling
   inside itself when the window is shorter than the list. Two copies of the list, one hidden at any width, so
   the wide one has no disclosure to tab to and no link is read twice. No current-section mark (it needs script).
+  No page uses it since the rail frame, so its checks skip everywhere and it is unguarded until one does.
 
 ### The rail frame (concept D)
 

@@ -1,20 +1,20 @@
-// F6, "What a menu says, and when". Sources (metaphor-accessibility 2ef4a4c, read 6 December 2026):
+// F6, "What a menu says, and when". Sources (metaphor-accessibility a46f2960, rechecked 17 December 2026):
 //  - the rule: docs/adr/0023-menus-speak-on-focus-with-repeat-and-detail-keys.md:9-17 (decided 2026-11-23 after a
 //    by-ear session): on focus, the row's essentials (name, key value, position), interrupting the line before, so
 //    holding a direction skims; on opening a screen or switching a tab, its name once, then the focused row. Rejected
 //    options (a playback chord, queuing every focus line): :20-21
 //  - OPEN ITEM SETTLED, the row's wording: ListFocus.Of builds a row as the item's text, then ", " and the position
 //    "n of count" (src/Metaphor.Features.Menus/ListFocus.cs:24-25), prefixed by the screen's heading on entering it
-//    (:26-28, joined by a space after . ? ! and by ", " otherwise: :43). The item's own text differs by screen
-//    (the settings reference's example is "Tonic, 3 of 37", docs/players/reference/settings.md:195), so the drawn
+//    (:26-29, joined by a space after . ? ! and by ", " otherwise: :44-45). The item's own text differs by screen
+//    (the settings reference's example is "Tonic, 3 of 37", docs/players/reference/settings.md:249), so the drawn
 //    rows ("Herbal tonic, 4 held, 1 of 12") are an invented example of the pattern.
 //  - OPEN ITEM SETTLED, whether "n of total" is the default: SpokenChoices.Positions defaults to
-//    PositionLevel.Always (src/Metaphor.Core/Settings/SettingChoice.cs:75-78); the choices are always, first focus
+//    PositionLevel.Always (src/Metaphor.Core/Settings/SettingChoice.cs:76-78); the choices are always, first focus
 //    only, never. The first-launch setup asks full or brief speech and saves "always" or "never"
-//    (src/Metaphor.Features.Menus/FirstLaunchSetup.cs:253-255).
+//    (src/Metaphor.Features.Menus/FirstLaunchSetup.cs:260-262).
 //  - navigation lines interrupt: src/Metaphor.Core/Announcements/SpeechKind.cs:64
 //  - read more is F3 (R3 on the pad); today it says "No more details" (spoken details are coming):
-//    docs/players/reference/keys-and-speech.md:46, :75-76 (ADR 0031 amendment, issue #1575, changed F to F3)
+//    docs/players/reference/keys-and-speech.md:49, :91 (ADR 0031 amendment, issue #1575, changed F to F3)
 //  - the menu repeat and where-am-I keys (ADR 0023 names R and Shift+R) are not in the players' key table, so the
 //    figure leaves them out
 //  - "38 UI screen classes spoken, menus in progress": the page (not drawn)

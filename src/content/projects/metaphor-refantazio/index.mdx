@@ -52,7 +52,7 @@ import { AT_PINNED, FLOW, RAIL_LEAD, RAIL_LINKS, SECTIONS, SOURCES } from "../..
 <div>
 <Icon name="users" size={32} />
 <dt>Who</dt>
-<dd>Blind players of Metaphor: ReFantazio on PC, and me. I listen to each change in the game before it is switched on, and the installer and the settings are made to be used by ear.</dd>
+<dd>Blind players of Metaphor: ReFantazio on PC, and me. I listen to each feature that needs a by-ear check in the game before it is switched on, and the installer and the settings are made to be used by ear.</dd>
 </div>
 <div>
 <Icon name="route" size={32} />
@@ -128,7 +128,7 @@ Finding a function to hook follows a playbook in which every step ends in eviden
 
 When a screen reader is running, the announcer’s lines go to it through Prism; with none running, Windows’ own voice speaks. That voice (OneCore) plays one source on one media player, so a queued line cut the line playing: a burst of five was heard as its last line only. NVDA and SAPI keep their own queue and don’t have the problem. The fix is a paced backend that holds the queued lines and hands each over once the line before it has ended.
 
-Pacing says how lines wait, not which line matters. The speech policy sorts them: your own moves, keys and dialogue interrupt, notices and battle events queue, urgent warnings cut anything but dialogue, and a line that has waited 5 seconds is dropped. The policy is a testing feature, off by default.
+Pacing says how lines wait, not which line matters. The speech policy sorts them: your own moves, keys and dialogue interrupt, notices and battle events queue, urgent warnings cut anything but dialogue, and a line that has waited 5 seconds is dropped. The policy is on by default.
 
 <PolicyFigure />
 
@@ -138,7 +138,7 @@ Pacing says how lines wait, not which line matters. The speech policy sorts them
 
 <Problem icon="signpost" title="Finding the way by ear" ask="A blind player can’t see where a door is, so sound has to say where it lies and which way to turn.">
 
-The field is built on the decoded *navmesh*, the game’s map of walkable ground. A key lists what is near, such as people, doors, chests and enemies, with how far and which way. Pick one and a beep guides you: from the left or right as the thing lies, higher ahead and lower behind, faster as you get closer, and “Reached” when you arrive. Objective guidance plans a walkable path first and says so when there is none. Walls and bumps have tones of their own. Auto-walk and a map cursor are still being tested, and off by default.
+The field is built on the decoded *navmesh*, the game’s map of walkable ground. A key lists what is near, such as people, doors, chests and enemies, with how far and which way. Pick one and a beep guides you: from the left or right as the thing lies, higher ahead and lower behind, faster as you get closer, and “Reached” when you arrive. Objective guidance plans a walkable path first and says so when there is none. Walls and bumps have tones of their own. Auto-walk and the map cursor are on by default; only walking to the cursor is still being tested.
 
 <BeaconFigure />
 
@@ -177,7 +177,7 @@ One rule (ADR 0023) covers them all: when focus lands on an item, the mod says i
 <ul class="items plain">
 <li>
 <h3>Reverse-engineering tooling</h3>
-<p>Batching headless Ghidra queries took 50 queries from 314 s to 12 s (27×), the time the project stayed locked from 180 s to 9 s, and a replayed session of 129 queries from 969 s to 173 s. These are medians of 3 runs on 23 November.</p>
+<p>Batching headless Ghidra queries took 50 queries from 314 s to 12 s (27×), the time the project stayed locked from 180 s to 9 s, and a replayed session of 129 queries from 969 s to 173 s. The 50-query and lock figures are medians of 3 runs on 23 November; the 129-query replay was one run.</p>
 </li>
 <li>
 <h3>The check script’s own tests</h3>
@@ -236,7 +236,7 @@ One rule (ADR 0023) covers them all: when focus lands on an item, the mod says i
 <Icon name="file-x" size={24} />
 <div>
 <h3>Long agent sessions cost too much</h3>
-<p>One session ran 154 turns to a 266k-token context. Reading less helped by 40% in a later one, but it still ran 160 turns: turns drive the cost. Now a brief holds one issue, or a few that change the same files, and reads are capped at 80 lines.</p>
+<p>One session ran 154 turns to a 266k-token context. Reading 40% less in a later one did not cut the cost: it still ran 160 turns. Turns drive the cost. Now a brief holds one issue, or a few that change the same files, and reads are capped at 80 lines.</p>
 <p class="lesson">Keep briefs small: turns drive the cost.</p>
 </div>
 </li>
@@ -273,7 +273,7 @@ An agent claims an issue, works in its own git worktree and builds test-first. B
 </li>
 <li>
 <h3>An unsigned installer for now</h3>
-<p>Signing later through SignPath Foundation, never a paid service (ADR 0017). The cost: Windows SmartScreen warns players until then.</p>
+<p>Signing later through SignPath Foundation, never paying for a signing service (ADR 0017). The cost: Windows SmartScreen warns players until then.</p>
 </li>
 <li>
 <h3>Fast Linux checks on pull requests, the full Windows gate only in the queue</h3>
@@ -305,16 +305,16 @@ An agent claims an issue, works in its own git worktree and builds test-first. B
 <p>v0.1.0 is playable from a new game to the first boss; past it, some parts are read and some aren’t yet. As of 17 December the chapter’s milestone has 164 issues closed and 31 open. It is done when one start-to-finish run from a new game works by ear, and releases go chapter by chapter (ADR 0016).</p>
 </li>
 <li>
-<h3>Decided, in testing</h3>
-<p>Headphone 3D audio by the mod’s own HRTF instead of Steam Audio (ADR 0032).</p>
+<h3>Decided, on by default</h3>
+<p>Headphone 3D audio by the mod’s own HRTF instead of Steam Audio (ADR 0032, accepted; the setting is on by default).</p>
 </li>
 <li>
 <h3>Proposed, not decided</h3>
-<p>The mod’s own text in per-language string tables (ADR 0025), cutscene audio descriptions placed by dialogue anchors (ADR 0027), and in-engine scene descriptions on a key, never over a voice (ADR 0031). A testing build already speaks scene-card descriptions (PR #1564).</p>
+<p>The mod’s own text in per-language string tables (ADR 0025), cutscene audio descriptions placed by dialogue anchors (ADR 0027), and in-engine scene descriptions on a key, never over a voice (ADR 0031). The mod already speaks scene-card descriptions, on by default (PR #1564).</p>
 </li>
 <li>
 <h3>Cutscene descriptions</h3>
-<p>They come from <a href="/projects/gpu-fleet">gpu-fleet</a>, the GPU job fleet: the mod’s testing build reads gpu-fleet’s scene-card export.</p>
+<p>They come from <a href="/projects/gpu-fleet">gpu-fleet</a>, the GPU job fleet: the mod reads gpu-fleet’s scene-card export.</p>
 </li>
 <li>
 <h3>Collaboration</h3>

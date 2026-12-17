@@ -301,3 +301,36 @@ describe("metaphor source description", () => {
     expect(front).not.toMatch(/^toc: true$/m);
   });
 });
+
+// Facts the page got wrong against the mod repo at a46f2960 (settings.md:58, :298, :300; keys-and-speech.md:48;
+// PR #1055; PR #797). Each fails on the old sentence.
+describe("metaphor: statements checked against the mod repo at a46f2960", () => {
+  const text = page("projects/metaphor-refantazio.html").querySelector(".case-study-body")!.text.replace(/\s+/g, " ");
+  it("says the speech policy is on by default, not a testing feature", () => {
+    expect(text).toContain("The policy is on by default.");
+    expect(text).not.toMatch(/policy is a testing feature/);
+  });
+  it("says auto-walk and the map cursor are on by default; only walking to the cursor is still tested", () => {
+    expect(text).toContain("Auto-walk and the map cursor are on by default; only walking to the cursor is still being tested.");
+    expect(text).not.toMatch(/Auto-walk and a map cursor are still being tested/);
+  });
+  it("says reading less did not cut the long session's turns or cost", () => {
+    expect(text).toContain("Reading 40% less in a later one did not cut the cost: it still ran 160 turns.");
+    expect(text).not.toMatch(/helped by 40%/);
+  });
+  it("says which figures are medians of 3 runs and that the 129-query replay was one run", () => {
+    expect(text).toContain("the 129-query replay was one run");
+    expect(text).not.toContain("These are medians of 3 runs on 23 November.");
+  });
+  it("holds back by ear only the features that need it, and never pays for a signing service", () => {
+    expect(text).toContain("each feature that needs a by-ear check");
+    expect(text).not.toContain("I listen to each change in the game");
+    expect(text).toContain("never paying for a signing service (ADR 0017)");
+    expect(text).not.toMatch(/never a paid service/);
+  });
+  it("does not call shipped, on-by-default features a testing build", () => {
+    expect(text).not.toMatch(/A testing build already speaks/);
+    expect(text).not.toMatch(/the mod’s testing build reads/);
+    expect(text).not.toContain("Decided, in testing");
+  });
+});
