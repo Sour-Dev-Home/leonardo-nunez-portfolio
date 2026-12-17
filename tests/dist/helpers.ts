@@ -103,3 +103,27 @@ export function visibleReadWords(body: HTMLElement): number {
   }
   return total;
 }
+
+/**
+ * The case studies on the rail frame (frontmatter `frame: rail`), read from the content, so a page that moves to the
+ * rail joins the group without a test naming it. Slugs, in the order of the content folder.
+ */
+export function railStudies(): string[] {
+  const dir = join(process.cwd(), "src/content/projects");
+  return readdirSync(dir, { withFileTypes: true })
+    .filter((d) => d.isDirectory())
+    .map((d) => d.name)
+    .filter((slug) => {
+      const file = ["index.mdx", "index.md"].map((f) => join(dir, slug, f)).find((f) => existsSync(f));
+      const front = file ? /^---\r?\n([\s\S]*?)\r?\n---/.exec(readFileSync(file, "utf-8"))?.[1] ?? "" : "";
+      return /^frame:\s*rail\s*$/m.test(front);
+    });
+}
+
+/**
+ * The most words satisfactory-dash shows without opening anything. The owner's decision of 2026-12-17 (the same as
+ * GPU_FLEET_READ_LIMIT above): short pages don't showcase the engineering, so the concept D page is longer than
+ * READ_LIMIT, which still holds for the other case studies. Measured with visibleReadWords on the built page: 2,904
+ * words (the old page: 4,341); the limit is that plus about 10%.
+ */
+export const SATISFACTORY_READ_LIMIT = 3200;

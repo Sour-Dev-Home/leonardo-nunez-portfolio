@@ -3,8 +3,8 @@ import { pageTag } from "./pages";
 
 // Direction 3 ("Loud"): light, large h1; heavy h2; labels and the menu in
 // sentence case. Computed styles, so a rule that loses a cascade fight fails here.
-test("a case study: heavy h2, h1 at least twice the body size", { tag: pageTag("case-study") }, async ({ page }) => {
-  await page.goto("/projects/satisfactory-dash");
+test("a case study: heavy h2, h1 at least twice the body size", { tag: pageTag("lanes") }, async ({ page }) => {
+  await page.goto("/projects/lanes");
   const h2Weight = await page
     .locator(".case-study-body h2")
     .first()
@@ -76,15 +76,16 @@ test("about: light h1, 4px section rules, footer links tall enough to tap", { ta
   }
 });
 
-test("a case study: the way back is tall enough to tap", { tag: pageTag("case-study") }, async ({ page }) => {
-  await page.goto("/projects/satisfactory-dash");
+test("a case study: the way back is tall enough to tap", { tag: pageTag("lanes") }, async ({ page }) => {
+  await page.goto("/projects/lanes");
   expect(Math.round((await page.locator("main a", { hasText: "All projects" }).boundingBox())!.height)).toBeGreaterThanOrEqual(44);
 });
 
 // The head of every case study (drawing: mock-case.html): a very heavy name, a light Fraunces sentence one step
 // below it, the facts in the text face. Computed styles, so a rule that loses a cascade fight fails here.
-test("a case study: heavy name, light Fraunces sentence, facts in Public Sans", { tag: pageTag("case-study") }, async ({ page }) => {
-  await page.goto("/projects/satisfactory-dash");
+// (lanes: a page with the head; the rail pages bring their own, which gpu-fleet-page.spec.ts and satisfactory-dash-page.spec.ts check)
+test("a case study: heavy name, light Fraunces sentence, facts in Public Sans", { tag: pageTag("lanes") }, async ({ page }) => {
+  await page.goto("/projects/lanes");
   const h1 = page.locator(".cs-head h1");
   await expect(h1).toHaveCSS("font-weight", "800");
   expect(await h1.evaluate((el) => getComputedStyle(el).fontFamily)).toContain("Fraunces");

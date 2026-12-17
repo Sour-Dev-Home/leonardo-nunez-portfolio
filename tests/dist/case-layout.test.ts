@@ -1,8 +1,8 @@
 import { describe, it, expect } from "vitest";
-import { page } from "./helpers";
+import { page, railStudies } from "./helpers";
 
 describe("case-study layout: On this page", () => {
-  it.each(["satisfactory-dash", "metaphor-refantazio"])("%s has one contents list that matches its h2 ids, in order", (slug) => {
+  it.each(["metaphor-refantazio"])("%s has one contents list that matches its h2 ids, in order", (slug) => {
     const doc = page(`projects/${slug}.html`);
     const navs = doc.querySelectorAll('nav[aria-label="On this page"]');
     expect(navs).toHaveLength(1);
@@ -24,10 +24,14 @@ describe("case-study layout: On this page", () => {
     expect(page(`projects/${slug}.html`).querySelectorAll('nav[aria-label="On this page"]')).toHaveLength(0);
   });
 
-  // gpu-fleet is on the rail frame: its list is in the rail, a plain nav (no closed summary), and the frame
-  // draws no second "On this page" of its own.
-  it("gpu-fleet has its list in the rail, one copy, linking its sections in order", () => {
-    const doc = page("projects/gpu-fleet.html");
+  // The pages on the rail frame (frontmatter `frame: rail`, read from the content): the list is in the rail, a plain
+  // nav (no closed summary), and the frame draws no second "On this page" of its own.
+  it("the rail pages are gpu-fleet and satisfactory-dash so far", () => {
+    expect(railStudies().sort()).toEqual(["gpu-fleet", "satisfactory-dash"]);
+  });
+
+  it.each(railStudies())("%s has its list in the rail, one copy, linking its sections in order", (slug) => {
+    const doc = page(`projects/${slug}.html`);
     const navs = doc.querySelectorAll('nav[aria-label="On this page"]');
     expect(navs).toHaveLength(1);
     expect(navs[0].closest(".rail")).not.toBeNull();

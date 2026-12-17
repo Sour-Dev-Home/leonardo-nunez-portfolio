@@ -18,70 +18,25 @@ describe("satisfactory-dash case study", () => {
     expect(metaContent(doc, 'meta[name="description"]')).toMatch(/^A Satisfactory server dashboard/);
   });
 
-  it("renders the heading, stack and every section", () => {
+  // The page is concept D (a rail and one text column): its sections, figures, sources and proofs are in
+  // satisfactory-dash.test.ts. Here: what every case study page has.
+  it("renders the heading and the stack (in the rail, with its facts) and keeps the demo", () => {
     expect(doc.querySelector("h1")?.text).toBe("satisfactory-dash");
-    expect(doc.querySelector(".cs-stack")?.text.split(" · ")).toContain("PostgreSQL");
-    expect(doc.querySelectorAll(".case-study-body h2").map((h) => h.text.trim())).toEqual([
-      "The problem",
-      "Finding the bottleneck",
-      "The production planner",
-      "How data gets in",
-      "The move to AWS",
-      "Keeping it running",
-      "Shipping it",
-      "Moving the agent into the game",
-      "The mod’s workflow",
-      "One way in",
-      "How to set it up",
-      "What I’d do differently",
-      "How it was built",
-    ]);
-  });
-
-  // The cover repeated the page's own heading, so it only makes the card and preview stills.
-  it("places both figures in the article, with no cover above the heading", () => {
-    expect(doc.querySelector(".satis-cover")).toBeNull();
-    expect(doc.querySelector('.world-satis figure[data-figure="outage"]')).not.toBeNull();
-    expect(doc.querySelector('figure[data-figure="cutover"]')).not.toBeNull();
-  });
-
-  it("keeps the deeper material in closed 'More detail' sections", () => {
-    const details = doc.querySelectorAll(".case-study-body details");
-    expect(details.filter((d) => /More detail/.test(d.querySelector("summary")?.text ?? "")).length).toBeGreaterThanOrEqual(2);
-    for (const d of details) expect(d.hasAttribute("open")).toBe(false);
-  });
-
-  it("links every claim's source in the public repo", () => {
+    expect(doc.querySelector(".rail-facts")?.text.replace(/\s+/g, " ")).toContain("Shipped · public demo");
     const links = hrefs(doc);
     expect(links).toContain("/");
-    for (const path of [
-      "frontend/src/components/DataAge.tsx",
-      "docs-vault/wiki/decisions/0058-native-readers-remove-frm.md",
-      "docs-vault/wiki/decisions/0066-mod-only-retire-node-agent-and-direct-poll.md",
-      "infra/aws/ecs.tf",
-      "docs-vault/wiki/runbooks/aws.md",
-      "docs-vault/wiki/decisions/0031-edge-agent.md",
-      "docs-vault/wiki/decisions/0034-backend-on-aws.md",
-      "docs-vault/wiki/decisions/0035-backups-off-aws.md",
-    ]) {
-      expect(links.some((h) => h.startsWith(GH + path)), path).toBe(true);
-    }
+    expect(links).toContain("https://demo.satis-manager.com");
+    expect(links).toContain("https://satis-manager.com");
     // ADR-0066 deleted the Node agent's and the Electron app's workspaces, so links into them 404.
     for (const gone of ["agent/", "server-manager/"]) {
       expect(links.filter((h) => h.startsWith(GH + gone)), gone).toEqual([]);
     }
-    expect(links).toContain("https://demo.satis-manager.com");
-    expect(links).toContain("https://satis-manager.com");
   });
 
-  it("links an issue number to that issue, not to a file", () => {
-    const a = doc.querySelectorAll(".case-study-body a").find((l) => l.text.trim() === "#425");
-    expect(a?.getAttribute("href")).toBe("https://github.com/Sour-Dev-Home/satisfactory-dash/issues/425");
-  });
-
-  it("tells how it was built in a sidenote: three agents first, then lanes", () => {
-    const notes = doc.querySelectorAll(".case-study-body .sidenote-note").map((n) => n.text);
-    expect(notes.some((t) => /architect/.test(t) && /lanes/i.test(t))).toBe(true);
+  it("keeps its figures in the satis world, with no cover above the heading", () => {
+    expect(doc.querySelector(".satis-cover")).toBeNull();
+    expect(doc.querySelector('.world-satis figure[data-figure="outage"]')).not.toBeNull();
+    expect(doc.querySelector('figure[data-figure="cutover"]')).not.toBeNull();
   });
 
   it("references media that is actually in the build", () => {

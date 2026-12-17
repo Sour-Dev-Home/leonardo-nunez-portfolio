@@ -177,7 +177,7 @@
   width: 100%;
   height: auto;
 }
-.rail-main svg text {
+.rail-main .arch svg text {
   font-family: var(--font-text);
   text-anchor: middle;
 }
@@ -461,3 +461,23 @@
 
 /* The small reveal in motion.css animates this page's two columns like any case study; nothing here moves
    otherwise. Reduced motion zeroes --dur-fast, so the arrow and chevron stay still. */
+
+/* ---------- a short list of steps with a word each (the system of satisfactory-dash) ---------- */
+.flow {
+  display: grid;
+  gap: var(--space-4);
+  margin: var(--space-5) 0;
+}
+.flow li {
+  display: grid;
+  grid-template-columns: 1.75rem minmax(0, 1fr);
+  gap: 0 var(--space-3);
+}
+.flow .i {
+  color: var(--accent);
+  grid-row: span 2;
+  margin-top: 0.125rem;
+}
+.flow b {
+  color: var(--ink);
+}

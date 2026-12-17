@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import type { HTMLElement } from "node-html-parser";
-import { page, hrefs, GPU_FLEET_READ_LIMIT, visibleReadWords } from "./helpers";
+import { page, hrefs, GPU_FLEET_READ_LIMIT, visibleReadWords, railStudies } from "./helpers";
 import linksBefore from "./gpu-fleet-links.json";
 import { STATIONS } from "../../src/components/fleet/pipeline/pipeline";
 
@@ -8,7 +8,8 @@ const G = "https://github.com/Sour-Dev-Home/gpu-fleet/";
 const PINNED = "6cae83b"; // gpu-fleet origin/main, where the two snippets and the two tests are read from
 
 // The page is concept D (approved 2026-12-17): a sticky rail and one text column that opens with Why, Who, How,
-// What. Only gpu-fleet uses it; the other case studies keep the head and the "On this page" list.
+// What. satisfactory-dash uses it too (satisfactory-dash.test.ts); the other case studies keep the head and the
+// "On this page" list.
 describe("gpu-fleet case study: concept D", () => {
   const doc = page("projects/gpu-fleet.html");
   const body = doc.querySelector(".case-study-body")!;
@@ -191,13 +192,15 @@ describe("gpu-fleet case study: concept D", () => {
     expect(n).toBeGreaterThan(1200); // the owner rejected short pages (2026-12-17)
   });
 
-  it("ships the rail's CSS with this page only, not with the other case studies", () => {
+  it("ships the rail's CSS to the rail pages only, not to the other case studies", () => {
     const sheets = (slug: string) => page(`projects/${slug}.html`).querySelectorAll('link[rel="stylesheet"]').map((l) => l.getAttribute("href"));
     const mine = sheets("gpu-fleet").filter((h) => !sheets("lanes").includes(h));
     expect(mine.length).toBeGreaterThan(0);
-    for (const slug of ["satisfactory-dash", "metaphor-refantazio", "lanes", "leonardonunez-dev"]) {
+    // the rail pages share the sheet; the other case studies never load it
+    for (const slug of ["metaphor-refantazio", "lanes", "leonardonunez-dev"]) {
       expect(sheets(slug).filter((h) => mine.includes(h)), slug).toEqual([]);
     }
+    for (const slug of railStudies()) expect(sheets(slug).filter((h) => mine.includes(h)).length, slug).toBeGreaterThan(0);
   });
 
   // Sticky at 1280 and static below 960 are checked in a browser: e2e/gpu-fleet-page.spec.ts.
@@ -235,7 +238,7 @@ describe("gpu-fleet: where the footage goes", () => {
 });
 
 describe("the other case studies keep their old shape", () => {
-  it.each(["satisfactory-dash", "metaphor-refantazio", "lanes", "leonardonunez-dev"])("%s has the head, no rail", (slug) => {
+  it.each(["metaphor-refantazio", "lanes", "leonardonunez-dev"])("%s has the head, no rail", (slug) => {
     const doc = page(`projects/${slug}.html`);
     expect(doc.querySelector("header.cs-head")).not.toBeNull();
     expect(doc.querySelector(".rail-layout")).toBeNull();
