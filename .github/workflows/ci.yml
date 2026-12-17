@@ -328,7 +328,7 @@ jobs:
             printf '%s\n' "$PII_PATTERNS" | tr -d '\r' | sed '/^[[:space:]]*$/d' > "$PATTERN_FILE"
             # The public contact address is allowed in these two files only (CLAUDE.md rule 3); they are
             # still scanned for everything else, with the address taken out first.
-            CONTACT='^(src/components/Contact\.tsx|tests/dist/home\.test\.ts)$'
+            CONTACT='^(src/lib/contact\.ts|tests/dist/home\.test\.ts)$'
             PII_HITS=$({
               echo "$FILES" | grep -vE "$CONTACT" | xargs -r grep -Hn -iF -f "$PATTERN_FILE" 2>/dev/null || true
               echo "$FILES" | { grep -E "$CONTACT" || true; } | while IFS= read -r f; do

@@ -145,6 +145,25 @@
   display: inline-flex;
   align-items: center;
 }
+.site-footer p {
+  margin: 0;
+}
+.footer-reach {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--space-5);
+  color: var(--ink-soft);
+}
+.footer-links {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.footer-links a {
+  color: var(--ink);
+  font-weight: 600;
+}
 
 /* Desktop: the asymmetric grid. Headings sit in a narrow left column (a quarter:
    about 270 px at 1280, still wider than "Contact"; an fr column never shrinks
