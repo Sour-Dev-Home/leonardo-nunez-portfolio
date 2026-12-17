@@ -50,6 +50,7 @@ export const SPECS: Record<string, readonly string[] | "tagged"> = {
   "machine-states.spec.ts": ["case-study"],
   "gpu-fleet-page.spec.ts": ["gpu-fleet"],
   "satisfactory-dash-page.spec.ts": ["case-study"],
+  "sources-list.spec.ts": ["gpu-fleet", "case-study"],
   "metaphor-figures.spec.ts": ["metaphor"],
   "layout.spec.ts": "tagged",
   "loading-helpers.spec.ts": [],
