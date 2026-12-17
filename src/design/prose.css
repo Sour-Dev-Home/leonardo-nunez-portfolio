@@ -302,6 +302,7 @@
     grid-row: 1;
     position: sticky;
     top: calc(var(--header-h) + var(--space-5));
+    margin-top: var(--space-6);
     /* A window shorter than the list scrolls the list itself instead of cutting off its last links. */
     max-height: calc(100vh - var(--header-h) - 2 * var(--space-5));
     max-height: calc(100dvh - var(--header-h) - 2 * var(--space-5));
@@ -318,7 +319,6 @@
   .toc-wide {
     display: block;
     border-top: 1px solid var(--rule);
-    margin: var(--space-6) 0 0;
   }
   /* The list scrolls, so an outline outside a link would be clipped at the edge. */
   .toc-wide a:focus-visible {
