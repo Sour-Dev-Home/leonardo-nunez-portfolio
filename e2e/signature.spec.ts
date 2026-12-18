@@ -87,6 +87,27 @@ test.describe("Metaphor's title on the splat", () => {
     expect(r.covered, "light text on the splat").toEqual([]);
   });
 
+  // The card-to-page transition moves the title as one image and keeps only what lies inside the title's box: a splat
+  // reaching past it on the left vanished mid-move and came back at the end.
+  for (const [where, url, title] of [
+    ["on the Home card", "/", '.work-card[data-skin="metaphor-refantazio"] .sig-title'],
+    ["in the case-page header", "/projects/metaphor-refantazio", ".phead .sig-title"],
+  ] as const) {
+    test(`the title's box reaches round the splat side to side, so the transition keeps all of it, ${where}`, async ({ page }) => {
+      await page.goto(url, { waitUntil: "networkidle" });
+      const [t, splat] = await page.locator(title).evaluate((el) => {
+        const hl = el.querySelector(".hl")!;
+        const fs = parseFloat(getComputedStyle(hl).fontSize);
+        const h = hl.getBoundingClientRect();
+        const b = el.getBoundingClientRect();
+        // the ::before's inline insets: -1.25em left, -1.5em right
+        return [[b.left, b.right], [h.left - 1.25 * fs, h.right + 1.5 * fs]];
+      });
+      expect(t[0], "title box's left edge vs the splat's").toBeLessThanOrEqual(splat[0] + 0.5);
+      expect(t[1], "title box's right edge vs the splat's").toBeGreaterThanOrEqual(splat[1] - 0.5);
+    });
+  }
+
   test("the word is deep rust on a paper splat, 8.6:1 either way", async ({ page }) => {
     await page.goto("/projects/metaphor-refantazio", { waitUntil: "networkidle" });
     const [ink, splat] = await page.locator(".phead .hl").evaluate((el) => [

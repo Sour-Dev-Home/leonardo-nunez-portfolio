@@ -117,6 +117,12 @@
 [data-skin="metaphor-refantazio"] .sig-title {
   margin-bottom: 0.5em;
 }
+/* The card-to-page transition moves the title as one image and keeps only what lies inside its box, so the box
+   reaches round the splat (padding) without moving anything (the same negative margin). */
+[data-skin="metaphor-refantazio"] .sig-title {
+  padding-inline: 1.4em 1.6em;
+  margin-inline: -1.4em -1.6em;
+}
 .phead[data-skin="metaphor-refantazio"] .sig-title {
   margin-bottom: 0.4em;
 }
