@@ -3,7 +3,8 @@ import { page, metaContent, distFileExists, railStudies } from "./helpers";
 
 // Every case study starts (name, one sentence, the facts) and ends (next project, how to reach me) the same way.
 // The order is the one projects are listed in on Home, wrapping round.
-const SLUGS = ["gpu-fleet", "satisfactory-dash", "metaphor-refantazio", "lanes", "leonardonunez-dev"];
+// Home's order (`order` in each frontmatter): gpu-fleet, Metaphor, satisfactory-dash (maintainer's ruling, 2026-12-17), then the rest.
+const SLUGS = ["gpu-fleet", "metaphor-refantazio", "satisfactory-dash", "lanes", "leonardonunez-dev"];
 // The pages on the rail frame (frontmatter `frame: rail`): the rail holds the name, a lead and the facts, not the head.
 const RAIL = railStudies();
 

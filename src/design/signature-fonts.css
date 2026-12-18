@@ -1,0 +1,26 @@
+/* The three faces of the case-page headers' faded marks: Special Elite (gpu-fleet's stamp), Big Shoulders Stencil
+   Display 800 (satisfactory-dash's "60 / min") and Mrs Saint Delafield (Metaphor's "play it by ear"). Latin subset,
+   self-hosted from Fontsource 5.3.1 (licences beside the files in public/fonts). Imported by the case header only,
+   and a browser fetches a face only when text uses it, so a page loads just its own. font-display: optional, like
+   every face on the site (docs/STYLE.md): a late font is never swapped in. */
+@font-face {
+  font-family: "Special Elite";
+  src: url("/fonts/special-elite-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: optional;
+}
+@font-face {
+  font-family: "Big Shoulders Stencil Display";
+  src: url("/fonts/big-shoulders-stencil-display-latin-800-normal.woff2") format("woff2");
+  font-weight: 800;
+  font-style: normal;
+  font-display: optional;
+}
+@font-face {
+  font-family: "Mrs Saint Delafield";
+  src: url("/fonts/mrs-saint-delafield-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: optional;
+}

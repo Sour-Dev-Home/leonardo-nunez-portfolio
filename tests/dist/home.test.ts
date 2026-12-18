@@ -4,7 +4,6 @@ import sharp from "sharp";
 import { describe, it, expect } from "vitest";
 import { SITE, page, metaContent, hrefs, distFileExists } from "./helpers";
 import { RUNNABLE_SCRIPTS } from "./budget";
-import records from "../../src/data/records.json";
 import { CONTACT, REACH, ROLES } from "../../src/lib/contact";
 
 describe("home page", () => {
@@ -25,14 +24,15 @@ describe("home page", () => {
     expect(ids).toEqual(["top", "work", "more", "contact"]);
   });
 
-  it("gives the same merge count in the proof row and on the lanes line", () => {
-    const proof = doc.querySelectorAll(".proof-n").at(-1)!.text;
-    expect(doc.querySelector("#more")!.text).toContain(`${proof} PRs merged`);
+  it("has no numbers row: the proof row is gone from Home", () => {
+    expect(doc.querySelectorAll(".proof, .proof-row, .proof-n")).toHaveLength(0);
+    expect(doc.text).not.toContain("pull requests merged in my own merge-gate project");
   });
 
   it("lists every project in order", () => {
-    const cards = doc.querySelectorAll("#work .work-card h3").map((h) => h.text.trim());
-    expect(cards).toEqual(["gpu-fleet", "satisfactory-dash", "Metaphor: ReFantazio accessibility mod"]);
+    const cards = doc.querySelectorAll("#work .work-card h3").map((h) => h.text.replace(/\s+/g, " ").trim());
+    // The maintainer's order (2026-12-17): gpu-fleet, Metaphor, satisfactory-dash at the bottom.
+    expect(cards).toEqual(["gpu-fleet", "Metaphor: ReFantazio accessibility mod", "satisfactory-dash"]);
     const more = doc.querySelectorAll("#more .more h3").map((h) => h.text.trim());
     expect(more).toEqual(["lanes", "leonardonunez.dev", "local-worker"]);
   });
@@ -43,38 +43,70 @@ describe("home page", () => {
     expect(doc.querySelector("#more h2")?.text).toBe("More projects");
   });
 
-  it("puts 'Read the case study' straight after the stack on every card, and drops 'Repo' and the badge", () => {
+  it("shows title, status and one line on every card, and keeps tools, one fact and the links in the part that opens", () => {
     const cards = doc.querySelectorAll("#work .work-card");
     expect(cards).toHaveLength(3);
-    for (const card of cards) {
-      const after = card.querySelector(".work-card-summary")!.nextElementSibling!;
-      const next = after.classList.contains("stack-list") ? after.nextElementSibling! : after;
-      const read = next.querySelector("a.read");
-      const name = card.querySelector("h3")!.text.trim();
-      // The project's name is there for a screen reader's list of links; sighted readers have the card's heading.
-      expect(read?.text.trim()).toBe(`Read the case study: ${name} →`);
-      expect(card.querySelectorAll(".project-links a").at(-1)?.text.trim()).toBe(`Repository: ${name}`);
+    const facts = [
+      "The first real batch: 89 of 89 jobs done in 12 minutes, on two GPUs.",
+      "v0.1.0 released on 9 December 2026; free and GPL-3.0.",
+      "In production on AWS; sign-up open since November 2026.",
+    ];
+    cards.forEach((card, i) => {
+      const name = card.querySelector("h3")!.text.replace(/\s+/g, " ").trim();
+      expect(card.querySelector(".work-card-status .status")).not.toBeNull();
+      expect(card.querySelector(".work-card-summary")!.text.trim().length).toBeGreaterThan(40);
+      const more = card.querySelector(".work-card-more")!;
+      expect(more.querySelectorAll(".stack-list li").length).toBeGreaterThan(0);
+      expect(more.querySelectorAll(".stack-list li").length).toBeLessThanOrEqual(5);
+      expect(more.querySelector(".work-card-fact")!.text).toBe(facts[i]);
+      // The title is the card's one link to its case study (stretched over it); "Read the case study" is words only.
+      expect(card.querySelectorAll("a").filter((a) => a.getAttribute("href")!.startsWith("/projects/"))).toHaveLength(1);
+      expect(more.querySelector(".work-card-cta")?.getAttribute("aria-hidden")).toBe("true");
+      expect(card.querySelector(".project-links a:last-child")?.text.trim()).toBe(`Repository: ${name}`);
       for (const hidden of card.querySelectorAll(".project-links .visually-hidden")) expect(hidden.text).toBe(`: ${name}`);
-      expect(read?.getAttribute("href")).toBe(card.querySelector("h3 a")!.getAttribute("href"));
-      expect(card.querySelectorAll(".stack-list li").length).toBeLessThanOrEqual(5);
-    }
+      // No anchor inside an anchor, and the other links are not inside the title link.
+      expect(card.querySelectorAll("a a")).toHaveLength(0);
+      expect(card.querySelectorAll("h3 a")).toHaveLength(1);
+      expect(card.querySelector("h3 a")!.getAttribute("href")).toBe(card.getAttribute("data-vt") ? `/projects/${card.getAttribute("data-vt")}` : "");
+    });
     expect(doc.querySelectorAll("a").filter((a) => a.text.trim() === "Repo")).toHaveLength(0);
     expect(doc.querySelectorAll(".badge")).toHaveLength(0);
   });
 
-  it("shows each card's state in words", () => {
+  it("has no thumbnail slots: gpu-fleet's animated cover is the only picture left on a card", () => {
+    expect(doc.querySelectorAll("#work .work-card-media")).toHaveLength(1);
+    expect(doc.querySelectorAll("#work .work-card img")).toHaveLength(0);
+    expect(doc.querySelector('#work .work-card[data-vt="gpu-fleet"] .work-card-media-anim svg.fc')).not.toBeNull();
+  });
+
+  it("gives each card its project's skin, corner drawing (belts, rings, none for gpu-fleet) and view-transition group", () => {
+    const by = (slug: string) => doc.querySelector(`#work .work-card[data-skin="${slug}"]`)!;
+    expect(by("gpu-fleet").querySelector("svg.motif")).toBeNull();
+    expect(by("satisfactory-dash").querySelector("svg.motif-belts")?.getAttribute("aria-hidden")).toBe("true");
+    expect(by("metaphor-refantazio").querySelector("svg.motif-rings")?.getAttribute("aria-hidden")).toBe("true");
+    for (const svg of doc.querySelectorAll("#work svg.motif")) expect(svg.getAttribute("focusable")).toBe("false");
+    for (const slug of ["gpu-fleet", "satisfactory-dash", "metaphor-refantazio"]) expect(by(slug).getAttribute("data-vt")).toBe(slug);
+  });
+
+  it("breaks Metaphor's card title after the colon, with ReFantazio on the splat", () => {
+    const title = doc.querySelector('#work .work-card[data-skin="metaphor-refantazio"] h3 .sig-title')!;
+    expect(title.querySelectorAll("br")).toHaveLength(1);
+    expect(title.querySelector(".hl")?.text).toBe("ReFantazio");
+  });
+
+  it("shows each card's state in words, in the new order", () => {
     const states = doc.querySelectorAll("#work .work-card .status").map((s) => [s.text, s.classList.contains("is-building")]);
     expect(states).toEqual([
       ["Core shipped · extending", true],
-      ["Shipped · public demo", false],
       ["Released · v0.1.0", true],
+      ["Shipped · public demo", false],
     ]);
     expect(doc.querySelector("#more .status")?.text).toBe("Retired");
     expect(doc.querySelectorAll("#more .status")).toHaveLength(1);
   });
 
   it("opens only satisfactory-dash's demo from a card", () => {
-    const demos = doc.querySelectorAll("#work .work-card a").filter((a) => a.text.trim() === "Open the demo");
+    const demos = doc.querySelectorAll("#work .work-card a").filter((a) => a.text.trim().startsWith("Open the demo"));
     expect(demos.map((a) => a.getAttribute("href"))).toEqual(["https://demo.satis-manager.com"]);
   });
 
@@ -125,8 +157,8 @@ describe("home page", () => {
     const caseLinks = [...new Set(inList.filter((h) => h.startsWith("/projects/")))];
     expect(caseLinks).toEqual([
       "/projects/gpu-fleet",
-      "/projects/satisfactory-dash",
       "/projects/metaphor-refantazio",
+      "/projects/satisfactory-dash",
       "/projects/lanes",
       "/projects/leonardonunez-dev",
     ]);
@@ -160,7 +192,7 @@ describe("home page", () => {
   });
 });
 
-describe("home page: hero and proof row", () => {
+describe("home page: the hero", () => {
   const doc = page("index.html");
   const hero = doc.querySelector("section#top")!;
 
@@ -171,19 +203,15 @@ describe("home page: hero and proof row", () => {
     expect(buttons[0].text.trim()).toBe("Email me");
   });
 
-  it("says what the owner does, in the largest sentence", () => {
-    const lede = hero.querySelector(".hero-lede")!;
-    expect(lede.text).toContain("AI coding agents");
-    expect(lede.text).toContain("run it in production");
-    expect(hero.querySelector(".label")?.text).toBe("Full-stack, backend, platform and AI tooling");
-    expect(hero.querySelector("h1")?.text).toBe("Leonardo Nunez");
-  });
-
-  it("describes the mod as it is today, not as playable blind as a whole", () => {
-    const more = hero.querySelector(".hero-more")!.text;
-    expect(more).toContain("required checks");
-    expect(more).toContain("from a new game through the first boss");
-    expect(more).not.toMatch(/playable blind/);
+  it("leads with the headline as the h1, light with the second half heavy, and one line under it", () => {
+    const h1 = hero.querySelector("h1")!;
+    expect(h1.text.replace(/\s+/g, " ").trim()).toBe("Software in production, with every decision written down.");
+    expect(h1.querySelector("b")?.text).toBe("with every decision written down.");
+    expect(hero.querySelector(".hero-more")?.text).toBe(
+      "I design the system, AI coding agents help build it, and nothing merges until the tests pass.",
+    );
+    expect(hero.querySelector(".label")?.text).toBe("Leonardo Nunez · Full-stack, backend, platform and AI tooling");
+    expect(doc.querySelectorAll("h1")).toHaveLength(1);
   });
 
   it("states the mod's reach as released: a screen reader, from a new game through the first boss", () => {
@@ -201,27 +229,6 @@ describe("home page: hero and proof row", () => {
   it("no longer says 'Full-stack developer' or 'Get in touch'", () => {
     expect(doc.text.match(/Full-stack developer/g) ?? []).toHaveLength(0);
     expect(doc.text).not.toContain("Get in touch");
-  });
-
-  it("puts the proof row straight after the hero, three facts that link to where each can be checked", () => {
-    const proof = hero.nextElementSibling?.querySelector("ul.proof") ?? hero.nextElementSibling;
-    expect(proof?.classList.contains("proof")).toBe(true);
-    // It fades in with the hero, not before it.
-    expect(proof!.parentNode!.classList.contains("reveal")).toBe(true);
-    const items = proof!.querySelectorAll("li");
-    expect(items).toHaveLength(3);
-    // The demo runs on sample data and never mentions AWS, so "In production on AWS" goes to the case study.
-    expect(items.map((li) => li.querySelectorAll("a").map((a) => [a.text, a.getAttribute("href")]))).toEqual([
-      [
-        ["In production on AWS", "/projects/satisfactory-dash"],
-        ["public demo", "https://demo.satis-manager.com"],
-      ],
-      [["written decisions", "/decisions"]],
-      [["pull requests merged", "/projects/lanes"]],
-    ]);
-    expect(items.map((li) => li.querySelector(".proof-n")!.text)).toEqual(["Live", String(records.total), "368"]);
-    expect(items[1].text).toContain("counted 16 Dec 2026");
-    expect(items[2].text).toContain("pull requests merged in my own merge-gate project");
   });
 });
 

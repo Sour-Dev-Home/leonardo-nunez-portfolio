@@ -24,10 +24,16 @@ describe("metaphor case study: concept D", () => {
     expect(doc.querySelector("header.cs-head")).toBeNull();
   });
 
-  it("has the rail: the title, a lead, the facts and three named icon links", () => {
+  it("has the header (title, lead) and the rail (small title, the facts and three named icon links)", () => {
     const rail = body.querySelector(".rail")!;
-    expect(rail.querySelector("h1")?.text.trim()).toBe("Metaphor: ReFantazio accessibility mod");
-    expect(rail.querySelector(".rail-lead")!.text.trim().length).toBeGreaterThan(40);
+    expect(rail.querySelector("h1")).toBeNull();
+    expect(rail.querySelector(".rail-title")?.text.trim()).toBe("Metaphor: ReFantazio accessibility mod");
+    // The header title is the name, broken after the colon, with ReFantazio on the splat; the rest is read but not seen.
+    const h1 = doc.querySelector(".phead h1")!;
+    expect(h1.text.replace(/\s+/g, " ").trim()).toBe("Metaphor: ReFantazio accessibility mod");
+    expect(h1.querySelectorAll("br")).toHaveLength(1);
+    expect(h1.querySelector(".hl")?.text).toBe("ReFantazio");
+    expect(doc.querySelector(".phead .phead-lead")!.text.trim().length).toBeGreaterThan(40);
     expect(doc.querySelectorAll("h1")).toHaveLength(1);
     expect(doc.querySelectorAll("h1, h2, h3, h4")[0].tagName).toBe("H1");
     expect(rail.querySelector(".rail-facts")!.text.replace(/\s+/g, " ")).toContain("Released · v0.1.0");
@@ -37,15 +43,6 @@ describe("metaphor case study: concept D", () => {
       ["Releases", `${M}releases`],
       ["Decision records", `${M}tree/2ef4a4c/docs/adr`],
     ]);
-  });
-
-  // The rail's h1 is sized for a short name ("gpu-fleet"); a long one breaks mid-word in the rail's width ("ReFantazi/o"),
-  // so only a long name gets the smaller size. The two pages with short names must keep their h1 as it was.
-  it("sizes a long name down in the rail, and leaves the short names as they were", () => {
-    expect(body.querySelector(".rail h1")!.classList.contains("long")).toBe(true);
-    for (const slug of ["gpu-fleet", "satisfactory-dash"]) {
-      expect(page(`projects/${slug}.html`).querySelector(".rail h1")!.hasAttribute("class"), slug).toBe(false);
-    }
   });
 
   it("opens with Why, Who, How, What, before the system, and the nav's first link goes there", () => {

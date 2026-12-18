@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { overflowX, titleGap } from "../src/design/checks/checks";
 import { inPage } from "./in-page";
-import { PAGES, pageTag } from "./pages";
+import { PAGES, RAIL_PAGES, pageTag } from "./pages";
 
 for (const { name, path, status } of PAGES) {
   test(`${name} loads with status ${status}`, { tag: pageTag(name) }, async ({ page }) => {
@@ -39,6 +39,16 @@ for (const { name, path, status } of PAGES) {
     await page.goto(path, { waitUntil: "networkidle" });
     // Caught on /about and /kit: a grid meant for the home hero's portrait put the
     // kicker in one column and the h1 in the other.
+    if (RAIL_PAGES.includes(name)) {
+      // A rail page's title is in its coloured header: it starts at the header's padding edge.
+      const gap = await page.evaluate(() => {
+        const head = document.querySelector(".phead")!;
+        const pad = parseFloat(getComputedStyle(head).paddingLeft);
+        return document.querySelector(".phead h1")!.getBoundingClientRect().left - (head.getBoundingClientRect().left + head.clientLeft + pad);
+      });
+      expect(Math.abs(gap)).toBeLessThan(1);
+      return;
+    }
     const gap = await inPage(page, "h1", titleGap);
     expect(Math.abs(gap)).toBeLessThan(1);
   });

@@ -1,27 +1,29 @@
 ---
-// The rail of a concept D case study: the title, a one-line lead, the section list and the icon-only links. Sticky
-// beside the text on wide screens, stacked above it under 60rem. The layout (CaseStudy.astro, `frame: rail`) draws no
-// head, so this holds the page's h1. Its CSS is imported here, so only rail pages load it. The page passes its own
-// lead, section list and links (gpu-fleet: src/components/fleet/case/data.ts).
+// The rail of a concept D case study: a small title line, the section list and the icon-only links. The big title
+// and the lead are in the coloured header above (src/components/signature/CaseHeader.astro). Sticky beside the text
+// on wide screens, stacked above it under 60rem. Its CSS is imported here, so only rail pages load it. The page
+// passes its own section list and links (gpu-fleet: src/components/fleet/case/data.ts).
 import "./case.css";
+// The signatures (header, marker, Proof lines, footer drawing) and the faces of the header marks: rail pages only.
+import "../../design/signature.css";
+import "../../design/signature-fonts.css";
 import Icon from "../../design/components/Icon.astro";
 import { StatusMark } from "../StatusMark";
+import { SIGNATURES, slugFromPath } from "../signature/data";
 
 interface Props {
   /** The page's frontmatter (MDX exposes it): the name, the status words and the "Last updated" date. */
   frontmatter: { name: string; status: "in-progress" | "shipped"; statusLabel?: string; retired?: boolean; updated: Date | string };
-  /** One sentence under the name. */
-  lead: string;
   /** The nav: each entry's id is the id of a section on the page. */
   sections: readonly { id: string; title: string; icon: string }[];
   /** The icon-only links under the nav. Each needs a label, because it has no text. */
   links: readonly { label: string; href: string; icon: string; set: "brand" | "lucide" }[];
 }
-const { frontmatter, lead, sections, links } = Astro.props;
-
-// The h1 is sized for a short name ("gpu-fleet"). A name longer than this gets class "long", a smaller size that keeps
-// each word whole in the rail's width; shorter names carry no class, so their HTML is unchanged.
-const LONG_NAME = 24;
+const { frontmatter, sections, links } = Astro.props;
+// The mark beside the current section is the project's own (a ticket, a belt item or a ping). The slug is the last
+// part of the URL.
+const slug = slugFromPath(Astro.url.pathname);
+const marker = SIGNATURES[slug]?.marker;
 
 // "17 Dec 2026": typed out, not Intl, because locales differ ("Sept") and the case-study head does the same.
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -33,9 +35,22 @@ const text = `${day.getUTCDate()} ${MONTHS[day.getUTCMonth()]} ${day.getUTCFullY
 <div class="rail-col">
   <div class="rail">
     <p class="cs-back"><a href="/">← All projects</a></p>
-    <h1 {...(frontmatter.name.length > LONG_NAME ? { class: "long" } : {})}>{frontmatter.name}</h1>
-    <p class="rail-lead">{lead}</p>
+    <p class="rail-title">{frontmatter.name}</p>
     <nav aria-label="On this page">
+      {marker && marker === "item" && <span class="rail-belt" aria-hidden="true"></span>}
+      {marker && (
+        <span class="rail-mark" data-marker={marker} aria-hidden="true">
+          {marker === "ticket" && (
+            <svg width="20" height="16" viewBox="0 0 20 16"><rect x="1" y="2" width="18" height="12" rx="2" fill="var(--sg-rust)" /><line x1="6" y1="2" x2="6" y2="14" stroke="var(--sg-paper)" stroke-dasharray="2 2" /></svg>
+          )}
+          {marker === "item" && (
+            <svg width="20" height="16" viewBox="0 0 20 16"><rect x="5" y="3" width="11" height="10" rx="2" fill="var(--sg-rust)" /></svg>
+          )}
+          {marker === "ping" && (
+            <svg width="20" height="16" viewBox="0 0 20 16"><circle class="ring" cx="10" cy="8" r="7" fill="none" stroke="var(--sg-teal)" stroke-width="1.4" /><circle cx="10" cy="8" r="4" fill="var(--sg-rust)" /></svg>
+          )}
+        </span>
+      )}
       {sections.map((s) => <a href={`#${s.id}`}><Icon name={s.icon} />{s.title}</a>)}
     </nav>
     <div class="links">
@@ -47,3 +62,7 @@ const text = `${day.getUTCDate()} ${MONTHS[day.getUTCMonth()]} ${day.getUTCFullY
     </p>
   </div>
 </div>
+
+<script>
+  import "../signature/rail-marker";
+</script>

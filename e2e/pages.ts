@@ -58,6 +58,7 @@ export const SPECS: Record<string, readonly string[] | "tagged"> = {
   "loading.spec.ts": "tagged",
   "prerender.spec.ts": ["home", "case-study"],
   "sidenote.spec.ts": ["kit"],
+  "signature.spec.ts": ["home", "case-study", "metaphor", "gpu-fleet"],
   "site-figure.spec.ts": ["site"],
   "type.spec.ts": ["home", "case-study", "lanes", "about", "kit"],
   "visual.spec.ts": "tagged",

@@ -135,3 +135,14 @@ export const SATISFACTORY_READ_LIMIT = 3200;
  * words (the old page, counted the same way over its whole body: 2,177); the limit is that plus about 10%.
  */
 export const METAPHOR_READ_LIMIT = 3300;
+
+/** The CSS one built page loads: the stylesheets it links plus its own inlined <style> blocks. */
+export function pageCss(file: string): string {
+  const doc = page(file);
+  const linked = doc
+    .querySelectorAll('link[rel="stylesheet"]')
+    .map((l) => join(DIST, l.getAttribute("href")!.replace(/^\//, "")))
+    .filter((f) => existsSync(f))
+    .map((f) => readFileSync(f, "utf-8"));
+  return [...linked, ...doc.querySelectorAll("style").map((s) => s.text)].join("\n");
+}

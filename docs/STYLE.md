@@ -101,12 +101,13 @@ reading text. Nothing starts anywhere else unless it is inside a table or a figu
 
 ### The rail frame (concept D)
 
-A project can ask for `frame: rail` in its frontmatter. The layout then draws no head and no "On this page"; the
-page brings a sticky rail (title, one-line lead, section list with icons, icon-only links) beside one text column,
+A project can ask for `frame: rail` in its frontmatter. The layout then draws no plain head and no "On this page", but a coloured header
+("Home cards and signatures": status, title, lead); the page brings a sticky rail (a small title line, section list with
+icons, icon-only links) beside one text column,
 stacked above it under 60rem. gpu-fleet, satisfactory-dash and Metaphor use it so far (the owner approved the layout on
 2026-12-17; the other case studies move later, one step each). The shared parts are in `src/components/case`
-(`Rail`, `Problem`, `Proof`, `CodeSnippet`, `SourcesList` and the CSS); a page passes its own lead, sections, links and
-sources as props. A page's Proof line names a test or a measurement in its repository, linked at one pinned commit. Rules: it opens with Why, Who, How, What; no rules or borders; one closed
+(`Rail`, `Problem`, `Proof`, `CodeSnippet`, `SourcesList` and the CSS; the header, marker and footer drawing are in `src/components/signature`); a page passes its own lead, sections, links and
+sources as props. A page's Proof line names a test or a measurement in its repository, linked at one pinned commit. Rules: it opens with Why, Who, How, What; no rules or borders in `case.css` (a Proof line has its own box, drawn in `signature.css`; see "Home cards and signatures"); one closed
 `<details>` ("Sources and proof") holds every source; icons are Lucide (and the GitHub mark from Simple Icons), copied
 into `src/icons` and drawn at build time by `Icon`, always `aria-hidden`, so an icon-only link carries an `aria-label`.
 Its CSS ships with the rail pages only (`src/components/case/case.css`). They are longer than the 1100-word limit of
@@ -121,14 +122,16 @@ its own text equivalent as a fold-out (Metaphor's `ff-details`) keeps it; "one f
 - Chrome prerenders a page when its link is hovered (speculation rules in
   `Shell.astro`), so the cross-fade starts from a page that is already loaded.
 - Both turn off under reduced motion. No JavaScript.
+- Home cards to case pages: a card becomes the page's header (see "Home cards and signatures").
 - Anything new must pass the loading-state tests (`e2e/loading.spec.ts`): nothing
   may overlap mid-load or at 0, 50 or 100% of an animation, and media must reserve
   its space (`width` and `height` on every image and video).
 
 ## Card covers
 
-A project's picture on the home page. Add it to the project's frontmatter and the
-card shows it; leave it out and the card is text only (no placeholder).
+A project's picture. Home no longer shows a 16:9 thumbnail on its cards (the cards are the colour boxes of
+"Home cards" below); the only cover a card still shows is an animated one (`cover.anim`, gpu-fleet's pipeline). A still
+`cover.src` stays the project's picture for everything else. The rules below are kept for that.
 
 ```yaml
 cover:
@@ -159,13 +162,74 @@ cover:
 - **Not the link preview:** `ogImage` (1200 × 630) is the social card; it can be
   the same picture, but the two fields are separate.
 
+## Home cards and signatures (step 17)
+
+The three featured projects are an overlapped stack of cards in the work column, in Home's order (`order` in each
+frontmatter: gpu-fleet, Metaphor, satisfactory-dash). Each case study (the rail pages) has the same project colours
+as its card, so the card can become the page's header.
+
+| Project | Box colour | Drawing (teal) | Faded mark behind the header |
+|---|---|---|---|
+| gpu-fleet | paper `#f3efe6`, ink border | leases to GPU chips (case page only; its header drawing is the wide form, filling the right half) | "LEASE EXPIRED / RETRIED, NOT LOST" stamp, Special Elite |
+| Metaphor | deep rust `#7a2810` | sonar rings | "play it by ear", Mrs Saint Delafield |
+| satisfactory-dash | `#141414` | belts, mirrored | "60 / min" with a hazard strip, Big Shoulders Stencil Display 800 |
+
+- **Stack:** each card tucks 32px under the next (the overlap only ever covers bottom padding), in a 1.5px ink border.
+  **No shadows anywhere** (the rule above stands; the overlap reads through the border and the colour change). Always
+  shown: title, status, one line, and gpu-fleet's animated cover. On hover or keyboard focus the card opens in one
+  smooth step (CSS only): it lifts, comes to the front, and shows its tools, one `fact` (frontmatter, from the case
+  study) and its links. On touch (`hover: none`) the cards sit apart with everything shown. No JavaScript.
+- **Links:** the title link is stretched over the card; "Read the case study →" is words, not a second link; "Open the
+  demo" and "Repository" sit above it with their own focus rings. No nested anchors.
+- **Colours** are fixed per project in `src/design/signature.css`, which also re-scopes the site tokens inside a box, so
+  a card and a header look the same in light and dark mode. Contrast pairs are in the PR for step 17.
+- **Drawings** (`src/components/signature/Motif.tsx`): teal line art, `aria-hidden`, `pointer-events: none`. A case
+  header's drawing is the page's one moving thing; a Home card's drawing moves only while the card is hovered or
+  focused; nothing moves under reduced motion. The gpu-fleet chip's "glow" is a flat fill change (no blur).
+- **Metaphor's title** breaks after "Metaphor:" and sets "ReFantazio" on the Shard 14 ink splat: a paper (`#f3efe6`)
+  mask of `public/images/metaphor/splat-shard14-core.webp` with the word in rust `#7a2810`. Every letter must sit on
+  the splat (`e2e/signature.spec.ts`). The title stays real text.
+- **Card to page:** native cross-document view transitions (`@view-transition`, off under reduced motion). The card and
+  the header share one `view-transition-name` per project, and so do the two titles (identical markup and line
+  breaks; the old title is hidden and the new one is not animated, so it moves as one crisp image). The card's line and
+  the page's lead have names of their own and fade in place. Drawings are never named (a named element escapes its
+  box's clip). Browsers without support simply navigate.
+- **On the case page (rail pages only):** the coloured header above the rail (status, the project's name as the h1, the
+  lead, the drawing, the faded mark); a small title line in the rail; a marker beside the current rail section
+  (a rust ticket; an item on a thin teal belt; a rust dot with a ping) that moves only when the section changes
+  (`rail-marker.ts`, IntersectionObserver); and the next project's drawing, faded, off the top-right corner of the
+  next-project card (gpu-fleet shows Metaphor's rings, Metaphor shows the belts, satisfactory-dash and lanes show
+  none). **No section dividers:** markdown `##` headings are plain (they had a drawn divider for a while; the owner
+  removed it on 2026-12-17).
+- **The header is as tall as its words:** no minimum height; padding `clamp(22px, 3.4vw, 34px) clamp(22px, 4vw, 40px)`;
+  the title `clamp(40px, 6vw, 68px)`; the corner drawing and the faded mark scale with it. Metaphor's lead sits 26px
+  under the title, clear of the splat. gpu-fleet's drawing is the wide leases drawing (`motif-wide`): it fills the
+  right half (stack at about 58% across, three chips near the right edge, dashed leases with rust tickets, the first
+  chip's inner square pulsing by fill-opacity only), never overlaps the title or lead, and on a phone fades to 0.45
+  behind the text. It moves only under `prefers-reduced-motion: no-preference`.
+- **Proof lines** have 20px of padding inside and 28px around, and one object per project (`signature.css`; markup in
+  `Proof.astro`; the decorations are `aria-hidden` and "Proof:" is visually hidden text): gpu-fleet a lease ticket (a
+  `--raised` box, 1.5px ink border, a left stub with a dashed perforation and two half-circle notches holding PROOF in
+  Special Elite, rust, boxed); satisfactory-dash a stencilled PROOF tag (Big Shoulders Stencil 800, rust, boxed,
+  rotated -4deg) with a 4px teal left edge and a thin teal belt along the bottom, small teal items and the last one
+  rust; Metaphor a ping (a rust dot with two teal waves) in a 1.5px teal box with a small "Proof" label above the text.
+  The selector is `p.proof`, so the Home proof row's rules in `shell.css` cannot reach it.
+- **gpu-fleet's pipeline** is a two-lane diagram (`PipelineDiagram.astro`, laid out by `lanes.ts` from the same
+  `STATIONS` as the Home cover): "Me" and "Code" lanes and one ink line through the 11 steps; a filled rust dot is me, a
+  filled teal dot code, a teal ring with a rust outer ring "code, then me", a dashed grey dot between the lanes the step
+  nobody has heard yet. Horizontal when wide, vertical under 700px (the lanes become columns). Static. The picture and
+  its key are `aria-hidden`; the steps follow as a visually hidden ordered list.
+- **A Home card opens on `:hover` or `:has(:focus-visible)`, never `:focus-within`**: a mouse click focuses the card's
+  link, and the back/forward cache restores that focus, which would hold the card open after Back.
+- **Faces:** Special Elite (Apache 2.0), Big Shoulders Stencil Display (OFL) and Mrs Saint Delafield (OFL), latin subset,
+  `font-display: optional`, in `signature-fonts.css`, which only the rail pages load.
+
 ## Components
 
-- `ProjectCard` (`src/components`): `project`. Text first, the cover below it (or to its right from
-  48rem on compact cards): title, a `StatusMark`, the one-line `summary` (never the long `description`), at most
-  five tools (`cardStack`), then "Read the case study →", "Open the demo" and "Repository". With a case study the
-  whole card is also the link: hover or focus zooms the cover 3% and turns the title accent. Only `featured`
-  projects are cards; the rest are plain lines in `MoreProjects`.
+- `ProjectCard` (`src/components`): `project`. A Home card, see "Home cards and signatures": title, status, the
+  one-line `summary` (never the long `description`); in the part that opens, at most five tools (`cardStack`), the
+  `fact`, "Read the case study →" (words) and "Open the demo" / "Repository". Only `featured` projects are cards; the
+  rest are plain lines in `MoreProjects`.
 - `StatusMark`: `.status` with the words `statusLabel` (at most 32 characters, e.g. "Released · v0.1.0"), else
   "In progress" for an in-progress project, else "Retired" when `retired`; nothing for a shipped project with no
   label. The state is in the words; the dot or ring only repeats it.

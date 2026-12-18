@@ -11,8 +11,10 @@ interface Props {
   ask: string;
   /** Also link LinkedIn, between the button and the résumé (case studies do; the other pages do not). */
   linkedin?: boolean;
+  /** The `motif` slot holds the next project's drawing. Say so with this: an empty slot still counts as passed. */
+  motif?: boolean;
 }
-const { label, title, text, href, ask, linkedin = false } = Astro.props;
+const { label, title, text, href, ask, linkedin = false, motif = false } = Astro.props;
 
 // The title can end in " →". A name like "leonardonunez.dev" is one word, wider than a phone at this size, so it may
 // break after its dots; the last piece and the arrow never split from each other (an arrow alone on a line reads as a
@@ -25,7 +27,9 @@ const tail = pieces.pop() ?? "";
 ---
 
 <div class="ending">
-  <a class="next" href={href}>
+  {/* The `motif` slot: the next project's drawing, faded, off the card's top-right corner (decoration). */}
+  <a class:list={["next", motif && "has-motif"]} href={href}>
+    <slot name="motif" />
     <span class="label">{label}</span>{" "}
     <strong>{words.length > 0 && `${words.join(" ")} `}{pieces.map((piece) => <>{piece}.<wbr /></>)}<b class="nowrap">{tail}{arrow && " →"}</b></strong>{" "}
     <span>{text}</span>

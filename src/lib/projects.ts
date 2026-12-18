@@ -23,6 +23,8 @@ export const projectSchema = z.object({
   liveUrl: z.url().optional(),
   emphasis: z.enum(["primary", "secondary"]).optional(),
   order: z.number().int(),
+  // One checked fact an opened Home card shows (the same words as the case study's). Cards without one show none.
+  fact: z.string().min(1).max(120).optional(),
   // The day the case study's content last changed (YYYY-MM-DD), shown in its head as "Last updated". The
   // case-study page refuses to build without it. Whoever changes the page's text changes it in the same PR.
   updated: z.coerce.date().optional(),

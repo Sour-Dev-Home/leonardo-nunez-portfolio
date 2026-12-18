@@ -86,17 +86,27 @@ test("no sideways page scroll at 320, 360, 390, 768 and 1280 px, in light and da
         const out = [...document.querySelectorAll(".case-study-body *")]
           .filter((el) => !inside(el) && el.getBoundingClientRect().right > doc.clientWidth + 1)
           .map((el) => `${el.tagName.toLowerCase()}.${String(el.getAttribute("class") ?? "").split(" ")[0]}`);
-        // The site header (on every page, not this one's) is a few px too wide at 320: 2 on Windows, 4 in CI's
-        // fonts. Measure it rather than hard-code it; this page may add no overflow of its own.
+        // The site header fits at every width, with any font state, so it may not reach past the viewport at all.
         const header = document.querySelector("body > header");
         const headerOverflow = header ? Math.max(0, Math.ceil(Math.max(...[header, ...header.querySelectorAll("*")].map((el) => el.getBoundingClientRect().right)) - doc.clientWidth)) : 0;
         return { scroll: doc.scrollWidth - doc.clientWidth, out, headerOverflow };
       });
       expect(wide.out, `${width}px ${colorScheme}`).toEqual([]);
-      expect(wide.headerOverflow, `${width}px header`).toBeLessThanOrEqual(width === 320 ? 8 : 0);
+      expect(wide.headerOverflow, `${width}px header`).toBe(0);
       expect(wide.scroll, `${width}px ${colorScheme}`).toBeLessThanOrEqual(wide.headerOverflow);
     }
   }
+});
+
+test("the site header fits 320 px with no web fonts either", async ({ page }) => {
+  await page.route(/\.(woff2?|ttf|otf)(\?.*)?$/, (route) => route.abort());
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto(PATH, { waitUntil: "load" });
+  const right = await page.evaluate(() => {
+    const header = document.querySelector("body > header")!;
+    return Math.ceil(Math.max(...[header, ...header.querySelectorAll("*")].map((el) => el.getBoundingClientRect().right)));
+  });
+  expect(right).toBeLessThanOrEqual(320);
 });
 
 test("a wide code block or picture can be focused, so a keyboard can scroll it", async ({ page }) => {
@@ -130,27 +140,37 @@ test("the eight figures sit inside the text column and keep their own look, ligh
   }
 });
 
-test("the h1 in the rail is the page's one h1, heavy and larger than the body text", async ({ page }) => {
+test("the h1 in the header is the page's one h1, heavy and larger than the body text", async ({ page }) => {
   await page.goto(PATH, { waitUntil: "networkidle" });
   await expect(page.locator("h1")).toHaveCount(1);
-  const [h1, body] = await page.evaluate(() => [parseFloat(getComputedStyle(document.querySelector(".rail h1")!).fontSize), parseFloat(getComputedStyle(document.body).fontSize)]);
+  const [h1, body] = await page.evaluate(() => [parseFloat(getComputedStyle(document.querySelector(".phead h1 .sig-title")!).fontSize), parseFloat(getComputedStyle(document.body).fontSize)]);
   expect(h1).toBeGreaterThanOrEqual(body * 1.5);
-  await expect(page.locator(".rail h1")).toHaveCSS("font-weight", /^(7|8)\d\d$/);
+  await expect(page.locator(".phead h1 .sig-title")).toHaveCSS("font-weight", /^(7|8)\d\d$/);
 });
 
-// The name is long ("Metaphor: ReFantazio accessibility mod"): at the rail's width it must not be cut in the middle of
-// a word ("ReFantazi" / "o"). Before the smaller size for long names, the 4 rem name broke into "ReFantazi" and "o".
-test("the long name stays whole words at every width", async ({ page }) => {
+// The name is long ("Metaphor: ReFantazio accessibility mod"; the header shows "Metaphor:" and "ReFantazio" on two lines, the
+// rest read but not seen): at every width the title must stay inside the header's padding, and "ReFantazio" must not
+// break in the middle of the word.
+test("the title stays whole words, inside the header, at every width", async ({ page }) => {
   for (const width of [320, 390, 768, 959, 960, 1280, 1440]) {
     await page.setViewportSize({ width, height: 800 });
     await page.goto(PATH, { waitUntil: "load" });
     await page.evaluate(() => document.fonts.ready);
-    const wide = await page.evaluate(() => {
-      const h1 = document.querySelector(".rail h1") as HTMLElement;
-      h1.style.overflowWrap = "normal"; // a word wider than the box now overflows it instead of breaking
-      return h1.scrollWidth - h1.clientWidth;
+    const m = await page.evaluate(() => {
+      const head = document.querySelector(".phead")!.getBoundingClientRect();
+      const pad = parseFloat(getComputedStyle(document.querySelector(".phead")!).paddingRight);
+      const title = document.querySelector(".phead .sig-title")!.getBoundingClientRect();
+      const hl = document.querySelector(".phead .hl")!;
+      const lines = new Set([...Array(hl.firstChild!.textContent!.length).keys()].map((i) => {
+        const r = document.createRange();
+        r.setStart(hl.firstChild!, i);
+        r.setEnd(hl.firstChild!, i + 1);
+        return Math.round(r.getBoundingClientRect().top);
+      }));
+      return { over: title.right - (head.right - pad), lines: lines.size };
     });
-    expect(wide, `${width}px: a word of the name is wider than the rail`).toBeLessThanOrEqual(0);
+    expect(m.over, `${width}px: the title runs past the header's padding`).toBeLessThanOrEqual(1);
+    expect(m.lines, `${width}px: ReFantazio broke across lines`).toBe(1);
   }
 });
 

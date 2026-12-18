@@ -24,39 +24,37 @@ test("home: the menu is not in capitals", { tag: pageTag("home") }, async ({ pag
   for (const t of transforms) expect(t).toBe("none");
 });
 
-test("home: the hero sentence is at least 1.5 times the name", { tag: pageTag("home") }, async ({ page }) => {
+test("home: the headline is the h1, in Fraunces, light with its second half heavy", { tag: pageTag("home") }, async ({ page }) => {
   await page.goto("/");
-  const size = (sel: string) => page.locator(sel).first().evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
-  expect(await size(".hero-lede")).toBeGreaterThanOrEqual(1.5 * (await size(".hero h1")));
-});
-
-test("home: the hero sentence is in Fraunces, light with two heavy phrases", { tag: pageTag("home") }, async ({ page }) => {
-  await page.goto("/");
-  const font = (sel: string) =>
-    page.locator(sel).first().evaluate((el) => [getComputedStyle(el).fontFamily, getComputedStyle(el).fontVariationSettings]);
-  expect(await font(".hero-lede")).toEqual(await font(".proof-n"));
-  expect((await font(".hero-lede"))[0]).toContain("Fraunces");
+  await expect(page.locator(".hero h1")).toHaveCount(1);
+  const family = await page.locator(".hero h1").evaluate((el) => [getComputedStyle(el).fontFamily, getComputedStyle(el).fontVariationSettings]);
+  expect(family[0]).toContain("Fraunces");
   await expect(page.locator(".hero-lede")).toHaveCSS("font-weight", "300");
   await expect(page.locator(".hero-lede b").first()).toHaveCSS("font-weight", "800");
+  const size = (sel: string) => page.locator(sel).first().evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+  expect(await size(".hero-lede")).toBeGreaterThanOrEqual(1.5 * (await size(".hero-more")));
 });
 
-test("home: the name sits right under its label, and the sentence clears the portrait", { tag: pageTag("home") }, async ({ page }) => {
+test("home: the portrait is larger (about 220-300px wide) beside the headline from 640px, and above it on a phone", { tag: pageTag("home") }, async ({ page }) => {
   await page.goto("/", { waitUntil: "networkidle" });
-  const box = (sel: string) => page.locator(sel).first().evaluate((el) => {
-    const r = el.getBoundingClientRect();
-    return { top: r.top, bottom: r.bottom };
+  const m = await page.evaluate(() => {
+    const img = document.querySelector(".hero-portrait")!.getBoundingClientRect();
+    const h1 = document.querySelector(".hero h1")!.getBoundingClientRect();
+    return { w: img.width, imgRight: img.right, imgBottom: img.bottom, h1Left: h1.left, h1Top: h1.top };
   });
-  expect((await box(".hero-idtext h1")).top - (await box(".hero-idtext .label")).bottom).toBeLessThan(6);
-  expect((await box(".hero-lede")).top - (await box(".hero-id")).bottom).toBeGreaterThanOrEqual(32);
+  const wide = (page.viewportSize()?.width ?? 0) >= 640;
+  if (wide) {
+    expect(m.w).toBeGreaterThanOrEqual(215);
+    expect(m.w).toBeLessThanOrEqual(305);
+    expect(m.h1Left).toBeGreaterThanOrEqual(m.imgRight);
+  } else {
+    expect(m.h1Top).toBeGreaterThanOrEqual(m.imgBottom - 1);
+  }
 });
 
-// On Home the h1 sits beside the portrait, so layout.spec's title check measures it against its own box.
-// This one measures what that check stands for: the portrait, the sentence and the proof row share one left edge.
-test("home: the hero's first block, its sentence and the proof row start at the same left edge", { tag: pageTag("home") }, async ({ page }) => {
-  await page.goto("/", { waitUntil: "networkidle" });
-  const left = (sel: string) => page.locator(sel).first().evaluate((el) => el.getBoundingClientRect().left);
-  expect(Math.abs((await left(".hero-id")) - (await left(".hero-lede")))).toBeLessThan(1);
-  expect(Math.abs((await left(".hero-id")) - (await left(".proof")))).toBeLessThan(1);
+test("home: there is no numbers row", { tag: pageTag("home") }, async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator(".proof, .proof-row, .proof-n")).toHaveCount(0);
 });
 
 test("about: the Background label is not in capitals", { tag: pageTag("about") }, async ({ page }) => {
@@ -111,7 +109,7 @@ test("a case study: heavy name, light Fraunces sentence, facts in Public Sans", 
 test("a case study ends with the next project's name in heavy Fraunces and one filled button", { tag: pageTag("case-study") }, async ({ page }) => {
   await page.goto("/projects/satisfactory-dash");
   await expect(page.locator(".ending .next strong")).toHaveCSS("font-weight", "800");
-  await expect(page.locator(".ending .next strong")).toContainText("Metaphor: ReFantazio accessibility mod →");
+  await expect(page.locator(".ending .next strong")).toContainText("lanes →");
   await expect(page.locator(".ending .btn")).toHaveCount(1);
 });
 

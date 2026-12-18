@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { builtCss, distFileExists, page } from "./helpers";
+import { builtCss, distFileExists, page, pageCss } from "./helpers";
 
 const css = builtCss();
 
@@ -18,8 +18,19 @@ describe("fonts", () => {
   it("never swap in late (font-display: optional on every face)", () => {
     // Inlined CSS repeats per page, so count distinct faces.
     const faces = [...new Set(css.match(/@font-face\s*{[^}]*}/g) ?? [])];
-    expect(faces.length).toBe(4);
+    // The site's four, and the three of the case-page headers' marks (signature-fonts.css).
+    expect(faces.length).toBe(7);
     for (const face of faces) expect(face).toMatch(/font-display:\s*optional/);
+  });
+
+  it("loads the header-mark faces on the three rail case pages only", () => {
+    const has = (file: string, name: string) => pageCss(file).includes(name);
+    for (const name of ["special-elite", "big-shoulders-stencil-display", "mrs-saint-delafield"]) {
+      expect(distFileExists(`fonts/${name}-latin-${name === "big-shoulders-stencil-display" ? 800 : 400}-normal.woff2`), name).toBe(true);
+      expect(distFileExists(`fonts/LICENSE-${name}.txt`), name).toBe(true);
+      for (const file of ["index.html", "about.html", "projects/lanes.html", "kit.html"]) expect(has(file, name), `${file} ${name}`).toBe(false);
+      for (const file of ["gpu-fleet", "satisfactory-dash", "metaphor-refantazio"]) expect(has(`projects/${file}.html`, name), file).toBe(true);
+    }
   });
 
   it("preloads the two faces every page uses", () => {
@@ -30,6 +41,31 @@ describe("fonts", () => {
       "/fonts/fraunces-latin-full-normal.woff2",
       "/fonts/public-sans-latin-wght-normal.woff2",
     ]);
+  });
+});
+
+// The faded header marks use faces with font-display: optional, which a late font never replaces; so each case
+// page preloads its own face (and no other page, and no other case page, preloads it).
+describe("the header-mark faces", () => {
+  const FACE: Record<string, string> = {
+    "gpu-fleet": "/fonts/special-elite-latin-400-normal.woff2",
+    "satisfactory-dash": "/fonts/big-shoulders-stencil-display-latin-800-normal.woff2",
+    "metaphor-refantazio": "/fonts/mrs-saint-delafield-latin-400-normal.woff2",
+  };
+  const markPreloads = (file: string) =>
+    page(file)
+      .querySelectorAll('link[rel="preload"][as="font"]')
+      .map((l) => l.getAttribute("href")!)
+      .filter((h) => Object.values(FACE).includes(h));
+
+  it("are preloaded each on its own case page only, as crossorigin woff2", () => {
+    for (const [slug, face] of Object.entries(FACE)) {
+      expect(markPreloads(`projects/${slug}.html`), slug).toEqual([face]);
+      const link = page(`projects/${slug}.html`).querySelector(`link[rel="preload"][href="${face}"]`)!;
+      expect(link.getAttribute("type")).toBe("font/woff2");
+      expect(link.hasAttribute("crossorigin")).toBe(true);
+    }
+    for (const file of ["index.html", "about.html", "kit.html", "projects/lanes.html"]) expect(markPreloads(file), file).toEqual([]);
   });
 });
 

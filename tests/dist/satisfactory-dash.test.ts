@@ -23,10 +23,12 @@ describe("satisfactory-dash case study: concept D", () => {
     expect(doc.querySelector("header.cs-head")).toBeNull();
   });
 
-  it("has the rail: the title, a lead, the facts and three named icon links", () => {
+  it("has the header (title, lead) and the rail (small title, the facts and three named icon links)", () => {
     const rail = body.querySelector(".rail")!;
-    expect(rail.querySelector("h1")?.text.trim()).toBe("satisfactory-dash");
-    expect(rail.querySelector(".rail-lead")!.text.trim().length).toBeGreaterThan(40);
+    expect(rail.querySelector("h1")).toBeNull();
+    expect(rail.querySelector(".rail-title")?.text.trim()).toBe("satisfactory-dash");
+    expect(doc.querySelector(".phead h1")?.text.trim()).toBe("satisfactory-dash");
+    expect(doc.querySelector(".phead .phead-lead")!.text.trim().length).toBeGreaterThan(40);
     expect(doc.querySelectorAll("h1")).toHaveLength(1);
     expect(doc.querySelectorAll("h1, h2, h3, h4")[0].tagName).toBe("H1");
     expect(rail.querySelector(".rail-facts")!.text.replace(/\s+/g, " ")).toContain("Shipped · public demo");

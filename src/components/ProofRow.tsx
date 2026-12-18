@@ -18,7 +18,7 @@ interface ProofRowProps {
 export function ProofRow({ demoUrl, total, counted }: ProofRowProps) {
   return (
     <div className="page reveal">
-      <ul className="proof" id="proof">
+      <ul className="proof-row" id="proof">
         <li>
           <span className="proof-n">Live</span>
           <span className="proof-t">

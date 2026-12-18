@@ -12,6 +12,7 @@ cardStack: [Python, FastAPI, PostgreSQL, Terraform, Google Cloud Run]
 repoUrl: https://github.com/Sour-Dev-Home/gpu-fleet
 emphasis: primary
 order: 1
+fact: "The first real batch: 89 of 89 jobs done in 12 minutes, on two GPUs."
 updated: 2026-12-17
 frame: rail
 ogImage: /og/gpu-fleet.png
@@ -29,12 +30,12 @@ import Proof from "../../../components/case/Proof.astro";
 import CodeSnippet from "../../../components/case/CodeSnippet.astro";
 import CredentialBars from "../../../components/fleet/case/CredentialBars.astro";
 import ModelTable from "../../../components/fleet/case/ModelTable.astro";
-import PipelineSteps from "../../../components/fleet/case/PipelineSteps.astro";
+import PipelineDiagram from "../../../components/fleet/case/PipelineDiagram.astro";
 import SourcesList from "../../../components/case/SourcesList.astro";
 import { CLAIM, RESULT_KEY } from "../../../components/fleet/case/snippets";
-import { AT_PINNED, RAIL_LEAD, RAIL_LINKS, RUNS, SECTIONS, SOURCES } from "../../../components/fleet/case/data";
+import { AT_PINNED, RAIL_LINKS, RUNS, SECTIONS, SOURCES } from "../../../components/fleet/case/data";
 
-<Rail frontmatter={frontmatter} lead={RAIL_LEAD} sections={SECTIONS} links={RAIL_LINKS} />
+<Rail frontmatter={frontmatter} sections={SECTIONS} links={RAIL_LINKS} />
 
 <div class="rail-main">
 
@@ -265,7 +266,7 @@ Every pull request runs secret scanning, linting, Terraform and container checks
 
 Eleven steps take a recording to a spoken description. I do some, code does the rest.
 
-<PipelineSteps />
+<PipelineDiagram />
 
 Chapter 1’s cards are exported, but nobody has heard them in the game yet. That’s the next test.
 

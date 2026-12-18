@@ -78,3 +78,34 @@ test("decisions: the quote's column is wide enough to read", { tag: pageTag("dec
     expect((await page.locator(".dec-quote").boundingBox())!.width, `${width}px`).toBeGreaterThan(260);
   }
 });
+
+test("the name stays whole at 320, 360 and 390 px, light and dark, with the real font", { tag: pageTag("home") }, async ({ page }) => {
+  for (const colorScheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+    for (const width of [320, 360, 390]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto("/", { waitUntil: "load" });
+      await page.evaluate(() => document.fonts.ready);
+      // The ellipsis is a safety net, so a clipped name must fail here: the text must fit its own box.
+      const { scroll, client } = await page.locator(".brand").evaluate((el) => ({ scroll: el.scrollWidth, client: el.clientWidth }));
+      expect(scroll, `${width}px ${colorScheme}`).toBeLessThanOrEqual(client);
+    }
+  }
+});
+
+test("the name keeps its full size (the body size) at 360 px and wider; only the narrowest phones shrink it", async ({ page }) => {
+  for (const width of [320, 360, 390]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/", { waitUntil: "load" });
+    const { brand, full } = await page.locator(".brand").evaluate((el) => {
+      const probe = document.createElement("span");
+      probe.style.fontSize = "var(--step-0)";
+      document.body.append(probe);
+      const full = getComputedStyle(probe).fontSize;
+      probe.remove();
+      return { brand: getComputedStyle(el).fontSize, full };
+    });
+    if (width === 320) expect(Number.parseFloat(brand)).toBeLessThan(Number.parseFloat(full));
+    else expect(brand, `${width}px`).toBe(full);
+  }
+});

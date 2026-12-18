@@ -14,12 +14,14 @@ describe("gpu-fleet case study: concept D", () => {
   const doc = page("projects/gpu-fleet.html");
   const body = doc.querySelector(".case-study-body")!;
 
-  it("uses the rail layout, with the title, lead, sections and links in the rail", () => {
+  it("uses the rail layout: a small title, the sections and the links in the rail, the big title and lead in the header", () => {
     expect(body.classList.contains("rail-layout")).toBe(true);
     expect(doc.querySelector("header.cs-head")).toBeNull();
     const rail = body.querySelector(".rail")!;
-    expect(rail.querySelector("h1")?.text.trim()).toBe("gpu-fleet");
-    expect(rail.querySelector(".rail-lead")?.text.trim()).toBe(
+    expect(rail.querySelector("h1")).toBeNull();
+    expect(rail.querySelector(".rail-title")?.text.trim()).toBe("gpu-fleet");
+    expect(doc.querySelector(".phead h1")?.text.trim()).toBe("gpu-fleet");
+    expect(doc.querySelector(".phead .phead-lead")?.text.trim()).toBe(
       "A job queue that runs GPU work on whatever hardware is free, for $0 in compute, without giving any worker a cloud key.",
     );
     expect(doc.querySelectorAll("h1")).toHaveLength(1);
@@ -97,15 +99,27 @@ describe("gpu-fleet case study: concept D", () => {
     expect(measured.querySelectorAll("tbody tr .bar i").length).toBeGreaterThanOrEqual(4);
   });
 
-  it("shows the pipeline's eleven steps from pipeline.ts, and says nobody has heard them in the game yet", () => {
-    const steps = body.querySelectorAll("#pipeline ol.steps > li");
+  it("draws the pipeline as a two-lane diagram from pipeline.ts, with the steps as real text beside it", () => {
+    const pipe = body.querySelector("#pipeline")!;
+    const steps = pipe.querySelectorAll("ol.pipeline-list > li");
     expect(steps.map((s) => s.querySelector(".step-name")!.text.trim())).toEqual(STATIONS.map((s) => s.name));
     expect(steps).toHaveLength(11);
-    for (const s of steps) {
-      expect(s.querySelector("svg.i")?.getAttribute("aria-hidden")).toBe("true");
-      expect(s.querySelector(".who")!.text.trim().length).toBeGreaterThan(1);
+    for (const s of steps) expect(s.querySelector(".who")!.text.trim().length).toBeGreaterThan(1);
+    // The list is for screen readers: visually hidden, the picture is aria-hidden, and there is no visible two-column list.
+    expect(pipe.querySelector("ol.pipeline-list")!.classList.contains("visually-hidden")).toBe(true);
+    expect(pipe.querySelectorAll("ol.steps")).toHaveLength(0);
+    const fig = pipe.querySelector(".pipeline-fig")!;
+    expect(fig.getAttribute("aria-hidden")).toBe("true");
+    // One wide and one narrow drawing, each with 11 dots and one ink line through them.
+    for (const shape of ["wide", "narrow"]) {
+      const svg = fig.querySelector(`svg.pl-${shape}`)!;
+      expect(svg.querySelectorAll("[data-step]"), shape).toHaveLength(11);
+      expect(svg.querySelectorAll("path.pl-line"), shape).toHaveLength(1);
+      const kinds = svg.querySelectorAll("[data-step]").map((d) => d.getAttribute("data-kind"));
+      expect(kinds).toEqual(["me", "both", "code", "code", "both", "me", "me", "code", "me", "code", "wait"]);
     }
-    expect(body.querySelector("#pipeline")!.text.replace(/\s+/g, " ")).toContain("nobody has heard them in the game yet");
+    expect(fig.querySelectorAll(".pl-key > span").map((k) => k.text.trim())).toEqual(["Me", "Code", "Code, then me", "In game: not heard yet"]);
+    expect(pipe.text.replace(/\s+/g, " ")).toContain("nobody has heard them in the game yet");
   });
 
   it("shows both code snippets as shortened, each linked to its file at the pinned commit", () => {

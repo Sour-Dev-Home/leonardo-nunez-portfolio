@@ -1,6 +1,50 @@
 ---
-// The one line that ends a hard problem: what was run, or tested, and what it showed.
-import Icon from "../../design/components/Icon.astro";
+// The one line that ends a hard problem: what was run, or tested, and what it showed. Each rail project draws it as
+// its own object (signature.css): gpu-fleet a lease ticket with a PROOF stub, satisfactory-dash a stencilled tag
+// on a belt, Metaphor a ping. The decorations are aria-hidden; the word "Proof:" is visually hidden text, so a
+// screen reader hears the same thing in all three. The page is known from its URL.
+import { slugFromPath } from "../signature/data";
+
+const slug = slugFromPath(Astro.url.pathname);
+const kind = ({ "gpu-fleet": "ticket", "satisfactory-dash": "tag", "metaphor-refantazio": "ping" } as Record<string, string>)[slug];
 ---
 
-<p class="proof"><Icon name="circle-check" size={22} /><span><b>Proof:</b> <slot /></span></p>
+{
+  kind === "ticket" && (
+    <p class="proof proof-ticket">
+      <span class="visually-hidden">Proof: </span>
+      <span class="proof-deco proof-stub" aria-hidden="true"><span>PROOF</span></span>
+      <span class="proof-text"><slot /></span>
+    </p>
+  )
+}
+{
+  kind === "tag" && (
+    <p class="proof proof-tag">
+      <span class="visually-hidden">Proof: </span>
+      <span class="proof-deco proof-tagmark" aria-hidden="true">PROOF</span>
+      <span class="proof-text"><slot /></span>
+      <svg class="proof-deco proof-belt" viewBox="0 0 600 12" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+        <line x1="0" y1="2" x2="600" y2="2" />
+        <line x1="0" y1="10" x2="600" y2="10" />
+        {Array.from({ length: 12 }, (_, i) => <rect class={i === 11 ? "last" : undefined} x={20 + i * 48} y="3.5" width="8" height="5" />)}
+      </svg>
+    </p>
+  )
+}
+{
+  kind === "ping" && (
+    <p class="proof proof-ping">
+      <span class="visually-hidden">Proof: </span>
+      <svg class="proof-deco proof-pingsvg" viewBox="0 0 44 44" aria-hidden="true" focusable="false">
+        <circle class="src" cx="14" cy="22" r="5" />
+        <path d="M24 12 a14 14 0 0 1 0 20" />
+        <path class="far" d="M31 6 a22 22 0 0 1 0 32" />
+      </svg>
+      <span class="proof-main">
+        <span class="proof-deco proof-label" aria-hidden="true">Proof</span>
+        <span class="proof-text"><slot /></span>
+      </span>
+    </p>
+  )
+}

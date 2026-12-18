@@ -2,8 +2,6 @@
 import { getCollection } from "astro:content";
 import Shell from "../layouts/Shell.astro";
 import { Hero } from "../components/Hero";
-import { ProofRow } from "../components/ProofRow";
-import records from "../data/records.json";
 import { Projects } from "../components/Projects";
 import { MoreProjects } from "../components/MoreProjects";
 import { Contact } from "../components/Contact";
@@ -11,7 +9,6 @@ import { toProjects } from "../lib/projects";
 import { CONTACT } from "../lib/contact";
 
 const projects = toProjects(await getCollection("projects"));
-const demoUrl = projects.find((p) => p.slug === "satisfactory-dash")!.liveUrl!;
 
 // Who the site is about, for search engines. No email, address, phone or picture.
 const person = {
@@ -32,7 +29,6 @@ const person = {
   <script slot="head" is:inline type="application/ld+json" set:html={JSON.stringify(person)} />
   <main id="content" tabindex="-1">
     <Hero />
-    <ProofRow demoUrl={demoUrl} total={records.total} counted={records.counted} />
     <Projects projects={projects} />
     <MoreProjects projects={projects} />
     <Contact />

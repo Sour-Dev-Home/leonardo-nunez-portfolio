@@ -12,7 +12,8 @@ cardStack: [React, TypeScript, Express, PostgreSQL, AWS ECS]
 repoUrl: https://github.com/Sour-Dev-Home/satisfactory-dash
 liveUrl: https://demo.satis-manager.com
 emphasis: secondary
-order: 2
+order: 3
+fact: "In production on AWS; sign-up open since November 2026."
 updated: 2026-12-17
 frame: rail
 world: true
@@ -32,9 +33,9 @@ import MachineStatesFigure from "../../../worlds/satis/figures/MachineStatesFigu
 import FactoriesFigure from "../../../worlds/satis/figures/FactoriesFigure.astro";
 import CutoverFigure from "../../../worlds/satis/figures/CutoverFigure.astro";
 import { LEADER } from "../../../components/satis/snippets";
-import { AT_PINNED, FLOW, RAIL_LEAD, RAIL_LINKS, SECTIONS, SOURCES } from "../../../components/satis/data";
+import { AT_PINNED, FLOW, RAIL_LINKS, SECTIONS, SOURCES } from "../../../components/satis/data";
 
-<Rail frontmatter={frontmatter} lead={RAIL_LEAD} sections={SECTIONS} links={RAIL_LINKS} />
+<Rail frontmatter={frontmatter} sections={SECTIONS} links={RAIL_LINKS} />
 
 <div class="rail-main">
 
