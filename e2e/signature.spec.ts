@@ -87,27 +87,6 @@ test.describe("Metaphor's title on the splat", () => {
     expect(r.covered, "light text on the splat").toEqual([]);
   });
 
-  // The card-to-page transition moves the title as one image and keeps only what lies inside the title's box: a splat
-  // reaching past it on the left vanished mid-move and came back at the end.
-  for (const [where, url, title] of [
-    ["on the Home card", "/", '.work-card[data-skin="metaphor-refantazio"] .sig-title'],
-    ["in the case-page header", "/projects/metaphor-refantazio", ".phead .sig-title"],
-  ] as const) {
-    test(`the title's box reaches round the splat side to side, so the transition keeps all of it, ${where}`, async ({ page }) => {
-      await page.goto(url, { waitUntil: "networkidle" });
-      const [t, splat] = await page.locator(title).evaluate((el) => {
-        const hl = el.querySelector(".hl")!;
-        const fs = parseFloat(getComputedStyle(hl).fontSize);
-        const h = hl.getBoundingClientRect();
-        const b = el.getBoundingClientRect();
-        // the ::before's inline insets: -1.25em left, -1.5em right
-        return [[b.left, b.right], [h.left - 1.25 * fs, h.right + 1.5 * fs]];
-      });
-      expect(t[0], "title box's left edge vs the splat's").toBeLessThanOrEqual(splat[0] + 0.5);
-      expect(t[1], "title box's right edge vs the splat's").toBeGreaterThanOrEqual(splat[1] - 0.5);
-    });
-  }
-
   test("the word is deep rust on a paper splat, 8.6:1 either way", async ({ page }) => {
     await page.goto("/projects/metaphor-refantazio", { waitUntil: "networkidle" });
     const [ink, splat] = await page.locator(".phead .hl").evaluate((el) => [
@@ -337,6 +316,51 @@ test.describe("the rail marker", () => {
     expect(mark.x + mark.width).toBeLessThanOrEqual(link.x + 1);
     expect(await page.locator(".rail-mark").evaluate((el) => getComputedStyle(el).pointerEvents)).toBe("none");
   });
+});
+
+// In a view transition the title is a group of its own, drawn outside the card's clip, so Metaphor's splat (which
+// reaches left of the card) showed over a dark page and was cut back at the end. Frozen mid-transition, the strip
+// beside the card at the title's height must hold no paper-light pixels.
+test.describe("the splat stays inside its card during the transition, in dark mode", () => {
+  test.use({ colorScheme: "dark" });
+  for (const [where, url, box] of [
+    ["the case-page header", "/projects/metaphor-refantazio", '.phead[data-vt="metaphor-refantazio"]'],
+    ["the Home card", "/", '.work-card[data-vt="metaphor-refantazio"]'],
+  ] as const) {
+    test(`no paper beside ${where} while a transition is frozen`, async ({ page }) => {
+      await page.goto(url, { waitUntil: "networkidle" });
+      test.skip(
+        !(await page.evaluate(() => CSS.supports("view-transition-group: contain"))),
+        "no nested view-transition groups in this browser",
+      );
+      await page.locator(box).scrollIntoViewIfNeeded();
+      await page.waitForTimeout(300);
+      const b = (await page.locator(box).boundingBox())!;
+      const hl = (await page.locator(`${box} .hl`).boundingBox())!;
+      const clip = { x: Math.max(0, b.x - 40), y: hl.y - 40, width: Math.min(38, b.x - 1), height: hl.height + 80 };
+      expect(clip.width, "room left of the box to look at").toBeGreaterThan(8);
+      const light = async () => {
+        const buf = await page.screenshot({ clip });
+        return page.evaluate(async (b64) => {
+          const img = await createImageBitmap(await (await fetch("data:image/png;base64," + b64)).blob());
+          const c = new OffscreenCanvas(img.width, img.height);
+          const x = c.getContext("2d")!;
+          x.drawImage(img, 0, 0);
+          const d = x.getImageData(0, 0, img.width, img.height).data;
+          let n = 0;
+          for (let i = 0; i < d.length; i += 4) if (d[i] > 200 && d[i + 1] > 190 && d[i + 2] > 180) n++;
+          return n;
+        }, buf.toString("base64"));
+      };
+      expect(await light(), "at rest").toBe(0);
+      const cdp = await page.context().newCDPSession(page);
+      await cdp.send("Animation.enable");
+      await cdp.send("Animation.setPlaybackRate", { playbackRate: 0 });
+      await page.evaluate(() => (document as any).startViewTransition(() => {}).ready);
+      await page.waitForTimeout(300);
+      expect(await light(), "light pixels beside the box, transition frozen").toBe(0);
+    });
+  }
 });
 
 test.describe("the transition", () => {

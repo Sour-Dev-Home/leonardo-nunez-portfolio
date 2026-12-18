@@ -117,12 +117,6 @@
 [data-skin="metaphor-refantazio"] .sig-title {
   margin-bottom: 0.5em;
 }
-/* The card-to-page transition moves the title as one image and keeps only what lies inside its box, so the box
-   reaches round the splat (padding) without moving anything (the same negative margin). */
-[data-skin="metaphor-refantazio"] .sig-title {
-  padding-inline: 1.4em 1.6em;
-  margin-inline: -1.4em -1.6em;
-}
 .phead[data-skin="metaphor-refantazio"] .sig-title {
   margin-bottom: 0.4em;
 }
@@ -488,7 +482,11 @@
 /* ---------- the card-to-page transition (native cross-document view transitions; motion.css turns navigation
    off under reduced motion). The box and the title are paired by name; the title moves as ONE crisp image: the old
    one is hidden and the new one is not animated. The card's text and the page's lead have names of their own, so
-   each fades in place. The drawings are not named: a named element escapes its box's clip. ---------- */
+   each fades in place. The drawings are not named. A named element is drawn in a group of its own, outside its box's
+   clip, so Metaphor's splat (which reaches left of the card) would show over the dark page and be cut back at the
+   end. `view-transition-group: contain` nests the card's named parts in the card's group, and the clip on that
+   group's children trims them to the card's rounded box, as at rest. Browsers without nested groups ignore both
+   lines and behave as before. ---------- */
 [data-vt="gpu-fleet"] {
   view-transition-name: card-gpu-fleet;
 }
@@ -524,6 +522,21 @@
 }
 .phead[data-vt="metaphor-refantazio"] .phead-lead {
   view-transition-name: lead-metaphor-refantazio;
+}
+[data-vt] {
+  view-transition-group: contain;
+}
+::view-transition-group-children(card-gpu-fleet),
+::view-transition-group-children(card-satisfactory-dash),
+::view-transition-group-children(card-metaphor-refantazio) {
+  overflow: clip;
+  border-radius: 16px;
+}
+/* the pseudo-elements belong to the page being opened: on a case page the box is the header, rounded 18px */
+:root:has(.phead[data-vt])::view-transition-group-children(card-gpu-fleet),
+:root:has(.phead[data-vt])::view-transition-group-children(card-satisfactory-dash),
+:root:has(.phead[data-vt])::view-transition-group-children(card-metaphor-refantazio) {
+  border-radius: 18px;
 }
 ::view-transition-group(*) {
   animation-duration: 0.55s;
