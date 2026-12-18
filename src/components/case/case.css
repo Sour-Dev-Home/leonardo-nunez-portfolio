@@ -1,5 +1,5 @@
-/* The gpu-fleet case study, concept D (approved 2026-12-17): a sticky rail beside one text column. Loaded only by this
-   page (FleetRail.astro imports it). Site tokens only, so light and dark both work; no rules or borders, and one
+/* The concept D case studies (approved 2026-12-17): a sticky rail beside one text column. Loaded only by the pages on
+   `frame: rail` (Rail.astro imports it). Site tokens only, so light and dark both work; no rules or borders, and one
    fold-out. Phones and tablets first: one column, the rail static above the text; from 60rem the rail sticks. */
 
 .rail-layout {
@@ -177,7 +177,7 @@
   width: 100%;
   height: auto;
 }
-.rail-main svg text {
+.rail-main .arch svg text {
   font-family: var(--font-text);
   text-anchor: middle;
 }
@@ -383,13 +383,28 @@
 }
 .src-group {
   padding-left: 1.75rem;
-  margin-top: var(--space-4);
+  margin-top: var(--space-5);
 }
+/* The owner, 2026-12-17: a group's name must not read like one of its links. The heading takes the display serif,
+   a step larger; the links drop to regular weight in the softer ink (e2e/sources-list.spec.ts). */
 .src-group h3 {
-  font: 700 var(--step--1) / 1.4 var(--font-text);
+  font: 600 var(--step-1) / 1.3 var(--font-display);
   letter-spacing: 0;
   color: var(--ink);
+  margin: 0 0 var(--space-1);
+}
+.src-group ul {
   margin: 0;
+  padding-left: 0;
+  list-style: none;
+}
+.src-group .out {
+  font-size: var(--step--1);
+  font-weight: 400;
+  color: var(--ink-soft);
+}
+.src-group .out:hover {
+  color: var(--accent);
 }
 .out {
   display: inline-flex;
@@ -461,3 +476,23 @@
 
 /* The small reveal in motion.css animates this page's two columns like any case study; nothing here moves
    otherwise. Reduced motion zeroes --dur-fast, so the arrow and chevron stay still. */
+
+/* ---------- a short list of steps with a word each (the system of satisfactory-dash) ---------- */
+.flow {
+  display: grid;
+  gap: var(--space-4);
+  margin: var(--space-5) 0;
+}
+.flow li {
+  display: grid;
+  grid-template-columns: 1.75rem minmax(0, 1fr);
+  gap: 0 var(--space-3);
+}
+.flow .i {
+  color: var(--accent);
+  grid-row: span 2;
+  margin-top: 0.125rem;
+}
+.flow b {
+  color: var(--ink);
+}

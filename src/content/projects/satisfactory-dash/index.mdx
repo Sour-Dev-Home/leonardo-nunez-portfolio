@@ -3,7 +3,7 @@ name: satisfactory-dash
 summary: >-
   A Satisfactory server dashboard fed by its own server mod, tracing a backed-up machine to the belt capping it. Public demo.
 description: >-
-  A dashboard and backend for a live Satisfactory dedicated server, fed only by its own server-side mod: production rate, overflow, and power-outage monitoring, a bottleneck finder, a map drawn over terrain traced from the game's world map with live trains and stations, and a public offline demo. Full-stack TypeScript in an npm workspaces monorepo (Vite/React frontend, Express backend) around a schema-first Zod contract shared by both sides. The bottleneck finder walks from an underfed or backed-up machine to its root cause: an item-level walk over the factory, then a belt-level max-flow (Dinic's algorithm) over the belt, lift and pipe connections the server mod reports, naming the conveyor that caps the flow with its tier, rate and position. It is a pure function with 48 tests, and its belt and pipe readings were checked against in-game builds on a separate test server. Data lives in PostgreSQL 18 with hand-written parameterized SQL, forward-only migrations, and separate migrator, app and read-only backup roles, plus an audit trail the app role cannot rewrite. Google sign-in (OpenID Connect with PKCE) is implemented and security-reviewed. Users can delete their account or leave a server from the app, with a recent-sign-in check and ordered database locks so concurrent requests can't race, and there are privacy and terms pages. Encrypted database backups leave AWS nightly for Backblaze B2 through a key that can write but not delete, with a restore rehearsal passed. The backend runs on AWS (ECS Fargate and RDS PostgreSQL) behind an outbound-only Cloudflare tunnel, moved there from a home PC through a five-step runbook with a rollback for each step; the frontend is served by Cloudflare Workers. Operations: repeated background-worker failures escalate to an error line, the backend exits loudly on unhandled errors, and CloudWatch alarms are defined in Terraform for critical errors and failed-login bursts. An OWASP Top 10:2025 check found no High findings, and the follow-ups include a backend base image pinned by digest and one-year HSTS. Alert webhooks and push data are encrypted at rest (AES-256-GCM), and production history is recorded with retention and rollups. Design decisions are recorded as architecture decision records, and work lands as small PRs, each merging itself once its required CI checks (verify, e2e and security) pass, with independent test, security and UI review agents run on each change according to its risk, plus CI lint/typecheck/test/build, a PII-leak and npm audit check, CodeQL, and an architecture drift check. Backend deploys are automatic, staged and zero-downtime: a merge that changes the backend images deploys the same digests to a throwaway staging environment and then to production, through GitHub OIDC roles with no stored cloud keys, with alarm-driven rollback; the new task starts before the old one stops, and unchanged build inputs skip the deploy. An operator-only Metrics tab opens on seven headline numbers compared with the window before, then seven hourly trend charts, with the detailed tables folded underneath as the text path. Game servers now connect only through SatisDashAgent, a server-side Unreal Engine 5 C++ mod for the Satisfactory Mod Loader (SML), kept in its own public repository. The Node edge agent, the Electron server manager and direct polling of the game's HTTPS API and the third-party monitoring mod are retired (ADR-0066). The mod reads the game with its own clean-room readers and only makes outbound HTTPS connections to the backend. It was built behind evidence gates: a harness runs it in GitHub Actions against real Windows and Linux dedicated servers (HTTP probe, enrolment, pairing, soak and tick-cost runs), and CI rejects any engine call that doesn't cite the header that declares it. On the Linux server the game ticked at 29.925 with and without the mod, whose longest step was 1.14 ms against a 2 ms ceiling, using 6.2 MB of extra memory. Setup is device-code pairing: the host installs SML 3.12 or later and the mod, starts the server and reads a pairing code in its console or FactoryGame.log, then signs in at satis-manager.com/pair, enters the code and approves; the mod saves its own credential, with no file to edit. An enrolment code in the mod's config file is the fallback, and players install SML only, not the mod. Mod 0.3.0 adds pairing and a Linux server build made with UE 5.6's Linux cross-toolchain; its end-to-end pairing test on a fresh Linux server passed against production on 2026-11-09, and its public release waits on the owner's go. The retirement is a ten-PR plan in which every PR keeps production working: six have merged, and the last, which drops the old connection table, is owner-gated behind a backup a restore check has verified. The dashboard and the mod are each worked on by their own Claude session, coordinated with each other.
+  A dashboard and backend for a live Satisfactory dedicated server, fed only by its own server-side mod: production rate, overflow, and power-outage monitoring, a bottleneck finder, a map drawn over terrain traced from the game's world map with live trains and stations, and a public offline demo. Full-stack TypeScript in an npm workspaces monorepo (Vite/React frontend, Express backend) around a schema-first Zod contract shared by both sides. The bottleneck finder walks from an underfed or backed-up machine to its root cause: an item-level walk over the factory, then a belt-level max-flow (Dinic's algorithm) over the belt, lift and pipe connections the server mod reports, naming the conveyor that caps the flow with its tier, rate and position. It is a pure function with more than 50 tests, and its belt and pipe readings were checked against in-game builds on a separate test server. Data lives in PostgreSQL 18 with hand-written parameterized SQL, forward-only migrations, and separate migrator, app and read-only backup roles, plus an audit trail the app role cannot rewrite. Google sign-in (OpenID Connect with PKCE) is implemented and security-reviewed. Users can delete their account or leave a server from the app, with a recent-sign-in check and ordered database locks so concurrent requests can't race, and there are privacy and terms pages. Encrypted database backups leave AWS nightly for Backblaze B2 through a key that can write but not delete, with a restore rehearsal passed. The backend runs on AWS (ECS Fargate and RDS PostgreSQL) behind an outbound-only Cloudflare tunnel, moved there from a home PC through a five-step runbook with a rollback for each step; the frontend is served by Cloudflare Workers. Operations: repeated background-worker failures escalate to an error line, the backend exits loudly on unhandled errors, and CloudWatch alarms are defined in Terraform for critical errors and failed-login bursts. An OWASP Top 10:2025 check found no High findings, and the follow-ups include a backend base image pinned by digest and one-year HSTS. Alert webhooks and push data are encrypted at rest (AES-256-GCM), and production history is recorded with retention and rollups. Design decisions are recorded as architecture decision records, and work lands as small PRs, each merging itself once its required CI checks (verify, e2e and security) pass, with independent test, security and UI review agents run on each change according to its risk, plus CI lint/typecheck/test/build, a PII-leak and npm audit check, CodeQL, and an architecture drift check. Backend deploys are automatic, staged and zero-downtime: a merge that changes the backend images deploys the same digests to a throwaway staging environment and then to production, through GitHub OIDC roles with no stored cloud keys, with alarm-driven rollback; the new task starts before the old one stops, and unchanged build inputs skip the deploy. An operator-only Metrics tab opens on seven headline numbers compared with the window before, then seven hourly trend charts, with the detailed tables folded underneath as the text path. Game servers now connect only through SatisDashAgent, a server-side Unreal Engine 5 C++ mod for the Satisfactory Mod Loader (SML), kept in its own public repository. The Node edge agent, the Electron server manager and direct polling of the game's HTTPS API and the third-party monitoring mod are retired (ADR-0066). The mod reads the game with its own clean-room readers and only makes outbound HTTPS connections to the backend. It was built behind evidence gates: a harness runs it in GitHub Actions against real Windows and Linux dedicated servers (HTTP probe, enrolment, pairing, soak and tick-cost runs), and CI rejects any engine call that doesn't cite the header that declares it. On the Linux server the game ticked at 29.925 with and without the mod, whose longest step was 1.14 ms against a 2 ms ceiling, using 6.2 MB of extra memory. Setup is device-code pairing: the host installs SML 3.12 or later and the mod, starts the server and reads a pairing code in its console or FactoryGame.log, then signs in at satis-manager.com/pair, enters the code and approves; the mod saves its own credential, with no file to edit. An enrolment code in the mod's config file is the fallback, and players install SML only, not the mod. Mod 0.3.0 adds pairing and a Linux server build made with UE 5.6's Linux cross-toolchain; its end-to-end pairing test on a fresh Linux server passed against production on 2026-11-09, and it was published that day. The retirement is a ten-PR plan in which every PR keeps production working: all ten have merged, the last dropping the old connection table on 2026-11-10 behind a backup a restore check had verified. The dashboard and the mod are each worked on by their own Claude session, coordinated with each other.
 status: shipped
 stack: [React, TypeScript, Express, Vite, Zod, PostgreSQL, Unreal Engine 5, C++, SML, AWS ECS, AWS RDS, CloudWatch, Terraform, Cloudflare Workers, Cloudflare Tunnel, Docker, GitHub Actions]
 statusLabel: Shipped · public demo
@@ -13,238 +13,275 @@ repoUrl: https://github.com/Sour-Dev-Home/satisfactory-dash
 liveUrl: https://demo.satis-manager.com
 emphasis: secondary
 order: 2
-updated: 2026-12-02
-toc: true
+updated: 2026-12-17
+frame: rail
 world: true
 ogImage: /og/satisfactory-dash.png
 cover:
   src: /covers/satisfactory-dash.webp
 ---
 
+import Icon from "../../../design/components/Icon.astro";
+import Rail from "../../../components/case/Rail.astro";
+import Problem from "../../../components/case/Problem.astro";
+import Proof from "../../../components/case/Proof.astro";
+import CodeSnippet from "../../../components/case/CodeSnippet.astro";
+import SourcesList from "../../../components/case/SourcesList.astro";
 import OutageFigure from "../../../worlds/satis/figures/OutageFigure.astro";
 import MachineStatesFigure from "../../../worlds/satis/figures/MachineStatesFigure.astro";
 import FactoriesFigure from "../../../worlds/satis/figures/FactoriesFigure.astro";
 import CutoverFigure from "../../../worlds/satis/figures/CutoverFigure.astro";
-import Sidenote from "../../../design/components/Sidenote.astro";
-import Aside from "../../../design/components/Aside.astro";
-import Figure from "../../../design/components/Figure.astro";
+import { LEADER } from "../../../components/satis/snippets";
+import { AT_PINNED, FLOW, RAIL_LEAD, RAIL_LINKS, SECTIONS, SOURCES } from "../../../components/satis/data";
 
-## The problem
+<Rail frontmatter={frontmatter} lead={RAIL_LEAD} sections={SECTIONS} links={RAIL_LINKS} />
 
-Satisfactory players who run a dedicated server can't see how their factory is doing without joining the game. satisfactory-dash is a dashboard for that: production, overflow and power, live. It runs in production at [satis-manager.com](https://satis-manager.com), and a [public demo](https://demo.satis-manager.com) shows it without a game server.
+<div class="rail-main">
 
-For its first months the backend and its database ran on my gaming PC, beside the game itself. That PC was already short of memory and was never meant to be a server. This is the story of moving the service off it, without losing data and without a way in to my home network.
+<section id="start" class="why" aria-labelledby="start-h">
+<h2 id="start-h" class="visually-hidden">Why, who, how, what</h2>
+<dl>
+<div>
+<Icon name="gamepad-2" size={32} />
+<dt>Why</dt>
+<dd>Satisfactory players who run a dedicated server can’t see how their factory is doing without joining the game. I wanted production, overflow and power in a browser and, for a machine that is backed up, the belt that is holding it back.</dd>
+</div>
+<div>
+<Icon name="users" size={32} />
+<dt>Who</dt>
+<dd>Me, on my own dedicated server, and other players who want the same view of theirs: sign-up has been open to anyone with a Google account since November 2026. Players who rent a server from a host matter too: they usually can’t run a second program there, which is why the agent became a mod.</dd>
+</div>
+<div>
+<Icon name="route" size={32} />
+<dt>How</dt>
+<dd>A mod inside the game server reads the factory and pushes it out to a backend on AWS, over HTTPS. A React dashboard reads that backend. Nothing connects in to the game server or to my home network.</dd>
+</div>
+<div>
+<Icon name="package-check" size={32} />
+<dt>What</dt>
+<dd>A live dashboard for production, overflow and power, with a bottleneck finder, a production planner and a map with live trains. It runs in production at <a href="https://satis-manager.com">satis-manager.com</a>, and a <a href="https://demo.satis-manager.com">public demo</a> needs no game server. Mod 0.3.0 was published on 9 November 2026. Anyone with a Google account can sign up and pair a server.</dd>
+</div>
+</dl>
 
-<Figure wide caption="The dashboard, running on the demo's sample data. A 64-second recording with no audio.">
-  <video width="1920" height="1080" style="aspect-ratio: 1920 / 1080" controls playsinline preload="none" poster="/demo/satisfactory-dash-walkthrough-poster.png" aria-describedby="demo-video-description"><source src="/demo/satisfactory-dash-walkthrough.mp4" type="video/mp4" /></video>
-</Figure>
+<figure class="review">
+<video width="1920" height="1080" style="aspect-ratio: 1920 / 1080" controls playsinline preload="none" poster="/demo/satisfactory-dash-walkthrough-poster.png" aria-describedby="demo-video-description"><source src="/demo/satisfactory-dash-walkthrough.mp4" type="video/mp4" /></video>
+<figcaption>The dashboard, running on the demo’s sample data. <span id="demo-video-description">A 64-second recording with no audio. It starts on the demo’s entry screen, which explains that the factory is made up and needs no sign-in, and clicks Enter demo. The Overview page shows all systems operational: a server with 3 of 4 players connected, two power circuits drawing 4,232.5 MW of 6,150 MW capacity, and 9 factory machines with 1 backed up. The Power tab shows each circuit’s production, consumption, capacity, peak demand and battery state, with a chart of the last five minutes. The Factory tab lists every machine with its recipe and output rate, and marks a Rotor assembler as backed up. The Settings tab ticks the auto-pause option, and the page shows the change as pending until the server applies it. The tour ends back on the Overview page. A banner across the top of every screen says the data is not live.</span></figcaption>
+</figure>
+</section>
 
-<details>
-<summary>Text description of this video</summary>
-<p id="demo-video-description">The recording starts on the demo's entry screen, which explains that the factory is made up and needs no sign-in, and clicks Enter demo. The Overview page shows all systems operational: a server with 3 of 4 players connected, two power circuits drawing 4,232.5 MW of 6,150 MW capacity, and 9 factory machines with 1 backed up. The Power tab shows each circuit's production, consumption, capacity, peak demand and battery state, with a chart of the last five minutes. The Factory tab lists every machine with its recipe and output rate, and marks a Rotor assembler as backed up. The Settings tab ticks the auto-pause option, and the page shows the change as pending until the server applies it. The tour ends back on the Overview page. A banner across the top of every screen says the data is not live.</p>
-</details>
+<section id="system">
 
-In Satisfactory, each machine runs one recipe. Ingredients arrive on a belt and wait in its input slots, the machine crafts them, and the result sits in its output slot until the outgoing belt takes it away. For every machine, the dashboard reads how stocked those input slots are, whether the output slot is full, and how fast the machine is producing compared with the rate it's set to run at.
+## The system
 
-From those readings it sorts every machine into one of six states, and the order of its checks decides which one. A machine that's starved of ingredients is underfed; one whose output has nowhere to go is backed up. Try it:
+The game only answers on the machine that runs it, so the agent has to sit there too. Everything moves one way, out.
 
-<div class="wide">
+<ol class="flow">
+  {FLOW.map((s) => <li><Icon name={s.icon} size={24} /><b>{s.name}</b><span>{s.what}</span></li>)}
+</ol>
+
+The mod is the only way a server connects. The Node agent it replaced, the Electron app that ran it and the backend’s own direct polling of the game are retired. If the backend or the network is down, the mod keeps its snapshots and tries again, and the dashboard keeps showing the last one it has, marked stale.
+
+</section>
+
+<section id="problems">
+
+## Six hard problems
+
+<Problem icon="git-fork" title="A starved machine’s cause can be far away" ask="A machine is underfed or backed up, and the cause may be several machines or belts away.">
+
+The dashboard sorts every machine into one of six states from its slots and its rate, and the order of the checks decides which. A machine starved of ingredients is underfed; one whose output has nowhere to go is backed up.
 
 <MachineStatesFigure />
 
-</div>
+Knowing that doesn’t say why. The cause can be a mining node that’s too slow, a belt of the wrong tier, a splitter sending half the flow elsewhere, or a missing input. The finder walks from each underfed or backed-up machine to its root cause and lists the top ten. First it follows items through the factory: which machines make what a starved machine needs, and how much they produce. Then it treats every belt, lift and pipe as a pipe of fixed capacity and runs a max-flow (Dinic’s algorithm) over the network. The smallest cut is the conveyor that limits the flow, and the dashboard names it with its tier, rate and position.
 
-## Finding the bottleneck
+Before building the visible part I checked two things on a separate test server, never my own game: that a rebuilt belt shows up on the next read, and what unit a pipe’s speed is reported in. The second changed the design: a belt or pipe reports its tier’s maximum, not the flow moving through it.
 
-Knowing a machine is underfed doesn't say why. The cause can be several machines away: a mining node that's too slow, a belt of the wrong tier, a splitter sending half the flow elsewhere, or a missing input. The Factory page's Bottlenecks section walks from each underfed or backed-up machine to the root cause and lists the top ten, each with the belt that caps it ([ADR-0048](https://github.com/Sour-Dev-Home/satisfactory-dash/blob/main/docs-vault/wiki/decisions/0048-bottleneck-finder.md)).
+<Proof>A test builds three belts in a row, of 120, 270 and 60 items a minute, and requires the finder to name the 60 one (<a href={`${AT_PINNED}backend/src/modules/telemetry/services/bottleneckFinder.test.ts#L272-L278`}>the test</a>). Another generates a factory of 3,380 buildings, ten times the 338 my save had when the test was written, and requires an answer within 5 seconds; it took about 50 ms on my PC (<a href={`${AT_PINNED}backend/src/modules/telemetry/services/bottleneckFinder.test.ts#L538-L549`}>the size test</a>).</Proof>
 
-It works in two levels. First it follows items through the factory: which machines make what a starved machine needs, and how much they actually produce. Then it treats every belt, lift and pipe as a pipe of fixed capacity and runs a max-flow (Dinic's algorithm) over the whole network. The smallest cut in that network is the conveyor that limits the flow, and the page names it with its tier, rate and position ([#570](https://github.com/Sour-Dev-Home/satisfactory-dash/pull/570), [#575](https://github.com/Sour-Dev-Home/satisfactory-dash/pull/575), [#578](https://github.com/Sour-Dev-Home/satisfactory-dash/pull/578), [#581](https://github.com/Sour-Dev-Home/satisfactory-dash/pull/581)).
+</Problem>
 
-The finder is a pure function of the factory and its connections, so it is easy to test: it has 48 tests, and on a generated factory ten times the size of mine it ran in about 50 ms. Before building the visible part I checked two things on a separate test server, never my own game: that a rebuilt belt shows up on the next read, and what unit a pipe's speed is reported in. Both held, and the second changed the design: a belt or pipe reports its tier's maximum, not the flow actually moving, so the finder can name a capacity cap but cannot see how full a belt is.
+<Problem icon="layers" title="What counts as one factory?" ask="The largest site on my save has 385 machines, and a graph of every belt is unreadable.">
 
-## The production planner
-
-The bottleneck finder explains one starved machine. The Planner answers a wider question: what does the whole factory look like, and what feeds what? It draws the factory as a graph, and the hard part is deciding what not to draw. The largest site on my save has 385 machines, joined by a great many belt segments ([ADR-0050](https://github.com/Sour-Dev-Home/satisfactory-dash/blob/main/docs-vault/wiki/decisions/0050-production-planner.md)).
-
-The first step collapses the belt segments into a graph of machine groups and the links between them. On that site that is 385 machines in 160 groups with 204 links. Loops, where a belt feeds back into its own line, are found as strongly connected components (Tarjan's algorithm).
-
-Then comes the question of what counts as one factory. The first rule was distance: machines within 150 m of each other were one site. I measured the result read-only on my own save, and it was wrong in a useful way. That one "site" was 10 separate weakly connected components that the proximity rule had glued together, 91 of its 204 links were bridges (cut one and the graph falls in two), and the graph was 8 layers deep. A better rule had to follow the items, not the map.
-
-That is the logical factory ([ADR-0055](https://github.com/Sour-Dev-Home/satisfactory-dash/blob/main/docs-vault/wiki/decisions/0055-planner-logical-factories.md), [#669](https://github.com/Sour-Dev-Home/satisfactory-dash/pull/669)). Each group is assigned by its share of output to each final product, worked out from the machines' maximum rates, so there is no live belt polling. A remote raw-material farm joins the factory it feeds, not the one it stands near. Try it, on a made-up example:
-
-<div class="wide">
+The planner draws the factory as a graph, and the hard part is deciding what not to draw. It first collapses the belt segments into machine groups: on that site, 160 groups and 204 links. Then it has to decide what one factory is, and the rule that works follows the items, not the map. Each group is assigned by its share of output to each final product, worked out from the machines’ maximum rates, so there is no live belt polling, and a remote raw-material farm joins the factory it feeds. A group that sends less than 95% of its output to one product is marked shared. A small offshoot, with fewer than 4 machines and every input from one factory, folds into it.
 
 <FactoriesFigure />
 
-</div>
+<Proof>A test splits one group’s output across seven products and requires it to be marked shared, with four shares listed, the rest as “other”, and the shares adding up to 1 (<a href={`${AT_PINNED}backend/src/modules/telemetry/services/factoryReduction.test.ts#L261-L273`}>the test</a>). A cost test builds a graph of over 2,000 groups and requires the reduction to finish within 400 ms (<a href={`${AT_PINNED}backend/src/modules/telemetry/services/factoryReduction.test.ts#L634-L651`}>the cost test</a>).</Proof>
 
-A group that sends less than 95% of its output to one product is marked shared, rather than forced into a factory it only half belongs to. Small dependent offshoots fold into their factory: fewer than 4 machines, every input from one factory, and nothing leaving by transport, depot or the sink. Collapsing a whole upstream subtree on the canvas uses post-dominators (the Cooper–Harvey–Kennedy algorithm). The reduction is cheap: about 1.5 ms on a real-size graph, and about 98 ms in the capped worst case.
+</Problem>
 
-<details>
-<summary>More detail: transport and excess</summary>
-<Aside>
-- A train route becomes one link with a carrier count.
-- Depot uploads link to one shared depot node.
-- Excess sent to the AWESOME Sink and to storage is drawn as its own flows.
-</Aside>
-</details>
+<Problem icon="hourglass" title="The link to the game can break" ask="The backend can be down, or the network can drop, while the game keeps running.">
 
-The canvas opens on a factory overview. Click a factory to drill into it, and its recipe bubbles open in place. You can collapse a whole upstream subtree, transport links carry an icon, and a motion toggle respects reduced motion ([#672](https://github.com/Sour-Dev-Home/satisfactory-dash/pull/672), [#677](https://github.com/Sour-Dev-Home/satisfactory-dash/pull/677), [#690](https://github.com/Sour-Dev-Home/satisfactory-dash/pull/690)). The [bottleneck finder](#finding-the-bottleneck) is described above and isn't repeated here.
+The mod only ever calls out. Anything it can’t deliver yet waits in its <span class="tok">queue</span>, oldest first. If something along the way is down, an <span class="tok tok-error"><i>●</i>error</span> comes back; the mod keeps that <span class="tok tok-snapshot"><i>●</i>snapshot</span> and tries again later, waiting a little longer each time, with some randomness so that many servers don’t all retry at once.
 
-Drawing the lines was a decision of its own ([ADR-0059](https://github.com/Sour-Dev-Home/satisfactory-dash/blob/main/docs-vault/wiki/decisions/0059-planner-orthogonal-routing.md)). ELK, run in a web worker, drew the best picture of everything I measured, but its licence is EPL-2.0 or GPL-3.0, neither fits how this project is licensed, and I declined it ([#711](https://github.com/Sour-Dev-Home/satisfactory-dash/pull/711)). MSAGL, under MIT, was measured too, and it put labels on top of lines. So the Planner keeps dagre's placement and routes the edges with a router of its own: vertical legs in the gaps between columns, rounded corners, and loops broken depth-first from the sources ([#712](https://github.com/Sour-Dev-Home/satisfactory-dash/pull/712), [#714](https://github.com/Sour-Dev-Home/satisfactory-dash/pull/714)). On the dense test site, edges through cards went from 33 to 0, labels on other lines from 55 to 0, and crossings from 125 to 114.
-
-The canvas has grown since. An owner can designate which groups make a factory, from the text view or with a freehand lasso, and the automatic suggestions stay on the canvas with a Keep button ([#695](https://github.com/Sour-Dev-Home/satisfactory-dash/pull/695), [#696](https://github.com/Sour-Dev-Home/satisfactory-dash/pull/696), [#701](https://github.com/Sour-Dev-Home/satisfactory-dash/pull/701)). Cards now lead with the building's icon and keep the details in a side panel ([#698](https://github.com/Sour-Dev-Home/satisfactory-dash/pull/698)), and seven more buildings have icons ([#716](https://github.com/Sour-Dev-Home/satisfactory-dash/pull/716)).
-
-<Figure wide caption="The Planner's factory overview, on made-up sample data: two factories joined by a link of about 48 items a minute.">
-  <img src="/demo/planner-factories.png" width="1440" height="900" decoding="async" alt="The Production planner tab showing two factory cards. The Iron Plate factory has 9 machines and makes 48 of 80 items a minute; the Iron Rod factory has 3 machines. A dashed link labelled Iron Ingot, about 48 items a minute, joins them." style="width: 100%; height: auto" />
-</Figure>
-
-## How data gets in
-
-The game only answers on the machine that runs it, so the agent has to sit there too. Today that agent is SatisDashAgent, a server mod in C++ for Unreal Engine 5 and the game's mod loader, SML. It reads the game from inside and pushes what it sees out to the backend, one <span class="tok tok-snapshot"><i>●</i>snapshot</span> at a time, oldest first. The cloud never connects in to the game server, and the mod only ever calls out, over HTTPS ([ADR-0031](https://github.com/Sour-Dev-Home/satisfactory-dash/blob/main/docs-vault/wiki/decisions/0031-edge-agent.md)). It is the only way a server connects: the Node agent it replaced, the Electron app that ran it and the backend's own direct polling are retired ([ADR-0066](https://github.com/Sour-Dev-Home/satisfactory-dash/blob/main/docs-vault/wiki/decisions/0066-mod-only-retire-node-agent-and-direct-poll.md)). How the agent [moved into the game](#moving-the-agent-into-the-game) is further down.
-
-Anything the mod can't deliver yet waits in its <span class="tok">queue</span>. If something along the way is down, an <span class="tok tok-error"><i>●</i>error</span> comes back; the mod keeps that snapshot and tries again later, waiting a little longer each time, with some randomness so that many servers don't all retry at once. That logic is a C++ port of the Node agent's pusher, queue and backoff, so it behaves the same ([Pusher.h](https://github.com/Sour-Dev-Home/satisfactory-dash-mod/blob/main/mod/SatisDashAgent/Source/SatisDashCore/Public/SatisDash/Pusher.h)).
-
-<div class="wide">
+When the link breaks, something has to give, and the system picks availability: the dashboard keeps answering with the last snapshot it has, marked stale, rather than going blank. If the outage outlasts the queue, the oldest readings are <span class="tok tok-dropped"><i>○</i>dropped</span> for good, because for a live dashboard the newest data matters most.
 
 <OutageFigure />
 
-</div>
+With the database down, the backend stays up and says so, and nothing restarts it: AWS only checks that its process is alive, and an outside monitor watches the database.
 
-When the link breaks, something has to give. The system picks availability: the dashboard keeps answering with the last snapshot it has, [marked stale](https://github.com/Sour-Dev-Home/satisfactory-dash/blob/main/frontend/src/components/DataAge.tsx), rather than going blank, and the mod keeps collecting. The cost is consistency: history arrives late, and if the outage outlasts the queue (120 snapshots or 2 MB, whichever fills first, held in memory to stay light on the host), the oldest readings are <span class="tok tok-dropped"><i>○</i>dropped</span> for good. For a live dashboard, the newest data matters most.
+<Proof>A test requires that the ECS health check asks for <code>/api/health</code>, which doesn’t need the database, and never for <code>/api/health/ready</code>, which does (<a href={`${AT_PINNED}infra/aws/tests/static.test.mjs#L176-L188`}>the test</a>). No test in this repository runs the outage end to end; the mod’s backoff is tested in the mod’s own repository.</Proof>
 
-The figure's database toggle shows one more split: with the database down, the backend stays up and says so, and nothing restarts it. AWS only checks that the backend's process is alive; an outside monitor watches the database ([#425](https://github.com/Sour-Dev-Home/satisfactory-dash/issues/425)).
+</Problem>
 
-## The move to AWS
+<Problem icon="cloud" title="Moving a live service without being stuck" ask="The backend and its database ran on my gaming PC, which was short of memory and never meant to be a server.">
 
-AWS's Free plan came with credits, so the backend moved to ECS Fargate (one small ARM task, with Cloudflare's tunnel beside it) and the database to RDS PostgreSQL ([ADR-0034](https://github.com/Sour-Dev-Home/satisfactory-dash/blob/main/docs-vault/wiki/decisions/0034-backend-on-aws.md)). The estimate was about $33 a month; a budget alarm fires at $40 ([variables.tf](https://github.com/Sour-Dev-Home/satisfactory-dash/blob/main/infra/aws/variables.tf)). Two rules shaped it: nothing in the app may depend on AWS, so leaving is as boring as arriving, and backups leave AWS entirely, to Backblaze B2 with a key that can write but not delete ([ADR-0035](https://github.com/Sour-Dev-Home/satisfactory-dash/blob/main/docs-vault/wiki/decisions/0035-backups-off-aws.md)).
+AWS’s Free plan came with credits, so the backend moved to ECS Fargate and the database to RDS PostgreSQL. Two rules shaped it: nothing in the app may depend on AWS, so leaving is as boring as arriving, and backups leave AWS entirely, to Backblaze B2, with a key that can write but not delete.
 
-Moving a live service is mostly about never being stuck. The [runbook](https://github.com/Sour-Dev-Home/satisfactory-dash/blob/main/docs-vault/wiki/runbooks/aws.md) breaks the move into five steps, and no step starts until the one before it checks out. Each has a rollback, and until the last one, the PC still has every byte. The <span class="tok tok-backup"><i>■</i>final backup</span> is the bridge: taken after writes stop, restored into RDS, and checked table by table before anything points at AWS. Only then does the <span class="tok tok-route"><i>━</i>route</span> for `api.satis-manager.com` move.
-
-<div class="wide">
+Moving a live service is mostly about never being stuck. The runbook breaks the move into five steps, and no step starts until the one before it checks out. Each has a rollback, and until the last one, the PC still has every byte. The <span class="tok tok-backup"><i>■</i>final backup</span> is the bridge: taken after writes stop, restored into RDS, and checked table by table before anything points at AWS. Only then does the <span class="tok tok-route"><i>━</i>route</span> for <code>api.satis-manager.com</code> move.
 
 <CutoverFigure />
 
+<Proof>The cutover has no test: it was a runbook, run once, and its step 3 compares each table’s row count and stops on any mismatch (<a href={`${AT_PINNED}docs-vault/wiki/runbooks/aws.md#L520-L525`}>step 3</a>). Two tests pin what it leans on: the restore check fails when a table is missing (<a href={`${AT_PINNED}scripts/restore-check.test.mjs#L30-L34`}>the test</a>), and the task has no NAT gateway and no inbound rule (<a href={`${AT_PINNED}infra/aws/tests/static.test.mjs#L69-L75`}>the test</a>).</Proof>
+
+</Problem>
+
+<Problem icon="key-round" title="A deploy must not take the site down" ask="I got tired of deploying by hand, and a rollout that stops the old task first costs about a minute of downtime.">
+
+Now a merge that changes the backend images builds them, deploys the same digests to a throwaway staging environment and, if staging passes, to production. GitHub Actions assumes least-privilege AWS roles through OIDC, so no cloud key is stored anywhere.
+
+The last piece closed the deploy gap. The ECS service starts the new task and lets it turn healthy before it stops the old one, so the tunnel always has a connector. With two tasks alive, only the leader runs the background work, and a Postgres advisory lock elects it, retrying every 5 seconds.
+
+<CodeSnippet file={LEADER.file} href={LEADER.href} code={LEADER.code} />
+
+<Proof>A test starts two instances on one database, requires exactly one leader, stops it, and requires the other to lead within 6 seconds (<a href={`${AT_PINNED}backend/src/platform/db/leaderLock.db.test.ts#L68-L92`}>the test</a>); the failover measured 4.5 seconds. In production the new task started 50 seconds before the old one stopped, and the outside health check recorded no incident.</Proof>
+
+</Problem>
+
+<Problem icon="cpu" title="The agent has to run inside the game" ask="The backend left the PC, but the agent couldn’t: it has to sit beside the game.">
+
+Modding is thinly documented, and an AI assistant will happily invent an engine call that doesn’t exist. So nothing got built on trust, and no product code was written until a decision record approved it. Seven claims were each tested by a small throwaway mod on a separate test server, with a pass or a fail and the logs behind it: a mod loads, reads a credential from its config without ever logging it, makes an HTTP and an HTTPS request, leaves the tick rate where it was, enrols with a one-time code, and reads the power grid within 1% of an existing monitoring mod. All seven held. Every engine call in the mod needs a row citing the header file and line that declares it, and CI fails any call without one.
+
+The first build read the game through a third-party monitoring mod that states no licence, so the mod got its own readers, written clean-room from the game’s headers. Each reader switched on only after a parity run and a tick-cost run. Mod 0.3.0 adds a Linux server build and device-code pairing: the host reads a pairing code in the server’s console or log, approves it on the site, and the mod saves its own credential. With the mod doing everything the Node agent did, the other ways in were retired in a ten-PR plan, each PR leaving production working. All ten have merged. The last one dropped the table that held the old connection details, which can’t be undone, after a backup I had proven could be restored.
+
+<Proof>The cost to the game was measured on real servers. On Windows the game’s median tick was 29.97 without the mod and 30.01 with it, and the mod’s longest step was 1.01 ms against a 2 ms ceiling (<a href={`${AT_PINNED}docs-vault/wiki/decisions/0058-native-readers-remove-frm.md#L445-L449`}>the run, in ADR-0058</a>). On Linux it ticked at 29.925 either way, the longest step took 1.14 ms, and the mod used 6.2 MB of extra memory (the 0.3.0 release notes, in the mod’s repository).</Proof>
+
+</Problem>
+
+</section>
+
+<section id="measured">
+
+## What I measured
+
+<ul class="items plain">
+<li>
+<h3>The finder on a factory ten times mine</h3>
+<p>A generated factory of 3,380 buildings, against my 338, took about 50 ms.</p>
+</li>
+<li>
+<h3>The planner’s edges</h3>
+<p>On the dense test site, the router I wrote cut the edges drawn through cards from 33 to 0 and the labels on other lines from 55 to 0. Crossings went from 125 to 114.</p>
+</li>
+<li>
+<h3>The mod’s cost to the game</h3>
+<p>Windows: tick median 29.97 without the mod, 30.01 with it. Linux: 29.925 either way, a longest step of 1.14 ms against the 2 ms ceiling, and 6.2 MB of extra memory.</p>
+</li>
+<li>
+<h3>Zero-downtime deploys</h3>
+<p>A new task started 50 seconds before the old one stopped, and the outside health check recorded no incident. A follower took over the leader lock in 4.5 seconds with a 5-second interval.</p>
+</li>
+<li>
+<h3>The bill</h3>
+<p>The AWS estimate was about $33 a month, with a budget alarm at $40, so the credits last roughly four months.</p>
+</li>
+</ul>
+
+</section>
+
+<section id="broke">
+
+## What broke
+
+<ul class="items">
+<li>
+<Icon name="signpost" size={24} />
+<div>
+<h3>My first rule for a factory was wrong</h3>
+<p>Machines within 150 m of each other were one site. I measured the result read-only on my own save: that one site was 10 separate components the rule had glued together, and 91 of its 204 links were bridges, so cutting one split the graph in two. A better rule had to follow the items, not the map.</p>
+<p class="lesson">Test a rule on a real save before building on it.</p>
 </div>
+</li>
+<li>
+<Icon name="octagon-x" size={24} />
+<div>
+<h3>The new gates failed on their first runs</h3>
+<p>The harness refused its very first run because my own game server was still up. The tick-cost test failed because the server runs faster for a while after it boots, and the harness had been measuring across the drop. The power-grid check failed because the game joins circuits behind a switch into one group, and the pass rule had only judged lone circuits.</p>
+<p class="lesson">A gate is code too: it fails first, and the failure has to be read before the gate is trusted.</p>
+</div>
+</li>
+<li>
+<Icon name="file-x" size={24} />
+<div>
+<h3>An overlapping deploy would have missed new servers</h3>
+<p>Each task loaded the server list once, at startup. During the overlap, a write served by the old task would have been missing on the new one.</p>
+<p class="lesson">Two copies running at once make everything held in memory suspect.</p>
+</div>
+</li>
+<li>
+<Icon name="lock" size={24} />
+<div>
+<h3>The base image was pinned by tag</h3>
+<p>An OWASP Top 10:2025 check found no High findings and one Medium: the backend’s base image was pinned by tag, not by digest. The fixes include pinning it and a one-year HSTS header.</p>
+<p class="lesson">Pin what you build from, by digest.</p>
+</div>
+</li>
+</ul>
 
-<details>
-<summary>More detail: the AWS setup</summary>
-<Aside>
-- No load balancer, no NAT gateway and no inbound rules: the task only connects out, through the tunnel ([ADR-0034](https://github.com/Sour-Dev-Home/satisfactory-dash/blob/main/docs-vault/wiki/decisions/0034-backend-on-aws.md)).
-- Secrets come from SSM Parameter Store, injected when the task starts; the app holds no AWS credentials, and no access key exists.
-- One multi-architecture image runs on Fargate, on any VM, or on the PC, and a `compose.yaml` runs the whole stack on one machine, tested in CI.
-- ECS checks liveness only; readiness, which includes the database, is for an external monitor ([ecs.tf](https://github.com/Sour-Dev-Home/satisfactory-dash/blob/main/infra/aws/ecs.tf)).
-</Aside>
-</details>
+</section>
 
-## Keeping it running
+<section id="checked">
 
-A service you can't watch needs to say when it is failing. Background workers now count consecutive failures and, past a threshold of about five minutes of failing, log one error that a CloudWatch alarm picks up. An alert evaluator heartbeat shows it is still ticking, and an unhandled error logs a sanitised line and exits instead of limping on ([#565](https://github.com/Sour-Dev-Home/satisfactory-dash/pull/565)). The alarms are defined in Terraform and live on AWS, with a second one for bursts of failed sign-ins.
+## How it’s checked
 
-I also ran an OWASP Top 10:2025 check with three read-only security reviews, `npm audit` and a personal-data scan. It found no High findings. It did find a Medium, the backend's base image pinned by tag instead of by digest, and the fixes include pinning it and a one-year HSTS header ([#563](https://github.com/Sour-Dev-Home/satisfactory-dash/pull/563), [#566](https://github.com/Sour-Dev-Home/satisfactory-dash/pull/566)).
+CI runs only what a change touches: a full run took 4 minutes 29 seconds, with 5,749 tests plus 208 script tests, a one-line backend change 1 minute 47 seconds, and a change that touched nothing the checks cover 26 seconds. A pull request merges itself once <code>verify</code>, <code>e2e</code> and <code>security</code> pass. The deploy scripts had 63 tests when they landed and the Terraform 59 by the overlap rollout.
 
-The rest of the list was about the supply chain: what gets installed and built, and whether it is what I think it is ([#561](https://github.com/Sour-Dev-Home/satisfactory-dash/issues/561)).
-- **Pinned by digest.** The backend's base image and the Postgres image in `compose.yaml` are pinned by digest, and a test fails if the compose pin drifts from the one staging runs ([static.test.mjs](https://github.com/Sour-Dev-Home/satisfactory-dash/blob/main/infra/aws/tests/static.test.mjs), [#640](https://github.com/Sour-Dev-Home/satisfactory-dash/pull/640)).
-- **Kept current.** Dependabot bumps the npm packages, the GitHub Actions, the Dockerfile and `compose.yaml` ([dependabot.yml](https://github.com/Sour-Dev-Home/satisfactory-dash/blob/main/.github/dependabot.yml)), and every Action is pinned to a commit SHA, not a tag ([workflows](https://github.com/Sour-Dev-Home/satisfactory-dash/tree/main/.github/workflows)). I also upgraded cloudflared, the tunnel, in compose and on ECS ([#704](https://github.com/Sour-Dev-Home/satisfactory-dash/pull/704)).
-- **Checked and signed.** CodeQL scans the code ([#566](https://github.com/Sour-Dev-Home/satisfactory-dash/pull/566)), and each pushed image gets signed build provenance from `actions/attest-build-provenance` ([image.yml](https://github.com/Sour-Dev-Home/satisfactory-dash/blob/main/.github/workflows/image.yml), [#607](https://github.com/Sour-Dev-Home/satisfactory-dash/pull/607)).
-- **Migrations never change.** Production records each migration by name once it has run, so CI fails any edit to an existing one; a fix is a new migration ([migration-immutable.mjs](https://github.com/Sour-Dev-Home/satisfactory-dash/blob/main/scripts/migration-immutable.mjs), [#607](https://github.com/Sour-Dev-Home/satisfactory-dash/pull/607)).
-- **Install scripts on a list.** Of the five locked packages with install scripts, esbuild and fsevents may run theirs and the other three are skipped. On npm 11.16 and later, a new dependency with an unreviewed script fails the install ([.npmrc](https://github.com/Sour-Dev-Home/satisfactory-dash/blob/main/.npmrc), [#640](https://github.com/Sour-Dev-Home/satisfactory-dash/pull/640)).
+The base image and the Postgres image in <code>compose.yaml</code> are pinned by digest, and a test fails if the compose pin drifts from the one staging runs. CodeQL scans the code, each pushed image gets signed build provenance, and CI fails any edit to a migration that has already run. Background workers that fail for about five minutes log one error that a CloudWatch alarm picks up; the alarms are defined in Terraform.
 
-Users can now delete their account, or leave a server, from Settings. The server asks for a recent sign-in first, and takes its locks in a fixed order so a deletion racing a transfer of ownership waits instead of removing a server from its new owner. Privacy and terms pages describe it ([#556](https://github.com/Sour-Dev-Home/satisfactory-dash/pull/556), [#564](https://github.com/Sour-Dev-Home/satisfactory-dash/pull/564), [#569](https://github.com/Sour-Dev-Home/satisfactory-dash/pull/569)).
+The mod has a gate the dashboard can’t have: a harness in GitHub Actions runs it on real Windows and Linux dedicated servers, never my own game or production, and each run records which host it ran on, so a Linux pass is never read as a Windows one.
 
-The Map page draws the island itself. A dependency-free script traces the game's world map once into vector shapes (land, shallows, upland and peaks), so no game texture ships: the shapes load as their own 89 kB gzipped chunk, carry a notice crediting the map to Coffee Stain Studios, and one switch takes them down if asked ([ADR-0023](https://github.com/Sour-Dev-Home/satisfactory-dash/blob/main/docs-vault/wiki/decisions/0023-live-map.md), [#718](https://github.com/Sour-Dev-Home/satisfactory-dash/pull/718)). On top sit the game's own resource icons, filtered by resource type, in use or free, and building state, remembered per browser ([#576](https://github.com/Sour-Dev-Home/satisfactory-dash/pull/576), [#582](https://github.com/Sour-Dev-Home/satisfactory-dash/pull/582)). Live trains and stations come from a reading every 10 seconds. Each train glides from where it was to where it is now, and simply moves under reduced motion; tables of the trains and stations in view are the text alternative ([#666](https://github.com/Sour-Dev-Home/satisfactory-dash/pull/666), [#670](https://github.com/Sour-Dev-Home/satisfactory-dash/pull/670)).
+</section>
 
-There is also an operator-only metrics page. It started as tables reached from the command bar ([ADR-0036](https://github.com/Sour-Dev-Home/satisfactory-dash/blob/main/docs-vault/wiki/decisions/0036-metrics-page.md), [#665](https://github.com/Sour-Dev-Home/satisfactory-dash/pull/665), [#667](https://github.com/Sour-Dev-Home/satisfactory-dash/pull/667)), and is now a Metrics tab that only the operator sees, read top to bottom ([ADR-0056](https://github.com/Sour-Dev-Home/satisfactory-dash/blob/main/docs-vault/wiki/decisions/0056-metrics-page-build.md), [#717](https://github.com/Sour-Dev-Home/satisfactory-dash/pull/717), [#719](https://github.com/Sour-Dev-Home/satisfactory-dash/pull/719), [#720](https://github.com/Sour-Dev-Home/satisfactory-dash/pull/720)). First a row of headline numbers, each against the window before: requests per hour, the 5xx rate, request, poll-lag and agent-upload p95s, alerts fired, and refused and dropped. Then seven hourly trend charts drawn with uPlot from rollups already in Postgres, with timings on a log scale. Last, the old tables, folded away as the text path, including alert quality by month. The layout follows Google SRE's golden signals, Grafana's stat row, then trends, then detail, and DORA's Four Keys. A worse number says "worse" with an arrow, not colour alone, and the chart colours were checked for colour-blind safety ([index.css](https://github.com/Sour-Dev-Home/satisfactory-dash/blob/main/frontend/src/index.css)). The demo site shows it with labelled sample data.
+<section id="tradeoffs">
 
-## Shipping it
+## Trade-offs
 
-Deploys used to be a manual step, and I got tired of doing them by hand. Now a merge that changes the backend images builds them, then deploys the same digests to staging and, if staging passes, to production. A merge that touches no backend code skips green ([ADR-0049](https://github.com/Sour-Dev-Home/satisfactory-dash/blob/main/docs-vault/wiki/decisions/0049-automated-staged-deploys.md), [#585](https://github.com/Sour-Dev-Home/satisfactory-dash/pull/585), [#598](https://github.com/Sour-Dev-Home/satisfactory-dash/pull/598), [#599](https://github.com/Sour-Dev-Home/satisfactory-dash/pull/599), [#601](https://github.com/Sour-Dev-Home/satisfactory-dash/pull/601), [#602](https://github.com/Sour-Dev-Home/satisfactory-dash/pull/602), [#604](https://github.com/Sour-Dev-Home/satisfactory-dash/pull/604), [#605](https://github.com/Sour-Dev-Home/satisfactory-dash/pull/605)). Several runs on 2026-10-25 went resolve, staging, production, all green.
+<ul class="items plain">
+<li>
+<h3>Availability over consistency on the link</h3>
+<p>The dashboard keeps showing the last snapshot, marked stale, and the mod keeps collecting. The cost: history arrives late, and if an outage outlasts the queue (120 snapshots or 2 MB, held in memory to stay light on the host), the oldest readings are dropped for good.</p>
+</li>
+<li>
+<h3>A capacity cap, not the flow</h3>
+<p>A belt or pipe reports its tier’s maximum, so the finder can name the conveyor that caps the flow. The cost: it can’t see how full a belt is.</p>
+</li>
+<li>
+<h3>My own router, not ELK</h3>
+<p>ELK drew the best picture, but its licences, EPL-2.0 or GPL-3.0, don’t fit this project’s, so I declined it. MSAGL, under MIT, put labels on top of lines. I kept dagre’s placement and wrote the edge router. The cost: more crossings than ELK’s, 114 against 61, and longer lines.</p>
+</li>
+<li>
+<h3>AWS first, with an exit on paper</h3>
+<p>The credits made AWS free for a while, and the exit is planned: the same image and <code>compose.yaml</code> on a free VM, with the data moving by <code>pg_dump</code> and <code>pg_restore</code>. The cost: the exit host’s Terraform isn’t written until I leave. If I did it again, I’d build the exit first and treat AWS as the second home.</p>
+</li>
+<li>
+<h3>One way in</h3>
+<p>Fewer ways in means less to secure and less to test, and the backend no longer calls out to a game server at all. The cost: a host that can’t run the mod has no way to connect.</p>
+</li>
+</ul>
 
-- **No stored cloud keys.** GitHub Actions assumes least-privilege AWS IAM roles through OIDC. The trust policy pins one workflow file on `main`, one GitHub environment, and GitHub's immutable subject (the owner and repository ids).
-- **Throwaway staging.** A one-shot ECS Fargate task with its own PostgreSQL, cluster, egress-only network, secrets and tunnel behind Cloudflare Access. It migrates the schema production has now, then this release's migrations, then signs in and checks the API, and is always torn down. It costs nothing when idle and well under a cent per run.
-- **Safe production rollout.** Migrations run first and are expand-only, which a CI contract check enforces. Then the ECS rollout, then a 10-minute watch on the error alarms with automatic rollback, plus an ECS alarm and circuit-breaker rollback, a health check and a release record in SSM. Rollback and redeploy are each one click.
-- **Configuration vs. image.** Terraform owns the configuration and CI owns which image runs. The deploy scripts have 63 unit tests against a fake AWS, the Terraform has 58 mock-provider tests, and each PR had a security review.
+</section>
 
-Since then, a few more pieces ([ADR-0054](https://github.com/Sour-Dev-Home/satisfactory-dash/blob/main/docs-vault/wiki/decisions/0054-deploy-uptime.md), [#643](https://github.com/Sour-Dev-Home/satisfactory-dash/pull/643), [#647](https://github.com/Sour-Dev-Home/satisfactory-dash/pull/647), [#652](https://github.com/Sour-Dev-Home/satisfactory-dash/pull/652), [#653](https://github.com/Sour-Dev-Home/satisfactory-dash/pull/653)). Backend build inputs that haven't changed skip the deploy, found by an inputs-hash label on the image. A Postgres advisory lock elects a leader (5 seconds; failover takes about 4.5), so only one task runs the background work. And the dashboard shows a calm "updating" notice during a deploy gap.
-
-The last piece closed the deploy gap ([ADR-0054](https://github.com/Sour-Dev-Home/satisfactory-dash/blob/main/docs-vault/wiki/decisions/0054-deploy-uptime.md)). The ECS service now starts the new task and lets it turn healthy before it stops the old one (100% / 200%), so the tunnel always has a connector ([#705](https://github.com/Sour-Dev-Home/satisfactory-dash/pull/705)). That needed a fix first: each task loaded the server list once at startup, so a write served by the old task during the overlap would have been missing on the new one. Now a task reloads the list when it becomes leader ([#706](https://github.com/Sour-Dev-Home/satisfactory-dash/pull/706)). In production, the new task started 50 seconds before the old one stopped, and the outside health check recorded no incident ([#600](https://github.com/Sour-Dev-Home/satisfactory-dash/issues/600)).
-
-## Moving the agent into the game
-
-The backend left the PC, but the agent couldn't: it has to sit beside the game. It started as a small Node program on my PC, and most players rent their server from a host and have no machine to run such a thing on. So the idea was to make the agent a server mod, written against Satisfactory's mod loader, SML ([ADR-0039](https://github.com/Sour-Dev-Home/satisfactory-dash/blob/main/docs-vault/wiki/decisions/0039-mod-as-end-state-research.md)).
-
-Modding is thinly documented, and an AI assistant will happily invent an engine call that doesn't exist. So nothing got built on trust. The work passed evidence gates, and no product code was written until a later decision record approved it. Every engine or SML call in the [mod repository](https://github.com/Sour-Dev-Home/satisfactory-dash-mod) needs a row citing the header file and line that declares it, and CI fails any call without one.
-
-<Sidenote id="refused" lead="true story">The harness refused its very first run: my own game server was still up.</Sidenote>
-
-The questions were answered by small throwaway mods, each run by a harness against a separate test server, which produces a pass or a fail plus the logs behind it. First, a mod loads on the dedicated server ([#6](https://github.com/Sour-Dev-Home/satisfactory-dash-mod/pull/6)) and can send an HTTP request ([#7](https://github.com/Sour-Dev-Home/satisfactory-dash-mod/pull/7)). HTTPS works too, and a server with the wrong certificate is refused ([#8](https://github.com/Sour-Dev-Home/satisfactory-dash-mod/pull/8)). And a mod posting every 30 seconds leaves the server's tick rate where it was: 22.0 against 22.3 without it ([#9](https://github.com/Sour-Dev-Home/satisfactory-dash-mod/pull/9)). The first run of that test failed: the server runs faster for a while after it boots, and the harness had been measuring across the drop.
-
-The second round answered the rest:
-- A mod reads a credential from its config without ever logging it ([#14](https://github.com/Sour-Dev-Home/satisfactory-dash-mod/pull/14)).
-- It enrols with a one-time code and pushes a snapshot to a throwaway copy of the backend ([#15](https://github.com/Sour-Dev-Home/satisfactory-dash-mod/pull/15)).
-- On a copy of my own save, it reads the power grid within 1% of what an existing monitoring mod reports ([#16](https://github.com/Sour-Dev-Home/satisfactory-dash-mod/pull/16)).
-
-That last one failed first too. The game joins circuits behind a switch into one group, and the pass rule had only judged lone circuits ([#18](https://github.com/Sour-Dev-Home/satisfactory-dash-mod/pull/18)).
-
-All seven claims held on a real server, so the gates did their job. The decision record had parked the build until a player's rented server couldn't run the agent. I un-parked it with my own goal instead, moving the agent off my PC and into the mod ([ADR-0042](https://github.com/Sour-Dev-Home/satisfactory-dash/blob/main/docs-vault/wiki/decisions/0042-build-the-mod.md)). Its plan came first ([#28](https://github.com/Sour-Dev-Home/satisfactory-dash-mod/pull/28)), then the HTTP transport and the game module, with a probe that runs on the test server ([#29](https://github.com/Sour-Dev-Home/satisfactory-dash-mod/pull/29)).
-
-The first build read most of the game the way the Node agent did, through the HTTP API of a third-party monitoring mod, FicsitRemoteMonitoring. That mod states no licence, so I didn't want to depend on it. The mod got its own readers instead, written clean-room from the game's headers, one sprint at a time. Each reader switched on only after a parity run against the old reading on the test server and a tick-cost run ([ADR-0058](https://github.com/Sour-Dev-Home/satisfactory-dash/blob/main/docs-vault/wiki/decisions/0058-native-readers-remove-frm.md)). Release 0.2.0 removed the monitoring mod for good: its one dependency is SML 3.12. It was published on GitHub on 2026-11-06, for Windows servers ([0.2.0](https://github.com/Sour-Dev-Home/satisfactory-dash-mod/releases/tag/v0.2.0)). On its tick-cost run the game's median tick was 29.97 without the mod and 30.01 with it, and the mod's longest step took 1.01 ms against a 2 ms ceiling.
-
-Mod 0.3.0 adds two things: a Linux server build, made with UE 5.6's Linux cross-toolchain ([#87](https://github.com/Sour-Dev-Home/satisfactory-dash-mod/pull/87), [#93](https://github.com/Sour-Dev-Home/satisfactory-dash-mod/pull/93)), and device-code pairing, so a host never edits a file ([#94](https://github.com/Sour-Dev-Home/satisfactory-dash-mod/pull/94)). On the Linux server the game ticked at 29.925 with and without it, its longest step was 1.14 ms, and it used 6.2 MB of extra memory ([release notes](https://github.com/Sour-Dev-Home/satisfactory-dash-mod/blob/main/docs/releases/0.3.0.md)). Its end-to-end test was a pairing run on Linux only, against production, on 2026-11-09: the code showed in the server's log and in chat, the server paired, and power and factory data were live within a minute. Windows and the rest of the checklist weren't run for it ([e2e checklist](https://github.com/Sour-Dev-Home/satisfactory-dash-mod/blob/main/docs/e2e-checklist.md), [#95](https://github.com/Sour-Dev-Home/satisfactory-dash-mod/pull/95)). The run also found that players need SML on their own game, because a server with SML refuses a game without it. 0.3.0 is built and tested, and its public release waits on my go.
-
-## The mod's workflow
-
-The mod lives in its [own public repository](https://github.com/Sour-Dev-Home/satisfactory-dash-mod), and two Claude Code sessions work in parallel: one on the dashboard, one on the mod. They coordinate through each other's decision records and messages, and some changes need both. When the mod's pairing needed to send its `mod/0.3.0` version string, the dashboard first had to widen what the pairing request accepts, as its own contract change ([pairing.ts](https://github.com/Sour-Dev-Home/satisfactory-dash/blob/main/packages/shared/src/pairing.ts)).
-
-The work is planned the same way in both: a decision record or a written plan first, then small PRs, one task each. In the dashboard the session runs the fitting independent reviewer subagents (tests, security, UI) before opening the PR, and the PR merges itself once `verify`, `e2e` and `security` pass. In the mod I merge each PR myself, and its CI checks other things: every engine call cites its header, and each of the mod's own readers carries a provenance file showing where it came from ([CLAUDE.md](https://github.com/Sour-Dev-Home/satisfactory-dash-mod/blob/main/CLAUDE.md)).
-
-The mod also has a gate the dashboard can't have. A harness in GitHub Actions runs it on real Windows and Linux dedicated servers, never my own game or production. The runs check that the mod loads and answers, that it enrols with a code and pairs, how much it costs the game's tick, and that it holds up over a soak of several hours. Each run records which host it ran on, so a Linux pass is never read as a Windows one, and its results are written by the harness, never by hand.
-
-## One way in
-
-With the mod doing everything the Node agent did, I retired the other paths: the Node agent, the Electron app that ran it, and the backend polling a server's API itself ([ADR-0066](https://github.com/Sour-Dev-Home/satisfactory-dash/blob/main/docs-vault/wiki/decisions/0066-mod-only-retire-node-agent-and-direct-poll.md)). Fewer ways in means less to secure and less to test, and the backend no longer calls out to a game server at all.
-
-It is a ten-PR plan, each PR from `main` and each one leaving production working. Six have merged: the decision itself ([#873](https://github.com/Sour-Dev-Home/satisfactory-dash/pull/873)), the frontend ([#876](https://github.com/Sour-Dev-Home/satisfactory-dash/pull/876)), moving shared types out of the old adapter ([#875](https://github.com/Sour-Dev-Home/satisfactory-dash/pull/875)), deleting the agent and the Electron app ([#877](https://github.com/Sour-Dev-Home/satisfactory-dash/pull/877)), the backend that no longer polls ([#881](https://github.com/Sour-Dev-Home/satisfactory-dash/pull/881)) and the old routes ([#882](https://github.com/Sour-Dev-Home/satisfactory-dash/pull/882)). Servers that used to be polled weren't deleted: a data-only migration turned them into servers waiting for the mod, with their history and members kept. Four PRs remain. The last one drops the table that held the old connection details, which can't be undone, so it waits on my go and on a backup proven to restore. I ran that restore check on 2026-11-09, and it passed ([#883](https://github.com/Sour-Dev-Home/satisfactory-dash/pull/883)).
-
-## How to set it up
-
-On the dedicated server:
-1. Install SML 3.12 or later and the SatisDashAgent mod, with the Satisfactory Mod Manager or by hand.
-2. Start the server. The mod prints a pairing code in the server console and in `FactoryGame.log`.
-3. Sign in at [satis-manager.com/pair](https://satis-manager.com/pair), enter the code and approve. The mod saves its own credential.
-
-Players install SML only, not the mod. If pairing doesn't suit a host, an enrolment code from the dashboard pasted into the mod's config file does the same job. Two things are still pending: pairing needs mod 0.3.0, which isn't released yet, and public sign-up isn't open yet, while the Google sign-in app waits on publishing.
-
-## What I’d do differently
-
-The credits run out in a few months, and the exit is already written: the same image and `compose.yaml` on a cheap VM, with the data moving by `pg_dump` and `pg_restore`, the path the restore rehearsals use. If I did it again I'd build that exit first and treat AWS as the second home, not the first.
-
-<details>
-<summary>More detail: security and data</summary>
-<Aside>
-- Google sign-in (OpenID Connect with PKCE) is implemented and security-reviewed.
-- Alert webhooks and push data are encrypted at rest (AES-256-GCM), and the backend only sends alerts to allow-listed hosts (an SSRF guard).
-- Hand-written, parameterised SQL with forward-only migrations, separate database roles, and an audit trail the app can't rewrite.
-- Design decisions are recorded as [architecture decision records](https://github.com/Sour-Dev-Home/satisfactory-dash/tree/main/docs-vault/wiki/decisions).
-</Aside>
-</details>
+<section id="built">
 
 ## How it was built
 
-<Sidenote id="agents" lead="psst">Development started with three Claude agents: a developer, an architect and a frontend agent. Midway through I tried more thorough task management with my own tool, lanes, and it ran most of the build before I retired it.</Sidenote>
+I built satisfactory-dash with Claude Code. It started with three Claude agents, a developer, an architect and a frontend agent. Midway I tried my own tool, lanes: one fresh session per GitHub issue, gated by required checks and reviewer agents. Its gates cost more than they returned here, since even a dependency bump needed its own issue, so I replaced it with plain CI/CD. Now a session opens the pull request, runs the reviewer agents that fit (tests, UI, security), and the change merges once the required checks pass. Sessions hold no AWS credentials, and I apply the Terraform myself.
 
-I built satisfactory-dash with Claude Code, most of it through [lanes](https://github.com/Sour-Dev-Home/lanes): one fresh session per GitHub issue, gated by required checks and reviewer agents. Its gates cost more than they returned here, though: even a dependency bump needed its own issue, and I kept stepping in by hand. So I replaced it with plain CI/CD ([ADR-0043](https://github.com/Sour-Dev-Home/satisfactory-dash/blob/main/docs-vault/wiki/decisions/0043-retire-lanes.md), [#482](https://github.com/Sour-Dev-Home/satisfactory-dash/pull/482)). A session opens the pull request, runs the reviewer agents itself (tests, UI and security), and the change merges once the required checks pass.
+An AI assistant will invent a game API call as readily as a real one, so any claim about the dedicated server’s API has to cite a saved copy of the source, or carry a <code>[NEEDS VERIFICATION]</code> mark instead of a guess. Two sessions work in parallel, one on the dashboard and one on the mod, coordinating through each other’s decision records and messages. The repository is public.
 
-An AI assistant will invent a game API call as readily as a real one, so nothing about the game rests on its memory. Any claim about the dedicated server's API or the monitoring mod's API has to cite a saved copy of the source under `docs-vault/raw-sources/`, or carry a `[NEEDS VERIFICATION]` mark instead of a guess ([CLAUDE.md](https://github.com/Sour-Dev-Home/satisfactory-dash/blob/main/CLAUDE.md), ground rule 2). Decisions get the same treatment. Each one is an [architecture decision record](https://github.com/Sour-Dev-Home/satisfactory-dash/blob/main/docs-vault/wiki/decisions/README.md) with its context and a "revisit when" line, and every pull request adds its own entry to the project log, which CI checks ([ADR-0033](https://github.com/Sour-Dev-Home/satisfactory-dash/blob/main/docs-vault/wiki/decisions/0033-delivery-workflow.md)).
+</section>
 
-<details>
-<summary>More detail: the rules every session follows</summary>
-<Aside>
-- A pull request merges itself once `verify`, `e2e` and `security` pass; no review is required ([ADR-0043](https://github.com/Sour-Dev-Home/satisfactory-dash/blob/main/docs-vault/wiki/decisions/0043-retire-lanes.md)).
-- Before opening it, the session runs the reviewers that fit: test-hunter for new logic, ui-reviewer for UI changes, security-reviewer for auth, secrets or infrastructure ([CLAUDE.md](https://github.com/Sour-Dev-Home/satisfactory-dash/blob/main/CLAUDE.md)), and architecture-advisor when a change touches the contract or a file an accepted decision governs ([architecture-advisor.md](https://github.com/Sour-Dev-Home/satisfactory-dash/blob/main/.claude/agents/architecture-advisor.md)).
-- Screenshot baselines are generated only in CI's pinned Playwright image, never on a developer's machine ([ADR-0016](https://github.com/Sour-Dev-Home/satisfactory-dash/blob/main/docs-vault/wiki/decisions/0016-frontend-ui-architecture.md)).
-- Sessions hold no AWS credentials and never approve a production deployment. I apply the Terraform myself ([ADR-0049](https://github.com/Sour-Dev-Home/satisfactory-dash/blob/main/docs-vault/wiki/decisions/0049-automated-staged-deploys.md), [CLAUDE.md](https://github.com/Sour-Dev-Home/satisfactory-dash/blob/main/CLAUDE.md)).
-</Aside>
-</details>
+<SourcesList groups={SOURCES} />
 
-CI now runs only what a change touches ([#483](https://github.com/Sour-Dev-Home/satisfactory-dash/pull/483)). A one-line backend change checks in 1m47s instead of the full 4m29s, and a docs-only change in 26 seconds. The [repository](https://github.com/Sour-Dev-Home/satisfactory-dash) is public.
+</div>

@@ -1,11 +1,12 @@
 import { expect, test, type Page } from "@playwright/test";
-import { PAGES, pageTag } from "./pages";
+import { PAGES, RAIL_PAGES, pageTag } from "./pages";
 
 // Case-study layout checks that need a real page: "On this page", the ending, hung numbers and wide figures.
 const ALL_STUDIES = PAGES.filter(({ path }) => path.startsWith("/projects/"));
-// gpu-fleet is on the rail frame (concept D): no "On this page" disclosure and no hung parts, so the tests about
-// those skip it (gpu-fleet-page.spec.ts checks its rail). Every study, it included, still ends the same way.
-const STUDIES = ALL_STUDIES.filter(({ name }) => name !== "gpu-fleet");
+// The rail pages (concept D, RAIL_PAGES) have no "On this page" disclosure and no hung parts, so the tests about
+// those skip them (gpu-fleet-page.spec.ts and satisfactory-dash-page.spec.ts check their rails). Every study, they
+// included, still ends the same way.
+const STUDIES = ALL_STUDIES.filter(({ name }) => !RAIL_PAGES.includes(name));
 const ENDINGS = [...ALL_STUDIES, PAGES.find(({ name }) => name === "decisions")!];
 const WIDTHS = [320, 360, 390, 600, 768, 900, 1024, 1152, 1280, 1440];
 const TOC = 'nav[aria-label="On this page"]';
@@ -171,37 +172,12 @@ test("decisions: the ending fits the screen at every width", { tag: pageTag("dec
   await expectEndingFits(page);
 });
 
-test("satisfactory-dash: the yellow notes never meet the contents list at 1280 and wider", { tag: pageTag("case-study") }, async ({ page }) => {
-  test.skip(widthOf(page) !== 1280, "this test sets its own widths");
-  for (const width of [1280, 1440]) {
-    await page.setViewportSize({ width, height: 800 });
-    await page.goto("/projects/satisfactory-dash", { waitUntil: "networkidle" });
-    const notes = page.locator(".sidenote-note");
-    expect(await notes.count()).toBeGreaterThan(0);
-    for (let i = 0; i < (await notes.count()); i++) {
-      // Shut by default; open with its "psst" toggle, and then it sits in the text, clear of the list.
-      await expect(notes.nth(i)).toBeHidden();
-      await page.locator(".sidenote-toggle").nth(i).scrollIntoViewIfNeeded();
-      await page.locator(".sidenote-toggle").nth(i).click();
-      await notes.nth(i).scrollIntoViewIfNeeded();
-      await settle(page);
-      const m = await page.evaluate((index) => {
-        const note = document.querySelectorAll(".sidenote-note")[index].getBoundingClientRect();
-        const nav = document.querySelector("nav[aria-label='On this page']")!.getBoundingClientRect();
-        return { noteRight: note.right, navLeft: nav.left, overlap: Math.min(note.right, nav.right) - Math.max(note.left, nav.left) > 0 && Math.min(note.bottom, nav.bottom) - Math.max(note.top, nav.top) > 0 };
-      }, i);
-      expect(m.overlap, `note ${i} at ${width}px`).toBe(false);
-      expect(m.noteRight, `note ${i} at ${width}px stays left of the list`).toBeLessThanOrEqual(m.navLeft + 1);
-    }
-  }
-});
-
-test("no JavaScript: \"On this page\" has the same shape", { tag: pageTag("case-study") }, async ({ browser, baseURL }, testInfo) => {
+test("no JavaScript: \"On this page\" has the same shape", { tag: pageTag("metaphor") }, async ({ browser, baseURL }, testInfo) => {
   test.skip(testInfo.project.name !== "phone-360", "this test sets its own widths");
   for (const width of [360, 1280]) {
     const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width, height: 800 } });
     const page = await context.newPage();
-    await page.goto(`${baseURL}/projects/satisfactory-dash`, { waitUntil: "load" });
+    await page.goto(`${baseURL}/projects/metaphor-refantazio`, { waitUntil: "load" });
     await expectTocShape(page, width >= WIDE_FROM);
     await context.close();
   }

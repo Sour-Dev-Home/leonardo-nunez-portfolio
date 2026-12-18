@@ -1,11 +1,11 @@
 import { describe, it, expect } from "vitest";
-import { page, metaContent, distFileExists } from "./helpers";
+import { page, metaContent, distFileExists, railStudies } from "./helpers";
 
 // Every case study starts (name, one sentence, the facts) and ends (next project, how to reach me) the same way.
 // The order is the one projects are listed in on Home, wrapping round.
 const SLUGS = ["gpu-fleet", "satisfactory-dash", "metaphor-refantazio", "lanes", "leonardonunez-dev"];
 // The pages on the rail frame (frontmatter `frame: rail`): the rail holds the name, a lead and the facts, not the head.
-const RAIL = ["gpu-fleet"];
+const RAIL = railStudies();
 
 describe.each(SLUGS)("case-study frame: %s", (slug) => {
   const doc = page(`projects/${slug}.html`);
@@ -16,7 +16,7 @@ describe.each(SLUGS)("case-study frame: %s", (slug) => {
     expect(headings[0].tagName).toBe("H1");
   });
 
-  // gpu-fleet uses the rail frame (concept D): its own opening is tested in gpu-fleet.test.ts. These three are about the head.
+  // The rail pages (concept D) have their own opening, tested in gpu-fleet.test.ts and satisfactory-dash.test.ts. These three are about the head.
   const head = it.skipIf(RAIL.includes(slug));
 
   head("opens with the back link, the label, the name, the summary and then the facts", () => {
@@ -93,13 +93,19 @@ describe("case-study frame: the five pages", () => {
     const text = (s: string) => page(`projects/${s}.html`).querySelector(".cs-facts")!.text;
     expect(text("lanes")).toContain("Retired");
     expect(text("lanes")).toContain("Node.js · GitHub Actions · Claude Code");
-    expect(text("satisfactory-dash")).toContain("Open the demo");
-    // gpu-fleet's facts are in its rail, which has no "Open the demo": there isn't one
-    const rail = page("projects/gpu-fleet.html").querySelector(".rail-facts")!;
-    expect(rail.text.replace(/\s+/g, " ")).toContain("Core shipped · extending");
-    expect(rail.text.replace(/\s+/g, " ")).toContain("Last updated 17 Dec 2026");
-    expect(rail.querySelector("time")!.getAttribute("datetime")).toBe("2026-12-17");
-    expect(rail.text).not.toContain("Open the demo");
+    // The rail pages keep their facts in the rail: the status words and the date as text, and the demo (only where the
+    // project has one) as an icon link with a label.
+    const facts = (s: string) => page(`projects/${s}.html`).querySelector(".rail-facts")!;
+    expect(facts("gpu-fleet").text.replace(/\s+/g, " ")).toContain("Core shipped · extending");
+    expect(facts("satisfactory-dash").text.replace(/\s+/g, " ")).toContain("Shipped · public demo");
+    for (const s of ["gpu-fleet", "satisfactory-dash"]) {
+      expect(facts(s).text.replace(/\s+/g, " "), s).toContain("Last updated 17 Dec 2026");
+      expect(facts(s).querySelector("time")!.getAttribute("datetime"), s).toBe("2026-12-17");
+      expect(facts(s).text).not.toContain("Open the demo");
+    }
+    const demo = (s: string) => page(`projects/${s}.html`).querySelectorAll('.rail .links a[aria-label="Open the demo"]');
+    expect(demo("gpu-fleet")).toHaveLength(0);
+    expect(demo("satisfactory-dash").map((a) => a.getAttribute("href"))).toEqual(["https://demo.satis-manager.com"]);
     expect(text("leonardonunez-dev")).toContain("Astro · TypeScript · Playwright · Vitest · Cloudflare Workers");
     expect(text("metaphor-refantazio")).toContain("Released · v0.1.0");
   });

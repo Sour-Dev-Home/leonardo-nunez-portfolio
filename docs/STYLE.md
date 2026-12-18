@@ -76,9 +76,8 @@ world", and anything that could describe anyone.
 - Only use it where the margin is free (case-study prose), not inside the
   two-column section grid; the overflow test fails if a note pushes off the page.
 - Yellow sidenotes are used only on pages without "On this page": that list takes the
-  right-hand column. On a page that has it, use the hung note (`Hang kind="note"`). Until
-  the content steps remove them, satisfactory-dash's two notes stay behind the "psst"
-  toggle at every width.
+  right-hand column. On a page that has it, use the hung note (`Hang kind="note"`). The rail pages use
+  neither: a note there is a plain sentence.
 
 ## Case-study layout
 
@@ -103,12 +102,15 @@ reading text. Nothing starts anywhere else unless it is inside a table or a figu
 
 A project can ask for `frame: rail` in its frontmatter. The layout then draws no head and no "On this page"; the
 page brings a sticky rail (title, one-line lead, section list with icons, icon-only links) beside one text column,
-stacked above it under 60rem. Only gpu-fleet uses it so far (the owner approved it on 2026-12-17; the other case
-studies move later, one step each). Rules: it opens with Why, Who, How, What; no rules or borders; one closed
+stacked above it under 60rem. gpu-fleet and satisfactory-dash use it so far (the owner approved the layout on
+2026-12-17; the other case studies move later, one step each). The shared parts are in `src/components/case`
+(`Rail`, `Problem`, `Proof`, `CodeSnippet`, `SourcesList` and the CSS); a page passes its own lead, sections, links and
+sources as props. A page's Proof line names a test or a measurement in its repository, linked at one pinned commit. Rules: it opens with Why, Who, How, What; no rules or borders; one closed
 `<details>` ("Sources and proof") holds every source; icons are Lucide (and the GitHub mark from Simple Icons), copied
 into `src/icons` and drawn at build time by `Icon`, always `aria-hidden`, so an icon-only link carries an `aria-label`.
-Its CSS ships with that page only (`src/components/fleet/case/case.css`). It is longer than the 1100-word limit of
-the other pages on purpose (`GPU_FLEET_READ_LIMIT` in `tests/dist/helpers.ts`).
+Its CSS ships with the rail pages only (`src/components/case/case.css`). They are longer than the 1100-word limit of
+the other pages on purpose (`GPU_FLEET_READ_LIMIT` and `SATISFACTORY_READ_LIMIT` in `tests/dist/helpers.ts`). A page's own
+figures keep their look inside the column, so the shared CSS styles nothing but its own parts.
 
 ## Motion
 

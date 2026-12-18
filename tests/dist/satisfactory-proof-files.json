@@ -1,0 +1,13 @@
+{
+  "commit": "afa3954",
+  "files": {
+    "backend/src/modules/telemetry/services/bottleneckFinder.test.ts": 727,
+    "backend/src/modules/telemetry/services/factoryReduction.test.ts": 810,
+    "infra/aws/tests/static.test.mjs": 441,
+    "scripts/restore-check.test.mjs": 129,
+    "backend/src/platform/db/leaderLock.db.test.ts": 145,
+    "backend/src/platform/db/leaderLock.ts": 234,
+    "docs-vault/wiki/decisions/0058-native-readers-remove-frm.md": 455,
+    "docs-vault/wiki/runbooks/aws.md": 575
+  }
+}
