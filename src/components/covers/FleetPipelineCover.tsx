@@ -1,16 +1,15 @@
 // gpu-fleet's card cover: the pipeline in miniature, footage in and spoken words out (design B, approved by the
 // maintainer on 5 December 2026). Drawn at rest in its finished state: the frame at Player, the line filled, the
 // line spoken. That still is the first paint and the reduced-motion picture; work.css ("Animated covers") plays it.
-// The accent marks only the stations I decide (Footage filled, Scenes and Bible ringed); Words is dashed because it
-// isn't built yet. The spoken line is invented: never put real dialogue or descriptions of the game's footage here.
+// The accent marks only the stations I decide (Footage filled, Scenes and Bible ringed). The spoken line is invented: never put real dialogue or descriptions of the game's footage here.
 // Decorative, like every cover: the card's title names the project.
 
-const STATIONS: { x: number; label: string; kind: "me" | "ring" | "code" | "none" }[] = [
+const STATIONS: { x: number; label: string; kind: "me" | "ring" | "code" }[] = [
   { x: 40, label: "Footage", kind: "me" },
   { x: 88, label: "Scenes", kind: "ring" },
   { x: 136, label: "Fleet", kind: "code" },
   { x: 184, label: "Bible", kind: "ring" },
-  { x: 232, label: "Words", kind: "none" },
+  { x: 232, label: "Words", kind: "code" },
   { x: 280, label: "Player", kind: "code" },
 ];
 

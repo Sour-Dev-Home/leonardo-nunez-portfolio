@@ -42,6 +42,7 @@ filled button.
 - **Fraunces** for headings and the brand only, always with
   `font-variation-settings: var(--display-axes)` (`SOFT 30, WONK 1`), weights 300, 750
   and 800 (`--w-light`, `--w-bold`, `--w-black`): h1 is light, h2 and h3 heavy.
+  An h4 (a part of an h3 part in a case study) is the same face at body size.
   Exceptions: the header brand and the pipeline stations (600), and step numbers in the
   gpu-fleet figures (500).
 - Labels are never in capitals.
@@ -97,6 +98,17 @@ reading text. Nothing starts anywhere else unless it is inside a table or a figu
   line under the head on phones; from 72rem a plain heading and list, sticky in a right-hand column, scrolling
   inside itself when the window is shorter than the list. Two copies of the list, one hidden at any width, so
   the wide one has no disclosure to tab to and no link is read twice. No current-section mark (it needs script).
+
+### The rail frame (concept D)
+
+A project can ask for `frame: rail` in its frontmatter. The layout then draws no head and no "On this page"; the
+page brings a sticky rail (title, one-line lead, section list with icons, icon-only links) beside one text column,
+stacked above it under 60rem. Only gpu-fleet uses it so far (the owner approved it on 2026-12-17; the other case
+studies move later, one step each). Rules: it opens with Why, Who, How, What; no rules or borders; one closed
+`<details>` ("Sources and proof") holds every source; icons are Lucide (and the GitHub mark from Simple Icons), copied
+into `src/icons` and drawn at build time by `Icon`, always `aria-hidden`, so an icon-only link carries an `aria-label`.
+Its CSS ships with that page only (`src/components/fleet/case/case.css`). It is longer than the 1100-word limit of
+the other pages on purpose (`GPU_FLEET_READ_LIMIT` in `tests/dist/helpers.ts`).
 
 ## Motion
 

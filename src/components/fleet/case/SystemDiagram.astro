@@ -1,0 +1,97 @@
+---
+// The hand-drawn system diagram, drawn twice: a wide one and a tall one for phones (case.css shows one). Workers ask
+// the broker; the broker keeps its queue in Cloud SQL and signs links to S3; workers touch S3 only through those
+// links. Coordinates are the mockup's; colours are the site's tokens, so it works in light and dark. The words in the
+// drawing are also in aria-label, because an SVG's text is not read as a figure.
+
+interface Box {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  title: string;
+  sub?: string;
+  hot?: boolean;
+}
+const box = (b: Box) => ({
+  ...b,
+  cx: b.x + b.w / 2,
+  ty: b.y + b.h / 2 - (b.sub ? 4 : -6),
+  sy: b.y + b.h / 2 + 17,
+});
+const wide = {
+  label:
+    "Workers ask the broker for jobs. The broker keeps its queue in Cloud SQL and signs links to S3. Workers read and write S3 through those links only.",
+  boxes: [
+    box({ x: 0, y: 40, w: 190, h: 90, title: "Workers", sub: "behind any router" }),
+    box({ x: 300, y: 40, w: 170, h: 90, title: "Broker", sub: "FastAPI on Cloud Run", hot: true }),
+    box({ x: 580, y: 40, w: 140, h: 90, title: "Cloud SQL", sub: "the job queue" }),
+    box({ x: 300, y: 290, w: 170, h: 90, title: "AWS S3", sub: "inputs and results" }),
+  ],
+  arrows: [
+    { d: "M194 70H294" },
+    { d: "M296 102H196" },
+    { d: "M474 85H574", both: true },
+    { d: "M385 134V284" },
+    { d: "M95 134V335H294", both: true },
+  ],
+  labels: [
+    { x: 244, y: 30, lines: ["asks for a job"] },
+    { x: 244, y: 150, lines: ["gets a lease and", "a signed link"] },
+    { x: 525, y: 66, lines: ["one query"] },
+    { x: 398, y: 204, lines: ["swaps a Google token for", "one-hour AWS credentials"], start: true },
+    { x: 108, y: 300, lines: ["reads and writes one", "object per link"], start: true },
+  ],
+};
+const tall = {
+  label:
+    "Workers ask the broker for jobs. The broker keeps its queue in Cloud SQL and signs links to S3, which workers use.",
+  boxes: [
+    box({ x: 70, y: 0, w: 200, h: 76, title: "Workers", sub: "behind any router" }),
+    box({ x: 70, y: 170, w: 200, h: 76, title: "Broker", sub: "FastAPI on Cloud Run", hot: true }),
+    box({ x: 70, y: 310, w: 200, h: 66, title: "Cloud SQL", sub: "the job queue" }),
+    box({ x: 70, y: 476, w: 200, h: 76, title: "AWS S3", sub: "inputs and results" }),
+  ],
+  arrows: [{ d: "M130 80V164" }, { d: "M210 166V82" }, { d: "M170 250V304", both: true }, { d: "M66 208H24V510H64" }],
+  labels: [
+    { x: 120, y: 118, lines: ["asks for", "a job"], end: true },
+    { x: 220, y: 118, lines: ["gets a lease and", "a signed link"], start: true },
+    { x: 182, y: 282, lines: ["one query"], start: true },
+    { x: 36, y: 412, lines: ["the broker signs each link with", "one-hour AWS credentials;", "workers use only the link"], start: true },
+  ],
+};
+const anchor = (l: { start?: boolean; end?: boolean }) => (l.start ? "start" : l.end ? "end" : "middle");
+---
+
+<figure class="arch">
+  {
+    [
+      { v: wide, cls: "wide", viewBox: "0 0 720 400", marker: "fleet-arrow-wide" },
+      { v: tall, cls: "tall", viewBox: "0 0 340 560", marker: "fleet-arrow-tall" },
+    ].map(({ v, cls, viewBox, marker }) => (
+      <svg class={cls} viewBox={viewBox} role="img" aria-label={v.label}>
+        <defs>
+          <marker id={marker} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0 0 10 5 0 10z" fill="var(--muted)"></path>
+          </marker>
+        </defs>
+        {v.boxes.map((b) => (
+          <g>
+            <rect class={b.hot ? "box hot" : "box"} x={b.x} y={b.y} width={b.w} height={b.h} rx="8"></rect>
+            <text x={b.cx} y={b.ty} class={b.hot ? "t on" : "t"}>{b.title}</text>
+            {b.sub && <text x={b.cx} y={b.sy} class={b.hot ? "s on" : "s"}>{b.sub}</text>}
+          </g>
+        ))}
+        {v.arrows.map((a) => (
+          <path d={a.d} class="ar" marker-end={`url(#${marker})`} marker-start={a.both ? `url(#${marker})` : undefined}></path>
+        ))}
+        {v.labels.map((l) =>
+          l.lines.map((line, i) => (
+            <text x={l.x} y={l.y + i * 19} class="s" style={`text-anchor:${anchor(l)}`}>{line}</text>
+          )),
+        )}
+      </svg>
+    ))
+  }
+  <figcaption>Nothing calls a worker. It makes every request itself, so it can sit behind a home router or inside a notebook.</figcaption>
+</figure>

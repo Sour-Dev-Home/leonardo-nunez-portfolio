@@ -3,7 +3,9 @@ import { PAGES, pageTag } from "./pages";
 
 // Two left edges and no third (docs/STYLE.md, "Case-study layout"). The page edge holds headings, hung parts and
 // wide figures; the text edge is --hang (7rem from 64rem, 0 below) in from it and holds reading text.
-const STUDIES = PAGES.filter(({ path }) => path.startsWith("/projects/"));
+// gpu-fleet is on the rail frame (concept D): no head, hung parts or "On this page" list. Its layout is checked in
+// gpu-fleet-page.spec.ts. The other case studies are checked here exactly as before.
+const STUDIES = PAGES.filter(({ path, name }) => path.startsWith("/projects/") && name !== "gpu-fleet");
 
 for (const { name, path } of STUDIES) {
   test(`${name}: headings, hung parts and wide figures share one left edge; text sits 112px in`, { tag: pageTag(name) }, async ({ page }) => {

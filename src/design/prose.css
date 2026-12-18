@@ -66,6 +66,10 @@
   margin-top: var(--space-6);
   clear: both;
 }
+.prose h4 {
+  margin-top: var(--space-5);
+  clear: both;
+}
 /* Figures, tables and pictures that are wider than the text: from the page edge to the text's right edge. */
 .prose .wide {
   margin-left: calc(-1 * var(--hang));
@@ -341,7 +345,9 @@
   color: var(--muted);
   font-size: var(--step--1);
 }
-.prose .tradeoff-label {
+/* .tradeoff-label is still used by the Metaphor page (step 15 moves it to .label). */
+.prose .tradeoff-label,
+.prose .tradeoff .label {
   font-weight: 750;
   color: var(--accent);
   margin-right: var(--space-2);

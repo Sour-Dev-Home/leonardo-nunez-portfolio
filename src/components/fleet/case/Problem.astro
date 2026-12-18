@@ -1,0 +1,19 @@
+---
+// One of the six hard problems: an icon and a title, the one-line ask, the body in the slot, and (last in the slot)
+// a <Proof>. The title is the h3; the section's h2 is "Six hard problems".
+import Icon from "../../../design/components/Icon.astro";
+
+interface Props {
+  icon: string;
+  title: string;
+  /** The problem in one line, in the situation's own words. */
+  ask: string;
+}
+const { icon, title, ask } = Astro.props;
+---
+
+<article class="prob">
+  <h3><Icon name={icon} size={26} />{title}</h3>
+  <p class="ask">{ask}</p>
+  <slot />
+</article>

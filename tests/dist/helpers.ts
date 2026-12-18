@@ -49,3 +49,57 @@ export function builtCss(): string {
     .flatMap((f) => page(f.replace(/\\/g, "/")).querySelectorAll("style").map((s) => s.text));
   return [...files, ...inline].join("\n");
 }
+
+/** The six section names every case study draws from, in the order they appear. */
+export const SECTION_NAMES = ["In short", "The problem", "The approach", "Results", "Trade-offs", "What’s next"];
+
+/** True when `actual` is a subset of `allowed` that keeps `allowed`'s order. */
+export function isOrderedSubset(actual: string[], allowed: string[]): boolean {
+  let from = 0;
+  for (const name of actual) {
+    const at = allowed.indexOf(name, from);
+    if (at === -1) return false;
+    from = at + 1;
+  }
+  return true;
+}
+
+/** The most words a case study may show, outside closed details, figures and Sources, up to the end of "Results". */
+export const READ_LIMIT = 1100;
+
+/**
+ * The most words gpu-fleet shows without opening anything. The owner's decision of 2026-12-17: short pages don't
+ * showcase the engineering, so concept D (opens with Why, Who, How, What, then the system, six hard problems, what was
+ * measured, what broke, how it's checked, trade-offs and the pipeline) is longer than READ_LIMIT, which still holds
+ * for the other case studies. Measured with visibleReadWords on the built page: 1,637 words (the old page: 1,099);
+ * the limit is that plus about 10%.
+ */
+export const GPU_FLEET_READ_LIMIT = 1800;
+
+/**
+ * The words a visitor reads without opening anything, from the top of the case-study body to the next h2 after
+ * "Results" (Trade-offs). Closed `<details>`, figures (`figure`), Sources lines and the "Goals" list are left out.
+ */
+export function visibleReadWords(body: HTMLElement): number {
+  const skip = (el: HTMLElement) => ["DETAILS", "FIGURE", "SCRIPT", "STYLE"].includes(el.tagName) || /\b(sources|fig-goals)\b/.test(el.getAttribute("class") ?? "");
+  const words = (el: HTMLElement): number => {
+    let n = 0;
+    for (const child of el.childNodes) {
+      if (child.nodeType === 3) n += child.text.split(/\s+/).filter(Boolean).length;
+      else if (child.nodeType === 1 && !skip(child as HTMLElement)) n += words(child as HTMLElement);
+    }
+    return n;
+  };
+  let total = 0;
+  let seenResults = false;
+  for (const el of body.childNodes) {
+    if (el.nodeType !== 1) continue;
+    const e = el as HTMLElement;
+    if (e.tagName === "H2") {
+      if (seenResults) break;
+      if (e.text.trim() === "Results") seenResults = true;
+    }
+    if (!skip(e)) total += words(e);
+  }
+  return total;
+}

@@ -1,0 +1,39 @@
+---
+// The rail of the gpu-fleet case study (concept D): the title, a one-line lead, the section list and three icon-only
+// links. Sticky beside the text on wide screens, stacked above it under 60rem. The layout (CaseStudy.astro, `frame:
+// rail`) draws no head, so this holds the page's h1. Its CSS is imported here, so only this page loads it.
+import "./case.css";
+import Icon from "../../../design/components/Icon.astro";
+import { StatusMark } from "../../StatusMark";
+import { RAIL_LINKS, SECTIONS } from "./data";
+
+interface Props {
+  /** The page's frontmatter (MDX exposes it): the name, the status words and the "Last updated" date. */
+  frontmatter: { name: string; status: "in-progress" | "shipped"; statusLabel?: string; retired?: boolean; updated: Date | string };
+}
+const { frontmatter } = Astro.props;
+
+// "17 Dec 2026": typed out, not Intl, because locales differ ("Sept") and the case-study head does the same.
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const day = new Date(frontmatter.updated);
+const iso = day.toISOString().slice(0, 10);
+const text = `${day.getUTCDate()} ${MONTHS[day.getUTCMonth()]} ${day.getUTCFullYear()}`;
+---
+
+<div class="rail-col">
+  <div class="rail">
+    <p class="cs-back"><a href="/">← All projects</a></p>
+    <h1>{frontmatter.name}</h1>
+    <p class="rail-lead">A job queue that runs GPU work on whatever hardware is free, for $0 in compute, without giving any worker a cloud key.</p>
+    <nav aria-label="On this page">
+      {SECTIONS.map((s) => <a href={`#${s.id}`}><Icon name={s.icon} />{s.title}</a>)}
+    </nav>
+    <div class="links">
+      {RAIL_LINKS.map((l) => <a href={l.href} aria-label={l.label}><Icon name={l.icon} set={l.set} size={24} /></a>)}
+    </div>
+    <p class="rail-facts">
+      <StatusMark project={{ status: frontmatter.status, statusLabel: frontmatter.statusLabel, retired: frontmatter.retired ?? false }} />
+      <span class="meta">Last updated <b><time datetime={iso}>{text}</time></b></span>
+    </p>
+  </div>
+</div>

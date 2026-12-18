@@ -1,0 +1,47 @@
+---
+// A decorative icon, drawn into the page at build time from src/icons (see the README there). Lucide icons are
+// strokes in the text colour; the brand marks (Simple Icons) are filled. Always aria-hidden: the words next to it,
+// or the link's aria-label, carry the meaning.
+interface Props {
+  name: string;
+  /** Lucide (default) or a brand mark from Simple Icons. */
+  set?: "lucide" | "brand";
+  size?: number;
+}
+const { name, set = "lucide", size = 20 } = Astro.props;
+
+const lucide = import.meta.glob<string>("../../icons/lucide/*.svg", { query: "?raw", import: "default", eager: true });
+const brand = import.meta.glob<string>("../../icons/simple-icons/*.svg", { query: "?raw", import: "default", eager: true });
+const files = set === "brand" ? brand : lucide;
+const source = files[`../../icons/${set === "brand" ? "simple-icons" : "lucide"}/${name}.svg`];
+if (!source) throw new Error(`No ${set} icon "${name}" in src/icons. Copy its .svg there.`);
+
+// Keep the shapes, drop the file's own <svg> wrapper and <title>, and close each shape tag.
+const inner = source
+  .slice(source.indexOf(">", source.indexOf("<svg")) + 1, source.lastIndexOf("</svg>"))
+  .replace(/<title>.*?<\/title>/g, "")
+  .replace(/\s*\n\s*/g, "")
+  .replace(/<(path|circle|rect|line|polyline|polygon|ellipse)([^>]*?)\s*\/>/g, "<$1$2></$1>");
+const filled = set === "brand";
+---
+
+{
+  filled ? (
+    <svg class="i" aria-hidden="true" focusable="false" width={size} height={size} viewBox="0 0 24 24" fill="currentColor" set:html={inner} />
+  ) : (
+    <svg
+      class="i"
+      aria-hidden="true"
+      focusable="false"
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.75"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      set:html={inner}
+    />
+  )
+}

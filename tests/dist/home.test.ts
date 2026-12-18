@@ -243,3 +243,12 @@ describe("404 page", () => {
     expect(distFileExists("404.html")).toBe(true);
   });
 });
+
+describe("home page: the gpu-fleet cover", () => {
+  // The case study says the words station is built (pass 2, 15 December 2026); the cover must not say otherwise.
+  it("draws no station as unbuilt", () => {
+    const stations = page("index.html").querySelectorAll(".fc .fc-st");
+    expect(stations).toHaveLength(6);
+    expect(stations.filter((s) => s.classList.contains("fc-none"))).toHaveLength(0);
+  });
+});

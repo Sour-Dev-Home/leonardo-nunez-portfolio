@@ -1,0 +1,20 @@
+---
+// A shortened excerpt of real code, with the file it came from linked at a pinned commit. The text is a prop (a
+// string), not markdown, so braces and angle brackets survive. The block scrolls sideways on a phone, so it can be
+// focused.
+import Icon from "../../../design/components/Icon.astro";
+
+interface Props {
+  /** The file as the repository names it, e.g. "broker/src/fleet_broker/store.py". */
+  file: string;
+  /** The file at a pinned commit, with the line range of the excerpt. */
+  href: string;
+  code: string;
+}
+const { file, href, code } = Astro.props;
+---
+
+<figure class="code">
+  <figcaption><Icon name="file-code" size={18} /><span><a href={href}>{file}</a>, shortened</span></figcaption>
+  <pre tabindex="0"><code>{code}</code></pre>
+</figure>

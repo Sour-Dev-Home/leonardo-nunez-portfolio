@@ -76,6 +76,13 @@ describe("projectSchema", () => {
     expect(projectSchema.parse({ ...valid, toc: true }).toc).toBe(true);
   });
 
+  // The rail layout (concept D) is opt-in: a page that doesn't ask keeps the head and "On this page".
+  it("uses the rail layout only when a project asks for it", () => {
+    expect(projectSchema.parse(valid).frame).toBeUndefined();
+    expect(projectSchema.parse({ ...valid, frame: "rail" }).frame).toBe("rail");
+    expect(() => projectSchema.parse({ ...valid, frame: "wide" })).toThrow();
+  });
+
   it("rejects a repoUrl that isn't a URL", () => {
     expect(() => projectSchema.parse({ ...valid, repoUrl: "github.com/x" })).toThrow();
   });
