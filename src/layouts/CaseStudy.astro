@@ -1,16 +1,25 @@
 ---
 import Shell from "./Shell.astro";
-import { StackList } from "../components/StackList";
-import { ProjectLinks } from "../components/ProjectLinks";
+import Ending from "../design/components/Ending.astro";
+import { StatusMark } from "../components/StatusMark";
+import { REACH } from "../lib/contact";
 import type { Project } from "../lib/projects";
 
 interface Props {
   project: Project;
   slug: string;
+  /** The project after this one in Home's order; the ending links to it. */
+  next: { slug: string; name: string; summary: string };
   /** The project's world (src/worlds/), which scopes its tokens to the article. */
   world?: string;
 }
-const { project, slug, world } = Astro.props;
+const { project, slug, next, world } = Astro.props;
+
+// "10 Dec 2026": typed out, not Intl, because en-GB prints "Sept" and other locales order the parts differently.
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const updated = project.updated!;
+const updatedText = `${updated.getUTCDate()} ${MONTHS[updated.getUTCMonth()]} ${updated.getUTCFullYear()}`;
+const tools = (project.cardStack ?? project.stack).join(" · ");
 ---
 
 <Shell
@@ -23,16 +32,30 @@ const { project, slug, world } = Astro.props;
 >
   <main id="content" tabindex="-1">
     <article class:list={["case-study page", world && `world-${world}`]}>
-      <header class="case-study-head reveal">
-        <p class="case-study-back"><a href="/">← Back to all projects</a></p>
-        <p class="kicker">Case study</p>
+      <header class="cs-head reveal">
+        <p class="cs-back"><a href="/">← All projects</a></p>
+        <p class="label">Case study</p>
         {/* A break point after each dot: "leonardonunez.dev" is one word, wider than a phone at this size. */}
         <h1>{project.name.split(".").map((part, i, all) => (i < all.length - 1 ? <>{part}.<wbr /></> : part))}</h1>
-        <StackList stack={project.stack} />
-        <ProjectLinks project={project} />
+        <p class="cs-sum">{project.summary}</p>
+        <p class="cs-facts">
+          <StatusMark project={project} />
+          <span class="meta">Last updated <b><time datetime={updated.toISOString().slice(0, 10)}>{updatedText}</time></b></span>
+          <span class="meta cs-stack">{tools}</span>
+          {project.repoUrl && <span class="meta"><a href={project.repoUrl}>Repository</a></span>}
+          {project.liveUrl && <span class="meta"><a href={project.liveUrl}>Open the demo</a></span>}
+        </p>
       </header>
       {/* No .reveal here: the body's first blocks stagger in on their own (motion.css). */}
       <div class="case-study-body prose"><slot /></div>
+      <Ending
+        label="Next project"
+        title={`${next.name} →`}
+        text={next.summary}
+        href={`/projects/${next.slug}`}
+        ask={`Questions about this project? ${REACH}`}
+        linkedin
+      />
     </article>
   </main>
 </Shell>

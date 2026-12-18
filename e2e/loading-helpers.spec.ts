@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { overlaps, scrubAnimations } from "./loading";
+import { overlaps, realFonts, scrubAnimations } from "./loading";
 
 // The detectors are only useful if they can fail, so check them on pages built
 // to contain (or not contain) the problem.
@@ -25,4 +25,23 @@ test.describe("loading helpers", () => {
     expect(await scrubAnimations(page, 0.5)).toBe(1);
     expect(await page.$eval("#box", (el) => getComputedStyle(el).marginLeft)).toBe("50px");
   });
+});
+
+test("realFonts: a late font is still the one on the page", async ({ page }) => {
+  await page.route(/italic\.woff2/, async (route) => {
+    await new Promise((done) => setTimeout(done, 600));
+    await route.continue();
+  });
+  await realFonts(page);
+  await page.goto("/", { waitUntil: "networkidle" });
+  const quote = page.getByText("A hooded woman sits down").last();
+  await quote.scrollIntoViewIfNeeded();
+  const cdp = await page.context().newCDPSession(page);
+  await quote.evaluate((el) => el.setAttribute("data-quote", ""));
+  await cdp.send("DOM.enable");
+  await cdp.send("CSS.enable");
+  const { root } = await cdp.send("DOM.getDocument");
+  const { nodeId } = await cdp.send("DOM.querySelector", { nodeId: root.nodeId, selector: "[data-quote]" });
+  const { fonts } = await cdp.send("CSS.getPlatformFontsForNode", { nodeId });
+  expect(fonts.map((f) => f.isCustomFont)).toEqual([true]);
 });

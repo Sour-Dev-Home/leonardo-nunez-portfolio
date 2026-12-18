@@ -79,3 +79,14 @@ export function scrubAnimations(page: Page, progress: number) {
     return animations.length;
   }, progress);
 }
+
+// font-display: optional lets a late font lose its place for the whole visit, and only the two main faces are
+// preloaded. A full-page picture also shows the others (the cover's italic quote on Home), so the same page came out
+// in two versions. With "block" the text waits for its real font. The site itself is not changed.
+export async function realFonts(page: Page) {
+  await page.route(/\.css(\?|$)/, async (route) => {
+    const response = await route.fetch();
+    const body = (await response.text()).replace(/font-display: ?optional/g, "font-display:block");
+    await route.fulfill({ response, body });
+  });
+}

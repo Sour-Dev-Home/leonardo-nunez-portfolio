@@ -63,6 +63,13 @@ describe("projectSchema", () => {
     expect(() => projectSchema.parse({ ...valid, stack: ["TS"], cardStack: ["Rust"] })).toThrow(/stack/);
   });
 
+  it("accepts the day a page last changed as a YYYY-MM-DD date, and rejects anything else", () => {
+    expect(projectSchema.parse({ ...valid, updated: "2026-12-10" }).updated).toEqual(new Date("2026-12-10"));
+    expect(projectSchema.parse(valid).updated).toBeUndefined();
+    expect(() => projectSchema.parse({ ...valid, updated: "last Tuesday" })).toThrow();
+    expect(() => projectSchema.parse({ ...valid, updated: "2026-13-45" })).toThrow();
+  });
+
   it("rejects a repoUrl that isn't a URL", () => {
     expect(() => projectSchema.parse({ ...valid, repoUrl: "github.com/x" })).toThrow();
   });

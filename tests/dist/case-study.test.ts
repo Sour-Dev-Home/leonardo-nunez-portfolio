@@ -20,7 +20,7 @@ describe("satisfactory-dash case study", () => {
 
   it("renders the heading, stack and every section", () => {
     expect(doc.querySelector("h1")?.text).toBe("satisfactory-dash");
-    expect(doc.querySelectorAll(".stack-list li").map((li) => li.text)).toContain("PostgreSQL");
+    expect(doc.querySelector(".cs-stack")?.text.split(" · ")).toContain("PostgreSQL");
     expect(doc.querySelectorAll(".case-study-body h2").map((h) => h.text.trim())).toEqual([
       "The problem",
       "Finding the bottleneck",

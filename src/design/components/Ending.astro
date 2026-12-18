@@ -9,8 +9,10 @@ interface Props {
   href: string;
   /** Right half: a sentence, then "Email me" (the page's one filled button) and the résumé. */
   ask: string;
+  /** Also link LinkedIn, between the button and the résumé (case studies do; the other pages do not). */
+  linkedin?: boolean;
 }
-const { label, title, text, href, ask } = Astro.props;
+const { label, title, text, href, ask, linkedin = false } = Astro.props;
 ---
 
 <div class="ending">
@@ -23,6 +25,7 @@ const { label, title, text, href, ask } = Astro.props;
     <p>{ask}</p>
     <p class="actions">
       <a class="btn" href={CONTACT.mailto}>Email me</a>
+      {linkedin && <a href={CONTACT.linkedin}>LinkedIn</a>}
       <a href={CONTACT.resume}>Résumé (PDF)</a>
     </p>
   </div>
