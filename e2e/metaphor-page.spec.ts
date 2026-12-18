@@ -159,7 +159,10 @@ test("the title stays whole words, inside the header, at every width", async ({ 
     const m = await page.evaluate(() => {
       const head = document.querySelector(".phead")!.getBoundingClientRect();
       const pad = parseFloat(getComputedStyle(document.querySelector(".phead")!).paddingRight);
-      const title = document.querySelector(".phead .sig-title")!.getBoundingClientRect();
+      // the title's words, not its box: the box reaches round the splat on purpose (padding, see signature.css)
+      const titleEl = document.querySelector(".phead .sig-title")!;
+      const box = titleEl.getBoundingClientRect();
+      const title = { right: box.right - parseFloat(getComputedStyle(titleEl).paddingRight) };
       const hl = document.querySelector(".phead .hl")!;
       const lines = new Set([...Array(hl.firstChild!.textContent!.length).keys()].map((i) => {
         const r = document.createRange();
