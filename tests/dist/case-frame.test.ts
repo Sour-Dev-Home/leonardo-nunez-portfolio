@@ -16,7 +16,7 @@ describe.each(SLUGS)("case-study frame: %s", (slug) => {
     expect(headings[0].tagName).toBe("H1");
   });
 
-  // The rail pages (concept D) have their own opening, tested in gpu-fleet.test.ts and satisfactory-dash.test.ts. These three are about the head.
+  // The rail pages (concept D) have their own opening, tested in each page's own test (gpu-fleet, satisfactory-dash, metaphor). These three are about the head.
   const head = it.skipIf(RAIL.includes(slug));
 
   head("opens with the back link, the label, the name, the summary and then the facts", () => {
@@ -98,7 +98,8 @@ describe("case-study frame: the five pages", () => {
     const facts = (s: string) => page(`projects/${s}.html`).querySelector(".rail-facts")!;
     expect(facts("gpu-fleet").text.replace(/\s+/g, " ")).toContain("Core shipped · extending");
     expect(facts("satisfactory-dash").text.replace(/\s+/g, " ")).toContain("Shipped · public demo");
-    for (const s of ["gpu-fleet", "satisfactory-dash"]) {
+    expect(facts("metaphor-refantazio").text.replace(/\s+/g, " ")).toContain("Released · v0.1.0");
+    for (const s of RAIL) {
       expect(facts(s).text.replace(/\s+/g, " "), s).toContain("Last updated 17 Dec 2026");
       expect(facts(s).querySelector("time")!.getAttribute("datetime"), s).toBe("2026-12-17");
       expect(facts(s).text).not.toContain("Open the demo");
@@ -107,6 +108,5 @@ describe("case-study frame: the five pages", () => {
     expect(demo("gpu-fleet")).toHaveLength(0);
     expect(demo("satisfactory-dash").map((a) => a.getAttribute("href"))).toEqual(["https://demo.satis-manager.com"]);
     expect(text("leonardonunez-dev")).toContain("Astro · TypeScript · Playwright · Vitest · Cloudflare Workers");
-    expect(text("metaphor-refantazio")).toContain("Released · v0.1.0");
   });
 });

@@ -197,7 +197,7 @@ describe("gpu-fleet case study: concept D", () => {
     const mine = sheets("gpu-fleet").filter((h) => !sheets("lanes").includes(h));
     expect(mine.length).toBeGreaterThan(0);
     // the rail pages share the sheet; the other case studies never load it
-    for (const slug of ["metaphor-refantazio", "lanes", "leonardonunez-dev"]) {
+    for (const slug of ["lanes", "leonardonunez-dev"]) {
       expect(sheets(slug).filter((h) => mine.includes(h)), slug).toEqual([]);
     }
     for (const slug of railStudies()) expect(sheets(slug).filter((h) => mine.includes(h)).length, slug).toBeGreaterThan(0);
@@ -238,7 +238,7 @@ describe("gpu-fleet: where the footage goes", () => {
 });
 
 describe("the other case studies keep their old shape", () => {
-  it.each(["metaphor-refantazio", "lanes", "leonardonunez-dev"])("%s has the head, no rail", (slug) => {
+  it.each(["lanes", "leonardonunez-dev"])("%s has the head, no rail", (slug) => {
     const doc = page(`projects/${slug}.html`);
     expect(doc.querySelector("header.cs-head")).not.toBeNull();
     expect(doc.querySelector(".rail-layout")).toBeNull();

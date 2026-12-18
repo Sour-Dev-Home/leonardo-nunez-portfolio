@@ -1,12 +1,12 @@
-// F1, "Will this hook go in?": the five startup checks. Sources (metaphor-accessibility 2ef4a4c, read 6 December 2026;
+// F1, "Will this hook go in?": the five startup checks. Sources (metaphor-accessibility a46f2960, rechecked 17 December 2026;
 // paths are in that repo):
 //  - the rule, and its order: src/Metaphor.Core/HookPlanner.cs:24-27 and the Decide method, :111-141
 //  - the refusal strings: build :115 ("not checked on game build" + the first 8 characters of the running build's
 //    SHA-256), missing signature :119, incomplete scan :123, nowhere / N times :133-134, partner :102-104
 //  - the one known build: src/Metaphor.Core/known-game-builds.json:3-6 (sha256 548ddc95..., Steam build 18330018)
 //  - the adapter: src/Metaphor.Hooks/PassThrough.cs:7-11 (catch-all around the observer, always calls the original),
-//    :82-85 (the call). Hooks that change the game's behaviour (IChangesBehaviour) are hooked by the hook itself
-//    (PassThrough.cs:33, class SelfHooked :49), not wrapped this way: the figure draws observing hooks only.
+//    :83-86 (the call). Hooks that change the game's behaviour (IChangesBehaviour) are hooked by the hook itself
+//    (PassThrough.cs:34, class SelfHooked :50), not wrapped this way: the figure draws observing hooks only.
 //  - a failed hook is logged, the rest still install, the status file reports hooks loaded out of hooks expected:
 //    docs/adr/0006-hooks-through-reloaded-shared-hooks.md:25-26
 //  - signatures are byte patterns with ?? wildcards (src/Metaphor.Core/hook-signatures.json:5); the figure draws no

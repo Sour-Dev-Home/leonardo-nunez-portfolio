@@ -1,23 +1,23 @@
-// F4, "Finding the way by ear". Sources (metaphor-accessibility 2ef4a4c, read 6 December 2026), all in
+// F4, "Finding the way by ear". Sources (metaphor-accessibility a46f2960, rechecked 17 December 2026), all in
 // src/Metaphor.Features.Field/ unless noted:
 //  - panned by bearing from the camera's heading, higher ahead than behind "(stereo alone can't tell them apart)",
 //    faster as the target nears; with a planner it points at the next corner of a navmesh route, else straight:
-//    Beacon.cs:16-26; "No path found, pointing straight": Beacon.cs:60
-//  - poll 50 ms :31, pulse 80 ms :34, arrival 150 units :39 (about a fifth of a second's run at about 700 units a
-//    second, by-ear walk 2026-11-21, PR #643), near interval 200 ms :42, far interval 1200 ms :45, ahead 880 Hz :48,
-//    behind 440 Hz :51
-//  - pitch: 440 + 440 × (1 + cos bearing) / 2 (Beacon.cs:153-154); pan from the bearing (Beacon.cs:149)
-//  - OPEN ITEM SETTLED, the interval between 1200 and 200 ms: Beacon.IntervalMilliseconds (Beacon.cs:159-163) is
-//    straight-line in the ground distance to the target (the door, not the next corner: Beacon.cs:289-300 measures
+//    Beacon.cs:29-42 (it now also follows a partial route, #2021, and can resume, #2073: not drawn); "No path found, pointing straight": Beacon.cs:75
+//  - poll 50 ms :46, pulse 80 ms :49, arrival 150 units :54 (about a fifth of a second's run at about 700 units a
+//    second, by-ear walk 2026-11-21, PR #643), near interval 200 ms :57, far interval 1200 ms :60, ahead 880 Hz :63,
+//    behind 440 Hz :66
+//  - pitch: 440 + 440 × (1 + cos bearing) / 2 (Beacon.cs:233-234); pan from the bearing (Beacon.cs:228-230, CameraFrame.Pan)
+//  - OPEN ITEM SETTLED, the interval between 1200 and 200 ms: Beacon.IntervalMilliseconds (Beacon.cs:237-243) is
+//    straight-line in the ground distance to the target (the door, not the next corner: BeaconTick.cs:127 measures
 //    guided.Unit), 200 ms at 150 units or nearer, 1200 ms at the nearby list's radius or farther, held beyond both.
 //    The radius is Nearby.Radius = 30 × UnitsPerStep = 3000 units (Nearby.cs:63-66; 100 units a step is marked
 //    "[NEEDS VERIFICATION]" in the code, so the figure speaks in units, not metres). Pulses are scheduled at
-//    now + IntervalMilliseconds(distance) (Beacon.cs:324).
-//  - arrival: Beacon.Arrived, in reach of the target or within 150 units (Beacon.cs:144-146); the beacon stops before it
-//    schedules another pulse (Beacon.cs:289-291), so no pulse is drawn at 200 ms "after arrival": frame 3 is the approach
-//  - sonar: up to 3 voices, at most two of a kind, ducks under the beacon, always on by default (Sonar.cs:32, "always on (default)"): Sonar.cs:22-40.
-//    The sonar's timbres differ between ADR 0030 and the code comment (Sonar.cs:26-28), so they are not named here.
-//  - beacon key Y: docs/players/reference/keys-and-speech.md:39 (the audit's :38 is one line off at this commit)
+//    now + IntervalMilliseconds(distance) (BeaconTick.cs:191).
+//  - arrival: Beacon.Arrived, in reach of the target or within 150 units (Beacon.cs:225; BeaconTick.cs:147); the beacon stops before it
+//    schedules another pulse (BeaconTick.cs:127-191), so no pulse is drawn at 200 ms "after arrival": frame 3 is the approach
+//  - sonar: up to 3 voices, at most two of a kind, ducks under the beacon, always on by default (Sonar.cs:33, "always on (default)"): Sonar.cs:22-37.
+//    The sonar's timbres differ between ADR 0030 and the code comment (Sonar.cs:24-27), so they are not named here.
+//  - beacon key Y: docs/players/reference/keys-and-speech.md:40
 // Frame 2 is drawn at an example distance of 1,575 units, halfway between 150 and 3,000, which the formula puts at
 // 700 ms. Frame 1 is at the radius or farther (1,200 ms) and frame 3 nearing the door (gaps shrinking toward 200 ms, then a stop at 150 units or in reach). The floor plan, the
 // distances in frames 1 and 2 and the pan positions are invented or qualitative, and the figure says so.

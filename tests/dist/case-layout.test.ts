@@ -2,32 +2,18 @@ import { describe, it, expect } from "vitest";
 import { page, railStudies } from "./helpers";
 
 describe("case-study layout: On this page", () => {
-  it.each(["metaphor-refantazio"])("%s has one contents list that matches its h2 ids, in order", (slug) => {
-    const doc = page(`projects/${slug}.html`);
-    const navs = doc.querySelectorAll('nav[aria-label="On this page"]');
-    expect(navs).toHaveLength(1);
-    expect(navs[0].querySelector("summary")?.text.trim()).toBe("On this page");
-    const ids = doc.querySelectorAll(".case-study-body h2").map((h) => h.getAttribute("id"));
-    const links = navs[0].querySelectorAll("details.toc ol a").map((a) => a.getAttribute("href"));
-    expect(ids.length).toBeGreaterThan(3);
-    expect(links).toEqual(ids.map((id) => `#${id}`));
-    // The wide-screen copy is the same list; CSS shows one of the two (a plain list has no summary to tab to).
-    expect(navs[0].querySelectorAll(".toc-wide ol a").map((a) => a.getAttribute("href"))).toEqual(links);
-    expect(navs[0].querySelectorAll(".toc-wide summary, .toc-wide details, .toc-wide [tabindex]")).toHaveLength(0);
-    expect(navs[0].querySelector(".toc-wide .toc-title")?.getAttribute("aria-hidden")).toBe("true");
-    // The list comes before the body, so a phone sees it as one line under the head.
-    const html = doc.querySelector("article")!.outerHTML;
-    expect(html.indexOf("On this page")).toBeLessThan(html.indexOf("case-study-body"));
-  });
-
   it.each(["lanes", "leonardonunez-dev"])("%s has none", (slug) => {
     expect(page(`projects/${slug}.html`).querySelectorAll('nav[aria-label="On this page"]')).toHaveLength(0);
   });
 
   // The pages on the rail frame (frontmatter `frame: rail`, read from the content): the list is in the rail, a plain
   // nav (no closed summary), and the frame draws no second "On this page" of its own.
-  it("the rail pages are gpu-fleet and satisfactory-dash so far", () => {
-    expect(railStudies().sort()).toEqual(["gpu-fleet", "satisfactory-dash"]);
+  it("the pages on the rail frame, read from the content, are the pages built with the rail, and no others", () => {
+    const rail = railStudies();
+    expect(rail.length).toBeGreaterThan(0);
+    for (const slug of ["gpu-fleet", "satisfactory-dash", "metaphor-refantazio", "lanes", "leonardonunez-dev"]) {
+      expect(page(`projects/${slug}.html`).querySelector(".rail-layout") !== null, slug).toBe(rail.includes(slug));
+    }
   });
 
   it.each(railStudies())("%s has its list in the rail, one copy, linking its sections in order", (slug) => {

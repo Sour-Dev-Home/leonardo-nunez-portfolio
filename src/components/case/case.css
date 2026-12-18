@@ -21,6 +21,10 @@
   margin: 0 0 var(--space-4);
   overflow-wrap: anywhere;
 }
+/* A long name ("Metaphor: ReFantazio accessibility mod") would break mid-word at the size above. */
+.rail h1.long {
+  font-size: clamp(2.25rem, 3.6vw, 3.25rem);
+}
 .rail-lead {
   font-size: 1.1875rem;
   line-height: 1.5;

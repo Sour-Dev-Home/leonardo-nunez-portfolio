@@ -1,0 +1,167 @@
+import { expect, test, type Page } from "@playwright/test";
+
+// The Metaphor case study is concept D, like gpu-fleet and satisfactory-dash: a rail beside one text column. These check what a
+// stylesheet can get wrong in a browser: the rail sticks from 960 px and stacks below it, every nav link lands on its
+// section, nothing scrolls the page sideways at any width, and the page's eight figures fit the column.
+// The built HTML is checked in tests/dist/metaphor.test.ts.
+const PATH = "/projects/metaphor-refantazio";
+
+const header = (page: Page) => page.evaluate(() => document.querySelector("header")!.getBoundingClientRect().height);
+
+test("the rail is sticky from 960 px, and stays in view after scrolling a long way", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto(PATH, { waitUntil: "networkidle" });
+  const rail = page.locator(".rail");
+  expect(await rail.evaluate((el) => getComputedStyle(el).position)).toBe("sticky");
+  const before = await rail.boundingBox();
+  const content = await page.locator(".rail-main").boundingBox();
+  // beside the text, not above it
+  expect(before!.x + before!.width).toBeLessThanOrEqual(content!.x);
+  await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight / 2, behavior: "instant" }));
+  await page.waitForTimeout(100);
+  const after = await rail.boundingBox();
+  expect(after!.y, "the rail moved with the page instead of sticking").toBeGreaterThanOrEqual(0);
+  expect(after!.y).toBeLessThan(200);
+  expect(after!.y).toBeGreaterThanOrEqual(await header(page));
+  // all of its links can still be reached: either it fits the window, or it scrolls inside itself
+  const links = await page.locator(".rail nav a").count();
+  expect(links).toBe(8);
+  const fits = await rail.evaluate((el) => el.scrollHeight <= el.clientHeight + 1);
+  const overflowY = await rail.evaluate((el) => getComputedStyle(el).overflowY);
+  expect(fits || overflowY === "auto").toBe(true);
+  await expect(page.locator('.rail nav a[href="#next"]')).toBeVisible();
+});
+
+test("under 960 px the rail is static and stacks above the text", async ({ page }) => {
+  for (const width of [959, 768, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(PATH, { waitUntil: "networkidle" });
+    expect(await page.locator(".rail").evaluate((el) => getComputedStyle(el).position), `${width}px`).toBe("static");
+    const rail = (await page.locator(".rail").boundingBox())!;
+    const content = (await page.locator(".rail-main").boundingBox())!;
+    expect(rail.y + rail.height, `${width}px: the rail is above the text`).toBeLessThanOrEqual(content.y + 1);
+  }
+});
+
+test("every nav link lands on its section, below the sticky header", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" }); // no smooth scroll to wait for
+  await page.goto(PATH, { waitUntil: "networkidle" });
+  const targets = await page.locator(".rail nav a").evaluateAll((as) => as.map((a) => a.getAttribute("href")!));
+  expect(targets).toHaveLength(8);
+  const head = await header(page);
+  for (const href of targets) {
+    await page.locator(`.rail nav a[href="${href}"]`).click();
+    await expect(page).toHaveURL(new RegExp(`${href}$`));
+    const top = await page.locator(href).evaluate((el) => el.getBoundingClientRect().top);
+    expect(top, href).toBeGreaterThanOrEqual(head - 1);
+    expect(top, href).toBeLessThan(240);
+  }
+});
+
+test("the icon-only links have names and are big enough to tap", async ({ page }) => {
+  await page.goto(PATH, { waitUntil: "networkidle" });
+  const links = page.locator(".rail .links a");
+  await expect(links).toHaveCount(3);
+  for (const a of await links.all()) {
+    await expect(a).toHaveAttribute("aria-label", /.+/);
+    const box = (await a.boundingBox())!;
+    expect(box.width).toBeGreaterThanOrEqual(44);
+    expect(box.height).toBeGreaterThanOrEqual(44);
+  }
+});
+
+test("no sideways page scroll at 320, 360, 390, 768 and 1280 px, in light and dark", async ({ page }) => {
+  test.setTimeout(90_000); // ten page loads
+  for (const colorScheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+    for (const width of [320, 360, 390, 768, 1280]) {
+      await page.setViewportSize({ width, height: 900 });
+      // "load", not "networkidle": ten loads with the video and pictures made this one time out on a busy machine
+      await page.goto(PATH, { waitUntil: "load" });
+      await page.evaluate(() => document.fonts.ready);
+      const wide = await page.evaluate(() => {
+        const doc = document.documentElement;
+        // a scrolling box (a code block, a picture in .scroll) may be wider than the page: it scrolls inside itself
+        const inside = (el: Element) => !!el.closest("pre, .scroll");
+        const out = [...document.querySelectorAll(".case-study-body *")]
+          .filter((el) => !inside(el) && el.getBoundingClientRect().right > doc.clientWidth + 1)
+          .map((el) => `${el.tagName.toLowerCase()}.${String(el.getAttribute("class") ?? "").split(" ")[0]}`);
+        // The site header (on every page, not this one's) is a few px too wide at 320: 2 on Windows, 4 in CI's
+        // fonts. Measure it rather than hard-code it; this page may add no overflow of its own.
+        const header = document.querySelector("body > header");
+        const headerOverflow = header ? Math.max(0, Math.ceil(Math.max(...[header, ...header.querySelectorAll("*")].map((el) => el.getBoundingClientRect().right)) - doc.clientWidth)) : 0;
+        return { scroll: doc.scrollWidth - doc.clientWidth, out, headerOverflow };
+      });
+      expect(wide.out, `${width}px ${colorScheme}`).toEqual([]);
+      expect(wide.headerOverflow, `${width}px header`).toBeLessThanOrEqual(width === 320 ? 8 : 0);
+      expect(wide.scroll, `${width}px ${colorScheme}`).toBeLessThanOrEqual(wide.headerOverflow);
+    }
+  }
+});
+
+test("a wide code block or picture can be focused, so a keyboard can scroll it", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto(PATH, { waitUntil: "networkidle" });
+  for (const box of await page.locator(".case-study-body pre, .case-study-body .scroll").all()) {
+    await expect(box).toHaveAttribute("tabindex", "0");
+  }
+});
+
+test("the eight figures sit inside the text column and keep their own look, light and dark", async ({ page }) => {
+  for (const colorScheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+    for (const width of [360, 1280]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(PATH, { waitUntil: "networkidle" });
+      const m = await page.evaluate(() => {
+        const col = document.querySelector(".rail-main")!.getBoundingClientRect();
+        return [...document.querySelectorAll(".rail-main figure.figure, .rail-main figure[data-figure]")].map((f) => {
+          const r = f.getBoundingClientRect();
+          const name = f.getAttribute("data-figure") ?? [...(f.querySelector(".ff")?.classList ?? [])].find((c) => /^ff-m\d$/.test(c));
+          return { name, left: r.left, right: r.right, colLeft: col.left, colRight: col.right };
+        });
+      });
+      expect(m.map((f) => f.name).sort(), `${width}px ${colorScheme}`).toEqual(["ff-m1", "ff-m2", "ff-m3", "ff-m4", "ff-m5", "ff-m6", "ff-m7", "walk-replay"]);
+      for (const f of m) {
+        expect(f.left, `${f.name} at ${width}px`).toBeGreaterThanOrEqual(f.colLeft - 1);
+        expect(f.right, `${f.name} at ${width}px`).toBeLessThanOrEqual(f.colRight + 1);
+      }
+    }
+  }
+});
+
+test("the h1 in the rail is the page's one h1, heavy and larger than the body text", async ({ page }) => {
+  await page.goto(PATH, { waitUntil: "networkidle" });
+  await expect(page.locator("h1")).toHaveCount(1);
+  const [h1, body] = await page.evaluate(() => [parseFloat(getComputedStyle(document.querySelector(".rail h1")!).fontSize), parseFloat(getComputedStyle(document.body).fontSize)]);
+  expect(h1).toBeGreaterThanOrEqual(body * 1.5);
+  await expect(page.locator(".rail h1")).toHaveCSS("font-weight", /^(7|8)\d\d$/);
+});
+
+// The name is long ("Metaphor: ReFantazio accessibility mod"): at the rail's width it must not be cut in the middle of
+// a word ("ReFantazi" / "o"). Before the smaller size for long names, the 4 rem name broke into "ReFantazi" and "o".
+test("the long name stays whole words at every width", async ({ page }) => {
+  for (const width of [320, 390, 768, 959, 960, 1280, 1440]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto(PATH, { waitUntil: "load" });
+    await page.evaluate(() => document.fonts.ready);
+    const wide = await page.evaluate(() => {
+      const h1 = document.querySelector(".rail h1") as HTMLElement;
+      h1.style.overflowWrap = "normal"; // a word wider than the box now overflows it instead of breaking
+      return h1.scrollWidth - h1.clientWidth;
+    });
+    expect(wide, `${width}px: a word of the name is wider than the rail`).toBeLessThanOrEqual(0);
+  }
+});
+
+// The seven figures keep their own text equivalent, a fold-out inside the figure (e2e/metaphor-figures.spec.ts).
+test("the closed list is the page's only fold-out of its own, and opens", async ({ page }) => {
+  await page.goto(PATH, { waitUntil: "networkidle" });
+  await expect(page.locator("details:not(.ff-details)")).toHaveCount(1);
+  await expect(page.locator("details.ff-details")).toHaveCount(7);
+  const details = page.locator("details.src");
+  await expect(details).not.toHaveAttribute("open", "");
+  await details.locator("summary").click();
+  await expect(details).toHaveAttribute("open", "");
+  await expect(details.locator("a").first()).toBeVisible();
+});

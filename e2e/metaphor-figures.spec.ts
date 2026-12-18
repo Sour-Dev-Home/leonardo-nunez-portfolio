@@ -86,24 +86,24 @@ test.describe("metaphor figures", () => {
     await expect(fig.locator(`svg[data-layout="${layout(page)}"] text`).filter({ hasText: /0:42 lands in line 3/ }).first()).toBeVisible();
   });
 
-  test("F3: the speech policy's rules are a real table that says the policy is off by default", tag, async ({ page }) => {
+  test("F3: the speech policy's rules are a real table that says the policy is on by default", tag, async ({ page }) => {
     await page.goto(PAGE);
     const table = page.locator(".ff-m3 table");
-    await expect(table.locator("caption")).toContainText("off by default");
+    await expect(table.locator("caption")).toContainText("on by default");
     await expect(table.locator("tbody tr")).toHaveCount(4);
     await expect(table.locator("tbody tr").first().locator("th")).toContainText("dialogue");
     await expect(table.locator("tr", { hasText: "Urgent" })).toContainText("never goes stale");
   });
 
-  test("the figures keep their promises in words: invented examples, testing status, no 'next day'", tag, async ({ page }) => {
+  test("the figures keep their promises in words: invented examples, current status, no 'next day'", tag, async ({ page }) => {
     await page.goto(PAGE);
     const text = (await page.locator("article, main").first().innerText()).replace(/\s+/g, " ");
     expect(text).not.toMatch(/the next day/i);
     expect(text).not.toMatch(/review only|illustrative, not from/i);
     await expect(page.locator("figure:has(.ff-m1) figcaption")).toContainText("invented example");
-    await expect(page.locator("figure:has(.ff-m3) figcaption")).toContainText("testing feature that is off by default");
+    await expect(page.locator("figure:has(.ff-m3) figcaption")).toContainText("on by default");
     await expect(page.locator("figure:has(.ff-m5) figcaption")).toContainText("drawn evenly");
-    await expect(page.locator("figure:has(.ff-m7) figcaption")).toContainText("designed and being built");
+    await expect(page.locator("figure:has(.ff-m7) figcaption")).toContainText("still proposed");
   });
 
   test("the first paint is the finished still: every figure shows its last mark before any script runs", tag, async ({ page }) => {

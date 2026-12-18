@@ -66,6 +66,11 @@ describe("F2 one line's path", () => {
     expect(all(p.STEPS, p.AFTER, p.DESC)).not.toMatch(PRIVATE);
     expect(all(p.STEPS, p.AFTER, p.DESC)).not.toMatch(GAME_TEXT);
   });
+  it("says dev mode writes the transcript, not 'dev builds' (ADR 0004 amended by ADR 0034, 2026-12-09)", () => {
+    expect(all(p.STEPS, p.AFTER, p.DESC)).not.toMatch(/dev builds/i);
+    expect(all(p.STEPS)).toMatch(/dev mode.*transcript\.txt/);
+    expect(all(p.DESC)).toMatch(/dev mode.*transcript\.txt/);
+  });
 });
 
 describe("F3 speech pacing and the speech policy", () => {
@@ -75,16 +80,19 @@ describe("F3 speech pacing and the speech policy", () => {
   it("maps kinds to classes as SpeechKinds.ClassOf does", () => {
     const row = (c: string) => s.RULES.find((r) => r.klass === c)!;
     expect(row("Interrupt").kinds).toMatch(/moves.*keys.*dialogue/i);
-    expect(row("Queue").kinds).toMatch(/notices.*callouts.*help.*target.*battle events.*pop-ups.*status/i);
+    expect(row("Queue").kinds).toMatch(/notices.*callouts.*help.*battle events.*pop-ups.*status/i);
+    // SpeechPolicy.cs:337 (a46f2960, #1699): a target line is never dropped as stale, so it is not in the row that drops
+    expect(row("Queue").kinds).not.toMatch(/target/i);
     expect(row("Urgent").kinds).toMatch(/enemy noticed/i);
     expect(row("Urgent").rule).toMatch(/never goes stale/);
     expect(row("Queue").rule).toMatch(/dropped after 5 s/);
     expect(s.RULES.at(-1)!.rule).toMatch(/said once.*not for keys or dialogue/i);
   });
-  it("says the policy is a testing feature, off by default", () => {
-    expect(s.POLICY_STATUS).toBe("being tested, off by default");
-    expect(s.CAPTION).toMatch(/testing feature that is off by default/);
-    expect(s.DESC).toMatch(/off by default/);
+  it("says the policy is on by default (settings.md:58 at a46f2960)", () => {
+    expect(s.POLICY_STATUS).toBe("on by default");
+    expect(s.CAPTION).toMatch(/speech policy, on by default/);
+    expect(s.DESC).toMatch(/on by default/);
+    expect(all(s.POLICY_STATUS, s.CAPTION, s.DESC)).not.toMatch(/testing|off by default|being tested/i);
   });
   it("counts the evening session's lines as the issue does", () => {
     expect([s.SESSION.interrupting, s.SESSION.queued]).toEqual([981, 186]);
@@ -304,13 +312,12 @@ describe("F7 anchors", () => {
       }
     }
   });
-  it("says the descriptions are designed and being built, behind a testing switch, with proposed ADRs", () => {
-    expect(a.CAPTION).toMatch(/designed and being built/);
-    expect(a.CAPTION).toMatch(/testing switch/);
+  it("says the descriptions are on by default and the two ADRs are still proposed", () => {
+    // settings.md:220 (a46f2960): sceneDescriptions is `true`; ADR 0027 and 0031 are `status: proposed`
+    for (const text of [a.CAPTION, a.STATUS, a.BODY]) expect(text).toMatch(/on by default/);
     expect(a.STATUS).toMatch(/proposed/);
-    // settings.md:174 ("testing, off"): the switch is off by default
-    for (const text of [a.CAPTION, a.STATUS, a.BODY]) expect(text).toMatch(/testing switch that is off by default/);
-    expect(all(a.CAPTION, a.STATUS, a.BODY, a.DESC, a.LIST)).not.toMatch(/testing switch(?! that is off by default)/);
+    expect(a.CAPTION).toMatch(/still proposed/);
+    expect(all(a.CAPTION, a.STATUS, a.BODY, a.DESC, a.LIST, ...a.PLAYBACK)).not.toMatch(/being built|testing switch|off by default|\(testing\)|for testing/);
     expect(a.CAPTION).toMatch(/invented/);
   });
   it("maps time to x on both drawings", () => {

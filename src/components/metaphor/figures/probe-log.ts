@@ -1,4 +1,4 @@
-// F5, "Green in tests, silent in the game". Sources (metaphor-accessibility 2ef4a4c, read 6 December 2026):
+// F5, "Green in tests, silent in the game". Sources (metaphor-accessibility a46f2960, rechecked 17 December 2026):
 //  - docs/findings/battle-target-name-fetch-logged.md:10-17: each target move fetches the newly targeted enemy's name,
 //    in the move's own millisecond; "14 logged fetches over 27 moves in one session"
 //  - :21-27 (session 2026-12-01b): three enemies; 27 target moves from 95514 to 110733 ms, each a pad press and a cue 13
@@ -10,9 +10,9 @@
 //  - PR #1248 (merged 2026-12-01 07:03 UTC): the game never calls the target cursor's vtable slot or layout focus on a
 //    target move; the dead swap was removed and probes added. PR #1310 (merged 2026-12-01 21:13 UTC): say the target
 //    by the enemy name it fetches. The caption does not say how long between them.
-//  - F8 key: docs/players/reference/keys-and-speech.md:79-83
+//  - F8 key: docs/players/reference/keys-and-speech.md:65, :96-99
 //  - the setting battleTargetSpeech has no Testing flag and defaults to true: src/Metaphor.Features.Battle/
-//    BattleFeature.cs:66-71 and docs/players/reference/settings.md:72. OPEN ITEM SETTLED: target speech is on by
+//    BattleFeature.cs:116-123 and docs/players/reference/settings.md:78. OPEN ITEM SETTLED: target speech is on by
 //    default now (it was a testing feature when the finding was written), so the figure says so.
 // Not in the finding: which of the 27 moves were the logged ones, and each move's own time. The finding does give the last move
 // before F8 (101110 ms) and the next press (104541 ms), with none between (:28-30), so 101.1 to 104.5 s is left empty. The marks

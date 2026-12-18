@@ -97,20 +97,22 @@ reading text. Nothing starts anywhere else unless it is inside a table or a figu
   line under the head on phones; from 72rem a plain heading and list, sticky in a right-hand column, scrolling
   inside itself when the window is shorter than the list. Two copies of the list, one hidden at any width, so
   the wide one has no disclosure to tab to and no link is read twice. No current-section mark (it needs script).
+  No page uses it since the rail frame, so its checks skip everywhere and it is unguarded until one does.
 
 ### The rail frame (concept D)
 
 A project can ask for `frame: rail` in its frontmatter. The layout then draws no head and no "On this page"; the
 page brings a sticky rail (title, one-line lead, section list with icons, icon-only links) beside one text column,
-stacked above it under 60rem. gpu-fleet and satisfactory-dash use it so far (the owner approved the layout on
+stacked above it under 60rem. gpu-fleet, satisfactory-dash and Metaphor use it so far (the owner approved the layout on
 2026-12-17; the other case studies move later, one step each). The shared parts are in `src/components/case`
 (`Rail`, `Problem`, `Proof`, `CodeSnippet`, `SourcesList` and the CSS); a page passes its own lead, sections, links and
 sources as props. A page's Proof line names a test or a measurement in its repository, linked at one pinned commit. Rules: it opens with Why, Who, How, What; no rules or borders; one closed
 `<details>` ("Sources and proof") holds every source; icons are Lucide (and the GitHub mark from Simple Icons), copied
 into `src/icons` and drawn at build time by `Icon`, always `aria-hidden`, so an icon-only link carries an `aria-label`.
 Its CSS ships with the rail pages only (`src/components/case/case.css`). They are longer than the 1100-word limit of
-the other pages on purpose (`GPU_FLEET_READ_LIMIT` and `SATISFACTORY_READ_LIMIT` in `tests/dist/helpers.ts`). A page's own
-figures keep their look inside the column, so the shared CSS styles nothing but its own parts.
+the other pages on purpose (`GPU_FLEET_READ_LIMIT`, `SATISFACTORY_READ_LIMIT` and `METAPHOR_READ_LIMIT` in `tests/dist/helpers.ts`). A page's own
+figures keep their look inside the column, so the shared CSS styles nothing but its own parts. A figure that carries
+its own text equivalent as a fold-out (Metaphor's `ff-details`) keeps it; "one fold-out" counts the page's own.
 
 ## Motion
 
