@@ -13,12 +13,21 @@ interface Props {
   linkedin?: boolean;
 }
 const { label, title, text, href, ask, linkedin = false } = Astro.props;
+
+// The title can end in " →". A name like "leonardonunez.dev" is one word, wider than a phone at this size, so it may
+// break after its dots; the last piece and the arrow never split from each other (an arrow alone on a line reads as a
+// mistake). The <b> only holds them together: the text, read or copied, is the title as given.
+const arrow = title.endsWith(" →");
+const words = (arrow ? title.slice(0, -2) : title).split(" ");
+const last = words.pop() ?? "";
+const pieces = last.split(".");
+const tail = pieces.pop() ?? "";
 ---
 
 <div class="ending">
   <a class="next" href={href}>
     <span class="label">{label}</span>{" "}
-    <strong>{title}</strong>{" "}
+    <strong>{words.length > 0 && `${words.join(" ")} `}{pieces.map((piece) => <>{piece}.<wbr /></>)}<b class="nowrap">{tail}{arrow && " →"}</b></strong>{" "}
     <span>{text}</span>
   </a>
   <div class="reach">

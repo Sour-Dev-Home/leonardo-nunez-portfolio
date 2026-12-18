@@ -16,6 +16,7 @@ test.describe("outage figure", () => {
   test("taking the backend down sends errors back and ticks the goals", async ({ page }) => {
     await page.goto("/kit");
     await page.locator(OUT).scrollIntoViewIfNeeded();
+    // A click before the figure's script has wired its buttons does nothing; the keyboard test below waits too.
     await expect(page.locator(`${OUT} button[data-playpause]`)).toHaveAttribute("data-ready", "");
     await page.locator(`${OUT} button[data-toggle="backend"]`).click();
     await expect(page.locator(`${OUT} button[data-toggle="backend"]`)).toHaveAttribute("aria-pressed", "true");

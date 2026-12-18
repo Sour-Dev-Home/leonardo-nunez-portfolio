@@ -14,6 +14,7 @@ liveUrl: https://demo.satis-manager.com
 emphasis: secondary
 order: 2
 updated: 2026-12-02
+toc: true
 world: true
 ogImage: /og/satisfactory-dash.png
 cover:
@@ -34,7 +35,7 @@ Satisfactory players who run a dedicated server can't see how their factory is d
 
 For its first months the backend and its database ran on my gaming PC, beside the game itself. That PC was already short of memory and was never meant to be a server. This is the story of moving the service off it, without losing data and without a way in to my home network.
 
-<Figure caption="The dashboard, running on the demo's sample data. A 64-second recording with no audio.">
+<Figure wide caption="The dashboard, running on the demo's sample data. A 64-second recording with no audio.">
   <video width="1920" height="1080" style="aspect-ratio: 1920 / 1080" controls playsinline preload="none" poster="/demo/satisfactory-dash-walkthrough-poster.png" aria-describedby="demo-video-description"><source src="/demo/satisfactory-dash-walkthrough.mp4" type="video/mp4" /></video>
 </Figure>
 
@@ -47,7 +48,11 @@ In Satisfactory, each machine runs one recipe. Ingredients arrive on a belt and 
 
 From those readings it sorts every machine into one of six states, and the order of its checks decides which one. A machine that's starved of ingredients is underfed; one whose output has nowhere to go is backed up. Try it:
 
+<div class="wide">
+
 <MachineStatesFigure />
+
+</div>
 
 ## Finding the bottleneck
 
@@ -67,7 +72,11 @@ Then comes the question of what counts as one factory. The first rule was distan
 
 That is the logical factory ([ADR-0055](https://github.com/Sour-Dev-Home/satisfactory-dash/blob/main/docs-vault/wiki/decisions/0055-planner-logical-factories.md), [#669](https://github.com/Sour-Dev-Home/satisfactory-dash/pull/669)). Each group is assigned by its share of output to each final product, worked out from the machines' maximum rates, so there is no live belt polling. A remote raw-material farm joins the factory it feeds, not the one it stands near. Try it, on a made-up example:
 
+<div class="wide">
+
 <FactoriesFigure />
+
+</div>
 
 A group that sends less than 95% of its output to one product is marked shared, rather than forced into a factory it only half belongs to. Small dependent offshoots fold into their factory: fewer than 4 machines, every input from one factory, and nothing leaving by transport, depot or the sink. Collapsing a whole upstream subtree on the canvas uses post-dominators (the Cooper–Harvey–Kennedy algorithm). The reduction is cheap: about 1.5 ms on a real-size graph, and about 98 ms in the capped worst case.
 
@@ -86,7 +95,7 @@ Drawing the lines was a decision of its own ([ADR-0059](https://github.com/Sour-
 
 The canvas has grown since. An owner can designate which groups make a factory, from the text view or with a freehand lasso, and the automatic suggestions stay on the canvas with a Keep button ([#695](https://github.com/Sour-Dev-Home/satisfactory-dash/pull/695), [#696](https://github.com/Sour-Dev-Home/satisfactory-dash/pull/696), [#701](https://github.com/Sour-Dev-Home/satisfactory-dash/pull/701)). Cards now lead with the building's icon and keep the details in a side panel ([#698](https://github.com/Sour-Dev-Home/satisfactory-dash/pull/698)), and seven more buildings have icons ([#716](https://github.com/Sour-Dev-Home/satisfactory-dash/pull/716)).
 
-<Figure caption="The Planner's factory overview, on made-up sample data: two factories joined by a link of about 48 items a minute.">
+<Figure wide caption="The Planner's factory overview, on made-up sample data: two factories joined by a link of about 48 items a minute.">
   <img src="/demo/planner-factories.png" width="1440" height="900" decoding="async" alt="The Production planner tab showing two factory cards. The Iron Plate factory has 9 machines and makes 48 of 80 items a minute; the Iron Rod factory has 3 machines. A dashed link labelled Iron Ingot, about 48 items a minute, joins them." style="width: 100%; height: auto" />
 </Figure>
 
@@ -96,7 +105,11 @@ The game only answers on the machine that runs it, so the agent has to sit there
 
 Anything the mod can't deliver yet waits in its <span class="tok">queue</span>. If something along the way is down, an <span class="tok tok-error"><i>●</i>error</span> comes back; the mod keeps that snapshot and tries again later, waiting a little longer each time, with some randomness so that many servers don't all retry at once. That logic is a C++ port of the Node agent's pusher, queue and backoff, so it behaves the same ([Pusher.h](https://github.com/Sour-Dev-Home/satisfactory-dash-mod/blob/main/mod/SatisDashAgent/Source/SatisDashCore/Public/SatisDash/Pusher.h)).
 
+<div class="wide">
+
 <OutageFigure />
+
+</div>
 
 When the link breaks, something has to give. The system picks availability: the dashboard keeps answering with the last snapshot it has, [marked stale](https://github.com/Sour-Dev-Home/satisfactory-dash/blob/main/frontend/src/components/DataAge.tsx), rather than going blank, and the mod keeps collecting. The cost is consistency: history arrives late, and if the outage outlasts the queue (120 snapshots or 2 MB, whichever fills first, held in memory to stay light on the host), the oldest readings are <span class="tok tok-dropped"><i>○</i>dropped</span> for good. For a live dashboard, the newest data matters most.
 
@@ -108,7 +121,11 @@ AWS's Free plan came with credits, so the backend moved to ECS Fargate (one smal
 
 Moving a live service is mostly about never being stuck. The [runbook](https://github.com/Sour-Dev-Home/satisfactory-dash/blob/main/docs-vault/wiki/runbooks/aws.md) breaks the move into five steps, and no step starts until the one before it checks out. Each has a rollback, and until the last one, the PC still has every byte. The <span class="tok tok-backup"><i>■</i>final backup</span> is the bridge: taken after writes stop, restored into RDS, and checked table by table before anything points at AWS. Only then does the <span class="tok tok-route"><i>━</i>route</span> for `api.satis-manager.com` move.
 
+<div class="wide">
+
 <CutoverFigure />
+
+</div>
 
 <details>
 <summary>More detail: the AWS setup</summary>

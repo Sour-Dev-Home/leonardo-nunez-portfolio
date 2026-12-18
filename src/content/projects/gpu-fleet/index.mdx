@@ -13,6 +13,7 @@ repoUrl: https://github.com/Sour-Dev-Home/gpu-fleet
 emphasis: primary
 order: 1
 updated: 2026-12-16
+toc: true
 ogImage: /og/gpu-fleet.png
 ogImageAlt: "gpu-fleet: 89 shots described in 11 minutes 59 seconds on two GPUs."
 cover:
@@ -65,7 +66,11 @@ Colab's free runtimes didn't make the cut: their FAQ rules out running workers w
 
 ## Architecture
 
+<div class="wide">
+
 <ArchitectureFigure />
+
+</div>
 
 The broker is a FastAPI service on Cloud Run, with its jobs in Cloud SQL PostgreSQL, reached through the Cloud SQL Auth Proxy with an IAM login, so there is no database password to store ([ADR 0021](https://github.com/Sour-Dev-Home/gpu-fleet/blob/be143cd/docs/adr/0021-cloud-run-and-cloud-sql-deployment.md)). It reaches AWS by *OIDC federation*: Google signs a token saying which service this is, and AWS trades it for credentials that last an hour ([ADR 0025](https://github.com/Sour-Dev-Home/gpu-fleet/blob/be143cd/docs/adr/0025-presigned-urls-and-aws-federation.md)). No cloud key is stored anywhere.
 
@@ -83,9 +88,13 @@ Workers are a small Python package. On my PC it runs in a container, with Ollama
 4. Otherwise it runs the job, renewing the lease in the background, and asks for an upload link bound to the result's exact length and hash. S3 refuses anything else, and refuses a second write.
 5. On complete, the broker recomputes the key, checks the object is in S3, and accepts it only with the current lease token.
 
+<div class="wide">
+
 <OneJobFigure />
 
-<Figure caption="The slowest job of a three-worker GPU run on the local stack, in Grafana's trace view: 310 ms, of which 291 ms is the model call.">
+</div>
+
+<Figure wide caption="The slowest job of a three-worker GPU run on the local stack, in Grafana's trace view: 310 ms, of which 291 ms is the model call.">
   <img src="/images/gpu-fleet/job-trace.webp" width="1368" height="556" decoding="async" alt="A Tempo trace waterfall for one fleet-worker job lasting 310 milliseconds. Its child spans are lease 6.8 ms, run 291 ms, store 4.8 ms and complete 6.8 ms, with the fleet-broker span POST /complete, 5.9 ms, nested under complete." style="width: 100%; height: auto" />
 </Figure>
 
@@ -93,7 +102,11 @@ Workers are a small Python package. On my PC it runs in a container, with Ollama
 
 There is no reaper process. If a worker dies, its lease renewals stop, and the next claim treats the expired lease as free work and hands it out with a new token. After three attempts the job goes to `dead` ([ADR 0006](https://github.com/Sour-Dev-Home/gpu-fleet/blob/be143cd/docs/adr/0006-lease-lifecycle.md)). A worker that is alive but can't do a job calls `/fail` with a reason code, and an admin can requeue failed jobs ([ADR 0039](https://github.com/Sour-Dev-Home/gpu-fleet/blob/be143cd/docs/adr/0039-pass-1-footage-jobs.md)). An old worker that comes back can't finish, because its token is no longer current; even if both wrote a result, it would be the same file.
 
+<div class="wide">
+
 <WorkerDiesFigure />
+
+</div>
 
 ### Who sees what
 
@@ -115,7 +128,11 @@ From [ADR 0039](https://github.com/Sour-Dev-Home/gpu-fleet/blob/be143cd/docs/adr
 
 </details>
 
+<div class="wide">
+
 <CredentialsFigure />
+
+</div>
 
 ### The kill switch
 
@@ -134,7 +151,11 @@ A few people I know can lend a Windows PC's GPU, for open jobs only ([ADR 0044](
 
 One cutscene goes through eleven stations between a recorded playthrough and a description a blind player hears. Code does most of them; at a few, I decide. Pick a station, or press Play, to see what goes in, what comes out and who does the work. Every example in the figure is invented.
 
+<div class="wide">
+
 <PipelineFigure />
+
+</div>
 
 The first four stations work like this: the **segmenter** finds where each cutscene starts and ends (voice lines anchor the scenes, the game's event timing predicts starts, and the picture snaps the borders, [ADR 0048](https://github.com/Sour-Dev-Home/gpu-fleet/blob/be143cd/docs/adr/0048-segmenter-voice-anchors-evt-timing-picture-snap.md)); I confirm the borders in **fleet-review**, below; `fleet-segment shots` cuts the scenes into pieces; and the fleet runs **pass 1** on them ([ADR 0052](https://github.com/Sour-Dev-Home/gpu-fleet/blob/be143cd/docs/adr/0052-chapter-to-pass1-shots-enqueue-results.md)). On chapter 1 the segmenter found 8 scenes (4 in-engine, 4 movies) and aligned 95 of 118 voice lines, in 65 seconds with the transcript cached.
 
@@ -157,7 +178,7 @@ One guard came from reading how the model server fails. If a prompt outgrows the
 The game's footage is copyrighted, so I can't show it here. To show the style, I ran the same pipeline on two minutes of the Blender Foundation's open film *Sintel*: 28 shots, a mean of 8.3 seconds each on my GPU.
 
 <Figure caption="Shot 2 of the Sintel run: one of the three frames the model saw. The model took 8.2 seconds. Sintel © copyright Blender Foundation | durian.blender.org, CC BY 3.0.">
-  <img src="/images/gpu-fleet/sintel-shot-2.webp" width="640" height="272" decoding="async" alt="A still from Sintel: a narrow, sunlit alley between old wooden buildings, littered with bricks and planks. A small figure with reddish-brown hair bends over a plank in the middle of the alley." style="width: 100%; height: auto" />
+  <img src="/images/gpu-fleet/sintel-shot-2.webp" width="640" height="272" decoding="async" alt="A still from Sintel: a narrow, sunlit alley between old wooden buildings, littered with bricks and planks. A small figure with reddish-brown hair bends over a plank in the middle of the alley." style="width: 100%; max-width: 640px; height: auto" />
 </Figure>
 
 What the model reported for that shot (the setting in full, the other fields shortened):
@@ -171,23 +192,23 @@ What the model reported for that shot (the setting in full, the other fields sho
 <summary>Five more shots from the Sintel run</summary>
 
 <Figure caption="Shot 1, the opening wide shot: three frames, 10.2 seconds. Sintel © copyright Blender Foundation | durian.blender.org, CC BY 3.0.">
-  <img src="/images/gpu-fleet/sintel-shot-1.webp" width="640" height="272" decoding="async" alt="A still from Sintel: a vast, densely packed city of small brown roofs under a hazy, pale sky, with a tall thin tower on the horizon at left and a large stepped ruin at right." style="width: 100%; height: auto" />
+  <img src="/images/gpu-fleet/sintel-shot-1.webp" width="640" height="272" decoding="async" alt="A still from Sintel: a vast, densely packed city of small brown roofs under a hazy, pale sky, with a tall thin tower on the horizon at left and a large stepped ruin at right." style="width: 100%; max-width: 640px; height: auto" />
 </Figure>
 
 <Figure caption="Shot 6, under two seconds long: two frames, 6.5 seconds. Sintel © copyright Blender Foundation | durian.blender.org, CC BY 3.0.">
-  <img src="/images/gpu-fleet/sintel-shot-6.webp" width="640" height="272" decoding="async" alt="A still from Sintel, seen from below: a girl with short red hair climbs over the edge of a steep tiled roof between timber buildings, one arm raised, against a bright sky." style="width: 100%; height: auto" />
+  <img src="/images/gpu-fleet/sintel-shot-6.webp" width="640" height="272" decoding="async" alt="A still from Sintel, seen from below: a girl with short red hair climbs over the edge of a steep tiled roof between timber buildings, one arm raised, against a bright sky." style="width: 100%; max-width: 640px; height: auto" />
 </Figure>
 
 <Figure caption="Shot 9, a close-up the camera moves along: two frames, 6.4 seconds. Sintel © copyright Blender Foundation | durian.blender.org, CC BY 3.0.">
-  <img src="/images/gpu-fleet/sintel-shot-9.webp" width="640" height="272" decoding="async" alt="A still from Sintel: a small, scaly baby dragon lies on stone roof tiles beside a wall, its pale wings spread and one of them stained with blood." style="width: 100%; height: auto" />
+  <img src="/images/gpu-fleet/sintel-shot-9.webp" width="640" height="272" decoding="async" alt="A still from Sintel: a small, scaly baby dragon lies on stone roof tiles beside a wall, its pale wings spread and one of them stained with blood." style="width: 100%; max-width: 640px; height: auto" />
 </Figure>
 
 <Figure caption="Shot 19, indoors by firelight: two frames, 6.6 seconds. Sintel © copyright Blender Foundation | durian.blender.org, CC BY 3.0.">
-  <img src="/images/gpu-fleet/sintel-shot-19.webp" width="640" height="272" decoding="async" alt="A still from Sintel: the red-haired girl smiles at the baby dragon she holds in both hands, in a dim room with blurred orange lights behind her." style="width: 100%; height: auto" />
+  <img src="/images/gpu-fleet/sintel-shot-19.webp" width="640" height="272" decoding="async" alt="A still from Sintel: the red-haired girl smiles at the baby dragon she holds in both hands, in a dim room with blurred orange lights behind her." style="width: 100%; max-width: 640px; height: auto" />
 </Figure>
 
 <Figure caption="Shot 26, a street with five people in it: two frames, 13.1 seconds. Sintel © copyright Blender Foundation | durian.blender.org, CC BY 3.0.">
-  <img src="/images/gpu-fleet/sintel-shot-26.webp" width="640" height="272" decoding="async" alt="A still from Sintel: a sunlit market street between tall timber buildings, with barrels, crates and apples spilled on the ground. The red-haired girl stands in the middle; a man and a woman wait by a fruit stall on the right, and more people walk in the distance." style="width: 100%; height: auto" />
+  <img src="/images/gpu-fleet/sintel-shot-26.webp" width="640" height="272" decoding="async" alt="A still from Sintel: a sunlit market street between tall timber buildings, with barrels, crates and apples spilled on the ground. The red-haired girl stands in the middle; a man and a woman wait by a fruit stall on the right, and more people walk in the distance." style="width: 100%; max-width: 640px; height: auto" />
 </Figure>
 
 </details>
@@ -208,12 +229,16 @@ One try did better. A proposer outside the 8B listed candidate events and the 8B
 
 **The blind scoreboard.** All four versions saw the same 220 frames and the same instruction.
 
+<div class="tablewrap wide">
+
 | Version | Recall | False claims | Cost per chapter |
 |---|---|---|---|
 | Local Qwen3-VL 8B | 56% | 12 | $0 |
 | Claude Haiku 5.5 | 67% | 8 | about $0.09 (batch) |
 | Claude Sonnet 5.5 | 75% | 1 | about $1.70 (batch) |
 | Claude Opus 5.5 | 83% | 3 | about $3.40 (batch) |
+
+</div>
 
 The costs are estimates from published prices, not bills.
 
@@ -229,7 +254,7 @@ Two caveats. The judge was a Claude model: blinding hides the labels, but it may
 
 Someone has to check the machine's guesses, such as where each cutscene starts and ends. That used to mean editing files by hand. Now it's **fleet-review**, a small web app that runs only on my PC, because the footage can't leave it ([ADR 0046](https://github.com/Sour-Dev-Home/gpu-fleet/blob/be143cd/docs/adr/0046-local-review-app-and-corrections-log.md), [PR #100](https://github.com/Sour-Dev-Home/gpu-fleet/pull/100)). Its first real use was confirming chapter 1's scene borders.
 
-<Figure caption="Fixing a scene's borders in fleet-review. Made-up test data: the real tool runs only on my PC, because the footage is copyrighted.">
+<Figure wide caption="Fixing a scene's borders in fleet-review. Made-up test data: the real tool runs only on my PC, because the footage is copyrighted.">
   <video width="1280" height="800" style="aspect-ratio: 1280 / 800" controls playsinline muted preload="none" poster="/demo/gpu-fleet-fix-a-border-poster.webp" aria-describedby="review-clip-description"><source src="/demo/gpu-fleet-fix-a-border.mp4" type="video/mp4" /></video>
 </Figure>
 
@@ -251,7 +276,7 @@ The review app has 164 tests of its own and costs nothing to run. I haven't meas
 
 One complete cutscene from the game, 89 shots, shared between my RX 9070 and a Colab T4. All 89 finished in 11 minutes 59 seconds. The PC took a median of 10.7 seconds a shot and did 62, about 70%; the T4 took 17.3 seconds and did 27. No scheduler split the work: the faster GPU simply asked for jobs more often. The PC alone would have needed about 16.5 minutes, so adding the T4 made the batch 1.37 times faster, about 1.6 times without Colab's cold start. The first try failed completely (see [Lessons](#lessons-found-by-real-runs-not-by-tests)); after the fix and a requeue, every job finished on its first attempt ([learning log](https://github.com/Sour-Dev-Home/gpu-fleet/blob/be143cd/docs/learning-log.md)).
 
-<Figure caption="The trial cutscene as the broker recorded it: one bar per shot, from lease to done. Colab's long first bar is its cold start. Only shot numbers, workers and times are shown.">
+<Figure wide caption="The trial cutscene as the broker recorded it: one bar per shot, from lease to done. Colab's long first bar is its cold start. Only shot numbers, workers and times are shown.">
   <img src="/images/gpu-fleet/trial-swimlane.svg" width="960" height="220" decoding="async" alt="A swimlane timeline titled Pass 1, one cutscene: 89 shots on two GPUs. The PC (RX 9070) row has 62 jobs with a median of 10.7 seconds; the Colab (T4) row has 27 jobs with a median of 17.3 seconds, starting with one long bar. The time axis runs from 0:00 to about 12:00. Footer: 89 jobs, 89 done, wall time 11:59." style="width: 100%; height: auto" />
 </Figure>
 
@@ -267,7 +292,11 @@ One complete cutscene from the game, 89 shots, shared between my RX 9070 and a C
 - **Contributor install:** in Windows Sandbox, 4 pinned downloads all matched their hashes, and 5 of 5 smoke jobs passed.
 - **A Colab restart mid-batch:** about two and a half minutes later its leases had expired, the new session picked the jobs up, and nothing was lost.
 
+<div class="wide">
+
 <DrillClocksFigure />
+
+</div>
 
 Smaller numbers: a job across both clouds took about 1.4 seconds from lease to done, cold start included; warm Colab jobs took 1.5 to 3 seconds; a T4 generated about 38 tokens a second once the model had loaded. Every number above is in the [learning log](https://github.com/Sour-Dev-Home/gpu-fleet/blob/be143cd/docs/learning-log.md).
 
@@ -277,7 +306,11 @@ Every pull request runs CI: secret scanning, linting, Terraform validation and t
 
 Broker and workers send metrics, logs and traces with OpenTelemetry to Grafana Cloud's free tier. The dashboard, the alerts and the service-level objective (95% of jobs done within 15 minutes) are files in the repo. Colab sends no telemetry, so the broker records when each lease started, and `fleet-timeline` draws a batch as the swimlane above ([ADR 0041](https://github.com/Sour-Dev-Home/gpu-fleet/blob/be143cd/docs/adr/0041-job-timeline.md)).
 
+<div class="wide">
+
 <AlertFigure />
+
+</div>
 
 Since 4 December, alerts reach me by email: on Google Cloud, an uptime check on the broker, a 5xx alert and two Cloud SQL alerts, plus an email contact point in Grafana ([ADR 0061](https://github.com/Sour-Dev-Home/gpu-fleet/blob/1ea6f9c/docs/adr/0061-alerts-reach-the-maintainer.md)). **fleet-dash**, built the same day, turns one render into both a live page for a batch and a snapshot of it ([ADR 0057](https://github.com/Sour-Dev-Home/gpu-fleet/blob/1ea6f9c/docs/adr/0057-fleet-dash-live-page-and-snapshot.md), [PR #128](https://github.com/Sour-Dev-Home/gpu-fleet/pull/128)).
 
@@ -321,6 +354,8 @@ Every ADR now carries a trade-offs table ([ADR 0049](https://github.com/Sour-Dev
 
 For fleet-review, each choice beat an alternative:
 
+<div class="tablewrap wide">
+
 | Chosen | Instead of | Why |
 |---|---|---|
 | An append-only log, with the current state derived from it | Editing the pipeline's JSON files | History, undo and "the machine changed since you checked" come free |
@@ -328,6 +363,8 @@ For fleet-review, each choice beat an alternative:
 | Server-rendered HTML and one script | A framework and a bundler | No build to maintain for a one-person tool |
 | Headless Edge over the DevTools protocol | Playwright | No new dependency ([ADR 0047](https://github.com/Sour-Dev-Home/gpu-fleet/blob/be143cd/docs/adr/0047-review-app-look-demo-and-browser-check.md)) |
 | Portfolio images from a demo mode with made-up data | Screenshots of the real tool | Nothing from the game can appear |
+
+</div>
 
 ## Lessons: found by real runs, not by tests
 

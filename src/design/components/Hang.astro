@@ -1,0 +1,51 @@
+---
+// Text in another voice, hung on the page edge beside the paragraph that follows it. Put it in the source
+// directly before that paragraph, and only where the paragraph runs to five lines or more at 1280 px; never beside
+// a table or a figure. A screen reader reads it first, so it has to make sense read first.
+// The slot is plain text (no paragraph): the component wraps it.
+interface Props {
+  kind: "quote" | "num" | "cost" | "note" | "turn";
+  /** quote: who said it, shown under the quote (turns the aside's quote into a figure with a caption). */
+  byline?: string;
+  /** num: the figure itself, e.g. "11:59". */
+  value?: string;
+  /** cost, note, turn: the small label above the text. Defaults: "The cost", "A note", "Rule changed". */
+  label?: string;
+  /** turn: the date as shown, e.g. "10 Dec 2026", and the same date as YYYY-MM-DD for the time element. */
+  date?: string;
+  datetime?: string;
+}
+const { kind, byline, value, label, date, datetime } = Astro.props;
+const LABELS = { cost: "The cost", note: "A note", turn: "Rule changed" } as const;
+---
+
+{
+  kind === "quote" ? (
+    <aside class="hang hang-quote pq pq-a">
+      {byline ? (
+        <figure>
+          <blockquote><p><slot /></p></blockquote>
+          <figcaption class="hang-by">{byline}</figcaption>
+        </figure>
+      ) : (
+        <blockquote><p><slot /></p></blockquote>
+      )}
+    </aside>
+  ) : kind === "num" ? (
+    <aside class="hang hang-num">
+      <b>{value}</b>
+      <span><slot /></span>
+    </aside>
+  ) : kind === "turn" ? (
+    <aside class="hang hang-turn">
+      <span class="label">{label ?? LABELS.turn}</span>
+      <time datetime={datetime}>{date}</time>
+      <p><slot /></p>
+    </aside>
+  ) : (
+    <aside class={`hang hang-${kind}`}>
+      <span class="label">{label ?? LABELS[kind]}</span>
+      <p><slot /></p>
+    </aside>
+  )
+}

@@ -12,6 +12,7 @@ const baseProject: Project = {
   repoUrl: "https://github.com/example/test-project",
   order: 1,
   world: false,
+  toc: false,
   featured: false,
   retired: false,
 };

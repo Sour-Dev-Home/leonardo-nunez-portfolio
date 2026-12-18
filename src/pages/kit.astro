@@ -4,6 +4,9 @@ import Shell from "../layouts/Shell.astro";
 import DecisionBlock from "../components/decisions/DecisionBlock.astro";
 import Tally from "../components/decisions/Tally.astro";
 import Ending from "../design/components/Ending.astro";
+import Hang from "../design/components/Hang.astro";
+import Sources from "../design/components/Sources.astro";
+import Toc from "../design/components/Toc.astro";
 import { ProjectCard } from "../components/ProjectCard";
 import { ProofRow } from "../components/ProofRow";
 import records from "../data/records.json";
@@ -174,6 +177,55 @@ const swatches = ["paper", "raised", "ink", "ink-soft", "muted", "accent", "rule
           ask="Questions about this project? Email is the fastest way to reach me."
           linkedin
         />
+      </div>
+    </section>
+
+    <section class="kit-writing page reveal">
+      <div class="section-head"><p class="kicker">Case study body</p><h2>Two edges, the hang and the contents list</h2></div>
+      <div class="cs-body kit-prose-wrap">
+        <Toc headings={[{ slug: "kit-first", text: "A first section" }, { slug: "kit-second", text: "A second section" }]} />
+        <div class="prose kit-prose">
+          <h2 id="kit-first">A first section</h2>
+          <Hang kind="num" value="11:59">for 89 shots on two GPUs, with no scheduler</Hang>
+          <p>
+            A hung number sits on the page edge and the paragraph after it wraps round it. This sample paragraph is long on purpose: a hung part is only
+            used where the paragraph beside it runs to five lines or more at 1280 px, because a shorter one would let the float run into the next block.
+            Headings, labels, dates, hung parts and wide figures start on the page edge; reading text starts one step in.
+          </p>
+          <Hang kind="quote" byline="From the sample page">A model shares the blind spots of its own claims.</Hang>
+          <p>
+            A hung quote has a double rule above and below it, a light serif and no bar. It is a blockquote inside an aside, so a screen reader reads the quote
+            before the paragraph it belongs to, and it has to make sense read first. This sample paragraph is long enough to wrap round it at 1280 px and
+            then run on underneath, which is how the real pages use it.
+          </p>
+          <h2 id="kit-second">A second section</h2>
+          <Hang kind="cost">About 8 points of recall against the best model, and about 1,000 frames a chapter leave my machines.</Hang>
+          <p>
+            A hung cost names the price of a choice, in the accent colour, next to the paragraph that makes the choice. This sample paragraph runs to five
+            lines or more at 1280 px so the part beside it has room, and it carries on below the part without a gap that would show the float.
+          </p>
+          <Hang kind="note" label="A caveat">The judge was a Claude model, so it may prefer prose in its own style.</Hang>
+          <p>
+            A hung note is a caveat or a side remark in italics, with its label upright above it. On a page with &ldquo;On this page&rdquo; it takes the place
+            of the yellow sidenote. This sample paragraph is long enough to keep the note beside it and to wrap underneath it at the same measure.
+          </p>
+          <Hang kind="turn" date="10 Dec 2026" datetime="2026-12-10">Footage stayed on my own machines until this date. For this one step, frames now go to a model host.</Hang>
+          <p>
+            A hung turn marks the day a rule changed, with the date set large. This sample paragraph is long enough to wrap round the part beside it and
+            then continue under it, so the page edge and the text edge both show in a single block of text on a wide screen.
+          </p>
+          <div class="tablewrap wide">
+            <table>
+              <thead><tr><th>Version</th><th class="n">Recall</th><th class="n">False claims</th></tr></thead>
+              <tbody>
+                <tr><td>First try</td><td class="n">56%</td><td class="n">12</td></tr>
+                <tr class="is-pick"><td>Chosen</td><td class="n">75%</td><td class="n">1</td></tr>
+                <tr><td>Third try</td><td class="n">83%</td><td class="n">3</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <Sources><a href="/decisions">The decisions page</a> · <a href="/">Home</a></Sources>
+        </div>
       </div>
     </section>
 

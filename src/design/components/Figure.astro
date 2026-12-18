@@ -1,11 +1,13 @@
 ---
 interface Props {
   caption: string;
+  /** From the page edge instead of the text edge (see `.prose .wide`). Not for a figure inside a <details>. */
+  wide?: boolean;
 }
-const { caption } = Astro.props;
+const { caption, wide = false } = Astro.props;
 ---
 
-<figure class="figure">
+<figure class:list={["figure", wide && "wide"]}>
   <slot />
   <figcaption>{caption}</figcaption>
 </figure>

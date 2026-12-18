@@ -1,6 +1,7 @@
 ---
 import Shell from "./Shell.astro";
 import Ending from "../design/components/Ending.astro";
+import Toc from "../design/components/Toc.astro";
 import { StatusMark } from "../components/StatusMark";
 import { REACH } from "../lib/contact";
 import type { Project } from "../lib/projects";
@@ -10,10 +11,13 @@ interface Props {
   slug: string;
   /** The project after this one in Home's order; the ending links to it. */
   next: { slug: string; name: string; summary: string };
+  /** The page's h2 headings, for "On this page" (shown only when the project's `toc` is on). */
+  sections?: { slug: string; text: string }[];
   /** The project's world (src/worlds/), which scopes its tokens to the article. */
   world?: string;
 }
-const { project, slug, next, world } = Astro.props;
+const { project, slug, next, sections = [], world } = Astro.props;
+const showToc = project.toc && sections.length > 0;
 
 // "10 Dec 2026": typed out, not Intl, because en-GB prints "Sept" and other locales order the parts differently.
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -31,7 +35,7 @@ const tools = (project.cardStack ?? project.stack).join(" · ");
   noteFont
 >
   <main id="content" tabindex="-1">
-    <article class:list={["case-study page", world && `world-${world}`]}>
+    <article class:list={["case-study page", showToc && "has-toc", world && `world-${world}`]}>
       <header class="cs-head reveal">
         <p class="cs-back"><a href="/">← All projects</a></p>
         <p class="label">Case study</p>
@@ -47,7 +51,10 @@ const tools = (project.cardStack ?? project.stack).join(" · ");
         </p>
       </header>
       {/* No .reveal here: the body's first blocks stagger in on their own (motion.css). */}
-      <div class="case-study-body prose"><slot /></div>
+      <div class="cs-body">
+        {showToc && <Toc headings={sections} />}
+        <div class="case-study-body prose"><slot /></div>
+      </div>
       <Ending
         label="Next project"
         title={`${next.name} →`}

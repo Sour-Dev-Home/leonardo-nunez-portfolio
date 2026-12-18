@@ -1,0 +1,27 @@
+---
+// "On this page": the page's own h2 list. Below 72rem it is a closed line under the head (a <details>, which opens on
+// tap); from 72rem it is a plain heading and list in the right-hand column, sticky (prose.css). They are two copies of
+// the list, one of them display:none at any width, so a wide screen has no disclosure to tab to or to hear as
+// "collapsed", it needs neither script nor ::details-content, and no link is read twice. No current-section mark:
+// that needs script, and the budget is tests/dist/budget.ts.
+interface Props {
+  headings: { slug: string; text: string }[];
+}
+const { headings } = Astro.props;
+---
+
+<nav aria-label="On this page">
+  <details class="toc">
+    <summary>On this page</summary>
+    <ol>
+      {headings.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}
+    </ol>
+  </details>
+  {/* The navigation already has this name, so the visible heading is not read out again. */}
+  <div class="toc-wide">
+    <p class="toc-title" aria-hidden="true">On this page</p>
+    <ol>
+      {headings.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}
+    </ol>
+  </div>
+</nav>

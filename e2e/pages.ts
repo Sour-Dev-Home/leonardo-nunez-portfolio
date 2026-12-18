@@ -21,7 +21,9 @@ export const pageTag = (name: string) => `@page:${name}`;
 // fails scripts/e2e-select.test.ts.
 export const SPECS: Record<string, readonly string[] | "tagged"> = {
   "a11y.spec.ts": "tagged",
+  "case-layout.spec.ts": ["case-study", "lanes", "site", "metaphor", "gpu-fleet", "decisions", "kit"],
   "checks.spec.ts": [],
+  "edges.spec.ts": ["case-study", "lanes", "site", "metaphor", "gpu-fleet", "kit"],
   "factories.spec.ts": ["case-study"],
   "figures.spec.ts": ["kit", "case-study"],
   "fonts.spec.ts": "tagged",
