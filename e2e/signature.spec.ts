@@ -329,6 +329,10 @@ test.describe("the splat stays inside its card during the transition, in dark mo
   ] as const) {
     test(`no paper beside ${where} while a transition is frozen`, async ({ page }) => {
       await page.goto(url, { waitUntil: "networkidle" });
+      test.skip(
+        !(await page.evaluate(() => CSS.supports("view-transition-group: contain"))),
+        "no nested view-transition groups in this browser",
+      );
       await page.locator(box).scrollIntoViewIfNeeded();
       await page.waitForTimeout(300);
       const b = (await page.locator(box).boundingBox())!;

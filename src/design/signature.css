@@ -532,6 +532,12 @@
   overflow: clip;
   border-radius: 16px;
 }
+/* the pseudo-elements belong to the page being opened: on a case page the box is the header, rounded 18px */
+:root:has(.phead[data-vt])::view-transition-group-children(card-gpu-fleet),
+:root:has(.phead[data-vt])::view-transition-group-children(card-satisfactory-dash),
+:root:has(.phead[data-vt])::view-transition-group-children(card-metaphor-refantazio) {
+  border-radius: 18px;
+}
 ::view-transition-group(*) {
   animation-duration: 0.55s;
   animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
