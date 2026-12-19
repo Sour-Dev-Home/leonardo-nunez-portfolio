@@ -25,6 +25,7 @@ cover:
 import Icon from "../../../design/components/Icon.astro";
 import Rail from "../../../components/case/Rail.astro";
 import SystemDiagram from "../../../components/fleet/case/SystemDiagram.astro";
+import AgentJobsFigure from "../../../components/fleet/case/AgentJobsFigure.astro";
 import Problem from "../../../components/case/Problem.astro";
 import Proof from "../../../components/case/Proof.astro";
 import CodeSnippet from "../../../components/case/CodeSnippet.astro";
@@ -83,7 +84,7 @@ The same worker has run in six places. Terraform builds the cloud side, on Googl
 
 <section id="problems">
 
-## Six hard problems
+## Seven hard problems
 
 <Problem icon="git-fork" title="Two workers must never take the same job" ask="Workers ask at the same moment, with no scheduler between them.">
 
@@ -147,6 +148,20 @@ In my review app, every decision is a new row in a log that is never edited; dat
 </figure>
 
 <Proof>A test confirms the character notes, makes a new draft, and checks that the notes are no longer confirmed and hold only the new draft (<a href={`${AT_PINNED}review/tests/test_bible.py#L135-L142`}>the test</a>).</Proof>
+
+</Problem>
+
+<Problem icon="laptop" title="Two agents must never edit the same files at once" ask="A laptop that sleeps can wake after its lease has run out.">
+
+The broker that leases GPU work can also lease a Claude Code brief. A session on the desktop submits a brief; the broker gives it only to a worker that holds what it needs (the laptop, with its own game build), and that worker runs headless Claude Code in a fresh git worktree and sends the hand-back over the tailnet. The broker sees hashes, never the text (<a href="https://github.com/Sour-Dev-Home/gpu-fleet/blob/558d151/docs/adr/0117-claude-agent-briefs-run-as-fleet-jobs.md">ADR 0117</a>).
+
+Briefs that touch the same files share a *serial group*: one lease at a time. Leases expire lazily, with no reaper, so a job has a state you can’t see in its row: leased, but expired. A review found the gap there. A laptop waking from sleep could renew a lease that had already run out while another worker took its group, leaving two live leases. A late heartbeat now renews only while its group is free.
+
+<AgentJobsFigure />
+
+An agent that fails after doing real work hands back “failed” instead of being retried: a retry would repeat its side effects, up to three duplicate pull requests.
+
+<Proof>A Hypothesis state machine drives claims, heartbeats and clock jumps across workers and checks that a group never has two live leases. With the fix removed it finds the bug on 20 of 20 seeds.</Proof>
 
 </Problem>
 

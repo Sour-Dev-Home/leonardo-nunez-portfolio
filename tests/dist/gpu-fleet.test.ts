@@ -54,7 +54,7 @@ describe("gpu-fleet case study: concept D", () => {
     expect(body.querySelectorAll(".rail-main h2").map((h) => h.text.trim())).toEqual([
       "Why, who, how, what", // visually hidden: it names the opening for heading navigation
       "The system",
-      "Six hard problems",
+      "Seven hard problems",
       "What I measured",
       "What broke",
       "How it’s checked",
@@ -63,9 +63,9 @@ describe("gpu-fleet case study: concept D", () => {
     ]);
   });
 
-  it("shows the six hard problems, each with an ask, a body and one Proof line", () => {
+  it("shows the seven hard problems, each with an ask, a body and one Proof line", () => {
     const probs = body.querySelectorAll("#problems .prob");
-    expect(probs).toHaveLength(6);
+    expect(probs).toHaveLength(7);
     for (const p of probs) {
       expect(p.querySelectorAll("h3"), p.text.slice(0, 40)).toHaveLength(1);
       expect(p.querySelectorAll("p.ask")).toHaveLength(1);
@@ -161,7 +161,7 @@ describe("gpu-fleet case study: concept D", () => {
     expect(d.querySelectorAll("h3").map((h) => h.text.trim())).toEqual([
       "Overall",
       "The system",
-      "Six hard problems",
+      "Seven hard problems",
       "What I measured",
       "What broke",
       "How it’s checked",

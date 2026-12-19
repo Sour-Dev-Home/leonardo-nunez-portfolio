@@ -15,7 +15,7 @@ export const AT_PINNED = `${REPO}/blob/${PINNED}/`;
 export const SECTIONS = [
   { id: "start", title: "Why, who, how, what", icon: "compass" },
   { id: "system", title: "The system", icon: "network" },
-  { id: "problems", title: "Six hard problems", icon: "wrench" },
+  { id: "problems", title: "Seven hard problems", icon: "wrench" },
   { id: "measured", title: "What I measured", icon: "chart-no-axes-column" },
   { id: "broke", title: "What broke", icon: "bug" },
   { id: "checked", title: "How it’s checked", icon: "list-checks" },
@@ -114,7 +114,7 @@ export const SOURCES: SourceGroup[] = [
     ],
   },
   {
-    title: "Six hard problems",
+    title: "Seven hard problems",
     links: [
       adr("0003", "content-addressed-results"),
       adr("0006", "lease-lifecycle"),
