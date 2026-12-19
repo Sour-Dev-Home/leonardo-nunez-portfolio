@@ -1,0 +1,73 @@
+---
+// A job's lease as a small state machine, drawn twice: wide (560 units) and phone (320 units, shown at about 1:1 so
+// every label stays 12 px). "Leased, expired" is dashed because it is never written down. The one accent edge is the
+// late heartbeat that was the bug. Static; marks come from the shared figure styles (fleet/figures/figures.css).
+import Figure from "../../../design/components/Figure.astro";
+import Defs from "../figures/Defs.astro";
+import "../figures/figures.css";
+
+const CAPTION =
+  "A job’s lease. “Leased, expired” is never written down: an expired lease is simply free work for the next claim. The highlighted move was the bug; it now takes the group’s lock and is refused while another worker holds the group.";
+---
+
+<Figure caption={CAPTION}>
+  <div class="ff">
+    <Defs id="aj" />
+    <svg data-layout="desktop" viewBox="0 0 560 270" role="img" aria-labelledby="aj-dt">
+      <title id="aj-dt">A job’s lease states: queued, leased, done, dead, and the hidden state leased-but-expired. The late heartbeat from expired back to leased is allowed only when the job’s serial group is free.</title>
+      <rect class="barr" x="20" y="110" width="110" height="40" rx="8"></rect><text class="n" x="75" y="135" text-anchor="middle">queued</text>
+      <rect class="barr" x="220" y="110" width="110" height="40" rx="8"></rect><text class="n" x="275" y="135" text-anchor="middle">leased</text>
+      <rect class="barr end" x="430" y="110" width="110" height="40" rx="8"></rect><text class="n" x="485" y="135" text-anchor="middle">done</text>
+      <rect class="barr end" x="430" y="210" width="110" height="40" rx="8"></rect><text class="n" x="485" y="235" text-anchor="middle">dead</text>
+      <rect class="barr ghost" x="100" y="210" width="130" height="40" rx="8"></rect><text class="n" x="165" y="235" text-anchor="middle">leased, expired</text>
+
+      <path class="ln" d="M130 130H218" marker-end="url(#aj-ah)"></path>
+      <text class="t" x="175" y="123" text-anchor="middle">claim</text>
+      <text class="t" x="175" y="146" text-anchor="middle">SKIP LOCKED</text>
+
+      <path class="ln" d="M232 110C205 80 150 80 122 108" marker-end="url(#aj-ah)"></path>
+      <text class="t" x="178" y="78" text-anchor="middle">fail: retry</text>
+
+      <path class="ln" d="M262 110C255 78 298 78 292 108" marker-end="url(#aj-ah)"></path>
+      <text class="t" x="277" y="72" text-anchor="middle">heartbeat</text>
+
+      <path class="ln" d="M330 130H428" marker-end="url(#aj-ah)"></path>
+      <text class="t" x="380" y="123" text-anchor="middle">complete</text>
+
+      <path class="ln" d="M312 150L452 208" marker-end="url(#aj-ah)"></path>
+      <text class="t" x="420" y="172" text-anchor="middle">3rd failure</text>
+
+      <path class="ln" d="M238 150L195 208" marker-end="url(#aj-ah)"></path>
+      <text class="t" x="208" y="174" text-anchor="end">lease runs out</text>
+
+      <path class="lna" d="M222 210L262 152" marker-end="url(#aj-aa)"></path>
+      <text class="acc t" x="252" y="198">late heartbeat:</text>
+      <text class="acc t" x="252" y="213">only if group is free</text>
+    </svg>
+
+    <svg data-layout="phone" viewBox="0 0 320 300" role="img" aria-labelledby="aj-pt">
+      <title id="aj-pt">A job’s lease states: queued, leased, done, dead, and the hidden state leased-but-expired. The late heartbeat back to leased is allowed only when the job’s serial group is free.</title>
+      <rect class="barr" x="110" y="10" width="100" height="36" rx="8"></rect><text class="n" x="160" y="33" text-anchor="middle">queued</text>
+      <rect class="barr" x="110" y="90" width="100" height="36" rx="8"></rect><text class="n" x="160" y="113" text-anchor="middle">leased</text>
+      <rect class="barr end" x="10" y="180" width="90" height="36" rx="8"></rect><text class="n" x="55" y="203" text-anchor="middle">done</text>
+      <rect class="barr end" x="220" y="180" width="90" height="36" rx="8"></rect><text class="n" x="265" y="203" text-anchor="middle">dead</text>
+      <rect class="barr ghost" x="95" y="260" width="130" height="36" rx="8"></rect><text class="n" x="160" y="283" text-anchor="middle">leased, expired</text>
+
+      <path class="ln" d="M160 46V88" marker-end="url(#aj-ah)"></path>
+      <text class="t" x="168" y="66">claim (SKIP LOCKED)</text>
+      <path class="ln" d="M110 100C75 95 75 35 108 30" marker-end="url(#aj-ah)"></path>
+      <text class="t" x="68" y="68" text-anchor="end">fail: retry</text>
+      <path class="ln" d="M210 98C240 94 240 122 212 118" marker-end="url(#aj-ah)"></path>
+      <text class="t" x="244" y="112">heartbeat</text>
+      <path class="ln" d="M130 126L70 178" marker-end="url(#aj-ah)"></path>
+      <text class="t" x="80" y="150" text-anchor="end">complete</text>
+      <path class="ln" d="M190 126L250 178" marker-end="url(#aj-ah)"></path>
+      <text class="t" x="240" y="150">3rd failure</text>
+      <path class="ln" d="M145 126V258" marker-end="url(#aj-ah)"></path>
+      <text class="t" x="140" y="244" text-anchor="end">runs out</text>
+      <path class="lna" d="M178 260V128" marker-end="url(#aj-aa)"></path>
+      <text class="acc t" x="184" y="236">late heartbeat:</text>
+      <text class="acc t" x="184" y="251">only if group free</text>
+    </svg>
+  </div>
+</Figure>

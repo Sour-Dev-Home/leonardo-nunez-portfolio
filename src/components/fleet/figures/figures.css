@@ -61,6 +61,8 @@
 .ff .barf { fill: var(--ink); }
 .ff .tokr { fill: var(--accent); }
 .ff .ph { stroke: var(--ink-soft); stroke-width: 1; opacity: 0; }
+.ff .barr.end { fill: var(--paper); }
+.ff .barr.ghost { fill: var(--raised); stroke: var(--muted); stroke-dasharray: 5 4; }
 .ff .ah { fill: var(--ink); }
 .ff .aa { fill: var(--accent); }
 .ff .af { fill: var(--fail); }
