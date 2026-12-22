@@ -68,6 +68,16 @@ describe("umbrapen case study", () => {
     expect(measured.innerHTML.indexOf("about 50 ms")).toBeLessThan(measured.innerHTML.indexOf("<video"));
   });
 
+  it("names the encryption, links a test for each claim and says what it doesn't cover", () => {
+    const system = doc().querySelector("#system")!;
+    const text = flat(system.text);
+    for (const words of ["Noise_NNpsk0_25519_ChaChaPoly_SHA256", "X25519", "ChaCha20-Poly1305", "loads over plain http", "No outside expert"])
+      expect(text).toContain(words);
+    const claims = system.querySelectorAll(".crypto dd");
+    expect(claims).toHaveLength(5);
+    for (const claim of claims) expect(claim.querySelector("a")?.getAttribute("href")).toContain(BLOB);
+  });
+
   it("leaves the proposal's own labels out", () => {
     const text = flat(doc().querySelector("main")?.text);
     expect(text).not.toContain("To decide");

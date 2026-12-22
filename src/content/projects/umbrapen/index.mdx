@@ -67,7 +67,7 @@ import { AT_PINNED, RAIL_LINKS, SECTIONS, SNIPPET, SOURCES } from "../../../comp
 A pen sample goes one way, through four steps. Anything that fails a check stops where it is.
 
 <ol class="sys">
-<li><b>Capture</b><span>The page reads position, pressure and tilt from the Pencil. It also spots two- and three-finger taps, but the PC doesn’t act on them yet.</span></li>
+<li><b>Capture</b><span>The page reads position, pressure and tilt from the Pencil. It also spots two- and three-finger taps for undo and redo, which I’m still tuning.</span></li>
 <li><b>Seal</b><span>Samples are packed into frames and encrypted with this session’s key.</span></li>
 <li><b>Check</b><span>The PC drops repeats, frames over 250 ms old, and anyone who isn’t paired.</span></li>
 <li><b>Inject</b><span>Windows receives a pen with pressure and tilt, the way it would from a tablet.</span></li>
@@ -76,6 +76,20 @@ A pen sample goes one way, through four steps. Anything that fails a check stops
 On the PC I can choose how hard I have to press (Soft, Normal or Firm) and make the drawing area smaller.
 
 The network can reach the Windows program only when it’s needed. It opens one port when I click “Add iPad”, or resume after a pause, on one private network, and closes it when nothing needs it. When the PC is locked, asleep or on another desktop, it takes the pen away. So far that is tested only with simulated Windows events.
+
+### How it’s encrypted
+
+I didn’t invent any of it. Umbrapen follows the [Noise protocol](https://noiseprotocol.org/noise.html), with existing libraries on both sides: NSec on the PC, noble on the iPad’s page. The exact recipe is <code>Noise_NNpsk0_25519_<wbr />ChaChaPoly_SHA256</code>.
+
+<dl class="crypto">
+<div><dt>A shared secret</dt><dd>The first connection uses the 256-bit secret from the QR code. Once I choose Allow, the PC sends the iPad a key of its own over that encrypted connection, for reconnecting. Without the right secret, the PC refuses the first message (<a href={`${AT_PINNED}agent/tests/Session.Tests/Noise/NoiseHandshakeTests.cs#L70`}>the test</a>).</dd></div>
+<div><dt>New keys every time</dt><dd>For each connection, both sides also make throwaway X25519 keys. Someone who records the traffic and later gets hold of the stored key still can’t read it. Two connections with the same secret share no key (<a href={`${AT_PINNED}agent/tests/Session.Tests/Noise/NoiseHandshakeTests.cs#L52`}>the test</a>).</dd></div>
+<div><dt>Sealed messages</dt><dd>ChaCha20-Poly1305 encrypts every message and exposes any change to it. If one byte is altered, the message is dropped (<a href={`${AT_PINNED}agent/tests/Session.Tests/Envelope/SecureChannelTests.cs#L50`}>the test</a>).</dd></div>
+<div><dt>No replays</dt><dd>Every message has a number, and each number counts once. A recorded stroke can’t be sent again (<a href={`${AT_PINNED}agent/tests/Session.Tests/Envelope/SecureChannelTests.cs#L16`}>the test</a>).</dd></div>
+<div><dt>A known answer</dt><dd>The handshake matches a published example byte for byte (<a href={`${AT_PINNED}agent/tests/Session.Tests/Noise/NoiseHandshakeTests.cs#L14`}>the test</a>).</dd></div>
+</dl>
+
+There’s one gap. The development page itself loads over plain http, so someone who can alter traffic on my network could change the page before it encrypts anything. A native app would close that gap. No outside expert has audited the design either.
 
 </section>
 

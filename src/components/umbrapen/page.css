@@ -79,6 +79,28 @@
   margin: 0;
 }
 
+/* How it's encrypted: a term and its explanation side by side, stacked on a phone. */
+.crypto {
+  margin: var(--space-5) 0;
+}
+.crypto div {
+  display: grid;
+  grid-template-columns: 11rem minmax(0, 1fr);
+  gap: 4px 18px;
+  padding: 12px 0;
+  border-top: 1px solid var(--rule-soft);
+}
+.crypto dt {
+  font-weight: 700;
+  color: var(--ink);
+}
+.crypto dd {
+  margin: 0;
+}
+#system code {
+  overflow-wrap: anywhere;
+}
+
 .big {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -107,7 +129,8 @@
   .sys {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .span {
+  .span,
+  .crypto div {
     grid-template-columns: minmax(0, 1fr);
     gap: 4px;
   }
