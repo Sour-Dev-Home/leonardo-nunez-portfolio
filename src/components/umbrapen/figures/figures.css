@@ -90,6 +90,10 @@
   touch-action: none;
   cursor: crosshair;
 }
+/* `hidden` does nothing by itself inside an SVG. */
+.ub-screen [hidden] {
+  display: none;
+}
 .ub-screen .pen {
   fill: var(--accent);
 }

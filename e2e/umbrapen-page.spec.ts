@@ -33,6 +33,7 @@ test.describe("umbrapen figures", () => {
     await expect(f.locator("output")).toHaveText("300 ms");
     await f.getByRole("button", { name: "Clear" }).press("Enter");
     await expect(f.locator(".ub-screen path.ink").first()).toHaveAttribute("d", "");
+    for (const dot of await f.locator(".ub-screen circle").all()) await expect(dot).toBeHidden();
     const pad = f.locator(".ub-screen.ipad");
     await pad.scrollIntoViewIfNeeded();
     const box = (await pad.boundingBox())!;
@@ -41,6 +42,14 @@ test.describe("umbrapen figures", () => {
     await page.mouse.move(box.x + box.width * 0.8, box.y + box.height * 0.4, { steps: 8 });
     await page.mouse.up();
     for (const ink of await f.locator(".ub-screen path.ink").all()) await expect(ink).toHaveAttribute("d", /^M.+Z$/);
+  });
+
+  test("delay: Play brings the demo back after Clear, for someone who can't draw", async ({ page }) => {
+    const f = await ready(page, "delay");
+    await f.getByRole("button", { name: "Clear" }).press("Enter");
+    await f.getByRole("button", { name: "Pause" }).press("Enter");
+    await f.getByRole("button", { name: "Play" }).press("Enter");
+    await expect(f.locator(".ub-screen path.ink").first()).toHaveAttribute("d", /^M.+Z$/);
   });
 
   test("delay: opens paused under reduced motion, and Play starts it", async ({ page }) => {

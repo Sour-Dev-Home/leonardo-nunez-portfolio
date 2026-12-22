@@ -104,7 +104,7 @@ reading text. Nothing starts anywhere else unless it is inside a table or a figu
 A project can ask for `frame: rail` in its frontmatter. The layout then draws no plain head and no "On this page", but a coloured header
 ("Home cards and signatures": status, title, lead); the page brings a sticky rail (a small title line, section list with
 icons, icon-only links) beside one text column,
-stacked above it under 60rem. gpu-fleet, satisfactory-dash and Metaphor use it so far (the owner approved the layout on
+stacked above it under 60rem. gpu-fleet, satisfactory-dash, Metaphor and Umbrapen use it so far (the owner approved the layout on
 2026-12-17; the other case studies move later, one step each). The shared parts are in `src/components/case`
 (`Rail`, `Problem`, `Proof`, `CodeSnippet`, `SourcesList` and the CSS; the header, marker and footer drawing are in `src/components/signature`); a page passes its own lead, sections, links and
 sources as props. A page's Proof line names a test or a measurement in its repository, linked at one pinned commit. Rules: it opens with Why, Who, How, What; no rules or borders in `case.css` (a Proof line has its own box, drawn in `signature.css`; see "Home cards and signatures"); one closed

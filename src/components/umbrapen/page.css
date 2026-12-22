@@ -102,10 +102,6 @@
   font-size: var(--step--1);
   line-height: 1.4;
 }
-.rail-main section > .lesson {
-  color: var(--ink);
-  font-weight: 600;
-}
 
 @media (max-width: 46rem) {
   .sys {

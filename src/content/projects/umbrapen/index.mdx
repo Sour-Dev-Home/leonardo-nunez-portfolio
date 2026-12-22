@@ -98,7 +98,7 @@ The PC doesn’t wait to be told. While the Pencil touches the glass, the iPad k
 
 <SilenceFigure />
 
-<CodeSnippet file={SNIPPET.file} href={SNIPPET.href} code={SNIPPET.code} />
+<CodeSnippet file={SNIPPET.file} href={SNIPPET.href} code={SNIPPET.code} whole />
 
 <Proof>One test stops the frames and requires a raised pen at 100 ms and none at 250 ms (<a href={`${AT_PINNED}agent/tests/Core.Tests/Pen/StrokeFollowerTests.cs#L150`}>the test</a>). Its opposite holds a pen still for five seconds and requires that it stays down (<a href={`${AT_PINNED}agent/tests/Core.Tests/Pen/StrokeFollowerTests.cs#L165`}>the test</a>).</Proof>
 
@@ -108,7 +108,7 @@ The PC doesn’t wait to be told. While the Pencil touches the glass, the iPad k
 
 Umbrapen listens from “Add iPad” until the code runs out, I pause it, or the iPad has been gone for two minutes. It refuses a public network, and it refuses to guess between two private ones. Windows Firewall gets one rule, for one program and one port, from a script I read and ran once myself.
 
-<Proof>Tests with a pretended network require that nothing listens without exactly one private network (<a href={`${AT_PINNED}agent/tests/App.Tests/ConnectionTests.cs#L70`}>the test</a>). The next section shows the same thing on my PC.</Proof>
+<Proof>Tests with a pretended network require that nothing listens without exactly one private network (<a href={`${AT_PINNED}agent/tests/App.Tests/ConnectionTests.cs#L70`}>the test</a>). The next section shows the port opening and closing on my PC.</Proof>
 
 </Problem>
 

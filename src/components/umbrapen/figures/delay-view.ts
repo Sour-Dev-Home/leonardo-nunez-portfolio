@@ -90,6 +90,15 @@ export function mount(root: HTMLElement): () => void {
     loop.wake();
     draw();
   };
+  // After Clear there is nothing to play, and someone on a keyboard can't draw: Play brings the demo back.
+  const onPlay = () => {
+    if (!byHand || down || ink.length > 0 || !loop.playing()) return;
+    byHand = false;
+    elapsed = 0;
+    loop.wake();
+  };
+  // After wireControls' own listener, so `playing` is already the new state.
+  play.addEventListener("click", onPlay);
   pad.addEventListener("pointerdown", onDown);
   pad.addEventListener("pointermove", onMove);
   pad.addEventListener("pointerup", onUp);
@@ -102,6 +111,7 @@ export function mount(root: HTMLElement): () => void {
     loop.destroy();
     offScreen();
     unwire();
+    play.removeEventListener("click", onPlay);
     pad.removeEventListener("pointerdown", onDown);
     pad.removeEventListener("pointermove", onMove);
     pad.removeEventListener("pointerup", onUp);
