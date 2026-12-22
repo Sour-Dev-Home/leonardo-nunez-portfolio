@@ -11,7 +11,7 @@ describe("case-study layout: On this page", () => {
   it("the pages on the rail frame, read from the content, are the pages built with the rail, and no others", () => {
     const rail = railStudies();
     expect(rail.length).toBeGreaterThan(0);
-    for (const slug of ["gpu-fleet", "satisfactory-dash", "metaphor-refantazio", "lanes", "leonardonunez-dev"]) {
+    for (const slug of ["gpu-fleet", "satisfactory-dash", "metaphor-refantazio", "umbrapen", "lanes", "leonardonunez-dev"]) {
       expect(page(`projects/${slug}.html`).querySelector(".rail-layout") !== null, slug).toBe(rail.includes(slug));
     }
   });

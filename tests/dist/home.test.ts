@@ -31,25 +31,27 @@ describe("home page", () => {
 
   it("lists every project in order", () => {
     const cards = doc.querySelectorAll("#work .work-card h3").map((h) => h.text.replace(/\s+/g, " ").trim());
-    // The maintainer's order (2026-12-17): gpu-fleet, Metaphor, satisfactory-dash at the bottom.
-    expect(cards).toEqual(["gpu-fleet", "Metaphor: ReFantazio accessibility mod", "satisfactory-dash"]);
+    // The maintainer's order (2026-12-17): gpu-fleet, Metaphor, satisfactory-dash. Umbrapen joined below them once
+    // its delay was measured (2026-12-22).
+    expect(cards).toEqual(["gpu-fleet", "Metaphor: ReFantazio accessibility mod", "satisfactory-dash", "Umbrapen"]);
     const more = doc.querySelectorAll("#more .more h3").map((h) => h.text.trim());
     expect(more).toEqual(["lanes", "leonardonunez.dev", "local-worker"]);
   });
 
   it("heads the work 'Selected work' and 'More projects', with the count line", () => {
     expect(doc.querySelector("#work h2")?.text).toBe("Selected work");
-    expect(doc.querySelector("#work .meta")?.text).toBe("3 of 6 projects. Each opens a case study.");
+    expect(doc.querySelector("#work .meta")?.text).toBe("4 of 7 projects. Each opens a case study.");
     expect(doc.querySelector("#more h2")?.text).toBe("More projects");
   });
 
   it("shows title, status and one line on every card, and keeps tools, one fact and the links in the part that opens", () => {
     const cards = doc.querySelectorAll("#work .work-card");
-    expect(cards).toHaveLength(3);
+    expect(cards).toHaveLength(4);
     const facts = [
       "The first real batch: 89 of 89 jobs done in 12 minutes, on two GPUs.",
       "v0.1.0 released on 9 December 2026; free and GPL-3.0.",
       "In production on AWS; sign-up open since November 2026.",
+      "About 50 ms from Pencil to line in Krita, through the development page, on 22 December 2026.",
     ];
     cards.forEach((card, i) => {
       const name = card.querySelector("h3")!.text.replace(/\s+/g, " ").trim();
@@ -84,8 +86,9 @@ describe("home page", () => {
     expect(by("gpu-fleet").querySelector("svg.motif")).toBeNull();
     expect(by("satisfactory-dash").querySelector("svg.motif-belts")?.getAttribute("aria-hidden")).toBe("true");
     expect(by("metaphor-refantazio").querySelector("svg.motif-rings")?.getAttribute("aria-hidden")).toBe("true");
+    expect(by("umbrapen").querySelector("svg.motif-umbra")?.getAttribute("aria-hidden")).toBe("true");
     for (const svg of doc.querySelectorAll("#work svg.motif")) expect(svg.getAttribute("focusable")).toBe("false");
-    for (const slug of ["gpu-fleet", "satisfactory-dash", "metaphor-refantazio"]) expect(by(slug).getAttribute("data-vt")).toBe(slug);
+    for (const slug of ["gpu-fleet", "satisfactory-dash", "metaphor-refantazio", "umbrapen"]) expect(by(slug).getAttribute("data-vt")).toBe(slug);
   });
 
   it("breaks Metaphor's card title after the colon, with ReFantazio on the splat", () => {
@@ -100,6 +103,7 @@ describe("home page", () => {
       ["Core shipped · extending", true],
       ["Released · v0.1.0", true],
       ["Shipped · public demo", false],
+      ["In progress · works in Krita", true],
     ]);
     expect(doc.querySelector("#more .status")?.text).toBe("Retired");
     expect(doc.querySelectorAll("#more .status")).toHaveLength(1);
@@ -159,6 +163,7 @@ describe("home page", () => {
       "/projects/gpu-fleet",
       "/projects/metaphor-refantazio",
       "/projects/satisfactory-dash",
+      "/projects/umbrapen",
       "/projects/lanes",
       "/projects/leonardonunez-dev",
     ]);

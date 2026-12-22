@@ -10,11 +10,13 @@ interface Props {
   /** The file at a pinned commit, with the line range of the excerpt. */
   href: string;
   code: string;
+  /** The lines are complete, so the caption doesn't say "shortened". */
+  whole?: boolean;
 }
-const { file, href, code } = Astro.props;
+const { file, href, code, whole = false } = Astro.props;
 ---
 
 <figure class="code">
-  <figcaption><Icon name="file-code" size={18} /><span><a href={href}>{file}</a>, shortened</span></figcaption>
+  <figcaption><Icon name="file-code" size={18} /><span><a href={href}>{file}</a>{!whole && ", shortened"}</span></figcaption>
   <pre tabindex="0"><code>{code}</code></pre>
 </figure>

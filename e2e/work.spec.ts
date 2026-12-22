@@ -31,8 +31,8 @@ test("the hidden project name leaves the card links looking the same", async ({ 
       return [before, link.getBoundingClientRect().width];
     }),
   );
-  // gpu-fleet and Metaphor: Repository; satisfactory-dash: Open the demo and Repository.
-  expect(widths).toHaveLength(4);
+  // gpu-fleet, Metaphor and Umbrapen: Repository; satisfactory-dash: Open the demo and Repository.
+  expect(widths).toHaveLength(5);
   for (const [before, plain] of widths) expect(Math.abs(before - plain)).toBeLessThan(0.5);
 });
 
@@ -79,7 +79,7 @@ test("clicking anywhere on a case-study card opens the case study", async ({ pag
 
 test("the repository and demo links on a clickable card stay clickable above the stretched link", async ({ page }) => {
   await page.goto("/");
-  for (const slug of ["gpu-fleet", "metaphor-refantazio", "satisfactory-dash"]) {
+  for (const slug of ["gpu-fleet", "metaphor-refantazio", "satisfactory-dash", "umbrapen"]) {
     const el = await open(page, slug);
     const links = el.locator(".project-links a");
     expect(await links.count()).toBeGreaterThan(0);
@@ -98,6 +98,6 @@ test("every card's text starts on the same left edge", async ({ page, viewport }
   test.skip(viewport!.width !== 1280, "checked at 1280, where the cards sit beside their heading");
   await page.goto("/");
   const lefts = await page.locator("#work .work-card .work-card-body").evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().left)));
-  expect(lefts).toHaveLength(3);
+  expect(lefts).toHaveLength(4);
   expect(new Set(lefts).size).toBe(1);
 });

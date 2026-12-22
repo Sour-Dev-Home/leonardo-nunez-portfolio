@@ -1,12 +1,13 @@
 ---
 // The one line that ends a hard problem: what was run, or tested, and what it showed. Each rail project draws it as
 // its own object (signature.css): gpu-fleet a lease ticket with a PROOF stub, satisfactory-dash a stencilled tag
-// on a belt, Metaphor a ping. The decorations are aria-hidden; the word "Proof:" is visually hidden text, so a
-// screen reader hears the same thing in all three. The page is known from its URL.
+// on a belt, Metaphor a ping, Umbrapen a stroke down the side. The decorations are aria-hidden; the word "Proof:" is
+// visually hidden text, so a screen reader hears the same thing in all of them. The page is known from its URL.
 import { slugFromPath } from "../signature/data";
+import { sideStroke } from "../umbrapen/stroke";
 
 const slug = slugFromPath(Astro.url.pathname);
-const kind = ({ "gpu-fleet": "ticket", "satisfactory-dash": "tag", "metaphor-refantazio": "ping" } as Record<string, string>)[slug];
+const kind = ({ "gpu-fleet": "ticket", "satisfactory-dash": "tag", "metaphor-refantazio": "ping", umbrapen: "side" } as Record<string, string>)[slug];
 ---
 
 {
@@ -29,6 +30,21 @@ const kind = ({ "gpu-fleet": "ticket", "satisfactory-dash": "tag", "metaphor-ref
         <line x1="0" y1="10" x2="600" y2="10" />
         {Array.from({ length: 12 }, (_, i) => <rect class={i === 11 ? "last" : undefined} x={20 + i * 48} y="3.5" width="8" height="5" />)}
       </svg>
+    </p>
+  )
+}
+{
+  // Umbrapen: one stroke down the margin, light to hard, with the PC's copy just behind it.
+  kind === "side" && (
+    <p class="proof proof-side">
+      <span class="visually-hidden">Proof: </span>
+      {["proof-pc", "proof-pen"].map((name) => (
+        <svg class={`proof-deco ${name}`} viewBox="0 0 30 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+          <path d={sideStroke()} />
+        </svg>
+      ))}
+      <b class="proof-deco proof-word" aria-hidden="true">Proof</b>
+      <span class="proof-text"><slot /></span>
     </p>
   )
 }

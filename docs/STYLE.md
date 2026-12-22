@@ -104,7 +104,7 @@ reading text. Nothing starts anywhere else unless it is inside a table or a figu
 A project can ask for `frame: rail` in its frontmatter. The layout then draws no plain head and no "On this page", but a coloured header
 ("Home cards and signatures": status, title, lead); the page brings a sticky rail (a small title line, section list with
 icons, icon-only links) beside one text column,
-stacked above it under 60rem. gpu-fleet, satisfactory-dash and Metaphor use it so far (the owner approved the layout on
+stacked above it under 60rem. gpu-fleet, satisfactory-dash, Metaphor and Umbrapen use it so far (the owner approved the layout on
 2026-12-17; the other case studies move later, one step each). The shared parts are in `src/components/case`
 (`Rail`, `Problem`, `Proof`, `CodeSnippet`, `SourcesList` and the CSS; the header, marker and footer drawing are in `src/components/signature`); a page passes its own lead, sections, links and
 sources as props. A page's Proof line names a test or a measurement in its repository, linked at one pinned commit. Rules: it opens with Why, Who, How, What; no rules or borders in `case.css` (a Proof line has its own box, drawn in `signature.css`; see "Home cards and signatures"); one closed
@@ -164,8 +164,8 @@ cover:
 
 ## Home cards and signatures (step 17)
 
-The three featured projects are an overlapped stack of cards in the work column, in Home's order (`order` in each
-frontmatter: gpu-fleet, Metaphor, satisfactory-dash). Each case study (the rail pages) has the same project colours
+The four featured projects are an overlapped stack of cards in the work column, in Home's order (`order` in each
+frontmatter: gpu-fleet, Metaphor, satisfactory-dash, Umbrapen). Each case study (the rail pages) has the same project colours
 as its card, so the card can become the page's header.
 
 | Project | Box colour | Drawing (teal) | Faded mark behind the header |
@@ -173,6 +173,12 @@ as its card, so the card can become the page's header.
 | gpu-fleet | paper `#f3efe6`, ink border | leases to GPU chips (case page only; its header drawing is the wide form, filling the right half) | "LEASE EXPIRED / RETRIED, NOT LOST" stamp, Special Elite |
 | Metaphor | deep rust `#7a2810` | sonar rings | "play it by ear", Mrs Saint Delafield |
 | satisfactory-dash | `#141414` | belts, mirrored | "60 / min" with a hazard strip, Big Shoulders Stencil Display 800 |
+
+**Umbrapen** (the fourth card, added once its delay was measured) has a case page in the same frame: a deep teal box
+(`#0c4a54`); on its card the same drawing sits in the corner and moves only on hover or focus; a header drawing of a tablet and the PC's screen as its shadow (`src/components/umbrapen/umbra.ts`);
+"press harder" behind the header, heavier letter by letter, in Fraunces (decoration, so an exception to "headings and
+brand only"); a two-dot rail marker; and a Proof line with no box, one pressure stroke down the margin with the PC's copy
+behind it (`.proof-side`, drawn on scroll where supported and on hover, still under reduced motion).
 
 - **Stack:** each card tucks 32px under the next (the overlap only ever covers bottom padding), in a 1.5px ink border.
   **No shadows anywhere** (the rule above stands; the overlap reads through the border and the colour change). Always

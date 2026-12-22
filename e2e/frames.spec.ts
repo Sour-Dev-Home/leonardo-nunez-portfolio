@@ -3,12 +3,13 @@ import { test, type Page } from "@playwright/test";
 import { framesOf, type Capturable } from "../src/design/figure/storyboard";
 import { outageStoryboard } from "../src/worlds/satis/figures/outage.storyboard";
 import { machineStatesStoryboard } from "../src/worlds/satis/figures/machine-states.storyboard";
+import { umbrapenStoryboards } from "../src/components/umbrapen/figures/umbrapen.storyboard";
 
 // Storyboard stills for review (.claude/skills/storyboard-motion). Not a regression test: it compares
 // nothing and runs only when asked, e.g. PW_FRAMES=outage npx playwright test frames --project=desktop-1280.
 // Stills go to .frames/<figure>/<project>/<motion|reduced>/, which git ignores. They are review material,
 // never baselines (those come only from the "Update screenshots" workflow).
-const BOARDS: Capturable[] = [outageStoryboard, machineStatesStoryboard];
+const BOARDS: Capturable[] = [outageStoryboard, machineStatesStoryboard, ...umbrapenStoryboards];
 const wanted = (process.env.PW_FRAMES ?? "").split(",").filter(Boolean);
 
 test.skip(wanted.length === 0, "frame capture runs only when PW_FRAMES names a storyboard (or 'all')");

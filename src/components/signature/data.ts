@@ -4,12 +4,15 @@
 import { RAIL_LEAD as FLEET_LEAD } from "../fleet/case/data";
 import { RAIL_LEAD as SATIS_LEAD } from "../satis/data";
 import { RAIL_LEAD as METAPHOR_LEAD } from "../metaphor/case/data";
+import { RAIL_LEAD as UMBRAPEN_LEAD } from "../umbrapen/data";
 import type { MotifKind } from "./Motif";
 
 export type Mark =
   | { kind: "stamp"; title: string; sub: string }
   | { kind: "stencil"; text: string }
-  | { kind: "script"; lines: [string, string] };
+  | { kind: "script"; lines: [string, string] }
+  // Words that get heavier letter by letter, in the display face the page already loads.
+  | { kind: "press"; text: string };
 
 export interface Signature {
   lead: string;
@@ -18,7 +21,7 @@ export interface Signature {
   /** The faded rust mark behind everything in the header. */
   mark: Mark;
   /** The rail marker. */
-  marker: "ticket" | "item" | "ping";
+  marker: "ticket" | "item" | "ping" | "shadow";
 }
 
 export const SIGNATURES: Record<string, Signature> = {
@@ -40,6 +43,12 @@ export const SIGNATURES: Record<string, Signature> = {
     mark: { kind: "script", lines: ["play it", "by ear"] },
     marker: "ping",
   },
+  umbrapen: {
+    lead: UMBRAPEN_LEAD,
+    motif: "umbra",
+    mark: { kind: "press", text: "press harder" },
+    marker: "shadow",
+  },
 };
 
 /** The drawing a next-project footer shows: the NEXT page's own. lanes (and anything else) has none. */
@@ -50,8 +59,14 @@ export function footerMotif(nextSlug: string): MotifKind | undefined {
 /** The woff2 the page's faded mark is set in (preloaded: font-display: optional never swaps a late font in). */
 export function markFontFile(slug: string): string | undefined {
   const kind = SIGNATURES[slug]?.mark.kind;
-  const file = { stamp: "special-elite-latin-400-normal", stencil: "big-shoulders-stencil-display-latin-800-normal", script: "mrs-saint-delafield-latin-400-normal" }[kind ?? "stamp"];
-  return kind ? `/fonts/${file}.woff2` : undefined;
+  // "press" is set in the display face, which every page already loads.
+  const files: Partial<Record<Mark["kind"], string>> = {
+    stamp: "special-elite-latin-400-normal",
+    stencil: "big-shoulders-stencil-display-latin-800-normal",
+    script: "mrs-saint-delafield-latin-400-normal",
+  };
+  const file = kind && files[kind];
+  return file ? `/fonts/${file}.woff2` : undefined;
 }
 
 /** The project's slug from a page URL's path: "/projects/gpu-fleet", "/projects/gpu-fleet.html" and a trailing slash all give "gpu-fleet". */

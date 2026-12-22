@@ -1,0 +1,140 @@
+/* What the Umbrapen case study adds to the rail frame (case.css): the four steps, the recorded run, the three counts
+   and the closing lesson of "Why I'm not selling it". Site tokens only. */
+.sys {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-1);
+  margin: 0 0 var(--space-4);
+}
+.sys li {
+  position: relative;
+  padding: 14px 26px 14px 14px;
+  background: var(--raised);
+}
+/* The arrow to the next step: a filled triangle, so no border is drawn. */
+.sys li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  right: 8px;
+  top: 20px;
+  width: 9px;
+  height: 14px;
+  background: var(--accent);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+.sys b {
+  display: block;
+  color: var(--ink);
+}
+.sys span {
+  display: block;
+  font-size: var(--step--1);
+  line-height: 1.4;
+}
+
+.run-box {
+  border-radius: 10px;
+  background: var(--raised);
+  padding: clamp(14px, 3vw, 22px);
+}
+.span {
+  display: grid;
+  grid-template-columns: 9rem minmax(0, 1fr);
+  gap: 10px 14px;
+  align-items: center;
+  margin: 0;
+}
+.span dt {
+  font-weight: 600;
+  color: var(--ink);
+  font-size: var(--step--1);
+}
+.span dd {
+  position: relative;
+  height: 26px;
+  margin: 0;
+  background: var(--paper);
+}
+.span dd i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: var(--sg-teal);
+}
+.span dd i.pen {
+  background: var(--accent);
+}
+.log {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 4px 18px;
+  margin: 16px 0 0;
+  font-variant-numeric: tabular-nums;
+}
+.log dt {
+  font-weight: 700;
+  color: var(--ink);
+}
+.log dd {
+  margin: 0;
+}
+
+/* How it's encrypted: a term and its explanation side by side, stacked on a phone. */
+.crypto {
+  margin: var(--space-5) 0;
+}
+.crypto div {
+  display: grid;
+  grid-template-columns: 11rem minmax(0, 1fr);
+  gap: 4px 18px;
+  padding: 12px 0;
+  border-top: 1px solid var(--rule-soft);
+}
+.crypto dt {
+  font-weight: 700;
+  color: var(--ink);
+}
+.crypto dd {
+  margin: 0;
+}
+#system code {
+  overflow-wrap: anywhere;
+}
+
+.big {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  margin: 0 0 var(--space-5);
+}
+.big div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+}
+.big dd {
+  margin: 0;
+  font: var(--w-black) clamp(2rem, 5vw, 3.25rem) / 1 var(--font-display);
+  font-variation-settings: var(--display-axes);
+  letter-spacing: -0.04em;
+  color: var(--ink);
+}
+.big dt {
+  margin-top: 6px;
+  font-size: var(--step--1);
+  line-height: 1.4;
+}
+
+@media (max-width: 46rem) {
+  .sys {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .span,
+  .crypto div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+  .span dd {
+    margin-bottom: 8px;
+  }
+}

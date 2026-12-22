@@ -107,8 +107,8 @@ test.describe("the card stack on Home", () => {
     const hoverable = await page.evaluate(() => matchMedia("(hover: hover)").matches);
     test.skip(!hoverable, "touch layouts lay the cards apart");
     const cards = page.locator("#work .work-card");
-    await expect(cards).toHaveCount(3);
-    const info = await cards.evaluateAll((els) =>
+    await expect(cards).toHaveCount(4);
+    const info =await cards.evaluateAll((els) =>
       els.map((el) => {
         const box = el.getBoundingClientRect();
         const body = el.querySelector(".work-card-body")!.getBoundingClientRect();
@@ -116,7 +116,7 @@ test.describe("the card stack on Home", () => {
         return { top: box.top, bottom: box.bottom, contentBottom: body.bottom, border: cs.borderTopWidth, edge: cs.borderTopColor, z: cs.zIndex };
       }),
     );
-    for (let i = 0; i < 2; i++) {
+    for (let i = 0; i < 3; i++) {
       expect(info[i].bottom - info[i + 1].top).toBeCloseTo(32, 0);
       // The next card tucks over padding only: this card's content ends above where the next begins.
       expect(info[i].contentBottom).toBeLessThanOrEqual(info[i + 1].top);
@@ -400,7 +400,7 @@ test.describe("the edge of a project's box, in dark mode", () => {
     await page.goto("/", { waitUntil: "networkidle" });
     const pageBg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
     const cards = page.locator("#work .work-card");
-    await expect(cards).toHaveCount(3);
+    await expect(cards).toHaveCount(4);
     for (const card of await cards.all()) {
       const edge = await card.evaluate((el) => getComputedStyle(el).borderTopColor);
       const slug = await card.getAttribute("data-skin");

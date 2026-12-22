@@ -39,6 +39,7 @@ const mark = sig.mark;
       </>
     )}
     {mark.kind === "script" && (<><span data-t={mark.lines[0]}></span><span data-t={mark.lines[1]}></span></>)}
+    {mark.kind === "press" && [...mark.text].map((c, i) => <i data-t={c === " " ? "\u00a0" : c} style={`font-weight:${100 + i * 72}`}></i>)}
   </div>
   <p class="phead-status"><StatusMark project={project} /></p>
   <h1><span class="sig-title"><ProjectTitle slug={slug} name={project.name} /></span></h1>
