@@ -164,8 +164,8 @@ cover:
 
 ## Home cards and signatures (step 17)
 
-The three featured projects are an overlapped stack of cards in the work column, in Home's order (`order` in each
-frontmatter: gpu-fleet, Metaphor, satisfactory-dash). Each case study (the rail pages) has the same project colours
+The four featured projects are an overlapped stack of cards in the work column, in Home's order (`order` in each
+frontmatter: gpu-fleet, Metaphor, satisfactory-dash, Umbrapen). Each case study (the rail pages) has the same project colours
 as its card, so the card can become the page's header.
 
 | Project | Box colour | Drawing (teal) | Faded mark behind the header |
@@ -174,8 +174,8 @@ as its card, so the card can become the page's header.
 | Metaphor | deep rust `#7a2810` | sonar rings | "play it by ear", Mrs Saint Delafield |
 | satisfactory-dash | `#141414` | belts, mirrored | "60 / min" with a hazard strip, Big Shoulders Stencil Display 800 |
 
-**Umbrapen** (a plain line under "More projects", no Home card yet) has a case page in the same frame: a deep teal box
-(`#0c4a54`); a header drawing of a tablet and the PC's screen as its shadow (`src/components/umbrapen/umbra.ts`);
+**Umbrapen** (the fourth card, added once its delay was measured) has a case page in the same frame: a deep teal box
+(`#0c4a54`); on its card the same drawing sits in the corner and moves only on hover or focus; a header drawing of a tablet and the PC's screen as its shadow (`src/components/umbrapen/umbra.ts`);
 "press harder" behind the header, heavier letter by letter, in Fraunces (decoration, so an exception to "headings and
 brand only"); a two-dot rail marker; and a Proof line with no box, one pressure stroke down the margin with the PC's copy
 behind it (`.proof-side`, drawn on scroll where supported and on hover, still under reduced motion).

@@ -2,7 +2,7 @@
 // the MDX. Everything read from the repository is at one commit.
 export const REPO = "https://github.com/Sour-Dev-Home/umbrapen";
 /** The commit the page's tests, counts and excerpt are read from. */
-export const PINNED = "4ab4f926db1a2e22923634fb0788f12a9af5d610";
+export const PINNED = "6876db89f0d7170d741bb195410355c1e28347f7";
 export const AT_PINNED = `${REPO}/blob/${PINNED}/`;
 
 /** The rail's section list: the nav link, and the id the section carries in the MDX. */
@@ -26,7 +26,7 @@ export const RAIL_LINKS = [{ label: "Repository on GitHub", href: REPO, icon: "g
 const FOLLOWER = "agent/src/Core/Pen/StrokeFollower.cs";
 export const SNIPPET = {
   file: "StrokeFollower.cs",
-  href: `${AT_PINNED}${FOLLOWER}#L82-L92`,
+  href: `${AT_PINNED}${FOLLOWER}#L108-L118`,
   code: `var silentUs = nowUs - _lastFrameUs;
 if (silentUs >= RangeTimeoutUs)
 {
@@ -47,13 +47,13 @@ export const SOURCES = [
   {
     title: "Hard problems",
     links: [
-      { text: "Of_two_devices_with_one_code_only_the_first_pairs", href: `${AT_PINNED}${PAIRING}#L120` },
+      { text: "Of_two_devices_with_one_code_only_the_first_pairs", href: `${AT_PINNED}${PAIRING}#L233` },
       { text: "A_pairing_session_never_reaches_the_pen", href: `${AT_PINNED}${PAIRING}#L88` },
       { text: "docs/adr/0011-security-model-noise-pairing-and-limits.md", href: `${AT_PINNED}docs/adr/0011-security-model-noise-pairing-and-limits.md` },
       { text: "docs/adr/0012-when-and-where-the-agent-listens.md", href: `${AT_PINNED}docs/adr/0012-when-and-where-the-agent-listens.md` },
-      { text: FOLLOWER, href: `${AT_PINNED}${FOLLOWER}#L82-L92` },
-      { text: "Without_frames_the_pen_rises_after_100_ms_and_leaves_after_250_ms", href: `${AT_PINNED}${STROKE}#L150` },
-      { text: "A_pen_held_still_for_5_s_is_not_raised", href: `${AT_PINNED}${STROKE}#L165` },
+      { text: FOLLOWER, href: `${AT_PINNED}${FOLLOWER}#L108-L118` },
+      { text: "Without_frames_the_pen_rises_after_100_ms_and_leaves_after_250_ms", href: `${AT_PINNED}${STROKE}#L198` },
+      { text: "A_pen_held_still_for_5_s_is_not_raised", href: `${AT_PINNED}${STROKE}#L213` },
       { text: "Without_one_private_network_nothing_listens", href: `${AT_PINNED}${CONNECTION}#L70` },
     ],
   },
@@ -63,6 +63,6 @@ export const SOURCES = [
   },
   {
     title: "How it’s checked",
-    links: [{ text: "Commit 4ab4f92", href: `${REPO}/commit/${PINNED}` }],
+    links: [{ text: "Commit 6876db8", href: `${REPO}/commit/${PINNED}` }],
   },
 ];

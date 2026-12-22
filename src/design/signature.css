@@ -427,13 +427,16 @@
   offset-rotate: 0deg;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .phead .motif-umbra .draw {
+  .phead .motif-umbra .draw,
+  .work-card:is(:hover, :has(:focus-visible)) .motif-umbra .draw {
     animation: sg-umbra-draw 7.28s linear infinite;
   }
-  .phead .motif-umbra .ride {
+  .phead .motif-umbra .ride,
+  .work-card:is(:hover, :has(:focus-visible)) .motif-umbra .ride {
     animation: sg-umbra-ride 7.28s linear infinite;
   }
-  .phead .motif-umbra .late {
+  .phead .motif-umbra .late,
+  .work-card:is(:hover, :has(:focus-visible)) .motif-umbra .late {
     animation-delay: -6.6s;
   }
 }
@@ -478,6 +481,11 @@
   right: -60px;
   top: -50px;
   opacity: 0.55;
+}
+/* Umbrapen's drawing is wider than tall (440 x 300), so it sits further in: the tablet and its shadow both show. */
+.work-card .motif-umbra {
+  right: -24px;
+  top: -16px;
 }
 /* The details open in one smooth step: the row grows from 0 to its height while the text fades in. */
 .work-card-more {
@@ -590,6 +598,18 @@
 [data-vt="metaphor-refantazio"] {
   view-transition-name: card-metaphor-refantazio;
 }
+[data-vt="umbrapen"] {
+  view-transition-name: card-umbrapen;
+}
+[data-vt="umbrapen"] .sig-title {
+  view-transition-name: title-umbrapen;
+}
+.work-card[data-vt="umbrapen"] .work-card-summary {
+  view-transition-name: desc-umbrapen;
+}
+.phead[data-vt="umbrapen"] .phead-lead {
+  view-transition-name: lead-umbrapen;
+}
 [data-vt="gpu-fleet"] .sig-title {
   view-transition-name: title-gpu-fleet;
 }
@@ -622,14 +642,16 @@
 }
 ::view-transition-group-children(card-gpu-fleet),
 ::view-transition-group-children(card-satisfactory-dash),
-::view-transition-group-children(card-metaphor-refantazio) {
+::view-transition-group-children(card-metaphor-refantazio),
+::view-transition-group-children(card-umbrapen) {
   overflow: clip;
   border-radius: 16px;
 }
 /* the pseudo-elements belong to the page being opened: on a case page the box is the header, rounded 18px */
 :root:has(.phead[data-vt])::view-transition-group-children(card-gpu-fleet),
 :root:has(.phead[data-vt])::view-transition-group-children(card-satisfactory-dash),
-:root:has(.phead[data-vt])::view-transition-group-children(card-metaphor-refantazio) {
+:root:has(.phead[data-vt])::view-transition-group-children(card-metaphor-refantazio),
+:root:has(.phead[data-vt])::view-transition-group-children(card-umbrapen) {
   border-radius: 18px;
 }
 ::view-transition-group(*) {
@@ -645,19 +667,23 @@
 ::view-transition-old(card-satisfactory-dash),
 ::view-transition-new(card-satisfactory-dash),
 ::view-transition-old(card-metaphor-refantazio),
-::view-transition-new(card-metaphor-refantazio) {
+::view-transition-new(card-metaphor-refantazio),
+::view-transition-old(card-umbrapen),
+::view-transition-new(card-umbrapen) {
   height: 100%;
   animation-duration: 0.3s;
 }
 ::view-transition-old(title-gpu-fleet),
 ::view-transition-old(title-satisfactory-dash),
-::view-transition-old(title-metaphor-refantazio) {
+::view-transition-old(title-metaphor-refantazio),
+::view-transition-old(title-umbrapen) {
   animation: none;
   opacity: 0;
 }
 ::view-transition-new(title-gpu-fleet),
 ::view-transition-new(title-satisfactory-dash),
-::view-transition-new(title-metaphor-refantazio) {
+::view-transition-new(title-metaphor-refantazio),
+::view-transition-new(title-umbrapen) {
   animation: none;
 }
 

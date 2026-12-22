@@ -4,13 +4,14 @@ summary: Turns an iPad and Apple Pencil into a real Windows pen, with pressure. 
 description: >-
   My iPad already had a good pen. Windows just couldn’t see it. Umbrapen passes the Apple Pencil on as a real pen, so a drawing app gets pressure instead of a mouse.
 status: in-progress
-statusLabel: In progress · first iPad test
+statusLabel: In progress · works in Krita
 stack: [C# / .NET 10, TypeScript, Windows pointer injection, Noise protocol, WPF]
 cardStack: [C# / .NET 10, TypeScript, Windows pointer injection, Noise protocol, WPF]
 repoUrl: https://github.com/Sour-Dev-Home/umbrapen
+featured: true
 emphasis: secondary
 order: 7
-fact: First drew in Krita from an iPad on 22 December 2026.
+fact: About 50 ms from Pencil to line in Krita, through the development page, on 22 December 2026.
 updated: 2026-12-22
 frame: rail
 ---
@@ -66,13 +67,15 @@ import { AT_PINNED, RAIL_LINKS, SECTIONS, SNIPPET, SOURCES } from "../../../comp
 A pen sample goes one way, through four steps. Anything that fails a check stops where it is.
 
 <ol class="sys">
-<li><b>Capture</b><span>The page reads position, pressure and tilt from the Pencil. Fingers are ignored.</span></li>
+<li><b>Capture</b><span>The page reads position, pressure and tilt from the Pencil. It also spots two- and three-finger taps, but the PC doesn’t act on them yet.</span></li>
 <li><b>Seal</b><span>Samples are packed into frames and encrypted with this session’s key.</span></li>
 <li><b>Check</b><span>The PC drops repeats, frames over 250 ms old, and anyone who isn’t paired.</span></li>
 <li><b>Inject</b><span>Windows receives a pen with pressure and tilt, the way it would from a tablet.</span></li>
 </ol>
 
-The Windows program isn’t always reachable. It opens one port when I click “Add iPad”, on one private network, and closes it when nothing needs it.
+On the PC I can choose how hard I have to press (Soft, Normal or Firm) and make the drawing area smaller.
+
+The network can reach the Windows program only when it’s needed. It opens one port when I click “Add iPad”, or resume after a pause, on one private network, and closes it when nothing needs it. When the PC is locked, asleep or on another desktop, it takes the pen away. So far that is tested only with simulated Windows events.
 
 </section>
 
@@ -88,7 +91,7 @@ So nothing moves the pen until a device has proved who it is, and a person has s
 
 One risk stays, and it’s written down. Someone who photographs the code within its two minutes can try to use it first, and the question on the PC is there for that. Someone who sees the code and can also alter traffic on my network could sit in the middle and keep the key. I accepted that one for a home network.
 
-<Proof>A test lets two devices use one code and requires that only the first pairs (<a href={`${AT_PINNED}agent/tests/Session.Tests/Pairing/PairingTests.cs#L120`}>the test</a>). Another requires that a device that is still pairing never reaches the pen (<a href={`${AT_PINNED}agent/tests/Session.Tests/Pairing/PairingTests.cs#L88`}>the test</a>).</Proof>
+<Proof>A test lets two devices use one code and requires that only the first pairs (<a href={`${AT_PINNED}agent/tests/Session.Tests/Pairing/PairingTests.cs#L233`}>the test</a>). Another requires that a device that is still pairing never reaches the pen (<a href={`${AT_PINNED}agent/tests/Session.Tests/Pairing/PairingTests.cs#L88`}>the test</a>).</Proof>
 
 </Problem>
 
@@ -100,7 +103,7 @@ The PC doesn’t wait to be told. While the Pencil touches the glass, the iPad k
 
 <CodeSnippet file={SNIPPET.file} href={SNIPPET.href} code={SNIPPET.code} whole />
 
-<Proof>One test stops the frames and requires a raised pen at 100 ms and none at 250 ms (<a href={`${AT_PINNED}agent/tests/Core.Tests/Pen/StrokeFollowerTests.cs#L150`}>the test</a>). Its opposite holds a pen still for five seconds and requires that it stays down (<a href={`${AT_PINNED}agent/tests/Core.Tests/Pen/StrokeFollowerTests.cs#L165`}>the test</a>).</Proof>
+<Proof>One test stops the frames and requires a raised pen at 100 ms and none at 250 ms (<a href={`${AT_PINNED}agent/tests/Core.Tests/Pen/StrokeFollowerTests.cs#L198`}>the test</a>). Its opposite holds a pen still for five seconds and requires that it stays down (<a href={`${AT_PINNED}agent/tests/Core.Tests/Pen/StrokeFollowerTests.cs#L213`}>the test</a>).</Proof>
 
 </Problem>
 
@@ -128,7 +131,18 @@ During the first test with the real iPad, I recorded the port on the PC. It was 
 <figcaption>One run on 22 December 2026, checked about three times a second. The bars run from 12:16:00 to 12:20:40.</figcaption>
 </figure>
 
-<p><b>Not measured yet: the delay.</b> The number this whole project depends on gets its own section when it exists, split into iPad, network and PC. So far I can only say that fast writing had no gaps and that pressure, corners and palm rejection worked, by hand and by eye.</p>
+<p><b>From Pencil to line in Krita: about 50 ms.</b> I filmed it with a phone at 120 pictures a second and counted by eye, in steps of 8.3 ms. Six strokes gave 40 to 56 ms. That was an iPad Air 2019, the Safari development page and home Wi-Fi, on 22 December 2026.</p>
+
+<figure class="review">
+<video width="1920" height="1080" style="aspect-ratio: 1920 / 1080" controls playsinline muted preload="none" poster="/demo/umbrapen-overlay-poster.webp" aria-describedby="overlay-clip-description"><source src="/demo/umbrapen-overlay.mp4" type="video/mp4" /></video>
+<figcaption><span id="overlay-clip-description">A 10-second clip with no sound. A hand draws on the iPad, and the same line appears in Krita. Mid-stroke, the film slows to a quarter of the speed and the two pictures slide into one. The gap between the orange ring, the Pencil’s tip, and the blue ring, the PC’s pen, is the delay: about 50 ms.</span> I added the rings, partly by eye, and the blue colour, stretched the PC’s picture to match the iPad’s, and combined neighbouring pictures to reduce noise.</figcaption>
+</figure>
+
+Umbrapen also times itself. Over 4,693 pen samples in one session, Pencil to Windows took 12 ms at the median and 25 ms for 95%. The iPad’s clock is only estimated, so those can be off by up to 18.7 ms. The PC program’s own part was under 0.1 ms. By subtraction, most of the rest is Krita drawing and the monitor showing it. How that divides, I don’t know.
+
+In the same film, the line on the iPad itself trails the Pencil by about 75 to 100 ms, again by eye.
+
+This is one short test of the web page, not a finished product’s number. Fast writing also had no gaps, and pressure, corners and palm rejection worked, by hand and by eye.
 
 </section>
 
@@ -143,6 +157,14 @@ During the first test with the real iPad, I recorded the port on the PC. It was 
 <h3>Pausing locked the iPad out</h3>
 <p>The pause shortcut closed the port, and nothing but a new code opened it again. Every test passed, because that was what I had asked for. Using it once with a real iPad showed it was wrong.</p>
 <p class="lesson">Now resuming lets the same iPad back in for up to two minutes. Tests prove the design, not that it’s the right one.</p>
+</div>
+</li>
+<li>
+<Icon name="key-round" />
+<div>
+<h3>A locked PC didn’t stop the pen</h3>
+<p>Nothing in the program noticed that the PC was locked, so a connected iPad’s pen stayed on.</p>
+<p class="lesson">Now a lock, a sleep or another desktop takes it away. I haven’t tried it with a real lock yet.</p>
 </div>
 </li>
 <li>
@@ -175,7 +197,7 @@ A pen tablet shows the cursor while the pen floats above it, so you can see wher
 
 [Some newer iPads](https://support.apple.com/120123) do sense a floating Pencil. But the idea was to use the iPad you already have, and mine isn’t one of them.
 
-So I stopped before paying Apple’s yearly developer fee or building the native app. If enough people use the PC program anyway, I’ll look again.
+So I stopped before paying Apple’s yearly developer fee or building the native app. If I release the PC program and enough people use it anyway, I’ll look again.
 
 <p class="lesson">I had written down an aiming test for the first milestone, then built other things first. The question that can end an idea should be tested before anything else.</p>
 
@@ -186,14 +208,14 @@ So I stopped before paying Apple’s yearly developer fee or building the native
 ## How it’s checked
 
 <dl class="big">
-<div><dt>C# tests</dt><dd>743</dd></div>
-<div><dt>tests for the iPad’s page</dt><dd>390</dd></div>
-<div><dt>decision records</dt><dd>12</dd></div>
+<div><dt>C# tests</dt><dd>1,044</dd></div>
+<div><dt>tests for the iPad’s page</dt><dd>485</dd></div>
+<div><dt>decision records</dt><dd>16</dd></div>
 </dl>
 
 Much of the code is written with Claude, under my direction. That makes the checks matter more. A new test has to be seen failing before it counts. Changes to the network, pairing, encryption or pen input get a separate security review, by a reviewer that didn’t write them, before they’re committed. GitHub then builds and tests the Windows program again.
 
-<p class="meta">Counted at commit 4ab4f92. One of the C# tests is skipped in a normal run, and so are four more for the page.</p>
+<p class="meta">Counted at commit 6876db8. Two of the C# tests are skipped in a normal run, and so are four for the page.</p>
 
 </section>
 
@@ -208,7 +230,7 @@ Much of the code is written with Claude, under my direction. That makes the chec
 </li>
 <li>
 <h3>A throwaway web page before a native app</h3>
-<p>It proved the whole path in days. It can’t give the best delay, so its numbers will never be shown as the product’s.</p>
+<p>It proved the whole path in days. It can’t give the best delay, so its numbers are labelled as the page’s, never as a product’s.</p>
 </li>
 <li>
 <h3>No imitation of hover</h3>

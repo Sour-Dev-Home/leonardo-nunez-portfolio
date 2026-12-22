@@ -1,13 +1,13 @@
-import { readFileSync } from "node:fs";
+import { readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { parse } from "node-html-parser";
 import { distFileExists, page } from "./helpers";
 
-// The Umbrapen case study and its line on Home. Every number and claim is the approved text's; these keep the
+// The Umbrapen case study and its card on Home. Every number and claim is the approved text's; these keep the
 // sentences that matter from drifting.
 const FILE = "projects/umbrapen.html";
-const COMMIT = "4ab4f926db1a2e22923634fb0788f12a9af5d610";
+const COMMIT = "6876db89f0d7170d741bb195410355c1e28347f7";
 const BLOB = `https://github.com/Sour-Dev-Home/umbrapen/blob/${COMMIT}/`;
 
 const doc = () => (distFileExists(FILE) ? page(FILE) : parse(""));
@@ -18,15 +18,27 @@ describe("umbrapen case study", () => {
   it("is built, in the project's skin, in progress and not shipped", () => {
     expect(distFileExists(FILE)).toBe(true);
     expect(doc().querySelector("header.phead")?.getAttribute("data-skin")).toBe("umbrapen");
-    expect(flat(doc().querySelector(".phead-status")?.text)).toBe("In progress · first iPad test");
+    expect(flat(doc().querySelector(".phead-status")?.text)).toBe("In progress · works in Krita");
     expect(flat(doc().querySelector(".rail-facts")?.text)).toContain("Last updated 22 Dec 2026");
     expect(flat(doc().querySelector("article")?.text)).not.toMatch(/shipped/i);
     expect(doc().querySelector('.rail .links a[aria-label="Open the demo"]')).toBeNull();
   });
 
-  it("says the delay is not measured, and that it isn't for sale", () => {
-    expect(body()).toContain("Not measured yet: the delay.");
-    expect(body()).toContain("Umbrapen’s own delay hasn’t been measured yet.");
+  it("states the measured delay with its method and limits, and that it isn't for sale", () => {
+    for (const words of [
+      "about 50 ms",
+      "Six strokes gave 40 to 56 ms",
+      "120 pictures a second",
+      "by eye",
+      "4,693 pen samples",
+      "12 ms at the median",
+      "25 ms for 95%",
+      "18.7 ms",
+      "under 0.1 ms",
+      "75 to 100 ms",
+      "not a finished product’s number",
+    ]) expect(body()).toContain(words);
+    expect(body()).not.toMatch(/not (been )?measured|hasn’t been measured|Fingers are ignored/i);
     expect(body()).toContain("I had a price, a sign-up page and a marketing plan. The limit that stopped me isn’t in my code.");
   });
 
@@ -34,6 +46,26 @@ describe("umbrapen case study", () => {
     expect(body()).not.toMatch(/mirror/i);
     expect(body()).toContain("There is nothing to download yet");
     expect(doc().querySelector(".case-study-body a[download]")).toBeNull();
+  });
+
+  it("shows the overlay clip after the measured delay: never by itself, poster first, described, honest", () => {
+    const measured = doc().querySelector("#measured")!;
+    const video = measured.querySelector("video")!;
+    expect(video, "a video in the measured section").not.toBeNull();
+    for (const attr of ["controls", "playsinline", "muted"]) expect(video.hasAttribute(attr), attr).toBe(true);
+    for (const attr of ["autoplay", "loop"]) expect(video.hasAttribute(attr), attr).toBe(false);
+    expect(video.getAttribute("preload")).toBe("none");
+    expect([video.getAttribute("width"), video.getAttribute("height")]).toEqual(["1920", "1080"]);
+    expect(video.getAttribute("poster")).toBe("/demo/umbrapen-overlay-poster.webp");
+    expect(video.querySelector("source")!.getAttribute("src")).toBe("/demo/umbrapen-overlay.mp4");
+    for (const file of ["demo/umbrapen-overlay.mp4", "demo/umbrapen-overlay-poster.webp"]) expect(distFileExists(file), file).toBe(true);
+    expect(statSync(join(process.cwd(), "dist/demo/umbrapen-overlay.mp4")).size).toBeLessThan(4_000_000);
+    const caption = flat(video.parentNode!.querySelector("figcaption")?.text);
+    for (const words of ["a quarter of the speed", "added the rings, partly by eye, and the blue colour", "stretched", "combined neighbouring pictures", "about 50 ms"])
+      expect(caption).toContain(words);
+    const description = flat(measured.querySelector(`#${video.getAttribute("aria-describedby")}`)?.text);
+    for (const words of ["10-second clip with no sound", "Mid-stroke", "orange ring", "blue ring", "Krita"]) expect(description).toContain(words);
+    expect(measured.innerHTML.indexOf("about 50 ms")).toBeLessThan(measured.innerHTML.indexOf("<video"));
   });
 
   it("leaves the proposal's own labels out", () => {
@@ -79,12 +111,12 @@ describe("umbrapen case study", () => {
     expect(flat(d.querySelector('figure[data-figure="silence"] [aria-live]')?.text)).toContain("The pen is still touching.");
   });
 
-  it("is a plain line under More projects, not a card", () => {
+  it("is a full card under Selected work, not a plain line", () => {
     const home = page("index.html");
-    expect(home.querySelector('#work a[href="/projects/umbrapen"]')).toBeNull();
-    const line = home.querySelector('#more a[href="/projects/umbrapen"]');
-    expect(line?.text).toBe("Umbrapen");
-    expect(flat(home.querySelector("#more")?.text)).toContain("Turns an iPad and Apple Pencil into a real Windows pen, with pressure. Encrypted, over home Wi-Fi.");
+    expect(home.querySelector('#more a[href="/projects/umbrapen"]')).toBeNull();
+    const link = home.querySelector('#work a[href="/projects/umbrapen"]');
+    expect(link?.text.trim()).toBe("Umbrapen");
+    expect(flat(home.querySelector('#work [data-skin="umbrapen"]')?.text)).toContain("Turns an iPad and Apple Pencil into a real Windows pen, with pressure. Encrypted, over home Wi-Fi.");
   });
 
   it("holds no local path", () => {

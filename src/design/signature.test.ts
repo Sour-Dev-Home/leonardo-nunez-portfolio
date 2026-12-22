@@ -9,7 +9,7 @@ import { footerMotif, markFontFile, SIGNATURES, slugFromPath } from "../componen
 const css = readFileSync(join(process.cwd(), "src/design/signature.css"), "utf-8").replace(/\r\n/g, "\n");
 const code = css.replace(/\/\*[\s\S]*?\*\//g, ""); // the rules, without the comments that name what they avoid
 const fonts = readFileSync(join(process.cwd(), "src/design/signature-fonts.css"), "utf-8").replace(/\r\n/g, "\n");
-const SLUGS = ["gpu-fleet", "satisfactory-dash", "metaphor-refantazio"];
+const SLUGS = ["gpu-fleet", "satisfactory-dash", "metaphor-refantazio", "umbrapen"];
 
 describe("signature.css keeps the site's anti-AI rules", () => {
   it("has no box-shadow, text-shadow, gradient, blur or glow", () => {
@@ -94,7 +94,7 @@ describe("umbrapen's signature", () => {
 
 describe("signatures data", () => {
   it("gives each rail page a drawing, a mark and a rail marker", () => {
-    expect(Object.keys(SIGNATURES).sort()).toEqual([...SLUGS, "umbrapen"].sort());
+    expect(Object.keys(SIGNATURES).sort()).toEqual([...SLUGS].sort());
     expect(SIGNATURES["gpu-fleet"].motif).toBe("leases");
     expect(SIGNATURES["satisfactory-dash"].motif).toBe("belts");
     expect(SIGNATURES["metaphor-refantazio"].motif).toBe("rings");

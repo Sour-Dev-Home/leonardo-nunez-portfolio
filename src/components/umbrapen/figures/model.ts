@@ -1,5 +1,5 @@
 // The models behind the three Umbrapen figures: pure, no DOM, so the first paint (built HTML), the views in the
-// browser and the tests draw from the same rules. Sources are in Sour-Dev-Home/umbrapen at commit 4ab4f92:
+// browser and the tests draw from the same rules. Sources are in Sour-Dev-Home/umbrapen at commit 6876db8:
 // agent/src/Core/Pen/StrokeFollower.cs (100 ms and 250 ms) and docs/adr/0011 and 0012 (pairing).
 import { outline, type Point } from "../stroke";
 
