@@ -1,0 +1,35 @@
+---
+// What the PC does as frames stop arriving: the slider is the length of the silence (silence-view.ts). The built HTML
+// shows 60 ms; without JavaScript the three states are listed. Timeouts and sentences in model.ts.
+import { CONTACT_MS, RANGE_MS, SILENCE_SAY } from "./model";
+import { SILENCE_CAPTION } from "./captions";
+import "./figures.css";
+---
+
+<figure data-figure="silence">
+  <div class="ub">
+    <span class="ub-label">Time since the last frame</span>
+    <div class="ub-lapse" aria-hidden="true">
+      <span class="a">touching</span><span class="b">raised</span><span class="c">gone</span>
+      <em style="left:33.33%">{CONTACT_MS} ms</em><em style="left:83.33%">{RANGE_MS} ms</em><i style="left:20%"></i>
+    </div>
+    <div class="ub-ctl">
+      <label for="ub-quiet">Silence</label>
+      <input id="ub-quiet" type="range" min="0" max="300" step="5" value="60" />
+      <output for="ub-quiet">60 ms</output>
+    </div>
+    <p class="ub-say" aria-live="polite">{SILENCE_SAY.touching}</p>
+    <ul class="ub-nojs">
+      <li>Under {CONTACT_MS} ms: {SILENCE_SAY.touching}</li>
+      <li>From {CONTACT_MS} ms: {SILENCE_SAY.raised}</li>
+      <li>From {RANGE_MS} ms: {SILENCE_SAY.gone}</li>
+    </ul>
+  </div>
+  <figcaption>{SILENCE_CAPTION}</figcaption>
+</figure>
+
+<script>
+  import { whenVisible } from "../../../design/figure/lazy";
+  const el = document.querySelector<HTMLElement>('figure[data-figure="silence"]');
+  if (el) whenVisible(el, () => void import("./silence-view").then((m) => m.mount(el)));
+</script>

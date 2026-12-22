@@ -12,6 +12,7 @@ export const BUDGETS: Record<string, number> = {
   "projects/leonardonunez-dev.html": 15_000,
   "projects/gpu-fleet.html": 15_000,
   "projects/metaphor-refantazio.html": 15_000,
+  "projects/umbrapen.html": 15_000,
   // The kit shows every world's figures at once; it isn't a reader's page.
   "kit.html": 20_000,
 };

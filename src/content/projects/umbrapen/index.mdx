@@ -1,0 +1,223 @@
+---
+name: Umbrapen
+summary: Turns an iPad and Apple Pencil into a real Windows pen, with pressure. Encrypted, over home Wi-Fi.
+description: >-
+  My iPad already had a good pen. Windows just couldn’t see it. Umbrapen passes the Apple Pencil on as a real pen, so a drawing app gets pressure instead of a mouse.
+status: in-progress
+statusLabel: In progress · first iPad test
+stack: [C# / .NET 10, TypeScript, Windows pointer injection, Noise protocol, WPF]
+cardStack: [C# / .NET 10, TypeScript, Windows pointer injection, Noise protocol, WPF]
+repoUrl: https://github.com/Sour-Dev-Home/umbrapen
+emphasis: secondary
+order: 7
+fact: First drew in Krita from an iPad on 22 December 2026.
+updated: 2026-12-22
+frame: rail
+---
+
+import Icon from "../../../design/components/Icon.astro";
+import Rail from "../../../components/case/Rail.astro";
+import Problem from "../../../components/case/Problem.astro";
+import Proof from "../../../components/case/Proof.astro";
+import CodeSnippet from "../../../components/case/CodeSnippet.astro";
+import SourcesList from "../../../components/case/SourcesList.astro";
+import DelayFigure from "../../../components/umbrapen/figures/DelayFigure.astro";
+import PairingFigure from "../../../components/umbrapen/figures/PairingFigure.astro";
+import SilenceFigure from "../../../components/umbrapen/figures/SilenceFigure.astro";
+import "../../../components/umbrapen/page.css";
+import { AT_PINNED, RAIL_LINKS, SECTIONS, SNIPPET, SOURCES } from "../../../components/umbrapen/data";
+
+<Rail frontmatter={frontmatter} sections={SECTIONS} links={RAIL_LINKS} />
+
+<div class="rail-main">
+
+<section id="start" class="why" aria-labelledby="start-h">
+<h2 id="start-h" class="visually-hidden">Why, who, how, what</h2>
+<dl>
+<div>
+<Icon name="eye" size={32} />
+<dt>Why</dt>
+<dd>I own an iPad and an Apple Pencil, and a Windows PC with the drawing apps. Nothing built in connects them, and some of the apps that do charge by the year.</dd>
+</div>
+<div>
+<Icon name="users" size={32} />
+<dt>Who</dt>
+<dd>Me first, on a 2019 iPad Air with a first-generation Pencil. Maybe later, people who already have an iPad and don’t want to buy a tablet.</dd>
+</div>
+<div>
+<Icon name="route" size={32} />
+<dt>How</dt>
+<dd>The iPad sends each pen sample over home Wi-Fi, encrypted. A small Windows program checks it and hands it to Windows as pen input. No driver to install.</dd>
+</div>
+<div>
+<Icon name="package-check" size={32} />
+<dt>What</dt>
+<dd>A working prototype. The iPad side is still a web page, used for development only. There is nothing to download yet, and I decided against selling it.</dd>
+</div>
+</dl>
+
+<DelayFigure />
+</section>
+
+<section id="system">
+
+## The system
+
+A pen sample goes one way, through four steps. Anything that fails a check stops where it is.
+
+<ol class="sys">
+<li><b>Capture</b><span>The page reads position, pressure and tilt from the Pencil. Fingers are ignored.</span></li>
+<li><b>Seal</b><span>Samples are packed into frames and encrypted with this session’s key.</span></li>
+<li><b>Check</b><span>The PC drops repeats, frames over 250 ms old, and anyone who isn’t paired.</span></li>
+<li><b>Inject</b><span>Windows receives a pen with pressure and tilt, the way it would from a tablet.</span></li>
+</ol>
+
+The Windows program isn’t always reachable. It opens one port when I click “Add iPad”, on one private network, and closes it when nothing needs it.
+
+</section>
+
+<section id="problems">
+
+## Three hard problems
+
+<Problem icon="key-round" title="Letting in one iPad, and nobody else" ask="A program that turns network packets into pen input is a remote control for my PC.">
+
+So nothing moves the pen until a device has proved who it is, and a person has said yes. The PC shows a QR code holding a random 256-bit secret. It works once and expires after two minutes.
+
+<PairingFigure />
+
+One risk stays, and it’s written down. Someone who photographs the code within its two minutes can try to use it first, and the question on the PC is there for that. Someone who sees the code and can also alter traffic on my network could sit in the middle and keep the key. I accepted that one for a home network.
+
+<Proof>A test lets two devices use one code and requires that only the first pairs (<a href={`${AT_PINNED}agent/tests/Session.Tests/Pairing/PairingTests.cs#L120`}>the test</a>). Another requires that a device that is still pairing never reaches the pen (<a href={`${AT_PINNED}agent/tests/Session.Tests/Pairing/PairingTests.cs#L88`}>the test</a>).</Proof>
+
+</Problem>
+
+<Problem icon="hourglass" title="A pen that never came up" ask="If the Wi-Fi drops halfway through a stroke, “pen up” never arrives, and the PC keeps drawing.">
+
+The PC doesn’t wait to be told. While the Pencil touches the glass, the iPad keeps sending, even when the hand is still. Silence therefore means something is wrong. After 100 ms the PC raises the pen, and after 250 ms it takes the pen away.
+
+<SilenceFigure />
+
+<CodeSnippet file={SNIPPET.file} href={SNIPPET.href} code={SNIPPET.code} />
+
+<Proof>One test stops the frames and requires a raised pen at 100 ms and none at 250 ms (<a href={`${AT_PINNED}agent/tests/Core.Tests/Pen/StrokeFollowerTests.cs#L150`}>the test</a>). Its opposite holds a pen still for five seconds and requires that it stays down (<a href={`${AT_PINNED}agent/tests/Core.Tests/Pen/StrokeFollowerTests.cs#L165`}>the test</a>).</Proof>
+
+</Problem>
+
+<Problem icon="lock" title="An open door for as short as possible" ask="The safest port is one that isn’t open.">
+
+Umbrapen listens from “Add iPad” until the code runs out, I pause it, or the iPad has been gone for two minutes. It refuses a public network, and it refuses to guess between two private ones. Windows Firewall gets one rule, for one program and one port, from a script I read and ran once myself.
+
+<Proof>Tests with a pretended network require that nothing listens without exactly one private network (<a href={`${AT_PINNED}agent/tests/App.Tests/ConnectionTests.cs#L70`}>the test</a>). The next section shows the same thing on my PC.</Proof>
+
+</Problem>
+
+</section>
+
+<section id="measured">
+
+## What was measured
+
+During the first test with the real iPad, I recorded the port on the PC. It was open only on the Wi-Fi address, and it closed half a second after the pause.
+
+<figure class="run">
+<div class="run-box">
+<dl class="span"><dt>Port open</dt><dd><i style={{ left: "2.5%", width: "93.8%" }}></i></dd><dt>iPad connected</dt><dd><i class="pen" style={{ left: "5.4%", width: "90.7%" }}></i></dd></dl>
+<dl class="log"><dt>12:16:07.1</dt><dd>“Add iPad” opens the port</dd><dt>12:16:15.2</dt><dd>the iPad’s first connection</dd><dt>12:20:29.1</dt><dd>pause: the iPad is disconnected</dd><dt>12:20:29.6</dt><dd>the port is closed</dd></dl>
+</div>
+<figcaption>One run on 22 December 2026, checked about three times a second. The bars run from 12:16:00 to 12:20:40.</figcaption>
+</figure>
+
+<p><b>Not measured yet: the delay.</b> The number this whole project depends on gets its own section when it exists, split into iPad, network and PC. So far I can only say that fast writing had no gaps and that pressure, corners and palm rejection worked, by hand and by eye.</p>
+
+</section>
+
+<section id="broke">
+
+## What broke
+
+<ul class="items">
+<li>
+<Icon name="history" />
+<div>
+<h3>Pausing locked the iPad out</h3>
+<p>The pause shortcut closed the port, and nothing but a new code opened it again. Every test passed, because that was what I had asked for. Using it once with a real iPad showed it was wrong.</p>
+<p class="lesson">Now resuming lets the same iPad back in for up to two minutes. Tests prove the design, not that it’s the right one.</p>
+</div>
+</li>
+<li>
+<Icon name="lock" />
+<div>
+<h3>Safari held back what the page needed</h3>
+<p>On a plain http page on the home network, Safari doesn’t offer its built-in encryption or its full-rate pen samples.</p>
+<p class="lesson">Found on paper, before any code. The page brings its own encryption library, and tuning the feel would take a native app.</p>
+</div>
+</li>
+<li>
+<Icon name="file-x" />
+<div>
+<h3>A tool wasn’t whose I thought</h3>
+<p>I assumed usbipd-win, which passes USB devices into Linux on Windows, was Microsoft’s. It’s one person’s project, and it opens a port to the local network with no sign-in.</p>
+<p class="lesson">Check who makes a tool before trusting its defaults.</p>
+</div>
+</li>
+</ul>
+
+</section>
+
+<section id="limit">
+
+## Why I’m not selling it
+
+I had a price, a sign-up page and a marketing plan. The limit that stopped me isn’t in my code.
+
+A pen tablet shows the cursor while the pen floats above it, so you can see where a line will start. My iPad can’t sense the Pencil until it touches. You’re looking at the PC’s screen, and the cursor only arrives once you’ve already begun to draw. For loose sketching I expect that to be fine. For joining two lines, I expect a guess.
+
+[Some newer iPads](https://support.apple.com/120123) do sense a floating Pencil. But the idea was to use the iPad you already have, and mine isn’t one of them.
+
+So I stopped before paying Apple’s yearly developer fee or building the native app. If enough people use the PC program anyway, I’ll look again.
+
+<p class="lesson">I had written down an aiming test for the first milestone, then built other things first. The question that can end an idea should be tested before anything else.</p>
+
+</section>
+
+<section id="checked">
+
+## How it’s checked
+
+<dl class="big">
+<div><dt>C# tests</dt><dd>743</dd></div>
+<div><dt>tests for the iPad’s page</dt><dd>390</dd></div>
+<div><dt>decision records</dt><dd>12</dd></div>
+</dl>
+
+Much of the code is written with Claude, under my direction. That makes the checks matter more. A new test has to be seen failing before it counts. Changes to the network, pairing, encryption or pen input get a separate security review, by a reviewer that didn’t write them, before they’re committed. GitHub then builds and tests the Windows program again.
+
+<p class="meta">Counted at commit 4ab4f92. One of the C# tests is skipped in a normal run, and so are four more for the page.</p>
+
+</section>
+
+<section id="tradeoffs">
+
+## Trade-offs
+
+<ul class="items plain">
+<li>
+<h3>Windows’ own pen input, not a driver</h3>
+<p>Nothing to install deep in Windows. Older apps that only read the Wintab interface won’t see the pen.</p>
+</li>
+<li>
+<h3>A throwaway web page before a native app</h3>
+<p>It proved the whole path in days. It can’t give the best delay, so its numbers will never be shown as the product’s.</p>
+</li>
+<li>
+<h3>No imitation of hover</h3>
+<p>A light touch could move the cursor and a firm one draw, but the faintest strokes would be lost. The format leaves room for iPads that can hover, which I can’t test.</p>
+</li>
+</ul>
+
+</section>
+
+<SourcesList groups={SOURCES} />
+
+</div>

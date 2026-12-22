@@ -3,8 +3,11 @@
 // holds it, so one drawing serves the paper, black and rust grounds. The motion is in signature.css and runs only
 // where that file allows it (the case header; a Home card while hovered or focused) and never under reduced motion.
 // leases: tickets slide to three GPU chips (gpu-fleet). belts: five belts, the fourth slow (satisfactory-dash).
-// rings: sonar rings (Metaphor). Plain React with no island: it is rendered to HTML at build time.
-export type MotifKind = "leases" | "belts" | "rings";
+// rings: sonar rings (Metaphor). umbra: a tablet and its shadow, the PC (Umbrapen; its own 440 x 300 box). Plain React
+// with no island: it is rendered to HTML at build time.
+import { umbra } from "../umbrapen/umbra";
+
+export type MotifKind = "leases" | "belts" | "rings" | "umbra";
 
 function leases(): string {
   const chips: [number, number, number][] = [
@@ -83,7 +86,7 @@ function rings(): string {
   return `<g fill="none" stroke="var(--sg-teal)" stroke-width="1.6">${circles}</g><circle cx="200" cy="200" r="9" fill="var(--sg-teal)"/>`;
 }
 
-const DRAW: Record<MotifKind, () => string> = { leases, belts, rings };
+const DRAW: Record<MotifKind, () => string> = { leases, belts, rings, umbra };
 
 export function Motif({ kind, className, wide }: { kind: MotifKind; className?: string; wide?: boolean }) {
   // Only the leases drawing has a wide form (gpu-fleet's header); any other kind ignores the flag.
@@ -91,7 +94,7 @@ export function Motif({ kind, className, wide }: { kind: MotifKind; className?: 
   return (
     <svg
       className={["motif", `motif-${kind}`, isWide && "motif-wide", className].filter(Boolean).join(" ")}
-      viewBox={isWide ? "0 0 1100 300" : "0 0 400 400"}
+      viewBox={isWide ? "0 0 1100 300" : kind === "umbra" ? "0 0 440 300" : "0 0 400 400"}
       preserveAspectRatio={isWide ? "xMaxYMid slice" : undefined}
       aria-hidden="true"
       focusable="false"

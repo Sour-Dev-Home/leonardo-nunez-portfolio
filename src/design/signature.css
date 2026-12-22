@@ -64,6 +64,25 @@
   --rule-soft: #a04a2c;
   color-scheme: dark;
 }
+[data-skin="umbrapen"] {
+  --sg-bg: #0c4a54;
+  --sg-fg: #f1f7f4;
+  --sg-soft: #cfe5e2;
+  --sg-ac: #ffb795;
+  --sg-teal: #8fdfe2;
+  --sg-rust: #ffb795;
+  --sg-paper: #0c4a54;
+  --sg-umbra: #06313a; /* the PC's screen, the tablet's shadow */
+  --paper: #0c4a54;
+  --raised: #125762;
+  --ink: #f1f7f4;
+  --ink-soft: #cfe5e2;
+  --muted: #cfe5e2;
+  --accent: #ffb795;
+  --rule: #f1f7f4;
+  --rule-soft: #2c6a74;
+  color-scheme: dark;
+}
 .sig-box {
   position: relative;
   isolation: isolate;
@@ -342,6 +361,81 @@
 }
 .fm-script {
   font: 400 clamp(64px, 8vw, 110px) / 0.8 "Mrs Saint Delafield", cursive;
+}
+
+/* Umbrapen: the drawing takes the right half, "press harder" sits along the foot, heavier letter by letter. */
+.phead[data-skin="umbrapen"] {
+  border: 1.5px solid var(--sg-edge);
+  padding-bottom: clamp(64px, 8vw, 104px);
+}
+.phead[data-skin="umbrapen"] .phead-lead {
+  max-width: min(38ch, 50%);
+}
+.phead .motif-umbra {
+  right: 0;
+  top: 0;
+  width: 50%;
+  height: 100%;
+  opacity: 1;
+}
+.phead[data-skin="umbrapen"] .fm-press {
+  left: 2%;
+  top: auto;
+  bottom: -0.12em;
+  font: 100 clamp(56px, 8vw, 104px) / 0.8 var(--font-display);
+  font-variation-settings: var(--display-axes);
+  letter-spacing: -0.03em;
+  transform: rotate(-3deg);
+  opacity: 0.13;
+}
+.fm-press i {
+  font-style: normal;
+}
+/* Narrow: the drawing gets its own band above the words. */
+@media (max-width: 40rem) {
+  .phead[data-skin="umbrapen"] {
+    padding-top: 200px;
+  }
+  .phead[data-skin="umbrapen"] .phead-lead {
+    max-width: none;
+  }
+  .phead .motif-umbra {
+    width: 100%;
+    height: 200px;
+  }
+}
+/* Drawn over 5.2 of 7.3 seconds, then held. The PC's copy runs 0.68 s behind (a negative delay of the rest of the loop). */
+@keyframes sg-umbra-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  71.4%,
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes sg-umbra-ride {
+  from {
+    offset-distance: 0%;
+  }
+  71.4%,
+  100% {
+    offset-distance: 100%;
+  }
+}
+.motif-umbra .ride {
+  offset-rotate: 0deg;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .phead .motif-umbra .draw {
+    animation: sg-umbra-draw 7.28s linear infinite;
+  }
+  .phead .motif-umbra .ride {
+    animation: sg-umbra-ride 7.28s linear infinite;
+  }
+  .phead .motif-umbra .late {
+    animation-delay: -6.6s;
+  }
 }
 
 /* ---------- Home: the card stack ---------- */
@@ -784,6 +878,67 @@
   font-weight: 700;
   color: var(--muted);
 }
+/* Umbrapen: one stroke down the margin, light to hard, with the PC's copy just behind it. No box. It draws itself as it
+   scrolls into view (where the browser can), and again on hover; otherwise, and under reduced motion, it is simply there. */
+.proof-side {
+  position: relative;
+  display: block;
+  padding: 4px 0 4px 40px;
+  background: none;
+}
+.proof-side svg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 30px;
+  height: 100%;
+  overflow: visible;
+}
+.proof-side svg.proof-pc {
+  left: 6px;
+  top: 3px;
+  fill: var(--sg-teal);
+}
+.proof-side svg.proof-pen {
+  fill: var(--accent);
+}
+.proof-side .proof-word {
+  display: block;
+  margin-bottom: 6px;
+  font: var(--w-black) 21px / 1.2 var(--font-display);
+  font-variation-settings: var(--display-axes);
+  color: var(--accent);
+}
+@keyframes sg-proof-draw {
+  from {
+    clip-path: inset(-5% -10px 105% -10px);
+  }
+  to {
+    clip-path: inset(-5% -10px -5% -10px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .proof-side svg {
+      animation: sg-proof-draw linear both;
+      /* Through var(): the CSS minifier otherwise folds view() into the shorthand, which browsers reject. */
+      animation-timeline: var(--proof-timeline, view());
+      animation-range: entry 40% cover 32%;
+    }
+    .proof-side svg.proof-pc {
+      animation-range: entry 70% cover 40%;
+    }
+  }
+  .proof-side:hover svg {
+    animation: sg-proof-draw 900ms var(--ease-in-out) both;
+    animation-timeline: auto;
+    animation-range: normal;
+  }
+  .proof-side:hover svg.proof-pc {
+    animation-delay: 200ms;
+  }
+}
+
 /* The next project's drawing, faded, off the top-right corner of the next-project card. */
 .next.has-motif {
   position: relative;

@@ -34,12 +34,12 @@ describe("home page", () => {
     // The maintainer's order (2026-12-17): gpu-fleet, Metaphor, satisfactory-dash at the bottom.
     expect(cards).toEqual(["gpu-fleet", "Metaphor: ReFantazio accessibility mod", "satisfactory-dash"]);
     const more = doc.querySelectorAll("#more .more h3").map((h) => h.text.trim());
-    expect(more).toEqual(["lanes", "leonardonunez.dev", "local-worker"]);
+    expect(more).toEqual(["lanes", "leonardonunez.dev", "local-worker", "Umbrapen"]);
   });
 
   it("heads the work 'Selected work' and 'More projects', with the count line", () => {
     expect(doc.querySelector("#work h2")?.text).toBe("Selected work");
-    expect(doc.querySelector("#work .meta")?.text).toBe("3 of 6 projects. Each opens a case study.");
+    expect(doc.querySelector("#work .meta")?.text).toBe("3 of 7 projects. Each opens a case study.");
     expect(doc.querySelector("#more h2")?.text).toBe("More projects");
   });
 
@@ -161,6 +161,7 @@ describe("home page", () => {
       "/projects/satisfactory-dash",
       "/projects/lanes",
       "/projects/leonardonunez-dev",
+      "/projects/umbrapen",
     ]);
     for (const h of hrefs(doc).filter((h) => h.startsWith("/projects/"))) {
       expect(distFileExists(`${h.slice(1)}.html`), h).toBe(true);

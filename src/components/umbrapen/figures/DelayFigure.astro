@@ -1,0 +1,46 @@
+---
+// The delay: draw on the iPad, and the PC's pen follows after the delay on the slider. It draws one stroke by itself
+// until the reader draws. The built HTML holds the still (the stroke at 72%, the PC 120 ms behind), which is also the
+// reduced-motion frame and what a reader without JavaScript sees. Rules in model.ts; script in delay-view.ts.
+import { DEMO_INK, inkPath, lastAt } from "./model";
+import { DELAY_CAPTION, STILL_AT, WAIT_MS, IPAD, PC } from "./captions";
+import "./figures.css";
+const here = lastAt(DEMO_INK, STILL_AT)!;
+const there = lastAt(DEMO_INK, STILL_AT - WAIT_MS)!;
+---
+
+<figure data-figure="delay">
+  <div class="ub">
+    <div class="ub-pair">
+      <div>
+        <b class="ub-label">iPad: draw here</b>
+        <svg class="ub-screen ipad" viewBox={`0 0 ${IPAD[0]} ${IPAD[1]}`} role="img" aria-label="A drawing area. Your stroke also appears on the PC screen beside it, after the delay you set.">
+          <path class="ink pen" d={inkPath(DEMO_INK, STILL_AT, ...IPAD)}></path>
+          <circle class="dot pen" cx={here.x * IPAD[0]} cy={here.y * IPAD[1]} r="6"></circle>
+        </svg>
+      </div>
+      <div>
+        <b class="ub-label">PC screen</b>
+        <svg class="ub-screen" viewBox={`0 0 ${PC[0]} ${PC[1]}`} aria-hidden="true">
+          <path class="ink pc" d={inkPath(DEMO_INK, STILL_AT - WAIT_MS, ...PC)}></path>
+          <circle class="ghost pen" cx={here.x * PC[0]} cy={here.y * PC[1]} r="6"></circle>
+          <circle class="dot pc" cx={there.x * PC[0]} cy={there.y * PC[1]} r="6"></circle>
+        </svg>
+      </div>
+    </div>
+    <div class="ub-ctl">
+      <label for="ub-lag">Delay</label>
+      <input id="ub-lag" type="range" min="0" max="300" step="10" value={WAIT_MS} />
+      <output for="ub-lag">{WAIT_MS} ms</output>
+      <button type="button" data-playpause aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"></rect><rect x="14" y="5" width="4" height="14" rx="1"></rect></svg></button>
+      <button type="button" data-reset>Clear</button>
+    </div>
+  </div>
+  <figcaption>{DELAY_CAPTION}</figcaption>
+</figure>
+
+<script>
+  import { whenVisible } from "../../../design/figure/lazy";
+  const el = document.querySelector<HTMLElement>('figure[data-figure="delay"]');
+  if (el) whenVisible(el, () => void import("./delay-view").then((m) => m.mount(el)));
+</script>

@@ -4,7 +4,7 @@ import { page, metaContent, distFileExists, railStudies } from "./helpers";
 // Every case study starts (name, one sentence, the facts) and ends (next project, how to reach me) the same way.
 // The order is the one projects are listed in on Home, wrapping round.
 // Home's order (`order` in each frontmatter): gpu-fleet, Metaphor, satisfactory-dash (maintainer's ruling, 2026-12-17), then the rest.
-const SLUGS = ["gpu-fleet", "metaphor-refantazio", "satisfactory-dash", "lanes", "leonardonunez-dev"];
+const SLUGS = ["gpu-fleet", "metaphor-refantazio", "satisfactory-dash", "lanes", "leonardonunez-dev", "umbrapen"];
 // The pages on the rail frame (frontmatter `frame: rail`): the rail holds the name, a lead and the facts, not the head.
 const RAIL = railStudies();
 
@@ -79,8 +79,8 @@ describe.each(SLUGS)("case-study frame: %s", (slug) => {
   });
 });
 
-describe("case-study frame: the five pages", () => {
-  it("visit all five by following Next project from gpu-fleet, and come back", () => {
+describe("case-study frame: the six pages", () => {
+  it("visit all six by following Next project from gpu-fleet, and come back", () => {
     const seen: string[] = [];
     let slug = "gpu-fleet";
     do {
@@ -101,8 +101,9 @@ describe("case-study frame: the five pages", () => {
     expect(facts("satisfactory-dash").text.replace(/\s+/g, " ")).toContain("Shipped · public demo");
     expect(facts("metaphor-refantazio").text.replace(/\s+/g, " ")).toContain("Released · v0.1.0");
     for (const s of RAIL) {
-      expect(facts(s).text.replace(/\s+/g, " "), s).toContain("Last updated 17 Dec 2026");
-      expect(facts(s).querySelector("time")!.getAttribute("datetime"), s).toBe("2026-12-17");
+      const [words, day] = s === "umbrapen" ? ["22 Dec 2026", "2026-12-22"] : ["17 Dec 2026", "2026-12-17"];
+      expect(facts(s).text.replace(/\s+/g, " "), s).toContain(`Last updated ${words}`);
+      expect(facts(s).querySelector("time")!.getAttribute("datetime"), s).toBe(day);
       expect(facts(s).text).not.toContain("Open the demo");
     }
     const demo = (s: string) => page(`projects/${s}.html`).querySelectorAll('.rail .links a[aria-label="Open the demo"]');

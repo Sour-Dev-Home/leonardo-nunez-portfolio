@@ -112,12 +112,17 @@ export function overlaps(page: Page) {
   }, CONTENT);
 }
 
-/** Pauses every running animation at `progress` (0 to 1) of its duration (of one cycle, for a looping one). */
+/** Pauses every running animation at `progress` (0 to 1) of its duration (of one cycle, for a looping one). A
+ *  scroll-driven animation has no duration in time: its position is set as a percentage. */
 export function scrubAnimations(page: Page, progress: number) {
   return page.evaluate((p) => {
     const animations = document.getAnimations();
     for (const animation of animations) {
       animation.pause();
+      if (animation.timeline && !(animation.timeline instanceof DocumentTimeline)) {
+        animation.currentTime = CSS.percent(p * 100);
+        continue;
+      }
       const timing = animation.effect?.getComputedTiming();
       const endTime = Number(timing?.endTime ?? 0);
       const end = Number.isFinite(endTime) ? endTime : Number(timing?.delay ?? 0) + Number(timing?.duration ?? 0);

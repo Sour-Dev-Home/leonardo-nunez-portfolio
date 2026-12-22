@@ -174,6 +174,12 @@ as its card, so the card can become the page's header.
 | Metaphor | deep rust `#7a2810` | sonar rings | "play it by ear", Mrs Saint Delafield |
 | satisfactory-dash | `#141414` | belts, mirrored | "60 / min" with a hazard strip, Big Shoulders Stencil Display 800 |
 
+**Umbrapen** (a plain line under "More projects", no Home card yet) has a case page in the same frame: a deep teal box
+(`#0c4a54`); a header drawing of a tablet and the PC's screen as its shadow (`src/components/umbrapen/umbra.ts`);
+"press harder" behind the header, heavier letter by letter, in Fraunces (decoration, so an exception to "headings and
+brand only"); a two-dot rail marker; and a Proof line with no box, one pressure stroke down the margin with the PC's copy
+behind it (`.proof-side`, drawn on scroll where supported and on hover, still under reduced motion).
+
 - **Stack:** each card tucks 32px under the next (the overlap only ever covers bottom padding), in a 1.5px ink border.
   **No shadows anywhere** (the rule above stands; the overlap reads through the border and the colour change). Always
   shown: title, status, one line, and gpu-fleet's animated cover. On hover or keyboard focus the card opens in one

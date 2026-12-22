@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { footerMotif, SIGNATURES, slugFromPath } from "../components/signature/data";
+import { footerMotif, markFontFile, SIGNATURES, slugFromPath } from "../components/signature/data";
 
 // signature.css reads like a design rule book, so these read the stylesheet itself: a regression fails here before
 // anyone looks at a picture (the pictures are checked in e2e/signature.spec.ts).
@@ -71,9 +71,30 @@ describe("signature fonts", () => {
   });
 });
 
+describe("umbrapen's signature", () => {
+  it("has its own teal drawing, a mark in the site's own face (nothing extra to preload) and a two-dot marker", () => {
+    expect(SIGNATURES.umbrapen).toMatchObject({ motif: "umbra", marker: "shadow", mark: { kind: "press", text: "press harder" } });
+    expect(markFontFile("umbrapen")).toBeUndefined();
+    expect(code).toMatch(/\[data-skin="umbrapen"\] \{[^}]*--sg-bg: #0c4a54/);
+  });
+
+  it("draws the side-stroke Proof line under .proof-side only, so no other project's line changes", () => {
+    expect(code).toMatch(/\.proof-side \{[^}]*background: none/);
+    for (const [, selector] of code.matchAll(/([^{}]*proof-(?:side|word|pen|pc)[^{}]*)\{/g))
+      for (const part of selector.split(",")) expect(part.trim()).toMatch(/^\.proof-side/);
+  });
+
+  it("animates the Proof stroke and the header drawing only under no-preference", () => {
+    const blocks = code.split("@media (prefers-reduced-motion: no-preference)");
+    expect(blocks[0]).not.toMatch(/animation[\w-]*: (?:sg-proof|sg-umbra|view)/);
+    expect(blocks.slice(1).join("")).toContain("sg-proof-draw");
+    expect(blocks.slice(1).join("")).toContain("sg-umbra-draw");
+  });
+});
+
 describe("signatures data", () => {
   it("gives each rail page a drawing, a mark and a rail marker", () => {
-    expect(Object.keys(SIGNATURES).sort()).toEqual([...SLUGS].sort());
+    expect(Object.keys(SIGNATURES).sort()).toEqual([...SLUGS, "umbrapen"].sort());
     expect(SIGNATURES["gpu-fleet"].motif).toBe("leases");
     expect(SIGNATURES["satisfactory-dash"].motif).toBe("belts");
     expect(SIGNATURES["metaphor-refantazio"].motif).toBe("rings");
