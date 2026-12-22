@@ -38,7 +38,9 @@ Live at [leonardonunez.dev](https://leonardonunez.dev).
 A Cloudflare Worker serving static assets, built and deployed by Workers Builds on
 every push to `main` (build command `npm run build`, Node version from
 `.node-version`). `wrangler.json` points the Worker at `dist/`, serves `404.html` for
-unknown paths and redirects `/path/` to `/path`.
+unknown paths and redirects `/path/` to `/path`. Only `/demo/*` goes through code
+(`src/worker/index.ts`): it sends the part of a clip that the browser asks for, which
+static assets don't do, so that visitors can jump around in it.
 
 ## Adding a project
 
