@@ -1,11 +1,11 @@
 {
-  "counted": "2026-12-16",
-  "total": 248,
+  "counted": "2026-12-22",
+  "total": 295,
   "projects": [
     {
       "slug": "gpu-fleet",
       "label": "gpu-fleet",
-      "count": 112,
+      "count": 143,
       "indexUrl": "https://github.com/Sour-Dev-Home/gpu-fleet/blob/main/docs/adr/README.md"
     },
     {
@@ -25,6 +25,12 @@
       "label": "lanes",
       "count": 34,
       "indexUrl": "https://github.com/Sour-Dev-Home/lanes/tree/main/docs/adr"
+    },
+    {
+      "slug": "umbrapen",
+      "label": "Umbrapen",
+      "count": 16,
+      "indexUrl": "https://github.com/Sour-Dev-Home/umbrapen/tree/main/docs/adr"
     }
   ]
 }

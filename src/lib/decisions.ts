@@ -8,7 +8,7 @@ export type GroupId = (typeof GROUP_IDS)[number];
 
 /** The four groups, in the order the page shows them. */
 export const GROUPS: readonly { id: GroupId; title: string; meta: string }[] = [
-  { id: "keys", title: "Who holds a key", meta: "Three decisions about credentials and limits." },
+  { id: "keys", title: "Who holds a key", meta: "Five decisions about credentials and limits." },
   { id: "cost", title: "What it may cost", meta: "Two decisions about a bill that cannot run away." },
   { id: "proof", title: "How I know it works", meta: "Two decisions, and what the checks found." },
   { id: "turns", title: "Where I changed my mind", meta: "One store replaced, one idea rejected, one tool of my own retired." },

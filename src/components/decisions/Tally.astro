@@ -8,7 +8,7 @@ const summary = records.projects.map((p) => `${p.label} ${p.count}`).join(", ");
 ---
 
 <div class="tally" id="tally">
-  <p class="label">{records.total} decision records in four repositories, counted {counted}</p>
+  <p class="label">{records.total} decision records in five repositories, counted {counted}</p>
   <div class="tally-bar" role="img" aria-label={summary}>
     {records.projects.map((p) => <i style={`flex: ${p.count}`} />)}
   </div>

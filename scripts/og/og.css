@@ -32,12 +32,12 @@ body { font-family: var(--font-text); padding: 52px 64px 48px; display: flex; fl
 /* F4: the count bar. */
 .tally-bar { display: flex; gap: 6px; height: 44px; margin: auto 0 0; }
 .tally-bar i { display: block; background: var(--ink); }
-.tally-bar i:nth-child(2) { opacity: 0.74; } .tally-bar i:nth-child(3) { opacity: 0.5; } .tally-bar i:nth-child(4) { opacity: 0.32; }
-/* Four equal columns, not one under each segment: the two short segments are narrower than their names. */
-.tally-list { display: grid; grid-template-columns: repeat(4, max-content); justify-content: space-between; margin: 14px 0 0; padding: 0; list-style: none; font: 500 28px/1.15 var(--font-text); }
+.tally-bar i:nth-child(2) { opacity: 0.74; } .tally-bar i:nth-child(3) { opacity: 0.5; } .tally-bar i:nth-child(4) { opacity: 0.32; } .tally-bar i:nth-child(5) { opacity: 0.2; }
+/* Five columns, not one under each segment: the two short segments are narrower than their names. */
+.tally-list { display: grid; grid-template-columns: repeat(5, max-content); justify-content: space-between; margin: 14px 0 0; padding: 0; list-style: none; font: 500 28px/1.15 var(--font-text); }
 .tally-list li { white-space: nowrap; display: grid; grid-template-columns: 22px auto; column-gap: 10px; align-items: center; }
 .tally-list li i { width: 22px; height: 22px; background: var(--ink); }
-.tally-list li:nth-child(2) i { opacity: 0.74; } .tally-list li:nth-child(3) i { opacity: 0.5; } .tally-list li:nth-child(4) i { opacity: 0.32; }
+.tally-list li:nth-child(2) i { opacity: 0.74; } .tally-list li:nth-child(3) i { opacity: 0.5; } .tally-list li:nth-child(4) i { opacity: 0.32; } .tally-list li:nth-child(5) i { opacity: 0.2; }
 .tally-list b { font: 800 40px/1 var(--font-display); font-variation-settings: var(--display-axes); letter-spacing: -0.03em; }
 .tally-list span { grid-column: 2; }
 /* F3: the walk frame beside the words. */

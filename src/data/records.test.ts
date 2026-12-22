@@ -2,8 +2,8 @@ import { describe, it, expect } from "vitest";
 import records from "./records.json";
 
 describe("records.json", () => {
-  it("has four projects whose counts add up to the total", () => {
-    expect(records.projects.map((p) => p.slug)).toEqual(["gpu-fleet", "satisfactory-dash", "metaphor-refantazio", "lanes"]);
+  it("has five projects whose counts add up to the total", () => {
+    expect(records.projects.map((p) => p.slug)).toEqual(["gpu-fleet", "satisfactory-dash", "metaphor-refantazio", "lanes", "umbrapen"]);
     expect(records.projects.reduce((n, p) => n + p.count, 0)).toBe(records.total);
   });
 

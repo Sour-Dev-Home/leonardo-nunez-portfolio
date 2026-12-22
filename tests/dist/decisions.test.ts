@@ -13,7 +13,7 @@ describe("decisions page: head", () => {
     expect(doc.querySelector("title")?.text).toBe("Decisions | Leonardo Nunez");
     expect(doc.querySelector('link[rel="canonical"]')?.getAttribute("href")).toBe(`${SITE}/decisions`);
     expect(metaContent(doc, 'meta[name="description"]')).toBe(
-      "Ten decisions from four projects, told in full: the question, the choice, what was turned down and what it cost.",
+      "Twelve decisions from four projects, told in full: the question, the choice, what was turned down and what it cost.",
     );
   });
 
@@ -22,17 +22,17 @@ describe("decisions page: head", () => {
     expect(metaContent(doc, 'meta[property="og:type"]')).toBe("website");
     expect(doc.querySelectorAll('meta[property="og:image:alt"]')).toHaveLength(1);
     expect(metaContent(doc, 'meta[property="og:image:alt"]')).toBe(
-      `Ten decisions and what each one cost. ${records.total} written records in four projects.`,
+      `Twelve decisions and what each one cost. ${records.total} written records in five projects.`,
     );
   });
 
   it("has the label, the h1 with a heavy second half, and the lede", () => {
     expect(squash(doc.querySelector(".dp-head .label")!.text)).toBe("Decisions");
     const h1 = doc.querySelector("h1")!;
-    expect(squash(h1.text)).toBe("Ten decisions, and what each one cost");
+    expect(squash(h1.text)).toBe("Twelve decisions, and what each one cost");
     expect(squash(h1.querySelector("b")!.text)).toBe("and what each one cost");
     expect(squash(doc.querySelector(".dp-lede")!.text)).toBe(
-      "I write a record for each decision: the question, what I chose, what I turned down and what it costs. These ten are told in full, three of them changes of mind.",
+      "I write a record for each decision: the question, what I chose, what I turned down and what it costs. These twelve are told in full, three of them changes of mind.",
     );
   });
 
@@ -50,11 +50,11 @@ describe("decisions page: head", () => {
 
 describe("decisions page: the count", () => {
   const tally = doc.querySelector(".tally")!;
-  const [gpu, dash, meta, lanes] = records.projects;
+  const [gpu, dash, meta, lanes, pen] = records.projects;
 
   it("prints the total and the day it was counted, from records.json", () => {
     expect(squash(tally.querySelector(".label")!.text)).toBe(
-      `${records.total} decision records in four repositories, counted ${counted()}`,
+      `${records.total} decision records in five repositories, counted ${counted()}`,
     );
   });
 
@@ -62,7 +62,7 @@ describe("decisions page: the count", () => {
     const bar = tally.querySelector(".tally-bar")!;
     expect(bar.getAttribute("role")).toBe("img");
     expect(bar.getAttribute("aria-label")).toBe(
-      `${gpu.label} ${gpu.count}, ${dash.label} ${dash.count}, ${meta.label} ${meta.count}, ${lanes.label} ${lanes.count}`,
+      `${gpu.label} ${gpu.count}, ${dash.label} ${dash.count}, ${meta.label} ${meta.count}, ${lanes.label} ${lanes.count}, ${pen.label} ${pen.count}`,
     );
     expect(bar.querySelectorAll("i").map((i) => i.getAttribute("style"))).toEqual(
       records.projects.map((p) => `flex: ${p.count}`),
@@ -87,7 +87,7 @@ describe("decisions page: groups and blocks", () => {
     const jump = doc.querySelector("ul.jump")!;
     expect(jump.getAttribute("aria-label")).toBe("On this page");
     expect(jump.querySelectorAll("li").map((li) => squash(li.text))).toEqual([
-      "Who holds a key3",
+      "Who holds a key5",
       "What it may cost2",
       "How I know it works2",
       "Where I changed my mind3",
@@ -95,8 +95,8 @@ describe("decisions page: groups and blocks", () => {
     expect(jump.querySelectorAll("a").map((a) => a.getAttribute("href"))).toEqual(["#keys", "#cost", "#proof", "#turns"]);
   });
 
-  it("has ten blocks in four groups of 3, 2, 2 and 3, in order", () => {
-    expect(doc.querySelectorAll(DEC)).toHaveLength(10);
+  it("has twelve blocks in four groups of 5, 2, 2 and 3, in order", () => {
+    expect(doc.querySelectorAll(DEC)).toHaveLength(12);
     const groups = doc.querySelectorAll("section.group");
     expect(groups.map((g) => g.getAttribute("id"))).toEqual(["keys", "cost", "proof", "turns"]);
     expect(groups.map((g) => squash(g.querySelector("h2")!.text))).toEqual([
@@ -105,9 +105,9 @@ describe("decisions page: groups and blocks", () => {
       "How I know it works",
       "Where I changed my mind",
     ]);
-    expect(groups.map((g) => g.querySelectorAll(DEC).length)).toEqual([3, 2, 2, 3]);
+    expect(groups.map((g) => g.querySelectorAll(DEC).length)).toEqual([5, 2, 2, 3]);
     expect(groups.map((g) => g.querySelectorAll(DEC).map((b) => b.getAttribute("id")))).toEqual([
-      ["d-0002", "d-0025", "d-m0002"],
+      ["d-0002", "d-0025", "d-m0002", "d-u0011", "d-u0012"],
       ["d-0024", "d-s0034"],
       ["d-0104", "d-m0015"],
       ["d-0005", "d-0078", "d-s0043"],
@@ -200,8 +200,15 @@ describe("decisions page: groups and blocks", () => {
     expect(squash(doc.querySelector("#d-s0043")!.text)).not.toContain("387");
     expect(squash(doc.querySelector("#d-s0043 .dec-fig")!.text)).toBe("3required checks replaced it");
     expect(doc.querySelectorAll(DEC).map((b) => squash(b.querySelectorAll(".dec-meta .meta")[3]?.text ?? ""))).toEqual([
-      "Accepted", "Accepted", "", "Accepted", "Accepted", "Accepted", "Accepted", "Superseded", "Rejected a day later", "Accepted",
+      "Accepted", "Accepted", "", "Accepted", "Accepted", "Accepted", "Accepted", "Accepted", "Accepted", "Superseded", "Rejected a day later", "Accepted",
     ]);
+  });
+
+  it("says what Umbrapen's encryption and its open port don't cover", () => {
+    const noise = squash(doc.querySelector("#d-u0011")!.text);
+    expect(noise).toContain("no outside expert has reviewed it");
+    expect(noise).toContain("could still get in");
+    expect(squash(doc.querySelector("#d-u0012")!.text)).toContain("pausing sent my own iPad away");
   });
 
   it("marks the reversals", () => {
