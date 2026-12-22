@@ -15,9 +15,12 @@ describe("Cloudflare Worker config", () => {
   it("serves the built site with a real 404 and slashless URLs", () => {
     const config = JSON.parse(readFileSync(path, "utf-8"));
     expect(config.name).toBe("leonardo-nunez-portfolio");
-    expect(config.main).toBeUndefined();
+    // The site's only server code lets visitors jump around in the clips. Every other path is served without it.
+    expect(config.main).toBe("./src/worker/index.ts");
     expect(config.assets).toEqual({
       directory: "./dist",
+      binding: "ASSETS",
+      run_worker_first: ["/demo/*"],
       not_found_handling: "404-page",
       html_handling: "drop-trailing-slash",
     });
