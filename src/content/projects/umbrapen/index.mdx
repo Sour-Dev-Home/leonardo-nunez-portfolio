@@ -249,20 +249,33 @@ Much of the code is written with Claude, under my direction. That makes the chec
 
 <section id="tradeoffs">
 
-## Trade-offs
+## Paths I didn’t take
 
 <ul class="items plain">
 <li>
-<h3>Windows’ own pen input, not a driver</h3>
-<p>Nothing to install deep in Windows. Older apps that only read the Wintab interface won’t see the pen.</p>
+<h3>Another drawing app</h3>
+<p>I could have built my own canvas and brushes. Krita already does that better than I would, so Umbrapen is only the pen.</p>
+<p><b>The cost:</b> I depend on other people’s programs, and some older ones can’t see the pen.</p>
 </li>
 <li>
-<h3>A throwaway web page before a native app</h3>
-<p>It proved the whole path in days. It can’t give the best delay, so its numbers are labelled as the page’s, never as a product’s.</p>
+<h3>The real app first</h3>
+<p>I started with a throwaway web page to find out whether the idea works at all, before learning Swift and paying Apple.</p>
+<p><b>The cost:</b> I’m building the iPad side twice.</p>
 </li>
 <li>
-<h3>No imitation of hover</h3>
-<p>A light touch could move the cursor and a firm one draw, but the faintest strokes would be lost. The format leaves room for iPads that can hover, which I can’t test.</p>
+<h3>The free way around Apple’s fee</h3>
+<p>A free tool could have put the app on my iPad without a Mac. It signs in to Apple in an unofficial way, and I didn’t want my account to depend on that.</p>
+<p><b>The cost:</b> $99 a year.</p>
+</li>
+<li>
+<h3>A server in the middle</h3>
+<p>With accounts and a server, it could work from anywhere and tell me how it’s used. I left both out, so I hold nothing of anyone’s that could leak.</p>
+<p><b>The cost:</b> both devices must be on the same network, and I learn about problems only when someone tells me.</p>
+</li>
+<li>
+<h3>Every drawing program at once</h3>
+<p>I picked two, Krita and Excalidraw, to get right first.</p>
+<p><b>The cost:</b> everything else gets only the basics for now.</p>
 </li>
 </ul>
 

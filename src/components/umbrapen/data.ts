@@ -16,7 +16,7 @@ export const SECTIONS = [
   { id: "broke", title: "What broke", icon: "bug" },
   { id: "limit", title: "Why I nearly stopped", icon: "octagon-x" },
   { id: "checked", title: "How it’s checked", icon: "list-checks" },
-  { id: "tradeoffs", title: "Trade-offs", icon: "scale" },
+  { id: "tradeoffs", title: "Paths I didn’t take", icon: "scale" },
 ] as const;
 
 /** The line under the name, in the header. */

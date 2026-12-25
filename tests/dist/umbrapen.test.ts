@@ -56,6 +56,14 @@ describe("umbrapen case study", () => {
     expect(checked.querySelector(".mutants [role=img]")?.getAttribute("aria-label")).toBe("Of 2,144 mutants, the tests caught 1,931 and missed 213.");
   });
 
+  it("names a cost for each path not taken", () => {
+    const paths = doc().querySelectorAll("#tradeoffs li");
+    expect(paths.map((p) => flat(p.querySelector("h3")?.text))).toEqual([
+      "Another drawing app", "The real app first", "The free way around Apple’s fee", "A server in the middle", "Every drawing program at once",
+    ]);
+    for (const p of paths) expect(flat(p.text)).toContain("The cost:");
+  });
+
   it("mentions no screen mirroring and offers no download", () => {
     expect(body()).not.toMatch(/mirror/i);
     expect(body()).toContain("There is nothing to download yet");
