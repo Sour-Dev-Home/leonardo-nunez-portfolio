@@ -43,7 +43,7 @@ describe("umbrapen case study", () => {
 
   it("says that the app is being built, not that the project stopped", () => {
     expect(body()).toContain("I had a price, a sign-up page and a marketing plan. The limit that stopped me isn’t in my code.");
-    expect(body()).toContain("Then I changed my mind. I’ve paid it, and I’m building the app now.");
+    expect(body()).toContain("So I paid the fee, and I’m building it now.");
     expect(flat(doc().querySelector("article")?.text)).not.toMatch(/not selling|against selling|or building the native app/i);
   });
 
