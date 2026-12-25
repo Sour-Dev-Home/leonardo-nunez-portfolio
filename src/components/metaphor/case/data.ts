@@ -180,6 +180,7 @@ export const SOURCES: SourceGroup[] = [
   {
     title: "What’s next",
     links: [
+      { text: "Release v0.1.1", href: `${REPO}/releases/tag/v0.1.1` },
       { text: "Release v0.1.0", href: `${REPO}/releases/tag/v0.1.0` },
       issue(546, "the chapter 1 tracker"),
       issue(627, "the start-to-finish run by ear"),
