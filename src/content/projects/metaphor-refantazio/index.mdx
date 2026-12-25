@@ -1,19 +1,19 @@
 ---
 name: "Metaphor: ReFantazio accessibility mod"
 summary: >-
-  Lets blind players play Metaphor: ReFantazio with a screen reader, from a new game through the first boss.
+  Lets blind players play Metaphor: ReFantazio with a screen reader, from a new game to the royal capital.
 description: >-
-  Makes Metaphor: ReFantazio playable blind: dialogue, battles, the field and (in progress) menus are spoken through the player's screen reader, with spatial sound cues to find the way. The game has no screen-reader support and an undocumented engine, so every hook is found by reverse engineering, pinned to a game build and signature-checked before it patches. Seven pre-releases (21 November to 3 December 2026), then v0.1.0 on 9 December 2026. 36 decision records, counted 16 December 2026.
+  Makes Metaphor: ReFantazio playable blind: dialogue, battles, the field and (in progress) menus are spoken through the player's screen reader, with spatial sound cues to find the way. The game has no screen-reader support and an undocumented engine, so every hook is found by reverse engineering, pinned to a game build and signature-checked before it patches. Seven pre-releases (21 November to 3 December 2026), then v0.1.0 on 9 December and v0.1.1 on 18 December 2026. 36 decision records, counted 16 December 2026.
 status: in-progress
-statusLabel: Released · v0.1.0
+statusLabel: Released · v0.1.1
 stack: [C# / .NET 9, Reloaded-II hooks, Ghidra, xUnit + Stryker.NET, GitHub Actions merge queue, Claude Code multi-agent, NVDA screen reader]
 featured: true
 cardStack: [C# / .NET 9, Reloaded-II hooks, Ghidra, xUnit + Stryker.NET, Claude Code multi-agent]
 repoUrl: https://github.com/Sour-Dev-Home/metaphor-accessibility
 emphasis: secondary
 order: 2
-fact: "v0.1.0 released on 9 December 2026; free and GPL-3.0."
-updated: 2026-12-17
+fact: "v0.1.1 released on 18 December 2026; free and GPL-3.0."
+updated: 2026-12-25
 frame: rail
 ogImage: /og/metaphor-refantazio.png
 ogImageAlt: "Metaphor: ReFantazio accessibility mod. The game spoken and played by ear."
@@ -63,7 +63,7 @@ import { AT_PINNED, FLOW, RAIL_LINKS, SECTIONS, SOURCES } from "../../../compone
 <div>
 <Icon name="package-check" size={32} />
 <dt>What</dt>
-<dd>The first stable release, v0.1.0, on 9 December 2026: with a screen reader, playable from a new game through the first boss. Seven pre-releases came first, from 21 November. Dialogue, battles and the field are spoken; menus are in progress. The code is GPL-3.0 and the mod is free.</dd>
+<dd>The latest release, v0.1.1, on 18 December 2026: with a screen reader, playable from a new game to the royal capital, the end of what the project calls chapter 1. The first stable release, v0.1.0, on 9 December, went as far as the first boss, after seven pre-releases from 21 November. Dialogue, battles and the field are spoken; menus are in progress. The code is GPL-3.0 and the mod is free.</dd>
 </div>
 </dl>
 
@@ -198,7 +198,7 @@ One rule (ADR 0023) covers them all: when focus lands on an item, the mod says i
 </li>
 <li>
 <h3>Scale</h3>
-<p>Seven pre-releases (21 November to 3 December) and v0.1.0 (9 December). As of 17 December: 1,207 merged pull requests since 13 November and 36 decision records.</p>
+<p>Seven pre-releases (21 November to 3 December), v0.1.0 (9 December) and v0.1.1 (18 December). As of 17 December: 1,207 merged pull requests since 13 November and 36 decision records.</p>
 </li>
 </ul>
 
@@ -303,7 +303,7 @@ An agent claims an issue, works in its own git worktree and builds test-first. B
 <ul class="items plain">
 <li>
 <h3>Chapter 1, playable blind to its end.</h3>
-<p>v0.1.0 is playable from a new game to the first boss; past it, some parts are read and some aren’t yet. As of 17 December the chapter’s milestone has 164 issues closed and 31 open. It is done when one start-to-finish run from a new game works by ear, and releases go chapter by chapter (ADR 0016).</p>
+<p>v0.1.1 is playable from a new game to the royal capital; past it, some parts are read and some aren’t yet. As of 25 December the chapter’s milestone has 165 issues closed and 30 open. It is done when one start-to-finish run from a new game works by ear, and releases go chapter by chapter (ADR 0016).</p>
 </li>
 <li>
 <h3>Decided, on by default</h3>

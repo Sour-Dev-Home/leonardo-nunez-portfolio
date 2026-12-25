@@ -49,7 +49,7 @@ describe("home page", () => {
     expect(cards).toHaveLength(4);
     const facts = [
       "The first real batch: 89 of 89 jobs done in 12 minutes, on two GPUs.",
-      "v0.1.0 released on 9 December 2026; free and GPL-3.0.",
+      "v0.1.1 released on 18 December 2026; free and GPL-3.0.",
       "In production on AWS; sign-up open since November 2026.",
       "About 50 ms from Pencil to line in Krita, through the development page, on 22 December 2026.",
     ];
@@ -101,7 +101,7 @@ describe("home page", () => {
     const states = doc.querySelectorAll("#work .work-card .status").map((s) => [s.text, s.classList.contains("is-building")]);
     expect(states).toEqual([
       ["Core shipped · extending", true],
-      ["Released · v0.1.0", true],
+      ["Released · v0.1.1", true],
       ["Shipped · public demo", false],
       ["In progress · works in Krita", true],
     ]);
@@ -219,9 +219,9 @@ describe("home page: the hero", () => {
     expect(doc.querySelectorAll("h1")).toHaveLength(1);
   });
 
-  it("states the mod's reach as released: a screen reader, from a new game through the first boss", () => {
+  it("states the mod's reach as released: a screen reader, from a new game to the royal capital", () => {
     const text = doc.text;
-    expect(text).toContain("Lets blind players play Metaphor: ReFantazio with a screen reader, from a new game through the first boss.");
+    expect(text).toContain("Lets blind players play Metaphor: ReFantazio with a screen reader, from a new game to the royal capital.");
     expect(text).not.toContain("playable blind");
   });
 
