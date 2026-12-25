@@ -1,8 +1,10 @@
 // The links, lists and code behind the Umbrapen case study (src/content/projects/umbrapen/index.mdx). Prose stays in
 // the MDX. Everything read from the repository is at one commit.
 export const REPO = "https://github.com/Sour-Dev-Home/umbrapen";
-/** The commit the page's tests, counts and excerpt are read from. */
+/** The commit the page's linked tests and excerpt are read from. */
 export const PINNED = "6876db89f0d7170d741bb195410355c1e28347f7";
+/** The commit the counts in "How it's checked" are from: the one that added the tests for missed mutants. */
+export const COUNTED = "2e189464334829b3f3b6c2bfbb325a52fdf57014";
 export const AT_PINNED = `${REPO}/blob/${PINNED}/`;
 
 /** The rail's section list: the nav link, and the id the section carries in the MDX. */
@@ -63,6 +65,9 @@ export const SOURCES = [
   },
   {
     title: "How it’s checked",
-    links: [{ text: "Commit 6876db8", href: `${REPO}/commit/${PINNED}` }],
+    links: [
+      { text: `Commit ${COUNTED.slice(0, 7)}`, href: `${REPO}/commit/${COUNTED}` },
+      { text: "stryker-mutator.io", href: "https://stryker-mutator.io/docs/stryker-net/introduction/" },
+    ],
   },
 ];

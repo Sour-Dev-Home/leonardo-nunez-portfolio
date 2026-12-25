@@ -26,7 +26,7 @@ import DelayFigure from "../../../components/umbrapen/figures/DelayFigure.astro"
 import PairingFigure from "../../../components/umbrapen/figures/PairingFigure.astro";
 import SilenceFigure from "../../../components/umbrapen/figures/SilenceFigure.astro";
 import "../../../components/umbrapen/page.css";
-import { AT_PINNED, RAIL_LINKS, SECTIONS, SNIPPET, SOURCES } from "../../../components/umbrapen/data";
+import { AT_PINNED, COUNTED, RAIL_LINKS, SECTIONS, SNIPPET, SOURCES } from "../../../components/umbrapen/data";
 
 <Rail frontmatter={frontmatter} sections={SECTIONS} links={RAIL_LINKS} />
 
@@ -222,14 +222,28 @@ So I stopped, before paying Apple’s yearly developer fee. Then I changed my mi
 ## How it’s checked
 
 <dl class="big">
-<div><dt>C# tests</dt><dd>1,044</dd></div>
-<div><dt>tests for the iPad’s page</dt><dd>485</dd></div>
-<div><dt>decision records</dt><dd>16</dd></div>
+<div><dt>tests for the Windows program</dt><dd>2,377</dd></div>
+<div><dt>for the iPad’s page</dt><dd>1,307</dd></div>
+<div><dt>for the app’s Swift core</dt><dd>354</dd></div>
+<div><dt>decision records</dt><dd>19</dd></div>
 </dl>
 
-Much of the code is written with Claude, under my direction. That makes the checks matter more. A new test has to be seen failing before it counts. Changes to the network, pairing, encryption or pen input get a separate security review, by a reviewer that didn’t write them, before they’re committed. GitHub then builds and tests the Windows program again.
+### Mutation testing with Stryker.NET
 
-<p class="meta">Counted at commit 6876db8. Two of the C# tests are skipped in a normal run, and so are four for the page.</p>
+A high test count proves little. So I ran mutation testing: Stryker.NET put 2,144 small mistakes, called mutants, into the connection, encryption and pen code, one at a time, and ran the tests against each. They caught 1,931, a mutation score of 90%.
+
+<figure class="mutants">
+<div role="img" aria-label="Of 2,144 mutants, the tests caught 1,931 and missed 213."><i style={{ width: "90.1%" }}></i></div>
+<figcaption><span>1,931 mutants caught</span><span>213 missed</span></figcaption>
+</figure>
+
+Most of the missed mutants were harmless, such as the wording of an error. 27 new tests cover the ones that mattered most, and a second run gave 92%. No real fault turned up.
+
+### Who checks the code
+
+Much of the code is written with Claude, under my direction. That makes the checks matter more. A new test has to be seen failing before it counts. Changes to the network, pairing, encryption or pen input get a separate security review, by a reviewer that didn’t write them, before they’re committed. GitHub then builds and tests the Windows program again, and the app’s core on a Mac.
+
+<p class="meta">Counted at commit {COUNTED.slice(0, 7)}. In a normal run, 19 of the Windows program’s tests are skipped, and so are 11 for the page.</p>
 
 </section>
 

@@ -47,6 +47,15 @@ describe("umbrapen case study", () => {
     expect(flat(doc().querySelector("article")?.text)).not.toMatch(/not selling|against selling|or building the native app/i);
   });
 
+  it("counts its tests at one commit and names mutation testing with its score", () => {
+    const checked = doc().querySelector("#checked")!;
+    expect(checked.querySelectorAll(".big dd").map((d) => flat(d.text))).toEqual(["2,377", "1,307", "354", "19"]);
+    expect(flat(checked.text)).toMatch(/Counted at commit (?!0{7})[0-9a-f]{7}\./);
+    for (const words of ["Mutation testing with Stryker.NET", "2,144 small mistakes, called mutants", "They caught 1,931, a mutation score of 90%", "a second run gave 92%"])
+      expect(flat(checked.text)).toContain(words);
+    expect(checked.querySelector(".mutants [role=img]")?.getAttribute("aria-label")).toBe("Of 2,144 mutants, the tests caught 1,931 and missed 213.");
+  });
+
   it("mentions no screen mirroring and offers no download", () => {
     expect(body()).not.toMatch(/mirror/i);
     expect(body()).toContain("There is nothing to download yet");
