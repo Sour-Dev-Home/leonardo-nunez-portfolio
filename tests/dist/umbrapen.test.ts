@@ -19,12 +19,12 @@ describe("umbrapen case study", () => {
     expect(distFileExists(FILE)).toBe(true);
     expect(doc().querySelector("header.phead")?.getAttribute("data-skin")).toBe("umbrapen");
     expect(flat(doc().querySelector(".phead-status")?.text)).toBe("In progress · works in Krita");
-    expect(flat(doc().querySelector(".rail-facts")?.text)).toContain("Last updated 22 Dec 2026");
+    expect(flat(doc().querySelector(".rail-facts")?.text)).toContain("Last updated 24 Dec 2026");
     expect(flat(doc().querySelector("article")?.text)).not.toMatch(/shipped/i);
     expect(doc().querySelector('.rail .links a[aria-label="Open the demo"]')).toBeNull();
   });
 
-  it("states the measured delay with its method and limits, and that it isn't for sale", () => {
+  it("states the measured delay with its method and limits", () => {
     for (const words of [
       "about 50 ms",
       "Six strokes gave 40 to 56 ms",
@@ -39,7 +39,29 @@ describe("umbrapen case study", () => {
       "not a finished product’s number",
     ]) expect(body()).toContain(words);
     expect(body()).not.toMatch(/not (been )?measured|hasn’t been measured|Fingers are ignored/i);
+  });
+
+  it("says that the app is being built, not that the project stopped", () => {
     expect(body()).toContain("I had a price, a sign-up page and a marketing plan. The limit that stopped me isn’t in my code.");
+    expect(body()).toContain("Then I changed my mind. I’ve paid it, and I’m building the app now.");
+    expect(flat(doc().querySelector("article")?.text)).not.toMatch(/not selling|against selling|or building the native app/i);
+  });
+
+  it("counts its tests at one commit and names mutation testing with its score", () => {
+    const checked = doc().querySelector("#checked")!;
+    expect(checked.querySelectorAll(".big dd").map((d) => flat(d.text))).toEqual(["2,377", "1,307", "354", "19"]);
+    expect(flat(checked.text)).toMatch(/Counted at commit (?!0{7})[0-9a-f]{7}\./);
+    for (const words of ["Mutation testing with Stryker.NET", "2,144 small mistakes, called mutants", "They caught 1,931, a mutation score of 90%", "a second run gave 92%"])
+      expect(flat(checked.text)).toContain(words);
+    expect(checked.querySelector(".mutants [role=img]")?.getAttribute("aria-label")).toBe("Of 2,144 mutants, the tests caught 1,931 and missed 213.");
+  });
+
+  it("names a cost for each path not taken", () => {
+    const paths = doc().querySelectorAll("#tradeoffs li");
+    expect(paths.map((p) => flat(p.querySelector("h3")?.text))).toEqual([
+      "Another drawing app", "The real app first", "The free way around Apple’s fee", "A server in the middle", "Every drawing program at once",
+    ]);
+    for (const p of paths) expect(flat(p.text)).toContain("The cost:");
   });
 
   it("mentions no screen mirroring and offers no download", () => {

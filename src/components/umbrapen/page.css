@@ -1,5 +1,5 @@
-/* What the Umbrapen case study adds to the rail frame (case.css): the four steps, the recorded run, the three counts
-   and the closing lesson of "Why I'm not selling it". Site tokens only. */
+/* What the Umbrapen case study adds to the rail frame (case.css): the four steps, the recorded run, the four counts,
+   the bar of mutants and the closing lesson of "Why I nearly stopped". Site tokens only. */
 .sys {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -101,9 +101,24 @@
   overflow-wrap: anywhere;
 }
 
+.mutants div {
+  height: 28px;
+  background: var(--rule-soft);
+}
+.mutants i {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+.mutants figcaption {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+}
+
 .big {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 20px;
   margin: 0 0 var(--space-5);
 }
@@ -126,7 +141,8 @@
 }
 
 @media (max-width: 46rem) {
-  .sys {
+  .sys,
+  .big {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .span,
