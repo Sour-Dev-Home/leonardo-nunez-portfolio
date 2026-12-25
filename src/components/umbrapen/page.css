@@ -1,5 +1,5 @@
 /* What the Umbrapen case study adds to the rail frame (case.css): the four steps, the recorded run, the three counts
-   and the closing lesson of "Why I'm not selling it". Site tokens only. */
+   and the closing lesson of "Why I nearly stopped". Site tokens only. */
 .sys {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));

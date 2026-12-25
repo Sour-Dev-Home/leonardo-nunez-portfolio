@@ -12,7 +12,7 @@ featured: true
 emphasis: secondary
 order: 7
 fact: About 50 ms from Pencil to line in Krita, through the development page, on 22 December 2026.
-updated: 2026-12-22
+updated: 2026-12-24
 frame: rail
 ---
 
@@ -53,7 +53,7 @@ import { AT_PINNED, RAIL_LINKS, SECTIONS, SNIPPET, SOURCES } from "../../../comp
 <div>
 <Icon name="package-check" size={32} />
 <dt>What</dt>
-<dd>A working prototype. The iPad side is still a web page, used for development only. There is nothing to download yet, and I decided against selling it.</dd>
+<dd>A working prototype. The iPad side is still a web page, used for development only, while I build a real app. There is nothing to download yet.</dd>
 </div>
 </dl>
 
@@ -89,7 +89,7 @@ I didn’t invent any of it. Umbrapen follows the [Noise protocol](https://noise
 <div><dt>A known answer</dt><dd>The handshake matches a published example byte for byte (<a href={`${AT_PINNED}agent/tests/Session.Tests/Noise/NoiseHandshakeTests.cs#L14`}>the test</a>).</dd></div>
 </dl>
 
-There’s one gap. The development page itself loads over plain http, so someone who can alter traffic on my network could change the page before it encrypts anything. A native app would close that gap. No outside expert has audited the design either.
+There’s one gap. The development page itself loads over plain http, so someone who can alter traffic on my network could change the page before it encrypts anything. The app I’m building is meant to close that gap. No outside expert has audited the design either.
 
 </section>
 
@@ -203,7 +203,7 @@ This is one short test of the web page, not a finished product’s number. Fast 
 
 <section id="limit">
 
-## Why I’m not selling it
+## Why I nearly stopped
 
 I had a price, a sign-up page and a marketing plan. The limit that stopped me isn’t in my code.
 
@@ -211,7 +211,7 @@ A pen tablet shows the cursor while the pen floats above it, so you can see wher
 
 [Some newer iPads](https://support.apple.com/120123) do sense a floating Pencil. But the idea was to use the iPad you already have, and mine isn’t one of them.
 
-So I stopped before paying Apple’s yearly developer fee or building the native app. If I release the PC program and enough people use it anyway, I’ll look again.
+So I stopped, before paying Apple’s yearly developer fee. Then I changed my mind. I’ve paid it, and I’m building the app now. It will be free while people test it, and I haven’t decided what comes after that.
 
 <p class="lesson">I had written down an aiming test for the first milestone, then built other things first. The question that can end an idea should be tested before anything else.</p>
 

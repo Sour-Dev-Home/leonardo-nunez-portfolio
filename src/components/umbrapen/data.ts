@@ -12,7 +12,7 @@ export const SECTIONS = [
   { id: "problems", title: "Hard problems", icon: "wrench" },
   { id: "measured", title: "What was measured", icon: "chart-no-axes-column" },
   { id: "broke", title: "What broke", icon: "bug" },
-  { id: "limit", title: "Why I’m not selling it", icon: "octagon-x" },
+  { id: "limit", title: "Why I nearly stopped", icon: "octagon-x" },
   { id: "checked", title: "How it’s checked", icon: "list-checks" },
   { id: "tradeoffs", title: "Trade-offs", icon: "scale" },
 ] as const;
@@ -58,7 +58,7 @@ export const SOURCES = [
     ],
   },
   {
-    title: "Why I’m not selling it",
+    title: "Why I nearly stopped",
     links: [{ text: "support.apple.com/120123", href: "https://support.apple.com/120123" }],
   },
   {
