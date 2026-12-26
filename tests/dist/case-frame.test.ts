@@ -101,7 +101,7 @@ describe("case-study frame: the six pages", () => {
     expect(facts("satisfactory-dash").text.replace(/\s+/g, " ")).toContain("Shipped · public demo");
     expect(facts("metaphor-refantazio").text.replace(/\s+/g, " ")).toContain("Released · v0.1.1");
     for (const s of RAIL) {
-      const [words, day] = s === "umbrapen" ? ["24 Dec 2026", "2026-12-24"] : s === "metaphor-refantazio" ? ["25 Dec 2026", "2026-12-25"] : ["17 Dec 2026", "2026-12-17"];
+      const [words, day] = s === "umbrapen" ? ["26 Dec 2026", "2026-12-26"] : s === "metaphor-refantazio" ? ["25 Dec 2026", "2026-12-25"] : ["17 Dec 2026", "2026-12-17"];
       expect(facts(s).text.replace(/\s+/g, " "), s).toContain(`Last updated ${words}`);
       expect(facts(s).querySelector("time")!.getAttribute("datetime"), s).toBe(day);
       expect(facts(s).text).not.toContain("Open the demo");

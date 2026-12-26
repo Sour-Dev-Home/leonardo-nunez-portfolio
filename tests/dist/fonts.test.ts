@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { builtCss, distFileExists, page, pageCss } from "./helpers";
+import { builtCss, builtPages, distFileExists, page, pageCss } from "./helpers";
 
 const css = builtCss();
 
@@ -18,9 +18,24 @@ describe("fonts", () => {
   it("never swap in late (font-display: optional on every face)", () => {
     // Inlined CSS repeats per page, so count distinct faces.
     const faces = [...new Set(css.match(/@font-face\s*{[^}]*}/g) ?? [])];
-    // The site's four, and the three of the case-page headers' marks (signature-fonts.css).
-    expect(faces.length).toBe(7);
+    // The site's four, the three of the case-page headers' marks (signature-fonts.css), and the PC window's in
+    // Umbrapen's pencil figure.
+    expect(faces.length).toBe(8);
     for (const face of faces) expect(face).toMatch(/font-display:\s*optional/);
+  });
+
+  it("loads and preloads Gabarito on Umbrapen's case page only", () => {
+    const file = "/fonts/gabarito-latin-700-normal.woff2";
+    expect(distFileExists(file)).toBe(true);
+    expect(distFileExists("fonts/LICENSE-gabarito.txt")).toBe(true);
+    expect(pageCss("projects/umbrapen.html")).toContain(file);
+    expect(page("projects/umbrapen.html").querySelector(`link[rel="preload"][as="font"][href="${file}"]`)).not.toBeNull();
+    const others = builtPages().filter((other) => other !== "projects/umbrapen.html");
+    expect(others.length).toBeGreaterThan(5);
+    for (const other of others) {
+      expect(pageCss(other), other).not.toMatch(/gabarito/i);
+      expect(page(other).querySelector(`link[href="${file}"]`), other).toBeNull();
+    }
   });
 
   it("loads the header-mark faces on the three rail case pages only", () => {

@@ -1,8 +1,9 @@
-// The beats of the three Umbrapen figures (docs/superpowers/specs/2026-12-22-umbrapen-figures.md), checked against
-// model.ts. Only tests import this; it never ships.
+// The beats of the Umbrapen figures (three are in docs/superpowers/specs/2026-12-22-umbrapen-figures.md; the pencil came
+// with the iPad app), checked against model.ts and pencil.ts. Only tests import this; it never ships.
 import { replayFixed, type Storyboard } from "../../../design/figure/storyboard";
 import { DELAY_CAPTION, WAIT_MS } from "./captions";
 import { DEMO_INK, DEMO_MS, demoTime, lastAt, PAIR_STEPS, penAfter, SILENCE_SAY, type PenState } from "./model";
+import { glide, GLIDE_MS, GROUND, linkView, type LinkState, type Pose } from "./pencil";
 
 const PAGE = "/projects/umbrapen";
 
@@ -31,7 +32,7 @@ export const delayStoryboard: Storyboard<Delay> = {
       teaches: "A longer delay, a longer distance.",
       caption: DELAY_CAPTION,
       at: 2.6,
-      enter: { dur: "base", ease: "linear", reduced: "instant", moves: "the teal line falls further behind the rust one" },
+      enter: { dur: "base", ease: "linear", reduced: "instant", moves: "the PC's line falls further behind the rust one" },
       holds: (s) => (s.wait === 300 && gap(s) > 200 ? true : `gap ${gap(s)}`),
     },
     {
@@ -39,7 +40,7 @@ export const delayStoryboard: Storyboard<Delay> = {
       teaches: "When the Pencil stops, the PC's pen arrives.",
       caption: DELAY_CAPTION,
       at: 4.2,
-      enter: { dur: (DEMO_MS + WAIT_MS) / 1000 - 2.6, ease: "linear", reduced: "instant", moves: "the teal line finishes the stroke" },
+      enter: { dur: (DEMO_MS + WAIT_MS) / 1000 - 2.6, ease: "linear", reduced: "instant", moves: "the PC's line finishes the stroke" },
       holds: (s) => (gap(s) === 0 ? true : `gap ${gap(s)}`),
     },
   ],
@@ -88,4 +89,34 @@ export const silenceStoryboard: Storyboard<Silence> = {
   ],
 };
 
-export const umbrapenStoryboards = [delayStoryboard, pairingStoryboard, silenceStoryboard];
+type Link = { from: Pose; to: LinkState; ms: number };
+const poseOf = (s: Link) => glide(s.from, linkView(s.to).pose, s.ms);
+const press = (at: number, to: LinkState) => ({
+  at,
+  click: `button[data-state="${to}"]`,
+  apply: (s: Link) => void Object.assign(s, { from: poseOf(s), to, ms: 0 }),
+});
+const linkBeat = (state: LinkState, teaches: string, at: number, moves: string | undefined, holds: (pose: Pose) => boolean) => ({
+  id: state,
+  teaches,
+  caption: linkView(state).say,
+  at,
+  enter: moves ? { dur: GLIDE_MS / 1000, ease: "inOutCubic" as const, reduced: "instant" as const, moves } : undefined,
+  holds: (s: Link) => (holds(poseOf(s)) ? true : `tip ${poseOf(s).tip}, shadow ${poseOf(s).reach}`),
+});
+
+export const pencilStoryboard: Storyboard<Link> = {
+  figure: "pencil",
+  page: PAGE,
+  seed: 0,
+  inputs: [press(1, "connected"), press(2, "paused"), press(3, "none")],
+  replay: (at, inputs) => replayFixed(() => ({ from: linkView("waiting").pose, to: "waiting", ms: 0 }), (s, dt) => (s.ms += dt * 1000), at, inputs),
+  beats: [
+    linkBeat("waiting", "While the PC waits, the tip hangs above its shadow.", 0.5, undefined, (p) => p.tip < GROUND && p.reach === 1),
+    linkBeat("connected", "Connected: the tip touches its shadow.", 1.6, "the pencil comes down", (p) => p.tip === GROUND && p.reach === 1),
+    linkBeat("paused", "Paused: the tip is far above its shadow.", 2.6, "the pencil goes up and the page gets darker", (p) => p.tip === 82 && p.reach === 1),
+    linkBeat("none", "No iPad: no shadow.", 3.6, "the shadow leaves to the right as the pencil comes down", (p) => p.reach === 0),
+  ],
+};
+
+export const umbrapenStoryboards = [delayStoryboard, pencilStoryboard, pairingStoryboard, silenceStoryboard];

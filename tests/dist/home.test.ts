@@ -51,7 +51,7 @@ describe("home page", () => {
       "The first real batch: 89 of 89 jobs done in 12 minutes, on two GPUs.",
       "v0.1.1 released on 18 December 2026; free and GPL-3.0.",
       "In production on AWS; sign-up open since November 2026.",
-      "About 50 ms from Pencil to line in Krita, through the development page, on 22 December 2026.",
+      "About 50 ms from Pencil to line in Krita, measured through the test page on 22 December 2026, before the app.",
     ];
     cards.forEach((card, i) => {
       const name = card.querySelector("h3")!.text.replace(/\s+/g, " ").trim();
@@ -103,7 +103,7 @@ describe("home page", () => {
       ["Core shipped · extending", true],
       ["Released · v0.1.1", true],
       ["Shipped · public demo", false],
-      ["In progress · works in Krita", true],
+      ["In progress · with an iPad app", true],
     ]);
     expect(doc.querySelector("#more .status")?.text).toBe("Retired");
     expect(doc.querySelectorAll("#more .status")).toHaveLength(1);

@@ -6,8 +6,8 @@ import { umbrapenStoryboards } from "./umbrapen.storyboard";
 const boards = umbrapenStoryboards as unknown as Storyboard<unknown>[];
 
 describe("umbrapen storyboards", () => {
-  it("covers the three figures", () => {
-    expect(boards.map((b) => b.figure)).toEqual(["delay", "pairing", "silence"]);
+  it("covers the four figures", () => {
+    expect(boards.map((b) => b.figure)).toEqual(["delay", "pencil", "pairing", "silence"]);
   });
   it("has 3 to 6 beats each, in order, and every beat holds against the model", () => {
     for (const board of boards) {

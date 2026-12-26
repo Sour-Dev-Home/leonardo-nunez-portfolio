@@ -1,5 +1,46 @@
-/* What the Umbrapen case study adds to the rail frame (case.css): the four steps, the recorded run, the four counts,
-   the bar of mutants and the closing lesson of "Why I nearly stopped". Site tokens only. */
+/* What the Umbrapen case study adds to the rail frame (case.css): the pictures of the app, the four steps, the recorded
+   run, the four counts, the bar of mutants and the closing lesson of "Why I nearly stopped". Site tokens only. */
+#start figure {
+  margin-top: var(--space-7);
+}
+.app-shots {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-5);
+  margin: 0;
+}
+.app-shots img {
+  width: 100%;
+  border: 1px solid var(--rule-soft);
+  border-radius: 10px;
+}
+.app-shots b {
+  display: block;
+  margin-top: var(--space-3);
+  color: var(--ink);
+}
+.app-shots li {
+  font-size: var(--step--1);
+  line-height: 1.45;
+}
+@media (max-width: 40rem) {
+  .app-shots {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .app-shots li {
+    display: grid;
+    grid-template-columns: minmax(0, 9.5rem) minmax(0, 1fr);
+    gap: var(--space-4);
+    align-items: center;
+  }
+  .app-shots b {
+    margin-top: 0;
+  }
+}
+
+#system h3 {
+  margin-top: var(--space-6);
+}
 .sys {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
