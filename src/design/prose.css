@@ -42,8 +42,13 @@
   align-items: baseline;
   margin: 0;
 }
-/* Two left edges and no third. The page edge (the box's own left edge) holds headings, labels, hung parts and wide
-   figures. The text edge is --hang in from it (7rem from 64rem, 0 below) and holds reading text. */
+/* One left edge: headings, text and wide figures share one column, as wide as the rail pages' text (.rail-main).
+   Only a page with hung parts sets its text --hang in from the headings (7rem from 64rem, 0 below), to make room
+   for them; without one, that margin is an empty gutter. */
+.prose:not(:has(> .hang)) {
+  --hang: 0rem;
+  --measure: 47.5rem;
+}
 .prose {
   display: flow-root;
   max-width: calc(var(--hang) + var(--measure));

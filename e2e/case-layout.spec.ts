@@ -96,15 +96,11 @@ for (const { name, path } of STUDIES) {
     const m = await page.evaluate(() => {
       const visible = (el: Element) => (el as HTMLElement).offsetParent !== null;
       const prose = document.querySelector(".case-study-body")!.getBoundingClientRect();
-      const text = [...document.querySelectorAll(".case-study-body > p")].filter(visible)[0].getBoundingClientRect();
       const h2 = document.querySelector(".case-study-body > h2")!.getBoundingClientRect();
       return {
         pageEdge: h2.left,
-        textRight: text.right,
-        textWidth: text.width,
         proseRight: prose.right,
         wide: [...document.querySelectorAll(".case-study-body .wide")].filter(visible).map((el) => ({ tag: el.tagName + "." + el.className, left: el.getBoundingClientRect().left, right: el.getBoundingClientRect().right, width: el.getBoundingClientRect().width })),
-        figures: [...document.querySelectorAll(".case-study-body figure.wide")].filter(visible).map((el) => el.getBoundingClientRect().width),
         pictures: [...document.querySelectorAll(".case-study-body img")]
           .filter(visible)
           .filter((img) => !/\.svg(\?|$)/.test((img as HTMLImageElement).currentSrc))
@@ -115,9 +111,6 @@ for (const { name, path } of STUDIES) {
     for (const w of m.wide) {
       expect(Math.abs(w.left - m.pageEdge), `${w.tag} starts on the page edge`).toBeLessThanOrEqual(1);
       expect(Math.abs(w.right - m.proseRight), `${w.tag} reaches the column's right edge`).toBeLessThanOrEqual(1);
-    }
-    if (widthOf(page) >= 1024) {
-      for (const width of m.figures) expect(width, "a wide figure is wider than the text").toBeGreaterThanOrEqual(m.textWidth + 100);
     }
     for (const p of m.pictures) expect(p.drawn, `${p.src} is drawn at ${p.drawn}px, its own width is ${p.natural}px`).toBeLessThanOrEqual(p.natural + 1);
   });
