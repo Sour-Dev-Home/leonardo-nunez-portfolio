@@ -151,6 +151,7 @@ export const SOURCES: SourceGroup[] = [
     title: "The move to AWS",
     links: [
       file("AWS runbook, with the five-step cutover", "docs-vault/wiki/runbooks/aws.md"),
+      { text: "Issue #217, the move as it went", href: `${REPO}/issues/217` },
       adr("0035", "backups-off-aws"),
       file("Budget alarm (variables.tf)", "infra/aws/variables.tf"),
       file("ECS task and health check (ecs.tf)", "infra/aws/ecs.tf"),

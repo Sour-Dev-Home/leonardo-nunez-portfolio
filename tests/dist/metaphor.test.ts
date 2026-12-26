@@ -37,7 +37,7 @@ describe("metaphor case study: concept D", () => {
     expect(doc.querySelectorAll("h1")).toHaveLength(1);
     expect(doc.querySelectorAll("h1, h2, h3, h4")[0].tagName).toBe("H1");
     expect(rail.querySelector(".rail-facts")!.text.replace(/\s+/g, " ")).toContain("Released · v0.1.1");
-    expect(rail.querySelector(".rail-facts")!.text.replace(/\s+/g, " ")).toContain("Last updated 25 Dec 2026");
+    expect(rail.querySelector(".rail-facts")!.text.replace(/\s+/g, " ")).toContain("Last updated 26 Dec 2026");
     expect(rail.querySelectorAll(".links a").map((a) => [a.getAttribute("aria-label"), a.getAttribute("href")])).toEqual([
       ["Code on GitHub", "https://github.com/Sour-Dev-Home/metaphor-accessibility"],
       ["Releases", `${M}releases`],
@@ -98,7 +98,7 @@ describe("metaphor case study: concept D", () => {
     const probs = body.querySelectorAll("#problems .prob");
     expect(probs.map((p) => p.querySelector("h3")!.text.trim())).toEqual([
       "A game that was never meant to be modded",
-      "One voice, and no line lost",
+      "One voice, and no burst cut short",
       "Finding the way by ear",
       "Testing guidance without a player",
       "Every menu screen needs a voice",
@@ -281,8 +281,15 @@ describe("metaphor case study: concept D", () => {
 describe("metaphor: the opening and the ending keep what other tests rely on", () => {
   const text = page("projects/metaphor-refantazio.html").querySelector(".case-study-body")!.text.replace(/\s+/g, " ");
   it("says v0.1.1 shipped, and chapter 1 is still open", () => {
-    expect(text).toContain("v0.1.1, on 18 December 2026: with a screen reader, playable from a new game to the royal capital");
-    expect(text).toContain("Chapter 1, playable blind to its end.");
+    expect(text).toContain("v0.1.1, on 18 December 2026, speaks the game from a new game to the royal capital");
+    expect(text).toContain("Chapter 1, played through by ear.");
+    expect(text).toContain("Nobody has done that yet.");
+  });
+  it("says how far it was checked, and nowhere that it is playable blind", () => {
+    expect(text).toContain("It is checked by ear in parts, not yet played through blind or confirmed by a blind player.");
+    for (const file of ["index.html", "about.html", "decisions.html", "kit.html", "projects/metaphor-refantazio.html", "projects/gpu-fleet.html"]) {
+      expect(page(file).toString(), file).not.toMatch(/playable (blind|by ear|from)|lets blind players play|so blind players can play/i);
+    }
   });
   it("keeps the fan-made, not-affiliated notice", () => {
     expect(text).toMatch(/not affiliated with, endorsed by or sponsored by ATLUS or SEGA/);
@@ -292,9 +299,10 @@ describe("metaphor: the opening and the ending keep what other tests rely on", (
 describe("metaphor source description", () => {
   // Not shown on the site, but other agents read it as the project's summary: it must not contradict the page.
   const front = readFileSync("src/content/projects/metaphor-refantazio/index.mdx", "utf8").split(/^---$/m)[1];
-  it("is on the rail frame and was updated on 25 December", () => {
+  it("is on the rail frame and was updated on 26 December", () => {
     expect(front).toMatch(/^frame: rail$/m);
-    expect(front).toMatch(/^updated: 2026-12-25$/m);
+    expect(front).toMatch(/^updated: 2026-12-26$/m);
+    expect(front).not.toMatch(/playable/i);
     expect(front).not.toMatch(/^toc: true$/m);
   });
 });

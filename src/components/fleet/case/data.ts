@@ -24,7 +24,7 @@ export const SECTIONS = [
 ] as const;
 
 /** The line under the name in the rail. */
-export const RAIL_LEAD = "A job queue that runs GPU work on whatever hardware is free, for $0 in compute, without giving any worker a cloud key.";
+export const RAIL_LEAD = "A job queue that runs GPU work on hardware I already have, for $0 in new GPU costs, without giving any worker a cloud key.";
 
 /** The icon-only links under the nav. Each has an aria-label. */
 export const RAIL_LINKS = [
