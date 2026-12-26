@@ -65,8 +65,9 @@ test("the icon-only links have names and are big enough to tap", async ({ page }
   for (const a of await links.all()) {
     await expect(a).toHaveAttribute("aria-label", /.+/);
     const box = (await a.boundingBox())!;
-    expect(box.width).toBeGreaterThanOrEqual(44);
-    expect(box.height).toBeGreaterThanOrEqual(44);
+    // rounded: the browser can measure a 44 px box as 43.99994
+    expect(Math.round(box.width)).toBeGreaterThanOrEqual(44);
+    expect(Math.round(box.height)).toBeGreaterThanOrEqual(44);
   }
 });
 
