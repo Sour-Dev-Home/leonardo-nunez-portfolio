@@ -1,7 +1,7 @@
 /* Signatures: what makes each of the three rail case studies its own, on the case page and on its Home card.
    Loaded by the Home cards and the case header. Fixed colours on purpose: a project's coloured box (header and
    card) looks the same in light and dark mode, so these are the only colours in the file besides the page-scope
-   teal below. No gradients, glows, blurs or shadows (docs/STYLE.md): the hazard strip is an SVG pattern and the chip
+   teal (Umbrapen: plum) below. No gradients, glows, blurs or shadows (docs/STYLE.md): the hazard strip is an SVG pattern and the chip
    "glow" is a flat fill change. Everything decorative is aria-hidden with pointer events off. */
 
 /* ---------- the three skins: a box's own colours, and the site tokens re-scoped to match inside it ---------- */
@@ -65,22 +65,23 @@
   color-scheme: dark;
 }
 [data-skin="umbrapen"] {
-  --sg-bg: #0c4a54;
-  --sg-fg: #f1f7f4;
-  --sg-soft: #cfe5e2;
-  --sg-ac: #ffb795;
-  --sg-teal: #8fdfe2;
-  --sg-rust: #ffb795;
-  --sg-paper: #0c4a54;
-  --sg-umbra: #06313a; /* the PC's screen, the tablet's shadow */
-  --paper: #0c4a54;
-  --raised: #125762;
-  --ink: #f1f7f4;
-  --ink-soft: #cfe5e2;
-  --muted: #cfe5e2;
-  --accent: #ffb795;
-  --rule: #f1f7f4;
-  --rule-soft: #2c6a74;
+  --sg-bg: #8c2f6b;
+  --sg-fg: #fbfaf7;
+  --sg-soft: #f3ddea;
+  --sg-ac: #f3ddea;
+  --sg-teal: #d9a9c6;
+  --sg-rust: #e79ac8;
+  --sg-paper: #8c2f6b;
+  --sg-umbra: #5f1d48; /* the pencil's shadow, and the PC it runs into */
+  --sg-screen: #1c1b1a; /* the iPad's dark screen */
+  --paper: #8c2f6b;
+  --raised: #5f1d48;
+  --ink: #fbfaf7;
+  --ink-soft: #f3ddea;
+  --muted: #f3ddea;
+  --accent: #f3ddea;
+  --rule: #fbfaf7;
+  --rule-soft: #d9a9c6;
   color-scheme: dark;
 }
 .sig-box {
@@ -423,6 +424,10 @@
     offset-distance: 100%;
   }
 }
+/* The pencil comes in from above the drawing's own box; the coloured box around it cuts it off. */
+.motif-umbra {
+  overflow: visible;
+}
 .motif-umbra .ride {
   offset-rotate: 0deg;
 }
@@ -482,10 +487,12 @@
   top: -50px;
   opacity: 0.55;
 }
-/* Umbrapen's drawing is wider than tall (440 x 300), so it sits further in: the tablet and its shadow both show. */
+/* Umbrapen's drawing is flat and solid, so it stays beside the words (46ch at most) at every width. */
 .work-card .motif-umbra {
-  right: -24px;
-  top: -16px;
+  width: min(270px, max(min(108px, 24%), 100% - 46ch - 4.5rem));
+  right: -6px;
+  top: -4px;
+  opacity: 1;
 }
 /* The details open in one smooth step: the row grows from 0 to its height while the text fades in. */
 .work-card-more {
@@ -695,6 +702,22 @@
 }
 @media (prefers-color-scheme: dark) {
   .case-study[data-sig] {
+    --sg-teal: #4fc6d0;
+  }
+}
+/* Umbrapen's page has two colours: the pen is the site's rust, and the PC, its shadow, is plum. */
+.case-study[data-sig="umbrapen"] {
+  --sg-teal: #8c2f6b;
+}
+/* The next project's drawing keeps its own teal. */
+.case-study[data-sig="umbrapen"] .next {
+  --sg-teal: #00707e;
+}
+@media (prefers-color-scheme: dark) {
+  .case-study[data-sig="umbrapen"] {
+    --sg-teal: #e79ac8;
+  }
+  .case-study[data-sig="umbrapen"] .next {
     --sg-teal: #4fc6d0;
   }
 }

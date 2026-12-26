@@ -1,11 +1,20 @@
 // The links, lists and code behind the Umbrapen case study (src/content/projects/umbrapen/index.mdx). Prose stays in
-// the MDX. Everything read from the repository is at one commit.
+// the MDX. Everything read from the repository is at a fixed commit.
 export const REPO = "https://github.com/Sour-Dev-Home/umbrapen";
-/** The commit the page's linked tests and excerpt are read from. */
+/** The commit the page's linked tests and excerpt are read from, but for what came with the iPad app (APP_PINNED). */
 export const PINNED = "6876db89f0d7170d741bb195410355c1e28347f7";
-/** The commit the counts in "How it's checked" are from: the one that added the tests for missed mutants. */
-export const COUNTED = "2e189464334829b3f3b6c2bfbb325a52fdf57014";
+/** The commit of the window's pencil and of the decision records linked with it. */
+export const APP_PINNED = "56483e58fdae5134ee865239d4bead89007da803";
+/** The commit that brought the plan for finding the PC again. */
+const PLAN_PINNED = "8aaea29f6421e200114cc9f1b2d0c11d2f2aa633";
+/** The commit all four counts in "How it's checked" are from. Tests are counted with the skipped ones. */
+export const COUNTED = "b1df0b901dd110d0ccd153cdae11ef558e95af1c";
+/** The commit that added the tests for missed mutants. */
+const MUTANTS = "2e189464334829b3f3b6c2bfbb325a52fdf57014";
 export const AT_PINNED = `${REPO}/blob/${PINNED}/`;
+const AT_APP = `${REPO}/blob/${APP_PINNED}/`;
+/** The test behind the Proof line of "The pencil shows the connection". */
+export const PENCIL_TEST = `${AT_APP}agent/tests/App.Tests/WindowModelTests.Parts.cs#L216`;
 
 /** The rail's section list: the nav link, and the id the section carries in the MDX. */
 export const SECTIONS = [
@@ -45,7 +54,24 @@ if (silentUs >= ContactTimeoutUs)
 const PAIRING = "agent/tests/Session.Tests/Pairing/PairingTests.cs";
 const STROKE = "agent/tests/Core.Tests/Pen/StrokeFollowerTests.cs";
 const CONNECTION = "agent/tests/App.Tests/ConnectionTests.cs";
+const NOISE = "agent/tests/Session.Tests/Noise/NoiseHandshakeTests.cs";
+const CHANNEL = "agent/tests/Session.Tests/Envelope/SecureChannelTests.cs";
+const NOT_GROWING = "faede60e45f8c6f0c0199211deaba5eb06e4e91a";
 export const SOURCES = [
+  {
+    title: "The system",
+    links: [
+      { text: "ThePencilMovesWithTheConnection", href: PENCIL_TEST },
+      { text: "agent/src/App/PencilPlace.cs", href: `${AT_APP}agent/src/App/PencilPlace.cs` },
+      { text: "docs/adr/0014-tools-on-the-ipad.md", href: `${AT_APP}docs/adr/0014-tools-on-the-ipad.md` },
+      { text: "docs/adr/0018-waiting-for-a-paired-ipad.md", href: `${AT_APP}docs/adr/0018-waiting-for-a-paired-ipad.md` },
+      { text: "A_different_secret_or_prologue_is_refused", href: `${AT_PINNED}${NOISE}#L70` },
+      { text: "Two_handshakes_with_the_same_secret_share_no_key", href: `${AT_PINNED}${NOISE}#L52` },
+      { text: "Changing_any_byte_is_rejected", href: `${AT_PINNED}${CHANNEL}#L50` },
+      { text: "A_replayed_packet_opens_once", href: `${AT_PINNED}${CHANNEL}#L16` },
+      { text: "Both_sides_match_the_published_vector", href: `${AT_PINNED}${NOISE}#L14` },
+    ],
+  },
   {
     title: "Hard problems",
     links: [
@@ -60,13 +86,21 @@ export const SOURCES = [
     ],
   },
   {
+    title: "What broke",
+    links: [
+      { text: "docs/find-the-pc-again.md", href: `${REPO}/blob/${PLAN_PINNED}/docs/find-the-pc-again.md` },
+      { text: `Commit ${NOT_GROWING.slice(0, 7)}: Umbrapen may not grow with use`, href: `${REPO}/commit/${NOT_GROWING}` },
+    ],
+  },
+  {
     title: "Why I nearly stopped",
     links: [{ text: "support.apple.com/120123", href: "https://support.apple.com/120123" }],
   },
   {
     title: "How it’s checked",
     links: [
-      { text: `Commit ${COUNTED.slice(0, 7)}`, href: `${REPO}/commit/${COUNTED}` },
+      { text: `Commit ${COUNTED.slice(0, 7)}: the counts`, href: `${REPO}/commit/${COUNTED}` },
+      { text: `Commit ${MUTANTS.slice(0, 7)}: tests for the missed mutants`, href: `${REPO}/commit/${MUTANTS}` },
       { text: "stryker-mutator.io", href: "https://stryker-mutator.io/docs/stryker-net/introduction/" },
     ],
   },

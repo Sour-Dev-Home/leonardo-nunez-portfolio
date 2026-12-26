@@ -4,15 +4,15 @@ summary: Turns an iPad and Apple Pencil into a real Windows pen, with pressure. 
 description: >-
   My iPad already had a good pen. Windows just couldn’t see it. Umbrapen passes the Apple Pencil on as a real pen, so a drawing app gets pressure instead of a mouse.
 status: in-progress
-statusLabel: In progress · works in Krita
-stack: [C# / .NET 10, TypeScript, Windows pointer injection, Noise protocol, WPF]
-cardStack: [C# / .NET 10, TypeScript, Windows pointer injection, Noise protocol, WPF]
+statusLabel: In progress · with an iPad app
+stack: [C# / .NET 10, Swift, TypeScript, Windows pointer injection, Noise protocol, WPF]
+cardStack: [C# / .NET 10, Swift, Windows pointer injection, Noise protocol, WPF]
 repoUrl: https://github.com/Sour-Dev-Home/umbrapen
 featured: true
 emphasis: secondary
 order: 7
-fact: About 50 ms from Pencil to line in Krita, through the development page, on 22 December 2026.
-updated: 2026-12-24
+fact: About 50 ms from Pencil to line in Krita, measured through the test page on 22 December 2026, before the app.
+updated: 2026-12-26
 frame: rail
 ---
 
@@ -24,9 +24,10 @@ import CodeSnippet from "../../../components/case/CodeSnippet.astro";
 import SourcesList from "../../../components/case/SourcesList.astro";
 import DelayFigure from "../../../components/umbrapen/figures/DelayFigure.astro";
 import PairingFigure from "../../../components/umbrapen/figures/PairingFigure.astro";
+import PencilFigure from "../../../components/umbrapen/figures/PencilFigure.astro";
 import SilenceFigure from "../../../components/umbrapen/figures/SilenceFigure.astro";
 import "../../../components/umbrapen/page.css";
-import { AT_PINNED, COUNTED, RAIL_LINKS, SECTIONS, SNIPPET, SOURCES } from "../../../components/umbrapen/data";
+import { AT_PINNED, COUNTED, PENCIL_TEST, RAIL_LINKS, SECTIONS, SNIPPET, SOURCES } from "../../../components/umbrapen/data";
 
 <Rail frontmatter={frontmatter} sections={SECTIONS} links={RAIL_LINKS} />
 
@@ -53,9 +54,18 @@ import { AT_PINNED, COUNTED, RAIL_LINKS, SECTIONS, SNIPPET, SOURCES } from "../.
 <div>
 <Icon name="package-check" size={32} />
 <dt>What</dt>
-<dd>A working prototype. The iPad side is still a web page, used for development only, while I build a real app. There is nothing to download yet.</dd>
+<dd>A working prototype in two halves: the Windows program, and now a real app on the iPad. It comes to my iPad through TestFlight, Apple’s way to deliver test versions. There is still nothing to download.</dd>
 </div>
 </dl>
+
+<figure>
+<ul class="app-shots">
+<li><img src="/images/umbrapen/app-connect.webp" width="640" height="921" loading="lazy" decoding="async" alt="The app’s first screen, plum, with a large pencil. It says: Pair with your PC. Scan the code that Umbrapen shows on your PC." /><span><b>Connect</b>I scan the code that the PC shows, then choose Allow on the PC.</span></li>
+<li><img src="/images/umbrapen/app-draw.webp" width="640" height="921" loading="lazy" decoding="async" alt="The drawing screen, nearly black, with three pink lines that grow thicker. A bar at the left edge holds Eraser, Undo, Redo, Recenter, Clear lines and Lock bar." /><span><b>Draw</b>The screen stays dark. I choose which tools are on the bar, and which edge it sits at.</span></li>
+<li><img src="/images/umbrapen/app-set-the-pen.webp" width="640" height="921" loading="lazy" decoding="async" alt="A setting called Try it out, on pale pink. The same line is shown twice: thin under Before, thicker under Now. Buttons: Keep it, Start again, Use the old one." /><span><b>Set the pen</b>For a light hand: I draw three strokes, and the app turns less force into a full line.</span></li>
+</ul>
+<figcaption>Made by the app’s own tests on a simulated iPad, with made-up lines.</figcaption>
+</figure>
 
 <DelayFigure />
 </section>
@@ -67,29 +77,37 @@ import { AT_PINNED, COUNTED, RAIL_LINKS, SECTIONS, SNIPPET, SOURCES } from "../.
 A pen sample goes one way, through four steps. Anything that fails a check stops where it is.
 
 <ol class="sys">
-<li><b>Capture</b><span>The page reads position, pressure and tilt from the Pencil. It also spots two- and three-finger taps for undo and redo, which I’m still tuning.</span></li>
+<li><b>Capture</b><span>The app reads position, pressure and tilt from the Pencil. It also spots two- and three-finger taps for undo and redo.</span></li>
 <li><b>Seal</b><span>Samples are packed into frames and encrypted with this session’s key.</span></li>
 <li><b>Check</b><span>The PC drops repeats, frames over 250 ms old, and anyone who isn’t paired.</span></li>
 <li><b>Inject</b><span>Windows receives a pen with pressure and tilt, the way it would from a tablet.</span></li>
 </ol>
 
-On the PC I can choose how hard I have to press (Soft, Normal or Firm) and make the drawing area smaller.
+The pen starts on the largest part of the PC’s screen that has the iPad’s shape. With my fingers I can move that part anywhere, and pinch it larger or smaller. How hard I have to press is still a setting on the PC (Soft, Normal or Firm). It will move into the app, next to the one for a light hand.
 
-The network can reach the Windows program only when it’s needed. It opens one port when I click “Add iPad”, or resume after a pause, on one private network, and closes it when nothing needs it. When the PC is locked, asleep or on another desktop, it takes the pen away. So far that is tested only with simulated Windows events.
+The network can reach the Windows program only when it’s needed. It opens one port, on one private network, when I click “Add iPad” for a new iPad, “Connect iPad” for one that’s already paired, or go on after a pause. “Connect iPad” waits ten minutes. After a pause, the same iPad can come back for up to two. The builds I test with also wait ten minutes when they start.
+
+When the PC is locked, asleep or on another desktop, it takes the pen away. So far that is tested only with simulated Windows events.
+
+### The pencil shows the connection
+
+The PC’s window says how things stand with a pencil and its shadow. When the tip touches the shadow, the iPad is connected. Nothing fades in or out: the pencil moves from where it is to where it belongs.
+
+<PencilFigure />
+
+<Proof>A test slows the movement down, changes the state on the way, and requires that the pencil turns around from exactly where it is. With Windows’ animation effects off, it requires the pencil to be there at once (<a href={PENCIL_TEST}>the test</a>).</Proof>
 
 ### How it’s encrypted
 
-I didn’t invent any of it. Umbrapen follows the [Noise protocol](https://noiseprotocol.org/noise.html), with existing libraries on both sides: NSec on the PC, noble on the iPad’s page. The exact recipe is <code>Noise_NNpsk0_25519_<wbr />ChaChaPoly_SHA256</code>.
+I didn’t invent the encryption. Umbrapen follows the [Noise protocol](https://noiseprotocol.org/noise.html), with the building blocks from existing libraries on both sides: NSec on the PC, Apple’s CryptoKit in the app. The handshake code around them is my own, tested against a published example. The exact recipe is <code>Noise_NNpsk0_25519_<wbr />ChaChaPoly_SHA256</code>.
 
 <dl class="crypto">
-<div><dt>A shared secret</dt><dd>The first connection uses the 256-bit secret from the QR code. Once I choose Allow, the PC sends the iPad a key of its own over that encrypted connection, for reconnecting. Without the right secret, the PC refuses the first message (<a href={`${AT_PINNED}agent/tests/Session.Tests/Noise/NoiseHandshakeTests.cs#L70`}>the test</a>).</dd></div>
-<div><dt>New keys every time</dt><dd>For each connection, both sides also make throwaway X25519 keys. Someone who records the traffic and later gets hold of the stored key still can’t read it. Two connections with the same secret share no key (<a href={`${AT_PINNED}agent/tests/Session.Tests/Noise/NoiseHandshakeTests.cs#L52`}>the test</a>).</dd></div>
-<div><dt>Sealed messages</dt><dd>ChaCha20-Poly1305 encrypts every message and exposes any change to it. If one byte is altered, the message is dropped (<a href={`${AT_PINNED}agent/tests/Session.Tests/Envelope/SecureChannelTests.cs#L50`}>the test</a>).</dd></div>
-<div><dt>No replays</dt><dd>Every message has a number, and each number counts once. A recorded stroke can’t be sent again (<a href={`${AT_PINNED}agent/tests/Session.Tests/Envelope/SecureChannelTests.cs#L16`}>the test</a>).</dd></div>
-<div><dt>A known answer</dt><dd>The handshake matches a published example byte for byte (<a href={`${AT_PINNED}agent/tests/Session.Tests/Noise/NoiseHandshakeTests.cs#L14`}>the test</a>).</dd></div>
+<div><dt>A shared secret</dt><dd>The first connection uses the secret from the QR code. Once I choose Allow, the PC gives the iPad a key of its own for coming back. Without the right secret, the PC refuses the first message.</dd></div>
+<div><dt>New keys every time</dt><dd>Each connection also makes throwaway keys. Someone who records the traffic and later gets hold of the stored key still can’t read it.</dd></div>
+<div><dt>Sealed and counted</dt><dd>If one byte is altered, the message is dropped. Each message counts once, so a recorded stroke can’t be sent again.</dd></div>
 </dl>
 
-There’s one gap. The development page itself loads over plain http, so someone who can alter traffic on my network could change the page before it encrypts anything. The app I’m building is meant to close that gap. No outside expert has audited the design either.
+The app also closes a gap. The test page loads over plain http, so someone who can alter traffic on my network could change it before it encrypts anything. The app isn’t loaded from the PC like that; it comes signed, through Apple. No outside expert has audited the design.
 
 </section>
 
@@ -123,7 +141,7 @@ The PC doesn’t wait to be told. While the Pencil touches the glass, the iPad k
 
 <Problem icon="lock" title="An open door for as short as possible" ask="The safest port is one that isn’t open.">
 
-Umbrapen listens from “Add iPad” until the code runs out, I pause it, or the iPad has been gone for two minutes. It refuses a public network, and it refuses to guess between two private ones. Windows Firewall gets one rule, for one program and one port, from a script I read and ran once myself.
+Umbrapen listens only after I ask it to or go on after a pause, and never without an end: the code runs out, the ten minutes for a paired iPad are over, or the iPad has been gone for two minutes. A pause closes the port too. The builds I test with also listen when they start. Umbrapen refuses a public network, and it refuses to guess between two private ones. Windows Firewall gets one rule, for one program and one port, from a script I read and ran once myself.
 
 <Proof>Tests with a pretended network require that nothing listens without exactly one private network (<a href={`${AT_PINNED}agent/tests/App.Tests/ConnectionTests.cs#L70`}>the test</a>). The next section shows the port opening and closing on my PC.</Proof>
 
@@ -165,6 +183,22 @@ This is one short test of the web page, not a finished product’s number. Fast 
 ## What broke
 
 <ul class="items">
+<li>
+<Icon name="signpost" />
+<div>
+<h3>Asking for the PC by name</h3>
+<p>When the PC gets a new address, a paired iPad can’t find it. The plan was that the iPad asks for the PC by name. It had been reviewed for security, and no code was written. Then I tried it by hand on my home Wi-Fi. The iPad couldn’t find the PC, although the PC answered when asked on the PC itself. Where the question was lost, I don’t know.</p>
+<p class="lesson">Try the one thing a plan stands on before polishing the plan. The new one does without names.</p>
+</div>
+</li>
+<li>
+<Icon name="layers" />
+<div>
+<h3>Seven handles at a time</h3>
+<p>Development builds can show the PC’s screen on the iPad. A test that repeats a day’s work found that each time they did, 7 Windows handles stayed behind until the program closed. A handle is a small thing that a program borrows from Windows and should give back. Now it does.</p>
+<p class="lesson">Doing something once shows that it works, and only doing it again and again shows what it leaves behind.</p>
+</div>
+</li>
 <li>
 <Icon name="history" />
 <div>
@@ -213,7 +247,9 @@ A pen tablet shows the cursor while the pen floats above it, so you can see wher
 
 For a while, that settled it. I dropped the plan to sell it and didn’t pay Apple’s yearly fee.
 
-What brought me back was the drawing itself. The test page already works well enough in Krita that the next step, less delay and a cleaner line, needs a real app. So I paid the fee, and I’m building it now. It will be free while people test it. What comes after that is still open.
+What brought me back was the drawing itself. The test page already worked well enough in Krita that the next step, less delay and a cleaner line, needed a real app. So I paid the fee and built one. Development builds can now also show the PC’s screen under the Pencil. That is meant to take the guess out of where a line starts, but I haven’t measured whether it does.
+
+It will be free while people test it. What comes after that is still open.
 
 <p class="lesson">I had written down an aiming test for the first milestone, then built other things first. The question that can end an idea should be tested before anything else.</p>
 
@@ -224,10 +260,10 @@ What brought me back was the drawing itself. The test page already works well en
 ## How it’s checked
 
 <dl class="big">
-<div><dt>tests for the Windows program</dt><dd>2,377</dd></div>
-<div><dt>for the iPad’s page</dt><dd>1,307</dd></div>
-<div><dt>for the app’s Swift core</dt><dd>354</dd></div>
-<div><dt>decision records</dt><dd>19</dd></div>
+<div><dt>tests for the Windows program</dt><dd>2,967</dd></div>
+<div><dt>for the iPad’s test page</dt><dd>1,413</dd></div>
+<div><dt>for the app’s Swift core</dt><dd>408</dd></div>
+<div><dt>decision records</dt><dd>20</dd></div>
 </dl>
 
 ### Mutation testing with Stryker.NET
@@ -243,9 +279,9 @@ Most of the missed mutants were harmless, such as the wording of an error. 27 ne
 
 ### Who checks the code
 
-Much of the code is written with Claude, under my direction. That makes the checks matter more. A new test has to be seen failing before it counts. Changes to the network, pairing, encryption or pen input get a separate security review, by a reviewer that didn’t write them, before they’re committed. GitHub then builds and tests the Windows program again, and the app’s core on a Mac.
+Much of the code is written with Claude, under my direction. That makes the checks matter more. A new test has to be seen failing before it counts. Changes to the network, pairing, encryption or pen input get a separate security review, by a reviewer that didn’t write them, before they’re committed. GitHub then builds and tests the Windows program again, runs the test page’s tests, and tests the app’s core on a Mac.
 
-<p class="meta">Counted at commit {COUNTED.slice(0, 7)}. In a normal run, 19 of the Windows program’s tests are skipped, and so are 11 for the page.</p>
+<p class="meta">Counted at commit {COUNTED.slice(0, 7)}. In a normal run, 21 of the Windows program’s tests are skipped, and so are 43 for the page.</p>
 
 </section>
 
@@ -256,28 +292,15 @@ Much of the code is written with Claude, under my direction. That makes the chec
 <ul class="items plain">
 <li>
 <h3>Another drawing app</h3>
-<p>I could have built my own canvas and brushes. Krita already does that better than I would, so Umbrapen is only the pen.</p>
-<p><b>The cost:</b> I depend on other people’s programs, and some older ones can’t see the pen.</p>
+<p>Krita already does canvas and brushes better than I would, so Umbrapen is only the pen. <b>The cost:</b> I depend on other people’s programs, and some older ones can’t see the pen.</p>
 </li>
 <li>
 <h3>The real app first</h3>
-<p>I started with a throwaway web page to find out whether the idea works at all, before learning Swift and paying Apple.</p>
-<p><b>The cost:</b> I’m building the iPad side twice.</p>
-</li>
-<li>
-<h3>The free way around Apple’s fee</h3>
-<p>A free tool could have put the app on my iPad without a Mac. It signs in to Apple in an unofficial way, and I didn’t want my account to depend on that.</p>
-<p><b>The cost:</b> $99 a year.</p>
+<p>I started with a throwaway web page, to find out whether the idea works before learning Swift and paying Apple. <b>The cost:</b> I built the iPad side twice.</p>
 </li>
 <li>
 <h3>A server in the middle</h3>
-<p>With accounts and a server, it could work from anywhere and tell me how it’s used. I left both out, so I hold nothing of anyone’s that could leak.</p>
-<p><b>The cost:</b> both devices must be on the same network, and I learn about problems only when someone tells me.</p>
-</li>
-<li>
-<h3>Every drawing program at once</h3>
-<p>I picked two, Krita and Excalidraw, to get right first.</p>
-<p><b>The cost:</b> everything else gets only the basics for now.</p>
+<p>With accounts and a server, it could work from anywhere and tell me how it’s used. I left both out, so Umbrapen sends me nothing. <b>The cost:</b> both devices must be on the same network, and it can’t tell me about problems by itself. While I test, Apple’s TestFlight does pass on crash logs.</p>
 </li>
 </ul>
 

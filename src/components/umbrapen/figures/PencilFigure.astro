@@ -1,0 +1,39 @@
+---
+// The PC's window in four states: a pencil and its shadow. The built HTML shows "Waiting"; the buttons pick a state
+// (pencil-view.ts). Without JavaScript the four states are listed beside the drawing. States and places in pencil.ts.
+import { LINK_STATES, pencilArt } from "./pencil";
+import { PENCIL_CAPTION } from "./captions";
+import "./figures.css";
+
+const first = LINK_STATES[0];
+const art = pencilArt(first.pose);
+---
+
+<figure data-figure="pencil">
+  <div class="ub up">
+    <div class="ub-steps" role="group" aria-label="State of the connection">
+      {LINK_STATES.map((s) => <button type="button" data-state={s.id} aria-pressed={s === first ? "true" : "false"}>{s.name}</button>)}
+    </div>
+    <div class="up-win" aria-hidden="true">
+      <p class="up-bar">Umbrapen</p>
+      <div class="up-field">
+        <svg viewBox="0 0 200 300" focusable="false">
+          <path class="shadow" d={art.shadow} fill={art.shade}></path>
+          <path class="body" d={art.body}></path>
+          <path class="tip" d={art.tip} fill={art.point}></path>
+        </svg>
+        <p class="up-title">{first.title}</p>
+        <p class="up-text">{first.text}</p>
+      </div>
+    </div>
+    <p class="ub-say" aria-live="polite">{first.say}</p>
+    <ul class="ub-nojs">{LINK_STATES.map((s) => <li>{s.name}: {s.short}</li>)}</ul>
+  </div>
+  <figcaption>{PENCIL_CAPTION}</figcaption>
+</figure>
+
+<script>
+  import { whenVisible } from "../../../design/figure/lazy";
+  const el = document.querySelector<HTMLElement>('figure[data-figure="pencil"]');
+  if (el) whenVisible(el, () => void import("./pencil-view").then((m) => m.mount(el)));
+</script>

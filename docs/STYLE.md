@@ -174,8 +174,11 @@ as its card, so the card can become the page's header.
 | Metaphor | deep rust `#7a2810` | sonar rings | "play it by ear", Mrs Saint Delafield |
 | satisfactory-dash | `#141414` | belts, mirrored | "60 / min" with a hazard strip, Big Shoulders Stencil Display 800 |
 
-**Umbrapen** (the fourth card, added once its delay was measured) has a case page in the same frame: a deep teal box
-(`#0c4a54`); on its card the same drawing sits in the corner and moves only on hover or focus; a header drawing of a tablet and the PC's screen as its shadow (`src/components/umbrapen/umbra.ts`);
+**Umbrapen** (the fourth card, added once its delay was measured) has a case page in the same frame: a plum box
+(`#8c2f6b`, its shadows `#5f1d48`), the app's own colour; a header drawing of the iPad's dark screen and a pencil whose hard
+shadow runs into the PC (`src/components/umbrapen/umbra.ts`), flat and solid, so on its card it stays beside the words and
+moves only on hover or focus; on its page the pen is the site's rust and the PC plum (pink `#e79ac8` in the dark);
+its figure of the PC's window sets one title in Gabarito, the app's face (OFL, this page only);
 "press harder" behind the header, heavier letter by letter, in Fraunces (decoration, so an exception to "headings and
 brand only"); a two-dot rail marker; and a Proof line with no box, one pressure stroke down the margin with the PC's copy
 behind it (`.proof-side`, drawn on scroll where supported and on hover, still under reduced motion).

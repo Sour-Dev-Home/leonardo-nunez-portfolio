@@ -22,6 +22,8 @@ export interface Signature {
   mark: Mark;
   /** The rail marker. */
   marker: "ticket" | "item" | "ping" | "shadow";
+  /** A face that only a figure on the page uses, preloaded for the same reason as the mark's (markFontFile). */
+  figureFont?: string;
 }
 
 export const SIGNATURES: Record<string, Signature> = {
@@ -48,6 +50,7 @@ export const SIGNATURES: Record<string, Signature> = {
     motif: "umbra",
     mark: { kind: "press", text: "press harder" },
     marker: "shadow",
+    figureFont: "/fonts/gabarito-latin-700-normal.woff2",
   },
 };
 

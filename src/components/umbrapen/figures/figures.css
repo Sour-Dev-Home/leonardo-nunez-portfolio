@@ -1,4 +1,4 @@
-/* The three Umbrapen figures. Site tokens only. Not `.fig`: that is the worlds' dashed box (figure.css). Each figure's
+/* The four Umbrapen figures. Site tokens only, but for the PC's window in "the pencil and its shadow". Not `.fig`: that is the worlds' dashed box (figure.css). Each figure's
    first paint is finished markup; what needs a script is hidden where there is none (`scripting: none`). */
 .ub {
   border-radius: 10px;
@@ -231,7 +231,128 @@
   background: var(--accent);
 }
 
+/* ---------- the pencil and its shadow. The window's colours and faces are the PC program's own ---------- */
+@font-face {
+  font-family: "Gabarito";
+  src: url("/fonts/gabarito-latin-700-normal.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: optional;
+}
+.up {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 0 clamp(18px, 3vw, 28px);
+  align-items: start;
+}
+.up-win {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  overflow: hidden;
+  border: 1px solid var(--rule-soft);
+  border-radius: 9px;
+}
+.up-bar {
+  margin: 0;
+  padding: 7px 20px;
+  background: #fbfaf7;
+  color: #1c1b1a;
+  font: 600 13px / 1.5 "Segoe UI", system-ui, sans-serif;
+}
+.up-field {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  height: 390px;
+  padding: 0 20px 20px;
+  overflow: hidden;
+  background: #8c2f6b;
+  color: #fff;
+}
+.up-field svg {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 200px;
+  height: 300px;
+}
+.up-field .body {
+  fill: #f3ddea;
+}
+.up-title {
+  position: relative;
+  margin: 0 0 8px;
+  font: 700 34px / 1.03 Gabarito, "Segoe UI", sans-serif;
+}
+.up-text {
+  position: relative;
+  margin: 0;
+  min-height: 2.7em;
+  font: 400 16px / 1.35 "Segoe UI", system-ui, sans-serif;
+}
+.up .ub-steps {
+  grid-column: 2;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  margin: 0;
+}
+.up .ub-steps button {
+  padding: 0 16px;
+  border-color: var(--muted);
+  text-align: left;
+  transition:
+    background-color var(--dur-fast),
+    color var(--dur-fast);
+}
+.up .ub-steps button:hover {
+  border-color: var(--ink);
+}
+.up .ub-steps button[aria-pressed="true"] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+.up .ub-say {
+  grid-column: 2;
+  margin-top: 18px;
+  min-height: 9.6em;
+}
+.up .ub-nojs {
+  grid-column: 2;
+}
+@media (prefers-color-scheme: dark) {
+  .up-bar {
+    background: #1d1b1a;
+    color: #f2efea;
+  }
+}
+
 @media (max-width: 40rem) {
+  .up {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .up .ub-steps,
+  .up-win,
+  .up .ub-say,
+  .up .ub-nojs {
+    grid-column: 1;
+    grid-row: auto;
+  }
+  .up .ub-steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-bottom: 14px;
+  }
+  .up .ub-steps button {
+    text-align: center;
+  }
+  .up-field {
+    height: 370px;
+  }
+  .up .ub-say {
+    margin-top: 14px;
+    min-height: 4.9em;
+  }
   .ub-pair {
     grid-template-columns: minmax(0, 1fr);
   }

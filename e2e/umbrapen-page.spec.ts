@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 
 const PATH = "/projects/umbrapen";
 const fig = (page: Page, name: string) => page.locator(`figure[data-figure="${name}"]`);
@@ -24,7 +24,53 @@ test.describe("umbrapen figures", () => {
     await expect(fig(page, "pairing").locator("button").first()).toBeHidden();
     await expect(fig(page, "silence").locator(".ub-nojs li")).toHaveCount(3);
     await expect(fig(page, "silence").locator('input[type="range"]')).toBeHidden();
+    await expect(fig(page, "pencil").locator(".up-field .body")).toBeVisible();
+    await expect(fig(page, "pencil").locator(".ub-nojs li")).toHaveCount(4);
+    await expect(fig(page, "pencil").locator(".ub-nojs li").last()).toBeVisible();
+    await expect(fig(page, "pencil").locator("button").first()).toBeHidden();
     await context.close();
+  });
+
+  /** How far down the pencil's tip is, in the drawing's own units. */
+  const tipOf = (f: Locator) => f.locator(".tip").evaluate((tip) => Number(/L80 ([\d.]+)Z$/.exec(tip.getAttribute("d")!)![1]));
+
+  test("pencil: the keyboard picks a state, its sentence is announced and the pencil gets there", async ({ page }) => {
+    const f = await ready(page, "pencil");
+    await f.getByRole("button", { name: "Connected" }).press("Space");
+    await expect(f.locator("[aria-live]")).toHaveText("The iPad is connected. The pencil’s tip touches its shadow.");
+    await expect(f.getByRole("button", { name: "Connected" })).toHaveAttribute("aria-pressed", "true");
+    await expect(f.locator('button[aria-pressed="true"]')).toHaveCount(1);
+    await expect.poll(() => tipOf(f)).toBe(138);
+    await f.getByRole("button", { name: "No iPad" }).press("Enter");
+    await expect(f.locator(".shadow")).toBeHidden();
+    expect(await tipOf(f)).toBe(204);
+  });
+
+  test("pencil: turns around on the way, without a jump", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    const f = await ready(page, "pencil");
+    const way = await f.evaluate(async (figure) => {
+      const at = () => Number(/L80 ([\d.]+)Z$/.exec(figure.querySelector(".tip")!.getAttribute("d")!)![1]);
+      const press = (state: string) => figure.querySelector<HTMLButtonElement>(`button[data-state="${state}"]`)!.click();
+      press("none");
+      while (at() < 130) await new Promise(requestAnimationFrame);
+      const before = at();
+      press("paused");
+      return { before, after: at() };
+    });
+    expect(way.before).toBeLessThan(204);
+    expect(way.after).toBe(way.before);
+    await expect.poll(() => tipOf(f)).toBe(82);
+  });
+
+  test("pencil: is there at once under reduced motion", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const f = await ready(page, "pencil");
+    const tip = await f.evaluate((figure) => {
+      figure.querySelector<HTMLButtonElement>('button[data-state="paused"]')!.click();
+      return figure.querySelector(".tip")!.getAttribute("d");
+    });
+    expect(tip).toBe("M73.2 61H86.8L80 82Z");
   });
 
   test("delay: the keyboard moves the slider and clears, and a drawn line appears on both screens", async ({ page }) => {
@@ -125,7 +171,7 @@ test.describe("umbrapen header and Proof lines", () => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto(PATH);
     const strokes = page.locator(".proof-side svg");
-    await expect(strokes).toHaveCount(6);
+    await expect(strokes).toHaveCount(8);
     for (const s of await strokes.all()) {
       expect(await s.evaluate((el) => [getComputedStyle(el).animationName, getComputedStyle(el).clipPath])).toEqual(["none", "none"]);
     }

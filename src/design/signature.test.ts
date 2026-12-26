@@ -72,10 +72,22 @@ describe("signature fonts", () => {
 });
 
 describe("umbrapen's signature", () => {
-  it("has its own teal drawing, a mark in the site's own face (nothing extra to preload) and a two-dot marker", () => {
+  it("has its own plum drawing, a mark in the site's own face (nothing extra to preload) and a two-dot marker", () => {
     expect(SIGNATURES.umbrapen).toMatchObject({ motif: "umbra", marker: "shadow", mark: { kind: "press", text: "press harder" } });
     expect(markFontFile("umbrapen")).toBeUndefined();
-    expect(code).toMatch(/\[data-skin="umbrapen"\] \{[^}]*--sg-bg: #0c4a54/);
+    expect(code).toMatch(/\[data-skin="umbrapen"\] \{[^}]*--sg-bg: #8c2f6b[^}]*--sg-umbra: #5f1d48[^}]*--sg-screen: #1c1b1a/);
+  });
+
+  it("draws the PC in plum on its own page, and leaves the other pages' teal alone", () => {
+    const teals = [...code.matchAll(/(\.case-study\[data-sig[^{]*)\{\s*--sg-teal: (#\w+)/g)].map(([, selector, colour]) => [selector.trim(), colour]);
+    expect(teals).toEqual([
+      [".case-study[data-sig]", "#00707e"],
+      [".case-study[data-sig]", "#4fc6d0"],
+      ['.case-study[data-sig="umbrapen"]', "#8c2f6b"],
+      ['.case-study[data-sig="umbrapen"] .next', "#00707e"],
+      ['.case-study[data-sig="umbrapen"]', "#e79ac8"],
+      ['.case-study[data-sig="umbrapen"] .next', "#4fc6d0"],
+    ]);
   });
 
   it("draws the side-stroke Proof line under .proof-side only, so no other project's line changes", () => {

@@ -1,6 +1,8 @@
 // The figures' captions and fixed sizes, shared by the drawings, the views and the storyboards.
 export const DELAY_CAPTION =
-  "The rust dot is where the Pencil is. The teal dot is where the PC’s pen has got to. The distance between them is what you feel as lag. The slider is an illustration. It starts at 50 ms, about what one filmed test gave for Pencil to line in Krita.";
+  "The rust dot is where the Pencil is. The other dot is where the PC’s pen has got to. The distance between them is what you feel as lag. The slider is an illustration. It starts at 50 ms, about what one filmed test gave for Pencil to line in Krita.";
+export const PENCIL_CAPTION =
+  "Press the states in any order, also while the pencil is still on its way. The places, the colours and the time it takes (0.35 seconds) are the PC window’s. Its buttons are left out.";
 export const PAIRING_CAPTION = "Pairing, one step at a time.";
 export const SILENCE_CAPTION = "Drag to stop the network for longer.";
 /** The slider's first delay, in ms. */
