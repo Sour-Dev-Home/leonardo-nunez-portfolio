@@ -15,8 +15,12 @@ const APP = "https://github.com/Sour-Dev-Home/umbrapen/blob/56483e58fdae5134ee86
 const PENCIL_TEST = `${APP}agent/tests/App.Tests/WindowModelTests.Parts.cs#L216`;
 const PLAN = "https://github.com/Sour-Dev-Home/umbrapen/blob/8aaea29f6421e200114cc9f1b2d0c11d2f2aa633/docs/find-the-pc-again.md";
 
-// The website came later still: its tests and files are read from the commit that has them.
-const SITE = "https://github.com/Sour-Dev-Home/umbrapen/blob/812cfb03389e007f450df33159ec964f3033db68/";
+// The website came later still: its tests and files are read from the commit that has them, whichever it is.
+const SITE_FILES = [
+  "site/tests/check.test.ts#L98", "site/tests/check.test.ts#L127", "site/tests/release.test.ts#L26", "site/tests/workflow.test.ts#L41",
+  "docs/adr/0021-the-website-is-built-with-astro.md", "site/_headers", "docs/website.md",
+];
+const SITE_LINK = /^https:\/\/github\.com\/Sour-Dev-Home\/umbrapen\/blob\/([^/]+)\/(.+)$/;
 
 const doc = () => (distFileExists(FILE) ? page(FILE) : parse(""));
 const flat = (s: string | undefined) => (s ?? "").replace(/\s+/g, " ").trim();
@@ -163,17 +167,31 @@ describe("umbrapen case study", () => {
     expect(section, "the website section").not.toBeNull();
     const choices = section.querySelectorAll("ul.items li");
     expect(choices.map((c) => flat(c.querySelector("h3")?.text))).toEqual([
-      "Plain pages", "One script, allowed by its fingerprint", "One privacy text", "Uploaded by hand to Cloudflare",
+      "A small script first, then Astro", "One script, allowed by its fingerprint", "One privacy text", "Online only after my yes",
     ]);
     for (const c of choices) expect(flat(c.text)).toContain("The cost:");
     const found = "What the first look at the live site found: Cloudflare had switched on its own error reporting, which asks visitors’ browsers to report failed connections. The privacy page didn’t mention it, so I switched it off.";
     const text = flat(section.text);
     expect(text).toContain(found);
-    expect(text.indexOf(found)).toBeGreaterThan(text.indexOf("Uploaded by hand to Cloudflare"));
-    expect(text.indexOf("28 tests check the build.")).toBeGreaterThan(text.indexOf(found));
-    const hrefs = section.querySelectorAll("p.proof a").map((a) => a.getAttribute("href")!);
-    expect(hrefs.length).toBeGreaterThan(0);
-    for (const href of hrefs) expect(href).toContain(SITE);
+    expect(text.indexOf(found)).toBeGreaterThan(text.indexOf("Online only after my yes"));
+    expect(text.indexOf("The build stops at a dead link")).toBeGreaterThan(text.indexOf(found));
+    const files = section.querySelectorAll("p.proof a").map((a) => SITE_LINK.exec(a.getAttribute("href")!)?.[2]);
+    expect(files).toEqual([SITE_FILES[1], SITE_FILES[0], SITE_FILES[2], SITE_FILES[3]]);
+  });
+
+  it("no longer says that a script builds the site or that it is uploaded by hand", () => {
+    const text = flat(doc().querySelector("#website")?.text);
+    expect(text).toContain("So Astro with TypeScript builds it now.");
+    expect(text).toContain("At first I uploaded every change by hand.");
+    expect(text).not.toMatch(/135 KB|28 tests|a few clicks/);
+  });
+
+  // Fails on purpose until the change it describes is merged: see SITE_PINNED in src/components/umbrapen/data.ts.
+  it("reads the website's files from a real commit, not from the placeholder", () => {
+    const commits = doc().querySelectorAll("#website p.proof a").map((a) => SITE_LINK.exec(a.getAttribute("href")!)?.[1]);
+    expect(commits.length).toBeGreaterThan(0);
+    for (const commit of commits) expect(commit).toMatch(/^[0-9a-f]{40}$/);
+    expect(doc().toString()).not.toContain("AFTER-MERGE");
   });
 
   it("gives away no address of the host's own", () => {
@@ -206,9 +224,10 @@ describe("umbrapen case study", () => {
     expect(all[0]?.getAttribute("open")).toBeUndefined();
     const hrefs = doc().querySelectorAll('.case-study-body a[href*="/umbrapen/blob/"]').map((a) => a.getAttribute("href")!);
     expect(hrefs.length).toBeGreaterThan(5);
+    const site = SITE_LINK.exec(hrefs.find((h) => h.endsWith("/docs/website.md")) ?? "")?.[1];
     expect([...new Set(hrefs.filter((h) => !h.startsWith(BLOB)))].sort()).toEqual(
       [PENCIL_TEST, `${APP}agent/src/App/PencilPlace.cs`, `${APP}docs/adr/0014-tools-on-the-ipad.md`, `${APP}docs/adr/0018-waiting-for-a-paired-ipad.md`, PLAN,
-        ...["scripts/tests/test_site.py#L143", "scripts/tests/test_site.py#L224", "scripts/tests/test_site.py#L250", "site/build.py", "site/_headers", "docs/website.md"].map((f) => SITE + f)].sort(),
+        ...SITE_FILES.map((f) => `https://github.com/Sour-Dev-Home/umbrapen/blob/${site}/${f}`)].sort(),
     );
   });
 

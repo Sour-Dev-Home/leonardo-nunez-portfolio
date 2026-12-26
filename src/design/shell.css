@@ -200,11 +200,13 @@
 }
 /* Home's sections sit closer than the other pages': the heavy rule already parts them. */
 #work,
+#how,
 #more,
 #contact {
   padding-bottom: var(--space-6);
 }
 #work .section-head,
+#how .section-head,
 #more .section-head,
 #contact .section-head {
   gap: 0;
@@ -212,6 +214,7 @@
 }
 /* The Home section headings are one size down from the page's own h2, so "Selected work" and "More projects" fit. */
 #work h2,
+#how h2,
 #more h2,
 #contact h2 {
   font-size: var(--step-2);

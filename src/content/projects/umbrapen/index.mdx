@@ -268,26 +268,26 @@ Umbrapen has its own site, [umbrapen.com](https://umbrapen.com). It shows what t
 
 <ul class="items plain">
 <li>
-<h3>Plain pages</h3>
-<p>One Python script without outside packages builds them, so there is little to update; the whole folder is about 135 KB. <b>The cost:</b> no ready-made parts.</p>
+<h3>A small script first, then Astro</h3>
+<p>One Python script without a single package built the first version: the smallest thing that worked. But the site may grow, with help pages or a second language, and my script would have had to become what Astro already is. So Astro with TypeScript builds it now. Visitors notice nothing: old and new pages matched dot for dot. <b>The cost:</b> from no packages to four, plus all those they bring, and their updates.</p>
 </li>
 <li>
 <h3>One script, allowed by its fingerprint</h3>
-<p>Nothing loads from other sites, and the page tells the browser to run only that one script. <b>The cost:</b> no counting of visitors in the page.</p>
+<p>Nothing loads from other sites, and the page tells the browser to run only its own small script. <b>The cost:</b> no counting of visitors in the page.</p>
 </li>
 <li>
 <h3>One privacy text</h3>
 <p>The page is built from the project’s own privacy file, so I write it only once. <b>The cost:</b> the build accepts only simple formatting.</p>
 </li>
 <li>
-<h3>Uploaded by hand to Cloudflare</h3>
-<p>That way Cloudflare needs no access to Umbrapen’s repository. <b>The cost:</b> a few clicks for every change.</p>
+<h3>Online only after my yes</h3>
+<p>At first I uploaded every change by hand. Now GitHub builds one exact commit and waits for my approval. Only then does it get the key to Cloudflare, which opens this one site and nothing else. Cloudflare’s own GitHub app would have been easier, but it asks for write access to the repository. <b>The cost:</b> an approval for every release, and a key to renew.</p>
 </li>
 </ul>
 
 What the first look at the live site found: Cloudflare had switched on its own error reporting, which asks visitors’ browsers to report failed connections. The privacy page didn’t mention it, so I switched it off.
 
-<Proof>28 tests check the build. It stops at a dead link within the site (<a href={`${AT_SITE}scripts/tests/test_site.py#L250`}>the test</a>) and at a script from another site (<a href={`${AT_SITE}scripts/tests/test_site.py#L224`}>the test</a>), and before the release it leaves the download links out (<a href={`${AT_SITE}scripts/tests/test_site.py#L143`}>the test</a>).</Proof>
+<Proof>The build stops at a dead link within the site (<a href={`${AT_SITE}site/tests/check.test.ts#L127`}>the test</a>) and at a script from another site (<a href={`${AT_SITE}site/tests/check.test.ts#L98`}>the test</a>). Before the release it leaves the download links out (<a href={`${AT_SITE}site/tests/release.test.ts#L26`}>the test</a>). And in the release’s workflow, my approval comes before the key (<a href={`${AT_SITE}site/tests/workflow.test.ts#L41`}>the test</a>).</Proof>
 
 </section>
 

@@ -13,8 +13,13 @@ export const COUNTED = "b1df0b901dd110d0ccd153cdae11ef558e95af1c";
 const MUTANTS = "2e189464334829b3f3b6c2bfbb325a52fdf57014";
 export const AT_PINNED = `${REPO}/blob/${PINNED}/`;
 const AT_APP = `${REPO}/blob/${APP_PINNED}/`;
-/** The commit of the website's build, its tests and its headers, as "The website" describes them. */
-export const AT_SITE = `${REPO}/blob/812cfb03389e007f450df33159ec964f3033db68/`;
+/**
+ * The commit that brought the website's Astro build, its tests and its release workflow, as "The website" describes them.
+ * PLACEHOLDER until that change is merged: put its commit on main here (40 digits), and check the line numbers of the
+ * tests. tests/dist/umbrapen.test.ts fails while it says AFTER-MERGE, so the page can't go live without it.
+ */
+const SITE_PINNED = "COMMIT-AFTER-MERGE";
+export const AT_SITE = `${REPO}/blob/${SITE_PINNED}/`;
 /** The test behind the Proof line of "The pencil shows the connection". */
 export const PENCIL_TEST = `${AT_APP}agent/tests/App.Tests/WindowModelTests.Parts.cs#L216`;
 
@@ -102,10 +107,11 @@ export const SOURCES = [
   {
     title: "The website",
     links: [
-      { text: "test_it_refuses_dead_links_a_second_h1_and_a_bare_email_address", href: `${AT_SITE}scripts/tests/test_site.py#L250` },
-      { text: "test_it_refuses_what_loads_from_another_address", href: `${AT_SITE}scripts/tests/test_site.py#L224` },
-      { text: "test_before_the_release_there_is_no_link_to_a_store", href: `${AT_SITE}scripts/tests/test_site.py#L143` },
-      { text: "site/build.py", href: `${AT_SITE}site/build.py` },
+      { text: "it refuses dead links, a second h1, a bare email address and a page that it can’t read", href: `${AT_SITE}site/tests/check.test.ts#L127` },
+      { text: "it refuses what loads from another address, or what isn’t there", href: `${AT_SITE}site/tests/check.test.ts#L98` },
+      { text: "before the release there is no link to a store on any page", href: `${AT_SITE}site/tests/release.test.ts#L26` },
+      { text: "the approval comes before the key, and the site’s packages never run beside it", href: `${AT_SITE}site/tests/workflow.test.ts#L41` },
+      { text: "docs/adr/0021-the-website-is-built-with-astro.md", href: `${AT_SITE}docs/adr/0021-the-website-is-built-with-astro.md` },
       { text: "site/_headers", href: `${AT_SITE}site/_headers` },
       { text: "docs/website.md", href: `${AT_SITE}docs/website.md` },
     ],

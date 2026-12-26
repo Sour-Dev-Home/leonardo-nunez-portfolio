@@ -15,6 +15,14 @@ for (const { name, path } of pages) {
         document.querySelectorAll("img[src], video[poster]").length +
         new Set([...document.querySelectorAll("svg image[href]")].map((el) => el.getAttribute("href"))).size,
     );
+    // A lazy picture far down a long page is only asked for once the reader comes near it, so pass each one, then go back.
+    await page.evaluate(async () => {
+      for (const img of document.querySelectorAll('img[loading="lazy"]')) {
+        img.scrollIntoView({ behavior: "instant", block: "center" });
+        await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+      }
+      scrollTo({ top: 0, behavior: "instant" });
+    });
     await expect.poll(media.held).toBe(expected);
     // DOMContentLoaded doesn't wait for the stylesheet, though painting does. Measure the styled page, with its fonts.
     await page.waitForFunction(() =>

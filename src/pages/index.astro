@@ -3,6 +3,7 @@ import { getCollection } from "astro:content";
 import Shell from "../layouts/Shell.astro";
 import { Hero } from "../components/Hero";
 import { Projects } from "../components/Projects";
+import { HowIWork } from "../components/HowIWork";
 import { MoreProjects } from "../components/MoreProjects";
 import { Contact } from "../components/Contact";
 import { toProjects } from "../lib/projects";
@@ -30,6 +31,7 @@ const person = {
   <main id="content" tabindex="-1">
     <Hero />
     <Projects projects={projects} />
+    <HowIWork />
     <MoreProjects projects={projects} />
     <Contact />
   </main>
