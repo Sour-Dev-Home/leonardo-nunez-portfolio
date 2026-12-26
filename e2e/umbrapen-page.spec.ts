@@ -171,7 +171,7 @@ test.describe("umbrapen header and Proof lines", () => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto(PATH);
     const strokes = page.locator(".proof-side svg");
-    await expect(strokes).toHaveCount(8);
+    await expect(strokes).toHaveCount(10);
     for (const s of await strokes.all()) {
       expect(await s.evaluate((el) => [getComputedStyle(el).animationName, getComputedStyle(el).clipPath])).toEqual(["none", "none"]);
     }

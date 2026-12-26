@@ -1,5 +1,6 @@
 /* What the Umbrapen case study adds to the rail frame (case.css): the pictures of the app, the four steps, the recorded
-   run, the four counts, the bar of mutants and the closing lesson of "Why I nearly stopped". Site tokens only. */
+   run, the picture of the website, the four counts, the bar of mutants and the closing lesson of "Why I nearly
+   stopped". Site tokens only. */
 #start figure {
   margin-top: var(--space-7);
 }
@@ -36,6 +37,14 @@
   .app-shots b {
     margin-top: 0;
   }
+}
+
+.site-shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--rule-soft);
+  border-radius: 10px;
 }
 
 #system h3 {

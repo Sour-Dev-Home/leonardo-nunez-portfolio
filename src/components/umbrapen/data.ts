@@ -13,6 +13,8 @@ export const COUNTED = "b1df0b901dd110d0ccd153cdae11ef558e95af1c";
 const MUTANTS = "2e189464334829b3f3b6c2bfbb325a52fdf57014";
 export const AT_PINNED = `${REPO}/blob/${PINNED}/`;
 const AT_APP = `${REPO}/blob/${APP_PINNED}/`;
+/** The commit of the website's build, its tests and its headers, as "The website" describes them. */
+export const AT_SITE = `${REPO}/blob/812cfb03389e007f450df33159ec964f3033db68/`;
 /** The test behind the Proof line of "The pencil shows the connection". */
 export const PENCIL_TEST = `${AT_APP}agent/tests/App.Tests/WindowModelTests.Parts.cs#L216`;
 
@@ -24,6 +26,7 @@ export const SECTIONS = [
   { id: "measured", title: "What was measured", icon: "chart-no-axes-column" },
   { id: "broke", title: "What broke", icon: "bug" },
   { id: "limit", title: "Why I nearly stopped", icon: "octagon-x" },
+  { id: "website", title: "The website", icon: "monitor" },
   { id: "checked", title: "How it’s checked", icon: "list-checks" },
   { id: "tradeoffs", title: "Paths I didn’t take", icon: "scale" },
 ] as const;
@@ -95,6 +98,17 @@ export const SOURCES = [
   {
     title: "Why I nearly stopped",
     links: [{ text: "support.apple.com/120123", href: "https://support.apple.com/120123" }],
+  },
+  {
+    title: "The website",
+    links: [
+      { text: "test_it_refuses_dead_links_a_second_h1_and_a_bare_email_address", href: `${AT_SITE}scripts/tests/test_site.py#L250` },
+      { text: "test_it_refuses_what_loads_from_another_address", href: `${AT_SITE}scripts/tests/test_site.py#L224` },
+      { text: "test_before_the_release_there_is_no_link_to_a_store", href: `${AT_SITE}scripts/tests/test_site.py#L143` },
+      { text: "site/build.py", href: `${AT_SITE}site/build.py` },
+      { text: "site/_headers", href: `${AT_SITE}site/_headers` },
+      { text: "docs/website.md", href: `${AT_SITE}docs/website.md` },
+    ],
   },
   {
     title: "How it’s checked",
