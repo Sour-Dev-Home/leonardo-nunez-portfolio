@@ -81,12 +81,16 @@ world", and anything that could describe anyone.
 
 ## Case-study layout
 
-Two left edges and no third. The **page edge** holds headings, labels, dates, hung parts and
-wide figures. The **text edge** is `--hang` in from it (7rem from 64rem, 0 below) and holds
-reading text. Nothing starts anywhere else unless it is inside a table or a figure.
+One left edge: the page's name, headings, text, lists and figures all start on it and end on one right
+edge, in a 47.5rem column (the rail pages' text column). Nothing starts anywhere else unless it is
+inside an aside, a table or a figure.
 
-- `.wide`: a figure, table or `<Figure wide>` from the page edge to the text's right edge. Not
-  inside a `<details>`.
+The exception is a page with hung parts (`Hang`; today only `/kit`). From 64rem its text sits `--hang`
+(7rem) in from the headings, to make room for them. Without a hung part that margin is an empty gutter
+that reads as a mistake (the owner, 2026-12-26), so `prose.css` leaves it out.
+
+- `.wide`: a figure, table or `<Figure wide>` across the whole column, from the headings' left edge to the
+  text's right edge. Not inside a `<details>`.
 - `Hang` (`src/design/components`): `kind` is `quote`, `num`, `cost`, `note` or `turn`. An `aside`
   in the source directly before the paragraph it belongs to; from 40rem it floats left on the
   page edge and the paragraph wraps round it. Skip it when the paragraph is under five lines at
