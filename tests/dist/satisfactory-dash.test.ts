@@ -32,7 +32,7 @@ describe("satisfactory-dash case study: concept D", () => {
     expect(doc.querySelectorAll("h1")).toHaveLength(1);
     expect(doc.querySelectorAll("h1, h2, h3, h4")[0].tagName).toBe("H1");
     expect(rail.querySelector(".rail-facts")!.text.replace(/\s+/g, " ")).toContain("Shipped · public demo");
-    expect(rail.querySelector(".rail-facts")!.text.replace(/\s+/g, " ")).toContain("Last updated 17 Dec 2026");
+    expect(rail.querySelector(".rail-facts")!.text.replace(/\s+/g, " ")).toContain("Last updated 26 Dec 2026");
     expect(rail.querySelectorAll(".links a").map((a) => [a.getAttribute("aria-label"), a.getAttribute("href")])).toEqual([
       ["Code on GitHub", "https://github.com/Sour-Dev-Home/satisfactory-dash"],
       ["Open the demo", "https://demo.satis-manager.com"],

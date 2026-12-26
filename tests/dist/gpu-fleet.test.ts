@@ -22,7 +22,7 @@ describe("gpu-fleet case study: concept D", () => {
     expect(rail.querySelector(".rail-title")?.text.trim()).toBe("gpu-fleet");
     expect(doc.querySelector(".phead h1")?.text.trim()).toBe("gpu-fleet");
     expect(doc.querySelector(".phead .phead-lead")?.text.trim()).toBe(
-      "A job queue that runs GPU work on whatever hardware is free, for $0 in compute, without giving any worker a cloud key.",
+      "A job queue that runs GPU work on hardware I already have, for $0 in new GPU costs, without giving any worker a cloud key.",
     );
     expect(doc.querySelectorAll("h1")).toHaveLength(1);
     expect(doc.querySelectorAll("h1, h2, h3, h4")[0].tagName).toBe("H1");
