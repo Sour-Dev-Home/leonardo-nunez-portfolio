@@ -26,7 +26,7 @@ export const SECTIONS = [
   { id: "next", title: "What’s next", icon: "signpost" },
 ] as const;
 
-export const RAIL_LEAD = "A mod that speaks Metaphor: ReFantazio through a screen reader, with sound cues to find the way, so blind players can play it.";
+export const RAIL_LEAD = "A mod for blind players that speaks Metaphor: ReFantazio through a screen reader, with sound cues to find the way.";
 
 /** The icon-only links under the nav. Each has an aria-label. */
 export const RAIL_LINKS = [
@@ -104,7 +104,7 @@ export const SOURCES: SourceGroup[] = [
     ],
   },
   {
-    title: "One voice, and no line lost",
+    title: "One voice, and no burst cut short",
     links: [at("Test: a burst of five queued lines is heard in order", "tests/Metaphor.Core.Tests/Announcements/PacedBackendTests.cs", "L26-L45")],
   },
   {

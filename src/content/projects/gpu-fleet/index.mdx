@@ -1,9 +1,9 @@
 ---
 name: gpu-fleet
 summary: >-
-  A $0-compute GPU job broker for whatever hardware is free; it has described real cutscenes on my PC, my laptop and Colab.
+  A GPU job broker with no new GPU bill; it has described real cutscenes on my PC, my laptop and prepaid Colab time.
 description: >-
-  A job broker that farms GPU work out to whatever hardware is free (my PC and laptop, Colab, Cloud Run, Kubernetes, homelab VMs) with leases, retries and content-addressed results, for $0 in compute. Workers pull jobs and never hold cloud keys; copyrighted footage only reaches machines I control, with two exceptions: a one-off Gemini test on chapter 1, and the frames and scene text sent to Claude to write the descriptions. It describes a game's cutscenes for an accessibility mod: 89 shots in 12 minutes on two GPUs, then chapter 1's pass 1. Its vision model was chosen by measurement: blind-judged against an answer key I checked by hand, with the same frames and instruction, the local Qwen3-VL 8B caught 56% of real events and Claude Opus 83%, and no change to the 8B's frames, data or self-checks beat its plain prompt, so the gap is the model, not the input. The description step now runs Claude Sonnet through Claude Code on my own subscription. A learning project for AWS, Google Cloud, Terraform, Ansible, Docker and Kubernetes.
+  A job broker that farms GPU work out to whatever hardware is free (my PC and laptop, Colab, Cloud Run, Kubernetes, homelab VMs) with leases, retries and content-addressed results. The GPU work adds $0 to the bill: it runs on my own graphics card and on Colab units bought in advance; the database costs about $9 a month. Workers pull jobs and never hold cloud keys; copyrighted footage only reaches machines I control, with two exceptions: a one-off Gemini test on chapter 1, and the frames and scene text sent to Claude to write the descriptions. It describes a game's cutscenes for an accessibility mod: 89 shots in 12 minutes on two GPUs, then chapter 1's pass 1. Its vision model was chosen by measurement: blind-judged against an answer key I checked by hand, with the same frames and instruction, the local Qwen3-VL 8B caught 56% of real events and Claude Opus 83%, and no change to the 8B's frames, data or self-checks beat its plain prompt, so the gap is the model, not the input. The description step now runs Claude Sonnet through Claude Code on my own subscription. A learning project for AWS, Google Cloud, Terraform, Ansible, Docker and Kubernetes.
 status: in-progress
 statusLabel: Core shipped · extending
 stack: [Python, FastAPI, PostgreSQL, Terraform, Google Cloud Run, AWS S3, Kubernetes (GKE Autopilot + KEDA), Ansible, Docker, Proxmox, Ollama, Qwen3-VL, OpenTelemetry]
@@ -13,7 +13,7 @@ repoUrl: https://github.com/Sour-Dev-Home/gpu-fleet
 emphasis: primary
 order: 1
 fact: "The first real batch: 89 of 89 jobs done in 12 minutes, on two GPUs."
-updated: 2026-12-17
+updated: 2026-12-26
 frame: rail
 ogImage: /og/gpu-fleet.png
 ogImageAlt: "gpu-fleet: 89 shots described in 11 minutes 59 seconds on two GPUs."
@@ -46,7 +46,7 @@ import { AT_PINNED, RAIL_LINKS, RUNS, SECTIONS, SOURCES } from "../../../compone
 <div>
 <Icon name="heart-handshake" size={32} />
 <dt>Why</dt>
-<dd>Blind players can’t follow a cutscene they can’t see. My <a href="/projects/metaphor-refantazio">Metaphor: ReFantazio accessibility mod</a> needs every cutscene described, and that takes many small GPU jobs. I run it on hardware and credits I already have, not on a metered compute bill.</dd>
+<dd>Blind players can’t follow a cutscene they can’t see. My <a href="/projects/metaphor-refantazio">Metaphor: ReFantazio accessibility mod</a> needs every cutscene described, and that takes many small GPU jobs. The $0 covers the GPU work: it runs on my own graphics card and on Colab units I bought in advance. The database costs about $9 a month.</dd>
 </div>
 <div>
 <Icon name="users" size={32} />
@@ -56,7 +56,7 @@ import { AT_PINNED, RAIL_LINKS, RUNS, SECTIONS, SOURCES } from "../../../compone
 <div>
 <Icon name="route" size={32} />
 <dt>How</dt>
-<dd>A broker hands out jobs, and any machine that’s free asks for one: my PC, my laptop, Colab and cloud backends. No worker holds a cloud key, and each result is named by a hash of what went into it, so the same work lands in the same file.</dd>
+<dd>A broker hands out jobs, and any machine that’s free asks for one: my PC, my laptop, Colab and cloud backends. No worker holds a cloud key, and each result is named by a hash of what went into it, so the same work is stored only once.</dd>
 </div>
 <div>
 <Icon name="package-check" size={32} />
@@ -100,7 +100,7 @@ The claim is one SQL statement. It locks the oldest free job the worker is clear
 
 There is no clean-up process. A dead worker stops renewing its lease, and the next claim hands the job out again with a new token. The old token no longer counts.
 
-If both workers finish anyway, they write the same file, because a result’s name is a hash of what went into it. That’s why “at least once” delivery is enough.
+If both workers finish anyway, only the first stored result is kept: its name is a hash of what went into the job, and a second is never written over it. For these jobs, that makes “at least once” delivery enough.
 
 <CodeSnippet file={RESULT_KEY.file} href={RESULT_KEY.href} code={RESULT_KEY.code} />
 

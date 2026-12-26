@@ -247,7 +247,7 @@ describe("home page: the hero", () => {
 
   it("states the mod's reach as released: a screen reader, from a new game to the royal capital", () => {
     const text = doc.text;
-    expect(text).toContain("Lets blind players play Metaphor: ReFantazio with a screen reader, from a new game to the royal capital.");
+    expect(text).toContain("Speaks Metaphor: ReFantazio through a screen reader, from a new game to the royal capital. Made for blind players.");
     expect(text).not.toContain("playable blind");
   });
 

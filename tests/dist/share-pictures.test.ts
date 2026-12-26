@@ -13,7 +13,7 @@ describe("share pictures", () => {
     ["index.html", "Leonardo Nunez. I build software with AI coding agents and run it in production."],
     ["about.html", "Leonardo Nunez. I build software with AI coding agents and run it in production."],
     ["projects/gpu-fleet.html", "gpu-fleet: 89 shots described in 11 minutes 59 seconds on two GPUs."],
-    ["projects/metaphor-refantazio.html", "Metaphor: ReFantazio accessibility mod. The game spoken and played by ear."],
+    ["projects/metaphor-refantazio.html", "Metaphor: ReFantazio accessibility mod. The game, spoken, with tones to find the way."],
   ])("%s describes its picture, once", (file, alt) => {
     const doc = page(file);
     expect(doc.querySelectorAll('meta[property="og:image:alt"]')).toHaveLength(1);
