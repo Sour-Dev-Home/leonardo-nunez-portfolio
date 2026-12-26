@@ -1,36 +1,28 @@
 import { expect, test } from "@playwright/test";
 import { PAGES, RAIL_PAGES, pageTag } from "./pages";
 
-// Two left edges and no third (docs/STYLE.md, "Case-study layout"). The page edge holds headings, hung parts and
-// wide figures; the text edge is --hang (7rem from 64rem, 0 below) in from it and holds reading text.
+// One left edge (docs/STYLE.md, "Case-study layout"): headings, text, lists and figures all start on it. Only a page
+// with hung parts (today the kit) sets its text in from the headings, to make room for them.
 // The rail pages (concept D, RAIL_PAGES) have no head, hung parts or "On this page" list. Their layout is checked in
-// gpu-fleet-page.spec.ts and satisfactory-dash-page.spec.ts. The other case studies are checked here exactly as before.
+// gpu-fleet-page.spec.ts and satisfactory-dash-page.spec.ts.
 const STUDIES = PAGES.filter(({ path, name }) => path.startsWith("/projects/") && !RAIL_PAGES.includes(name));
 
 for (const { name, path } of STUDIES) {
-  test(`${name}: headings, hung parts and wide figures share one left edge; text sits 112px in`, { tag: pageTag(name) }, async ({ page }) => {
+  test(`${name}: every block shares one left and one right edge, under the page's name`, { tag: pageTag(name) }, async ({ page }) => {
     await page.goto(path, { waitUntil: "networkidle" });
-    const width = page.viewportSize()!.width;
-    const edges = await page.evaluate(() => {
-      const left = (el: Element) => Math.round(el.getBoundingClientRect().left);
-      const visible = (el: Element) => (el as HTMLElement).offsetParent !== null;
+    const m = await page.evaluate(() => {
+      const edges = (el: Element) => ({ left: Math.round(el.getBoundingClientRect().left), right: Math.round(el.getBoundingClientRect().right) });
       return {
-        page: [...document.querySelectorAll(".case-study-body h2, .case-study-body .hang, .case-study-body .wide")].filter(visible).map(left),
-        text: [...document.querySelectorAll(".case-study-body > p")].filter(visible).map(left),
+        name: edges(document.querySelector(".cs-head h1")!).left,
+        blocks: [...document.querySelectorAll(".case-study-body > *")]
+          .filter((el) => (el as HTMLElement).offsetParent !== null)
+          .map((el) => ({ tag: `${el.tagName}.${el.className}`, ...edges(el) })),
       };
     });
-    expect(edges.page.length).toBeGreaterThan(0);
-    expect(edges.text.length).toBeGreaterThan(0);
-    const all = new Set([...edges.page, ...edges.text]);
-    if (width >= 1024) {
-      expect([...all].sort((a, b) => a - b)).toHaveLength(2);
-      const [a, b] = [...all].sort((x, y) => x - y);
-      expect(b - a).toBe(112);
-      expect(new Set(edges.page).size).toBe(1);
-      expect(new Set(edges.text).size).toBe(1);
-      expect(edges.text[0]).toBeGreaterThan(edges.page[0]);
-    } else {
-      expect(all.size).toBe(1);
+    expect(m.blocks.length).toBeGreaterThan(5);
+    for (const b of m.blocks) {
+      expect(b.left, `${b.tag} starts under the page's name`).toBe(m.name);
+      expect(b.right, `${b.tag} ends where the others end`).toBe(m.blocks[0].right);
     }
   });
 
