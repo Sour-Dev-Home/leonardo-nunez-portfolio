@@ -27,7 +27,7 @@ import PairingFigure from "../../../components/umbrapen/figures/PairingFigure.as
 import PencilFigure from "../../../components/umbrapen/figures/PencilFigure.astro";
 import SilenceFigure from "../../../components/umbrapen/figures/SilenceFigure.astro";
 import "../../../components/umbrapen/page.css";
-import { AT_PINNED, COUNTED, PENCIL_TEST, RAIL_LINKS, SECTIONS, SNIPPET, SOURCES } from "../../../components/umbrapen/data";
+import { AT_PINNED, AT_SITE, COUNTED, PENCIL_TEST, RAIL_LINKS, SECTIONS, SNIPPET, SOURCES } from "../../../components/umbrapen/data";
 
 <Rail frontmatter={frontmatter} sections={SECTIONS} links={RAIL_LINKS} />
 
@@ -252,6 +252,44 @@ What brought me back was the drawing itself. The test page already worked well e
 It will be free while people test it. What comes after that is still open.
 
 <p class="lesson">I had written down an aiming test for the first milestone, then built other things first. The question that can end an idea should be tested before anything else.</p>
+
+</section>
+
+<section id="website">
+
+## The website
+
+Umbrapen has its own site, [umbrapen.com](https://umbrapen.com). It shows what the app does, will link to both downloads once Umbrapen is released, and holds the privacy and support pages that the app stores ask for.
+
+<figure class="site-shot">
+<img src="/images/umbrapen/website-start.webp" width="1280" height="760" loading="lazy" decoding="async" alt="The start page of umbrapen.com, plum. It says: Your iPad as a pen tablet for Windows. Not out yet. It’s being tested. Beside it, a drawn iPad and monitor show the same pink leaf." />
+<figcaption>The start page, before the release.</figcaption>
+</figure>
+
+<ul class="items plain">
+<li>
+<h3>A small script first, then Astro</h3>
+<p>One Python script without a single package built the first version: the smallest thing that worked. But the site may grow, with help pages or a second language, and my script would have had to become what Astro already is. So Astro with TypeScript builds it now. Visitors notice nothing: old and new pages matched dot for dot. <b>The cost:</b> from no packages to four, plus all those they bring, and their updates.</p>
+</li>
+<li>
+<h3>One script, allowed by its fingerprint</h3>
+<p>Nothing loads from other sites, and the page tells the browser to run only its own small script. <b>The cost:</b> no counting of visitors in the page.</p>
+</li>
+<li>
+<h3>One privacy text</h3>
+<p>The page is built from the project’s own privacy file, so I write it only once. <b>The cost:</b> the build accepts only simple formatting.</p>
+</li>
+<li>
+<h3>Online only after my yes</h3>
+<p>At first I uploaded every change by hand. Now GitHub builds one exact commit and waits for my approval. Only then does it get the key to Cloudflare, which opens this one site and nothing else. Cloudflare’s own GitHub app would have been easier, but it asks for write access to the repository. <b>The cost:</b> an approval for every release, and a key to renew.</p>
+</li>
+</ul>
+
+What the first look at the live site found: Cloudflare had switched on its own error reporting, which asks visitors’ browsers to report failed connections. The privacy page didn’t mention it, so I switched it off.
+
+**Trying to get past my own approval.** AI agents prepare the releases, so they must not be able to approve one. Before the real key went in, an agent tried with a dummy: approve a release itself, change the rules, list the stored secrets, overwrite one, start from another branch. GitHub refused each time (<a href={`${AT_SITE}docs/website.md#set-up-once`}>the tries and the answers</a>). The practice run also caught a mistake of mine: I had saved the dummy as a variable, which stays readable in the settings, and not as a secret.
+
+<Proof>The build stops at a dead link within the site (<a href={`${AT_SITE}site/tests/check.test.ts#L127`}>the test</a>) and at a script from another site (<a href={`${AT_SITE}site/tests/check.test.ts#L98`}>the test</a>). Before the release it leaves the download links out (<a href={`${AT_SITE}site/tests/release.test.ts#L26`}>the test</a>). And in the release’s workflow, my approval comes before the key (<a href={`${AT_SITE}site/tests/workflow.test.ts#L41`}>the test</a>).</Proof>
 
 </section>
 

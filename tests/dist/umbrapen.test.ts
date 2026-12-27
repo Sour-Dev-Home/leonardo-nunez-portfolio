@@ -15,6 +15,14 @@ const APP = "https://github.com/Sour-Dev-Home/umbrapen/blob/56483e58fdae5134ee86
 const PENCIL_TEST = `${APP}agent/tests/App.Tests/WindowModelTests.Parts.cs#L216`;
 const PLAN = "https://github.com/Sour-Dev-Home/umbrapen/blob/8aaea29f6421e200114cc9f1b2d0c11d2f2aa633/docs/find-the-pc-again.md";
 
+// The website came later still: its tests and files are read from the commit that has them, whichever it is.
+const SITE_FILES = [
+  "site/tests/check.test.ts#L98", "site/tests/check.test.ts#L127", "site/tests/release.test.ts#L26", "site/tests/workflow.test.ts#L41",
+  "docs/adr/0021-the-website-is-built-with-astro.md", "site/_headers", "docs/website.md",
+  "docs/website.md#set-up-once",
+];
+const SITE_LINK = /^https:\/\/github\.com\/Sour-Dev-Home\/umbrapen\/blob\/([^/]+)\/(.+)$/;
+
 const doc = () => (distFileExists(FILE) ? page(FILE) : parse(""));
 const flat = (s: string | undefined) => (s ?? "").replace(/\s+/g, " ").trim();
 const body = () => flat(doc().querySelector(".case-study-body")?.text);
@@ -134,15 +142,77 @@ describe("umbrapen case study", () => {
     expect(text).not.toContain("The case page");
   });
 
-  it("has the eight sections of its rail, in order", () => {
-    const ids = ["start", "system", "problems", "measured", "broke", "limit", "checked", "tradeoffs"];
+  it("puts the website section right before how it's checked, and in the rail", () => {
+    const ids = doc().querySelectorAll(".rail-main > section").map((s) => s.getAttribute("id"));
+    expect(ids.indexOf("website")).toBe(ids.indexOf("checked") - 1);
+    expect(flat(doc().querySelector('.rail nav a[href="#website"]')?.text)).toBe("The website");
+  });
+
+  it("links to the website and pictures its start page, described and small", async () => {
+    const section = doc().querySelector("#website");
+    expect(section?.querySelector('a[href="https://umbrapen.com"]')?.text).toBe("umbrapen.com");
+    const picture = section!.querySelector("figure img")!;
+    expect(picture.getAttribute("alt")!.length).toBeGreaterThan(40);
+    expect(picture.getAttribute("loading")).toBe("lazy");
+    const file = join(process.cwd(), "dist", picture.getAttribute("src")!);
+    const meta = await sharp(file).metadata();
+    expect(meta.format).toBe("webp");
+    expect([meta.width, meta.height].map(String)).toEqual([picture.getAttribute("width"), picture.getAttribute("height")]);
+    expect(meta.width).toBe(1280);
+    expect([meta.exif, meta.xmp, meta.iptc]).toEqual([undefined, undefined, undefined]);
+    expect(statSync(file).size).toBeLessThanOrEqual(60_000);
+  });
+
+  it("names four choices with their cost, what the first look found, and then the proof", () => {
+    const section = doc().querySelector("#website")!;
+    expect(section, "the website section").not.toBeNull();
+    const choices = section.querySelectorAll("ul.items li");
+    expect(choices.map((c) => flat(c.querySelector("h3")?.text))).toEqual([
+      "A small script first, then Astro", "One script, allowed by its fingerprint", "One privacy text", "Online only after my yes",
+    ]);
+    for (const c of choices) expect(flat(c.text)).toContain("The cost:");
+    const found = "What the first look at the live site found: Cloudflare had switched on its own error reporting, which asks visitors’ browsers to report failed connections. The privacy page didn’t mention it, so I switched it off.";
+    const text = flat(section.text);
+    expect(text).toContain(found);
+    expect(text.indexOf(found)).toBeGreaterThan(text.indexOf("Online only after my yes"));
+    const tries = text.indexOf("GitHub refused each time (the tries and the answers).");
+    expect(tries).toBeGreaterThan(text.indexOf(found));
+    const link = section.querySelectorAll("a").find((a) => flat(a.text) === "the tries and the answers");
+    expect(SITE_LINK.exec(link!.getAttribute("href")!)?.[2]).toBe("docs/website.md#set-up-once");
+    expect(text.indexOf("The build stops at a dead link")).toBeGreaterThan(tries);
+    const files = section.querySelectorAll("p.proof a").map((a) => SITE_LINK.exec(a.getAttribute("href")!)?.[2]);
+    expect(files).toEqual([SITE_FILES[1], SITE_FILES[0], SITE_FILES[2], SITE_FILES[3]]);
+  });
+
+  it("no longer says that a script builds the site or that it is uploaded by hand", () => {
+    const text = flat(doc().querySelector("#website")?.text);
+    expect(text).toContain("So Astro with TypeScript builds it now.");
+    expect(text).toContain("At first I uploaded every change by hand.");
+    expect(text).not.toMatch(/135 KB|28 tests|a few clicks/);
+  });
+
+  // Fails on purpose until the change it describes is merged: see SITE_PINNED in src/components/umbrapen/data.ts.
+  it("reads the website's files from a real commit, not from the placeholder", () => {
+    const commits = doc().querySelectorAll("#website p.proof a").map((a) => SITE_LINK.exec(a.getAttribute("href")!)?.[1]);
+    expect(commits.length).toBeGreaterThan(0);
+    for (const commit of commits) expect(commit).toMatch(/^[0-9a-f]{40}$/);
+    expect(doc().toString()).not.toContain("AFTER-MERGE");
+  });
+
+  it("gives away no address of the host's own", () => {
+    expect(doc().querySelector("#website"), "the website section").not.toBeNull();
+    expect(doc().toString()).not.toMatch(/workers\.dev|pages\.dev/i);
+  });
+
+  it("has the nine sections of its rail, in order", () => {
+    const ids = ["start", "system", "problems", "measured", "broke", "limit", "website", "checked", "tradeoffs"];
     expect(doc().querySelectorAll(".rail-main > section").map((s) => s.getAttribute("id"))).toEqual(ids);
     expect(doc().querySelectorAll(".rail nav a").map((a) => a.getAttribute("href"))).toEqual(ids.map((i) => `#${i}`));
   });
 
   it("ends the pencil's part and each hard problem with a side-stroke Proof line, linked at a fixed commit", () => {
     const proofs = doc().querySelectorAll("p.proof");
-    expect(proofs).toHaveLength(4);
+    expect(proofs).toHaveLength(5);
     expect(doc().querySelectorAll("#problems p.proof")).toHaveLength(3);
     expect(doc().querySelectorAll("#system p.proof a").map((a) => a.getAttribute("href"))).toEqual([PENCIL_TEST]);
     for (const a of doc().querySelectorAll("#problems p.proof a")) expect(a.getAttribute("href")).toContain(BLOB);
@@ -159,8 +229,10 @@ describe("umbrapen case study", () => {
     expect(all[0]?.getAttribute("open")).toBeUndefined();
     const hrefs = doc().querySelectorAll('.case-study-body a[href*="/umbrapen/blob/"]').map((a) => a.getAttribute("href")!);
     expect(hrefs.length).toBeGreaterThan(5);
+    const site = SITE_LINK.exec(hrefs.find((h) => h.endsWith("/docs/website.md")) ?? "")?.[1];
     expect([...new Set(hrefs.filter((h) => !h.startsWith(BLOB)))].sort()).toEqual(
-      [PENCIL_TEST, `${APP}agent/src/App/PencilPlace.cs`, `${APP}docs/adr/0014-tools-on-the-ipad.md`, `${APP}docs/adr/0018-waiting-for-a-paired-ipad.md`, PLAN].sort(),
+      [PENCIL_TEST, `${APP}agent/src/App/PencilPlace.cs`, `${APP}docs/adr/0014-tools-on-the-ipad.md`, `${APP}docs/adr/0018-waiting-for-a-paired-ipad.md`, PLAN,
+        ...SITE_FILES.map((f) => `https://github.com/Sour-Dev-Home/umbrapen/blob/${site}/${f}`)].sort(),
     );
   });
 

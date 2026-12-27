@@ -1,0 +1,155 @@
+/* "How I work" on Home: one real change in five numbered steps. The same 15rem name column, heavy top rule and hairlines
+   as "More projects" (work.css), so the two lists line up. */
+#how {
+  /* A passed test: the teal of the project drawings (signature.css). */
+  --how-passed: #00707e;
+}
+@media (prefers-color-scheme: dark) {
+  #how {
+    --how-passed: #4fc6d0;
+  }
+}
+
+.how-lead {
+  margin: 0 0 var(--space-5);
+  font: var(--w-light) var(--step-2) / 1.12 var(--font-display);
+  font-variation-settings: var(--display-axes);
+  letter-spacing: -0.025em;
+  color: var(--ink);
+}
+.how-lead b {
+  display: inline-block; /* the heavy half stays on one line */
+  font-weight: var(--w-black);
+}
+
+.how-steps {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  border-top: var(--rule-heavy) solid var(--rule);
+}
+.how-steps > li {
+  display: grid;
+  grid-template-columns: 2.75rem minmax(0, 1fr);
+  align-items: baseline;
+  row-gap: var(--space-2);
+  padding: var(--space-4) 0;
+  border-bottom: 1px solid var(--rule-soft);
+}
+.how-steps > li:last-child {
+  border-bottom: 0; /* the heavy rule of "Who does what" follows */
+}
+.how-n {
+  font: var(--w-black) var(--step-3) / 0.9 var(--font-display);
+  font-variation-settings: var(--display-axes);
+  font-variant-numeric: lining-nums;
+  color: var(--accent);
+}
+.how-steps h3 {
+  margin: 0;
+  font-weight: var(--w-black);
+}
+.how-text {
+  grid-column: 2;
+  max-width: var(--measure);
+}
+.how-text > p {
+  margin: 0;
+}
+.how-text > .how-measured {
+  margin-top: var(--space-2);
+  font-weight: 650;
+  color: var(--ink);
+}
+
+/* The same test, red and then green: one name, two results. */
+.how-test {
+  margin: var(--space-4) 0 var(--space-2);
+}
+.how-test code {
+  display: block;
+  text-wrap: balance;
+  padding: 0;
+  background: none;
+  font-size: var(--step--1);
+  color: var(--ink);
+}
+.how-test ol {
+  list-style: none;
+  padding: 0;
+  margin: var(--space-3) 0 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.how-test li {
+  padding-top: var(--space-2);
+  border-top: var(--rule-heavy) solid currentColor;
+  font-size: var(--step--1);
+}
+.how-test li b {
+  display: block;
+  font: var(--w-black) var(--step-1) / 1.15 var(--font-display);
+  font-variation-settings: var(--display-axes);
+}
+.how-test .is-failed {
+  color: var(--fail);
+}
+.how-test .is-passed {
+  color: var(--how-passed);
+}
+
+.how-text > .how-proof {
+  margin-top: var(--space-1);
+}
+.how-proof a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem; /* a 44 px tap target */
+  font-weight: 600;
+}
+
+/* Who does what: two rows in the steps' own columns, set apart by a heavy rule. */
+.how-split {
+  margin: var(--space-4) 0 0;
+  border-top: var(--rule-heavy) solid var(--rule);
+}
+.how-split > div {
+  display: grid;
+  gap: var(--space-1) var(--space-5);
+  padding: var(--space-4) 0;
+}
+.how-split > div + div {
+  border-top: 1px solid var(--rule-soft);
+}
+.how-split dt {
+  font: var(--w-black) var(--step-1) / 1.15 var(--font-display);
+  font-variation-settings: var(--display-axes);
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+.how-split dd {
+  margin: 0;
+}
+
+@media (min-width: 48rem) {
+  .how-steps > li {
+    /* 15rem and the gap of `.more li`, with the number inside it */
+    grid-template-columns: 3rem 12rem minmax(0, 1fr);
+    padding: var(--space-5) 0;
+  }
+  /* The tall number hangs from the first line, so it leaves no gap above the words. */
+  .how-n {
+    height: 1.75rem;
+    line-height: 1.75rem;
+    translate: 0 0.7rem;
+    align-self: start;
+  }
+  .how-text {
+    grid-column: 3;
+    padding-left: var(--space-5);
+  }
+  .how-split > div {
+    grid-template-columns: 15rem minmax(0, 1fr);
+    align-items: baseline;
+  }
+}

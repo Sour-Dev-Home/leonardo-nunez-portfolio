@@ -109,7 +109,7 @@
 }
 @media (min-width: 48rem) {
   .more li {
-    grid-template-columns: 14rem 1fr;
+    grid-template-columns: 15rem 1fr; /* as in how.css, so the two lists line up */
     align-items: baseline;
   }
 }

@@ -243,6 +243,9 @@ behind it (`.proof-side`, drawn on scroll where supported and on hover, still un
   one-line `summary` (never the long `description`); in the part that opens, at most five tools (`cardStack`), the
   `fact`, "Read the case study →" (words) and "Open the demo" / "Repository". Only `featured` projects are cards; the
   rest are plain lines in `MoreProjects`.
+- `HowIWork` (`src/components`, `how.css`; words, evidence and counts in `src/data/how-i-work.ts`): "How I work" on
+  Home, one real change in five numbered steps, in the columns of "More projects". Its one figure is a real test, red
+  (`--fail`) and then the drawings' teal, with the state in words. It has no `.reveal`: it doesn't fade in.
 - `StatusMark`: `.status` with the words `statusLabel` (at most 32 characters, e.g. "Released · v0.1.0"), else
   "In progress" for an in-progress project, else "Retired" when `retired`; nothing for a shipped project with no
   label. The state is in the words; the dot or ring only repeats it.

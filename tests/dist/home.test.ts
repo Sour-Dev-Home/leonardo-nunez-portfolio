@@ -19,9 +19,35 @@ describe("home page", () => {
     expect(metaContent(doc, 'meta[name="description"]')).toMatch(/AI coding agents/);
   });
 
-  it("runs work, more projects, contact, in that order", () => {
+  it("runs work, how I work, more projects, contact, in that order", () => {
     const ids = doc.querySelectorAll("section[id]").map((s) => s.id);
-    expect(ids).toEqual(["top", "work", "more", "contact"]);
+    expect(ids).toEqual(["top", "work", "how", "more", "contact"]);
+  });
+
+  it("tells one real change in five numbered steps, then who does what, in under a minute", () => {
+    const how = doc.querySelector("#how")!;
+    expect(how.querySelector("h2")?.text).toBe("How I work");
+    expect(how.querySelectorAll(".how-steps > li h3").map((h) => h.text)).toEqual([
+      "The question", "The decision", "What it found", "The fix", "The second look",
+    ]);
+    expect(how.querySelectorAll(".how-n").map((n) => n.text)).toEqual(["1", "2", "3", "4", "5"]);
+    expect(how.querySelectorAll(".how-split dt").map((t) => t.text)).toEqual(["What’s mine", "What the agents do"]);
+    // The states of the one figure are words, not only colours.
+    expect(how.querySelectorAll(".how-test li").map((l) => l.text.trim())).toEqual(["Failed before the fix", "Passed after it"]);
+    // About 230 words a minute.
+    expect(how.text.split(/\s+/).length).toBeLessThan(230);
+  });
+
+  it("doesn't fade 'How I work' in", () => {
+    expect(doc.querySelector("#how")!.classList.contains("reveal")).toBe(false);
+    expect(doc.querySelectorAll("#how .reveal")).toHaveLength(0);
+  });
+
+  // Fails on purpose until the change it tells is merged: see HOW_PULL_REQUEST in src/data/how-i-work.ts.
+  it("links 'How I work' to a real pull request, not to the placeholder", () => {
+    const links = doc.querySelectorAll("#how a").map((a) => a.getAttribute("href"));
+    expect(links).toHaveLength(1);
+    expect(links[0]).toMatch(/^https:\/\/github\.com\/Sour-Dev-Home\/umbrapen\/pull\/\d+$/);
   });
 
   it("has no numbers row: the proof row is gone from Home", () => {
