@@ -9,6 +9,7 @@ export const PAGES = [
   { name: "metaphor", path: "/projects/metaphor-refantazio", status: 200 },
   { name: "gpu-fleet", path: "/projects/gpu-fleet", status: 200 },
   { name: "umbrapen", path: "/projects/umbrapen", status: 200 },
+  { name: "underlid", path: "/projects/underlid", status: 200 },
   { name: "about", path: "/about", status: 200 },
   { name: "decisions", path: "/decisions", status: 200 },
   { name: "kit", path: "/kit", status: 200 },
@@ -39,7 +40,7 @@ export const pageTag = (name: string) => `@page:${name}`;
 // fails scripts/e2e-select.test.ts.
 export const SPECS: Record<string, readonly string[] | "tagged"> = {
   "a11y.spec.ts": "tagged",
-  "case-layout.spec.ts": ["case-study", "lanes", "site", "metaphor", "gpu-fleet", "umbrapen", "decisions", "kit"],
+  "case-layout.spec.ts": ["case-study", "lanes", "site", "metaphor", "gpu-fleet", "umbrapen", "underlid", "decisions", "kit"],
   "checks.spec.ts": [],
   "edges.spec.ts": ["case-study", "lanes", "site", "metaphor", "kit"],
   "factories.spec.ts": ["case-study"],
@@ -53,7 +54,8 @@ export const SPECS: Record<string, readonly string[] | "tagged"> = {
   "gpu-fleet-page.spec.ts": ["gpu-fleet"],
   "satisfactory-dash-page.spec.ts": ["case-study"],
   "metaphor-page.spec.ts": ["metaphor"],
-  "sources-list.spec.ts": ["gpu-fleet", "case-study", "metaphor", "umbrapen"],
+  "sources-list.spec.ts": ["gpu-fleet", "case-study", "metaphor", "umbrapen", "underlid"],
+  "underlid-page.spec.ts": ["underlid", "home"],
   "metaphor-figures.spec.ts": ["metaphor"],
   "layout.spec.ts": "tagged",
   "loading-helpers.spec.ts": [],

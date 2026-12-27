@@ -19,6 +19,7 @@ if (nav && mark) {
     current = at;
     links.forEach((a, i) => (i === at ? a.setAttribute("aria-current", "location") : a.removeAttribute("aria-current")));
     const link = links[at];
+    nav.style.setProperty("--mark-k", String(at)); // how far down the list: Underlid's eye closes by it
     nav.style.setProperty("--mark-y", `${link.offsetTop + link.offsetHeight / 2}px`);
     mark.classList.remove("is-ping");
     void mark.getBoundingClientRect(); // restart the ping

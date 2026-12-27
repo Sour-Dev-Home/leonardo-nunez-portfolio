@@ -1,0 +1,34 @@
+---
+// The exercise: one made-up page and five stages to pick from. The wave and its highlights are drawn at build time;
+// the script (reader-view.ts) only changes the words and shows the highlights. Without JavaScript the buttons are
+// hidden and the answer is written out.
+import { ALPHA, PAGE_SECONDS, pageWave } from "../wave";
+import { ANSWERS, PROMPT, QUESTION, STAGES } from "./answers";
+
+const at = (s: number) => (s / PAGE_SECONDS) * 760;
+---
+
+<figure data-figure="reader">
+  <div class="ul-reader">
+    <div class="ul-q">{QUESTION}</div>
+    <p class="ul-say" aria-live="polite">{PROMPT}</p>
+    <div class="scroll" tabindex="0" role="region" aria-label="A made-up brain wave, 30 seconds long">
+      <svg viewBox="0 0 760 170" role="img" aria-label="A made-up wave with several stretches of a steady, fast rhythm">
+        <g class="ul-marks">{ALPHA.map(([a, b]) => <rect x={at(a)} y="40" width={at(b - a)} height="92" />)}</g>
+        {Array.from({ length: PAGE_SECONDS + 1 }, (_, i) => <path d={`M${at(i)} 158v${i % 5 ? 5 : 11}`} stroke="currentColor" opacity=".6" />)}
+        <path d={pageWave()} fill="none" stroke="currentColor" stroke-width="1.1" />
+      </svg>
+    </div>
+    <div class="ul-stages">
+      {STAGES.map((s) => <button type="button" data-stage={s}>{s}</button>)}
+    </div>
+    <p class="ul-nojs">{ANSWERS.Wake.title}. {ANSWERS.Wake.say}</p>
+  </div>
+  <figcaption>Try it: the app’s idea in one page. A wrong answer is explained in seconds you can count on the wave. This wave is made up; the app uses real recordings.</figcaption>
+</figure>
+
+<script>
+  import { whenVisible } from "../../../design/figure/lazy";
+  const el = document.querySelector<HTMLElement>('figure[data-figure="reader"]');
+  if (el) whenVisible(el, () => void import("./reader-view").then((m) => m.mount(el)));
+</script>

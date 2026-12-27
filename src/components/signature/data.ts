@@ -5,6 +5,7 @@ import { RAIL_LEAD as FLEET_LEAD } from "../fleet/case/data";
 import { RAIL_LEAD as SATIS_LEAD } from "../satis/data";
 import { RAIL_LEAD as METAPHOR_LEAD } from "../metaphor/case/data";
 import { RAIL_LEAD as UMBRAPEN_LEAD } from "../umbrapen/data";
+import { RAIL_LEAD as UNDERLID_LEAD } from "../underlid/data";
 import type { MotifKind } from "./Motif";
 
 export type Mark =
@@ -26,7 +27,17 @@ export interface Signature {
   figureFont?: string;
 }
 
-export const SIGNATURES: Record<string, Signature> = {
+/** Underlid's header is one eye (components/underlid), so it has no corner drawing and no faded mark. */
+export interface EyeSignature {
+  lead: string;
+  motif?: undefined;
+  mark?: undefined;
+  marker: "eye";
+  figureFont?: string;
+}
+
+export const SIGNATURES: Record<string, Signature | EyeSignature> = {
+  underlid: { lead: UNDERLID_LEAD, marker: "eye", figureFont: "/fonts/familjen-grotesk-latin-700-normal.woff2" },
   "gpu-fleet": {
     lead: FLEET_LEAD,
     motif: "leases",
@@ -61,7 +72,7 @@ export function footerMotif(nextSlug: string): MotifKind | undefined {
 
 /** The woff2 the page's faded mark is set in (preloaded: font-display: optional never swaps a late font in). */
 export function markFontFile(slug: string): string | undefined {
-  const kind = SIGNATURES[slug]?.mark.kind;
+  const kind = SIGNATURES[slug]?.mark?.kind;
   // "press" is set in the display face, which every page already loads.
   const files: Partial<Record<Mark["kind"], string>> = {
     stamp: "special-elite-latin-400-normal",

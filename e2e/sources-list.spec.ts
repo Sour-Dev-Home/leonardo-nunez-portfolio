@@ -12,7 +12,8 @@ for (const { path } of PAGES.filter(({ name }) => RAIL_PAGES.includes(name))) {
       const s = await page.evaluate(() => {
         const css = (el: Element) => getComputedStyle(el);
         const h = document.querySelector(".src-group h3")!;
-        const a = document.querySelector(".src-group a")!;
+        // A source in a private repository is named, not linked.
+        const a = document.querySelector(".src-group a") ?? document.querySelector(".src-group .named")!;
         return {
           hFont: css(h).fontFamily, aFont: css(a).fontFamily,
           hSize: parseFloat(css(h).fontSize), aSize: parseFloat(css(a).fontSize),

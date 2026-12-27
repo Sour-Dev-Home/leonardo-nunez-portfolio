@@ -4,7 +4,7 @@ import { page, metaContent, distFileExists, railStudies } from "./helpers";
 // Every case study starts (name, one sentence, the facts) and ends (next project, how to reach me) the same way.
 // The order is the one projects are listed in on Home, wrapping round.
 // Home's order (`order` in each frontmatter): gpu-fleet, Metaphor, satisfactory-dash (maintainer's ruling, 2026-12-17), then the rest.
-const SLUGS = ["gpu-fleet", "metaphor-refantazio", "satisfactory-dash", "lanes", "leonardonunez-dev", "umbrapen"];
+const SLUGS = ["gpu-fleet", "metaphor-refantazio", "satisfactory-dash", "lanes", "leonardonunez-dev", "underlid", "umbrapen"];
 // The pages on the rail frame (frontmatter `frame: rail`): the rail holds the name, a lead and the facts, not the head.
 const RAIL = railStudies();
 
@@ -79,8 +79,8 @@ describe.each(SLUGS)("case-study frame: %s", (slug) => {
   });
 });
 
-describe("case-study frame: the six pages", () => {
-  it("visit all six by following Next project from gpu-fleet, and come back", () => {
+describe("case-study frame: the seven pages", () => {
+  it("visit all seven by following Next project from gpu-fleet, and come back", () => {
     const seen: string[] = [];
     let slug = "gpu-fleet";
     do {

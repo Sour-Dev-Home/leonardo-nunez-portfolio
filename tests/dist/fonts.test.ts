@@ -19,8 +19,8 @@ describe("fonts", () => {
     // Inlined CSS repeats per page, so count distinct faces.
     const faces = [...new Set(css.match(/@font-face\s*{[^}]*}/g) ?? [])];
     // The site's four, the three of the case-page headers' marks (signature-fonts.css), and the PC window's in
-    // Umbrapen's pencil figure.
-    expect(faces.length).toBe(8);
+    // Umbrapen's pencil figure, Underlid's "lights off", and the narrowed system serif behind Underlid's name.
+    expect(faces.length).toBe(10);
     for (const face of faces) expect(face).toMatch(/font-display:\s*optional/);
   });
 

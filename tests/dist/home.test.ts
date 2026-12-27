@@ -58,25 +58,26 @@ describe("home page", () => {
   it("lists every project in order", () => {
     const cards = doc.querySelectorAll("#work .work-card h3").map((h) => h.text.replace(/\s+/g, " ").trim());
     // The maintainer's order (2026-12-17): gpu-fleet, Metaphor, satisfactory-dash. Umbrapen joined below them once
-    // its delay was measured (2026-12-22).
-    expect(cards).toEqual(["gpu-fleet", "Metaphor: ReFantazio accessibility mod", "satisfactory-dash", "Umbrapen"]);
+    // its delay was measured (2026-12-22), and Underlid was placed directly before it (2026-12-26).
+    expect(cards).toEqual(["gpu-fleet", "Metaphor: ReFantazio accessibility mod", "satisfactory-dash", "Underlid", "Umbrapen"]);
     const more = doc.querySelectorAll("#more .more h3").map((h) => h.text.trim());
     expect(more).toEqual(["lanes", "leonardonunez.dev", "local-worker"]);
   });
 
   it("heads the work 'Selected work' and 'More projects', with the count line", () => {
     expect(doc.querySelector("#work h2")?.text).toBe("Selected work");
-    expect(doc.querySelector("#work .meta")?.text).toBe("4 of 7 projects. Each opens a case study.");
+    expect(doc.querySelector("#work .meta")?.text).toBe("5 of 8 projects. Each opens a case study.");
     expect(doc.querySelector("#more h2")?.text).toBe("More projects");
   });
 
   it("shows title, status and one line on every card, and keeps tools, one fact and the links in the part that opens", () => {
     const cards = doc.querySelectorAll("#work .work-card");
-    expect(cards).toHaveLength(4);
+    expect(cards).toHaveLength(5);
     const facts = [
       "The first real batch: 89 of 89 jobs done in 12 minutes, on two GPUs.",
       "v0.1.1 released on 18 December 2026; free and GPL-3.0.",
       "In production on AWS; sign-up open since November 2026.",
+      "Players are tested on patients that no lesson shows.",
       "About 50 ms from Pencil to line in Krita, measured through the test page on 22 December 2026, before the app.",
     ];
     cards.forEach((card, i) => {
@@ -90,7 +91,8 @@ describe("home page", () => {
       // The title is the card's one link to its case study (stretched over it); "Read the case study" is words only.
       expect(card.querySelectorAll("a").filter((a) => a.getAttribute("href")!.startsWith("/projects/"))).toHaveLength(1);
       expect(more.querySelector(".work-card-cta")?.getAttribute("aria-hidden")).toBe("true");
-      expect(card.querySelector(".project-links a:last-child")?.text.trim()).toBe(`Repository: ${name}`);
+      // Underlid's code is private: its card links to nothing but its page.
+      expect(card.querySelector(".project-links a:last-child")?.text.trim()).toBe(name === "Underlid" ? undefined : `Repository: ${name}`);
       for (const hidden of card.querySelectorAll(".project-links .visually-hidden")) expect(hidden.text).toBe(`: ${name}`);
       // No anchor inside an anchor, and the other links are not inside the title link.
       expect(card.querySelectorAll("a a")).toHaveLength(0);
@@ -129,6 +131,7 @@ describe("home page", () => {
       ["Core shipped · extending", true],
       ["Released · v0.1.1", true],
       ["Shipped · public demo", false],
+      ["In progress · iPad prototype", true],
       ["In progress · with an iPad app", true],
     ]);
     expect(doc.querySelector("#more .status")?.text).toBe("Retired");
@@ -189,6 +192,7 @@ describe("home page", () => {
       "/projects/gpu-fleet",
       "/projects/metaphor-refantazio",
       "/projects/satisfactory-dash",
+      "/projects/underlid",
       "/projects/umbrapen",
       "/projects/lanes",
       "/projects/leonardonunez-dev",

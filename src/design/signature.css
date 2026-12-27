@@ -84,6 +84,25 @@
   --rule-soft: #d9a9c6;
   color-scheme: dark;
 }
+/* Underlid: night blue, a pink lid. The accents inside the box are pinker than the lid, for small text on navy. */
+[data-skin="underlid"] {
+  --sg-bg: #151f6d;
+  --sg-fg: #fbf7ff;
+  --sg-soft: #dbd9eb;
+  --sg-ac: #ff9ac9;
+  --sg-teal: #ff7db8;
+  --sg-rust: #ff9ac9;
+  --sg-paper: #151f6d;
+  --paper: #151f6d;
+  --raised: #202a7a;
+  --ink: #fbf7ff;
+  --ink-soft: #dbd9eb;
+  --muted: #dbd9eb;
+  --accent: #ff9ac9;
+  --rule: #fbf7ff;
+  --rule-soft: #5a63a6;
+  color-scheme: dark;
+}
 .sig-box {
   position: relative;
   isolation: isolate;
@@ -588,6 +607,140 @@
   }
 }
 
+/* ---------- Underlid's eye: on its card, and the parts the card and the header share ---------- */
+/* The lid is as low on the card as where the header's opening starts from. */
+.work-card[data-skin="underlid"],
+.phead[data-skin="underlid"] {
+  --sleepy: -53%;
+}
+/* One letter shape at both sizes, or the name wobbles while it grows. */
+[data-skin="underlid"] .sig-title {
+  font-variation-settings: var(--display-axes), "opsz" 144;
+}
+.ul-ball {
+  pointer-events: none;
+}
+.ul-iris {
+  position: absolute;
+  border-radius: 50%;
+  background: #151f6d;
+}
+.ul-iris i {
+  position: absolute;
+  right: 20%;
+  top: 24%;
+  width: 22%;
+  height: 22%;
+  border-radius: 50%;
+  background: #fff;
+}
+.ul-lid {
+  background: #ff7db8;
+}
+.work-card[data-skin="underlid"] {
+  min-height: 17.5rem;
+}
+.work-card .ul-ball {
+  --ball: 290px;
+  position: absolute;
+  z-index: -1;
+  right: -46px;
+  top: -50px;
+  width: var(--ball);
+  height: var(--ball);
+  overflow: hidden;
+  border-radius: 50%;
+  background: #fff;
+}
+.phead .ul-ball {
+  background: #fff;
+}
+.work-card .ul-lid {
+  position: absolute;
+  inset: 0 -2px -2px;
+  overflow: hidden;
+  border-radius: 50%;
+  transform: translateY(var(--sleepy));
+}
+.work-card .ul-iris {
+  width: 52%;
+  height: 52%;
+  top: 32%;
+  right: 18%;
+  transition: transform var(--dur-slow) var(--ease-out);
+}
+/* It looks at the words. */
+.work-card:is(:hover, :has(:focus-visible)) .ul-iris {
+  transform: translate(-9%, 3%);
+}
+.work-card[data-skin="underlid"] .work-card-status {
+  width: fit-content;
+}
+.work-card[data-skin="underlid"] .work-card-summary {
+  max-width: min(46ch, 60%);
+}
+@media (max-width: 47rem) {
+  .work-card .ul-ball {
+    --ball: 236px;
+    right: -50px;
+    top: -58px;
+  }
+  .work-card[data-skin="underlid"] .work-card-body {
+    padding-top: 10.25rem;
+  }
+  .work-card[data-skin="underlid"] .work-card-summary {
+    max-width: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .work-card .ul-iris {
+    transition: none;
+  }
+}
+/* Its Proof line: a ruler with 30 marks, one for each second of a page. */
+.proof.proof-ruler {
+  display: block;
+  padding: 0 22px 20px;
+  border-radius: 8px;
+}
+.proof-ruler .proof-marks {
+  display: block;
+  width: calc(100% + 44px);
+  height: 14px;
+  margin: 0 -22px 14px;
+}
+.proof-marks line {
+  stroke: var(--sg-teal);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+.proof-ruler .proof-chip {
+  float: left;
+  margin-right: 0.6em;
+  padding: 0.1em 0.45em;
+  background: #ff7db8;
+  color: #151f6d;
+  font-weight: 700;
+}
+/* Its rail mark: a small eye whose lid closes as the reader goes down the page. */
+.rail-mark[data-marker="eye"] {
+  width: 1.75rem;
+  height: 1.75rem;
+  top: calc(var(--mark-y, 1.375rem) - 0.875rem);
+}
+.case-study[data-sig="underlid"] .rail nav {
+  padding-left: 2.4rem;
+}
+.rail-mark .ul-mlid {
+  transform: translateY(calc(var(--mark-k, 0) * 23px));
+  transition: transform var(--dur-slow) var(--ease-in-out);
+}
+@media (prefers-reduced-motion: reduce) {
+  .rail-mark .ul-mlid {
+    transition: none;
+  }
+}
+
 /* ---------- the card-to-page transition (native cross-document view transitions; motion.css turns navigation
    off under reduced motion). The box and the title are paired by name; the title moves as ONE crisp image: the old
    one is hidden and the new one is not animated. The card's text and the page's lead have names of their own, so
@@ -694,6 +847,151 @@
   animation: none;
 }
 
+/* Underlid: the card's eye grows until it is the header. The white, the pupil and the lid are named and grow each on
+   their own, so the pupil stays round and there is never a second one: the one exception to "a drawing is never
+   named" (docs/STYLE.md). */
+[data-vt="underlid"] {
+  view-transition-name: card-underlid;
+}
+[data-vt="underlid"] .sig-title {
+  view-transition-name: title-underlid;
+}
+.work-card[data-vt="underlid"] .work-card-summary {
+  view-transition-name: desc-underlid;
+}
+.work-card[data-vt="underlid"] .work-card-more {
+  view-transition-name: more-underlid;
+}
+.phead[data-vt="underlid"] .phead-lead {
+  view-transition-name: lead-underlid;
+}
+.work-card[data-vt="underlid"] .work-card-status,
+.phead[data-vt="underlid"] .phead-status {
+  view-transition-name: status-underlid;
+}
+.phead .ul-switch {
+  view-transition-name: mark-underlid;
+}
+/* Only where groups nest: elsewhere a named eye escapes the card's clip, so it stays part of the box. */
+@supports (view-transition-group: contain) {
+  [data-vt="underlid"] .ul-ball {
+    view-transition-name: eye-underlid;
+    view-transition-group: contain;
+  }
+  [data-vt="underlid"] .ul-iris {
+    view-transition-name: pupil-underlid;
+  }
+  [data-vt="underlid"] .ul-lid {
+    view-transition-name: lid-underlid;
+  }
+}
+::view-transition-group-children(card-underlid) {
+  overflow: clip;
+  border-radius: 16px;
+}
+:root:has(.phead[data-vt])::view-transition-group-children(card-underlid) {
+  border-radius: 18px;
+}
+::view-transition-old(card-underlid),
+::view-transition-new(card-underlid) {
+  height: 100%;
+  animation-duration: 0.3s;
+}
+/* On the way back, a card both pages have would be painted under the ones only Home has. Keep Home's own order: over
+   the cards before it, under Umbrapen, which tucks over its foot. */
+:root:has(.work-card[data-vt="underlid"])::view-transition-group(card-underlid) {
+  z-index: 1;
+}
+:root:has(.work-card[data-vt="underlid"])::view-transition-group(card-umbrapen) {
+  z-index: 2;
+}
+::view-transition-old(title-underlid),
+::view-transition-new(title-underlid) {
+  height: 100%;
+}
+/* The old words leave first, then the new ones come: never both. */
+::view-transition-old(desc-underlid),
+::view-transition-old(more-underlid),
+::view-transition-old(lead-underlid) {
+  animation-duration: 0.09s;
+  animation-fill-mode: both;
+}
+::view-transition-new(desc-underlid),
+::view-transition-new(more-underlid),
+::view-transition-new(lead-underlid) {
+  animation-duration: 0.25s;
+  animation-delay: 0.24s;
+  animation-fill-mode: both;
+}
+::view-transition-old(status-underlid),
+::view-transition-old(mark-underlid) {
+  animation-duration: 0.12s;
+  animation-fill-mode: both;
+}
+::view-transition-new(status-underlid),
+::view-transition-new(mark-underlid) {
+  animation-duration: 0.2s;
+  animation-delay: 0.2s;
+  animation-fill-mode: both;
+}
+/* The pseudo-elements belong to the page being opened. These hold only when that page has the other half of the eye:
+   leaving for any other page, the card fades as one picture. The white is drawn here and not as a picture: its outline
+   turns from a circle into the header's. */
+:root:has(.phead[data-vt="underlid"], .work-card[data-vt="underlid"])::view-transition-old(eye-underlid),
+:root:has(.phead[data-vt="underlid"], .work-card[data-vt="underlid"])::view-transition-new(eye-underlid) {
+  display: none;
+}
+:root:has(.phead[data-vt="underlid"], .work-card[data-vt="underlid"])::view-transition-image-pair(eye-underlid) {
+  background: #fff;
+}
+:root:has(.phead[data-vt="underlid"])::view-transition-image-pair(eye-underlid),
+:root:has(.phead[data-vt="underlid"])::view-transition-group-children(eye-underlid) {
+  overflow: clip;
+  animation: ul-to-header 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+:root:has(.work-card[data-vt="underlid"])::view-transition-image-pair(eye-underlid),
+:root:has(.work-card[data-vt="underlid"])::view-transition-group-children(eye-underlid) {
+  overflow: clip;
+  animation: ul-to-card 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes ul-to-header {
+  from {
+    border-radius: 50%;
+  }
+  to {
+    border-radius: 0 0 50% 50% / 0 0 30% 30%;
+  }
+}
+@keyframes ul-to-card {
+  from {
+    border-radius: 0 0 50% 50% / 0 0 30% 30%;
+  }
+  to {
+    border-radius: 50%;
+  }
+}
+:root:has(.phead[data-vt="underlid"], .work-card[data-vt="underlid"])::view-transition-old(pupil-underlid),
+:root:has(.phead[data-vt="underlid"], .work-card[data-vt="underlid"])::view-transition-old(lid-underlid) {
+  animation: none;
+  opacity: 0;
+}
+:root:has(.phead[data-vt="underlid"], .work-card[data-vt="underlid"])::view-transition-new(pupil-underlid),
+:root:has(.phead[data-vt="underlid"], .work-card[data-vt="underlid"])::view-transition-new(lid-underlid) {
+  animation: none;
+  height: 100%;
+}
+/* The name turns from white to navy when the white of the eye passes under it. */
+::view-transition-old(title-underlid),
+::view-transition-new(title-underlid) {
+  animation-duration: 0.12s;
+  animation-delay: 0.07s;
+  animation-fill-mode: both;
+}
+:root:has(.work-card[data-vt="underlid"])::view-transition-old(title-underlid),
+:root:has(.work-card[data-vt="underlid"])::view-transition-new(title-underlid) {
+  animation-delay: 0.02s;
+}
+
 /* ---------- the case page, on paper: rail marker, next-project footer ---------- */
 .case-study[data-sig] {
   --sg-teal: #00707e;
@@ -719,6 +1017,15 @@
   }
   .case-study[data-sig="umbrapen"] .next {
     --sg-teal: #4fc6d0;
+  }
+}
+/* Underlid's page has a second colour beside the site's rust: the night blue, for the ruler, the diagram and the mark. */
+.case-study[data-sig="underlid"] {
+  --sg-teal: #2b38a0;
+}
+@media (prefers-color-scheme: dark) {
+  .case-study[data-sig="underlid"] {
+    --sg-teal: #a9b4ff;
   }
 }
 /* The rail keeps a small title line; the big one is in the header. */

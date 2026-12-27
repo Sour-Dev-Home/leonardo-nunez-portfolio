@@ -8,7 +8,10 @@ const card = "#work .work-card:has(.work-card-link)";
 /** Opens a card the way a reader does: hover where a pointer can, else it is already open (touch shows everything). */
 async function open(page: Page, slug: string) {
   const el = page.locator(`#work .work-card[data-skin="${slug}"]`);
-  await el.scrollIntoViewIfNeeded();
+  // Rest the pointer off the cards first: a card left hovered sits above the top 32px of the one after it.
+  await page.mouse.move(0, 0);
+  // Mid-screen, so the opened card's links are on screen and reaching them scrolls nothing from under the pointer.
+  await el.evaluate((e) => e.scrollIntoView({ block: "center" }));
   if (await page.evaluate(() => matchMedia("(hover: hover)").matches)) await el.hover({ position: { x: 20, y: 20 } });
   return el;
 }
@@ -98,6 +101,6 @@ test("every card's text starts on the same left edge", async ({ page, viewport }
   test.skip(viewport!.width !== 1280, "checked at 1280, where the cards sit beside their heading");
   await page.goto("/");
   const lefts = await page.locator("#work .work-card .work-card-body").evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().left)));
-  expect(lefts).toHaveLength(4);
+  expect(lefts).toHaveLength(5);
   expect(new Set(lefts).size).toBe(1);
 });
