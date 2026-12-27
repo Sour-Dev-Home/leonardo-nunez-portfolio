@@ -679,8 +679,8 @@
 }
 @media (max-width: 47rem) {
   .work-card .ul-ball {
-    --ball: 136px;
-    right: -34px;
+    --ball: 124px;
+    right: -30px;
     top: -34px;
   }
   /* The status and the name stand beside the eye, the summary under it. */
