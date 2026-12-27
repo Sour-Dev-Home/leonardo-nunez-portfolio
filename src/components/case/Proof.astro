@@ -7,8 +7,22 @@ import { slugFromPath } from "../signature/data";
 import { sideStroke } from "../umbrapen/stroke";
 
 const slug = slugFromPath(Astro.url.pathname);
-const kind = ({ "gpu-fleet": "ticket", "satisfactory-dash": "tag", "metaphor-refantazio": "ping", umbrapen: "side" } as Record<string, string>)[slug];
+const kind = ({ "gpu-fleet": "ticket", "satisfactory-dash": "tag", "metaphor-refantazio": "ping", umbrapen: "side", underlid: "ruler" } as Record<string, string>)[slug];
 ---
+
+{
+  // Underlid: a ruler with 30 marks, the seconds of one page, above the words.
+  kind === "ruler" && (
+    <p class="proof proof-ruler">
+      <span class="visually-hidden">Proof: </span>
+      <svg class="proof-deco proof-marks" viewBox="0 0 301 14" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+        {Array.from({ length: 30 }, (_, i) => <line x1={i * 10 + 0.75} y1="0" x2={i * 10 + 0.75} y2="14" />)}
+      </svg>
+      <b class="proof-deco proof-chip" aria-hidden="true">Proof</b>
+      <span class="proof-text"><slot /></span>
+    </p>
+  )
+}
 
 {
   kind === "ticket" && (

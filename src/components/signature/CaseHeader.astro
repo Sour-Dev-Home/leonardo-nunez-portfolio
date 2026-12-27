@@ -7,6 +7,8 @@ import { Motif } from "./Motif";
 import { ProjectTitle } from "./ProjectTitle";
 import { StatusMark } from "../StatusMark";
 import { SIGNATURES } from "./data";
+import { Eye } from "../underlid/Eye";
+import { asleepTrace, awakeTrace } from "../underlid/wave";
 import type { Project } from "../../lib/projects";
 
 interface Props {
@@ -16,10 +18,27 @@ interface Props {
 const { project, slug } = Astro.props;
 const sig = SIGNATURES[slug];
 const mark = sig.mark;
+// Underlid's header is one eye. Its styles (underlid/page.css) and its script come with its own page.
+const eye = slug === "underlid";
+const awake = eye ? awakeTrace() : "";
+const asleep = eye ? asleepTrace() : "";
 ---
 
-<header class="phead sig-box" data-skin={slug} data-vt={slug}>
-  <Motif kind={sig.motif} className="phead-motif" wide={sig.motif === "leases"} />
+{eye && (
+  <header class="phead phead-underlid sig-box" data-skin={slug} data-vt={slug}>
+    <Eye />
+    <div class="ul-trace" aria-hidden="true">
+      <svg viewBox="0 0 1200 100" preserveAspectRatio="none"><path d={awake} /></svg>
+      <div class="ul-over"><svg viewBox="0 0 1200 100" preserveAspectRatio="none"><path d={asleep} /></svg></div>
+    </div>
+    <button type="button" class="ul-switch" aria-label="Lights off">lights <b data-off="off" data-on="on"></b></button>
+    <p class="phead-status"><StatusMark project={project} /></p>
+    <h1><span class="sig-title">{project.name}</span></h1>
+    <p class="phead-lead sig-desc">{sig.lead}</p>
+  </header>
+)}
+{mark && <header class="phead sig-box" data-skin={slug} data-vt={slug}>
+  <Motif kind={sig.motif!} className="phead-motif" wide={sig.motif === "leases"} />
   <div class={`fmark fm-${mark.kind}`} aria-hidden="true">
     {/* The words are generated content (data-t), not text: pure decoration, so a contrast checker has nothing to read. */}
     {mark.kind === "stamp" && (<><b data-t={mark.title}></b><span data-t={mark.sub}></span></>)}
@@ -44,4 +63,4 @@ const mark = sig.mark;
   <p class="phead-status"><StatusMark project={project} /></p>
   <h1><span class="sig-title"><ProjectTitle slug={slug} name={project.name} /></span></h1>
   <p class="phead-lead sig-desc">{sig.lead}</p>
-</header>
+</header>}

@@ -11,6 +11,23 @@ const code = css.replace(/\/\*[\s\S]*?\*\//g, ""); // the rules, without the com
 const fonts = readFileSync(join(process.cwd(), "src/design/signature-fonts.css"), "utf-8").replace(/\r\n/g, "\n");
 const SLUGS = ["gpu-fleet", "satisfactory-dash", "metaphor-refantazio", "umbrapen"];
 
+describe("underlid's signature", () => {
+  it("has an eye for a header and a rail mark, no corner drawing and no faded mark", () => {
+    expect(SIGNATURES.underlid).toMatchObject({ marker: "eye", figureFont: "/fonts/familjen-grotesk-latin-700-normal.woff2" });
+    expect(footerMotif("underlid")).toBeUndefined();
+    expect(markFontFile("underlid")).toBeUndefined();
+  });
+
+  it("names the eye's three parts only where view transition groups nest, so it never escapes the card's clip", () => {
+    const nested = code.slice(code.indexOf("@supports (view-transition-group: contain)"));
+    const outside = code.replace(nested.slice(0, nested.indexOf("\n}\n") + 3), "");
+    for (const part of ["eye", "pupil", "lid"]) {
+      expect(nested).toContain(`view-transition-name: ${part}-underlid;`);
+      expect(outside).not.toContain(`view-transition-name: ${part}-underlid;`);
+    }
+  });
+});
+
 describe("signature.css keeps the site's anti-AI rules", () => {
   it("has no box-shadow, text-shadow, gradient, blur or glow", () => {
     expect(code).not.toMatch(/box-shadow|text-shadow|gradient|blur\(|drop-shadow|backdrop-filter/);
@@ -87,6 +104,9 @@ describe("umbrapen's signature", () => {
       ['.case-study[data-sig="umbrapen"] .next', "#00707e"],
       ['.case-study[data-sig="umbrapen"]', "#e79ac8"],
       ['.case-study[data-sig="umbrapen"] .next', "#4fc6d0"],
+      // Underlid's second colour, the night blue: its ruler, diagram and rail mark.
+      ['.case-study[data-sig="underlid"]', "#2b38a0"],
+      ['.case-study[data-sig="underlid"]', "#a9b4ff"],
     ]);
   });
 
@@ -106,7 +126,7 @@ describe("umbrapen's signature", () => {
 
 describe("signatures data", () => {
   it("gives each rail page a drawing, a mark and a rail marker", () => {
-    expect(Object.keys(SIGNATURES).sort()).toEqual([...SLUGS].sort());
+    expect(Object.keys(SIGNATURES).sort()).toEqual([...SLUGS, "underlid"].sort());
     expect(SIGNATURES["gpu-fleet"].motif).toBe("leases");
     expect(SIGNATURES["satisfactory-dash"].motif).toBe("belts");
     expect(SIGNATURES["metaphor-refantazio"].motif).toBe("rings");

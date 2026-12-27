@@ -6,6 +6,7 @@ import { FleetPipelineCover } from "./covers/FleetPipelineCover";
 import { Motif } from "./signature/Motif";
 import { ProjectTitle } from "./signature/ProjectTitle";
 import { SIGNATURES } from "./signature/data";
+import { Eye } from "./underlid/Eye";
 
 interface ProjectCardProps {
   project: Project;
@@ -22,11 +23,20 @@ export function ProjectCard({ project }: ProjectCardProps) {
   // gpu-fleet has the animated cover in the card, so it gets no corner drawing.
   const corner = sig && project.cover?.anim !== "gpu-fleet-pipeline" ? sig.motif : undefined;
   const title = <ProjectTitle slug={slug} name={project.name} />;
+  // Underlid's card has one eye in its corner, which grows into the page's header, and its status above the name.
+  const eye = slug === "underlid";
+  const status = (
+    <p className="work-card-status">
+      <StatusMark project={project} />
+    </p>
+  );
 
   return (
     <article className="work-card project-card sig-box" data-skin={slug} data-vt={slug}>
       {corner && <Motif kind={corner} />}
+      {eye && <Eye />}
       <div className="work-card-body">
+        {eye && status}
         <h3>
           {slug ? (
             // Stretched over the whole card in work.css, so a click anywhere opens it.
@@ -37,9 +47,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
             <span className="sig-title">{title}</span>
           )}
         </h3>
-        <p className="work-card-status">
-          <StatusMark project={project} />
-        </p>
+        {!eye && status}
         <p className="work-card-summary">{project.summary}</p>
         {project.cover?.anim === "gpu-fleet-pipeline" && (
           // Drawn in code and played by work.css ("Animated covers"); decorative like any cover.

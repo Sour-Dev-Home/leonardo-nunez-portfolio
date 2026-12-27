@@ -1,0 +1,263 @@
+---
+name: Underlid
+summary: A game that teaches beginners to read sleep stages from real brain recordings, then tests what they learned.
+description: >-
+  A game that teaches beginners to read sleep stages from real brain recordings, then tests what they learned.
+status: in-progress
+statusLabel: In progress · iPad prototype
+stack: [Python, YASA, React Native, Skia, TypeScript]
+cardStack: [Python, YASA, React Native, Skia, TypeScript]
+featured: true
+emphasis: secondary
+order: 7
+fact: Players are tested on nights that no lesson shows.
+updated: 2026-12-26
+frame: rail
+---
+
+import Icon from "../../../design/components/Icon.astro";
+import Rail from "../../../components/case/Rail.astro";
+import Problem from "../../../components/case/Problem.astro";
+import Proof from "../../../components/case/Proof.astro";
+import CodeSnippet from "../../../components/case/CodeSnippet.astro";
+import SourcesList from "../../../components/case/SourcesList.astro";
+import ReaderFigure from "../../../components/underlid/figures/ReaderFigure.astro";
+import SystemFigure from "../../../components/underlid/figures/SystemFigure.astro";
+import HeaderScript from "../../../components/underlid/HeaderScript.astro";
+import "../../../components/underlid/page.css";
+import { SECTIONS, SNIPPETS, SOURCES } from "../../../components/underlid/data";
+
+<Rail frontmatter={frontmatter} sections={SECTIONS} links={[]} />
+
+<div class="rail-main">
+
+<HeaderScript />
+
+<section id="why" class="why" aria-labelledby="why-h">
+<h2 id="why-h" class="visually-hidden">Why, who, how, what</h2>
+<dl>
+<div>
+<Icon name="circle-question-mark" size={32} />
+<dt>Why</dt>
+<dd>Sleep staging is learned by looking at many pages of brain waves. I wanted an easy way in: real recordings, one sign at a time, before the tools professionals use.</dd>
+</div>
+<div>
+<Icon name="users" size={32} />
+<dt>Who</dt>
+<dd>Complete beginners, first of all psychology and neuroscience students. There are no testers yet. The only player so far is me, and I have no medical training.</dd>
+</div>
+<div>
+<Icon name="activity" size={32} />
+<dt>How</dt>
+<dd>A pipeline cuts public, anonymized nights into clips. A sleep technician’s stage decides what is right. Software picks the pages and suggests where to look.</dd>
+</div>
+<div>
+<Icon name="smartphone" size={32} />
+<dt>What</dt>
+<dd>Four lessons, three nights, training on the stages you mix up, a plain professional view, and a test before and after. It runs on my iPad and is in no store.</dd>
+</div>
+</dl>
+
+<ReaderFigure />
+
+<figure>
+<div class="ul-screens" tabindex="0" role="region" aria-label="Three screens of the app">
+<ul class="ul-shots">
+<li><img src="/images/underlid/home.webp" width="390" height="844" loading="lazy" decoding="async" alt="The main page: a large eye under a pink lid, a Start button, and tiles for Learn, Play and Pro view." /><b>The lid closes as you learn</b><span>One lesson for each sign, four in all.</span></li>
+<li><img src="/images/underlid/learn.webp" width="390" height="844" loading="lazy" decoding="async" alt="The lessons along a stepped line of a night, from alpha rhythm down to slow waves and up to darting eyes." /><b>Lessons follow a night</b><span>Awake, down to deep sleep, up to dreams.</span></li>
+<li><img src="/images/underlid/result.webp" width="390" height="844" loading="lazy" decoding="async" alt="The result of the first test: 2 of 10 pages like the technician. Guessing gets about 2." /><b>A test before and after</b><span>It says how much guessing would get.</span></li>
+</ul>
+</div>
+<figcaption>Screens made by the app’s own play-through, in a browser at phone size.</figcaption>
+</figure>
+</section>
+
+<section id="system">
+
+## The system
+
+A Python pipeline turns whole nights into small, checked clips. The app carries them with it and works offline. There is no server, no account and no database.
+
+<SystemFigure />
+
+<p class="meta">Recordings: Haaglanden Medisch Centrum sleep staging database 1.1, D. Alvarez-Estevez and R. Rijsman, PhysioNet, CC BY 4.0. Cut, filtered and resampled.</p>
+
+</section>
+
+<section id="problems">
+
+## Five hard problems
+
+<Problem icon="smartphone" title="Every test passed, and the iPad crashed" ask="The tests ran on an engine that knew more than the phone’s.">
+
+<p>My new first screen crashed the moment I opened it on the iPad. It used <code>toSorted</code>, a function that my PC’s browser and test runner have and the phone’s engine lacks. I listed 29 such names. Now the tests and the play-through take them away before they start.</p>
+
+<CodeSnippet file={SNIPPETS.engine.file} code={SNIPPETS.engine.code} />
+
+<Proof>The test “the tests run without what the phone’s engine lacks” fails if one of the names is back. It is still a browser with functions removed, not the phone’s engine itself.</Proof>
+
+</Problem>
+
+<Problem icon="split" title="Keeping test patients out of the lessons" ask="One page from the wrong patient would make any gain meaningless.">
+
+Every fourth night is kept for the test. I set that rule before looking at those nights. The pipeline writes them to a pack of their own, and the app’s import checks every clip again, name by name. I count each night as another patient; the collection reads that way, but I haven’t confirmed it.
+
+<CodeSnippet file={SNIPPETS.split.file} code={SNIPPETS.split.code} />
+
+<Proof>A test files a test patient’s clip under another patient’s night. The import stops and names the clip.</Proof>
+
+</Problem>
+
+<Problem icon="message-square-text" title="Telling players why they were wrong" ask="I kept getting pages wrong and couldn’t see why.">
+
+“Wrong, it’s N3” teaches nothing. Now the app counts the seconds that decide it, by the published limits, and marks them on the wave. The same count picks the pages: if the seconds don’t support the technician’s stage, the page is never asked.
+
+<CodeSnippet file={SNIPPETS.why.file} code={SNIPPETS.why.code} />
+
+<Proof>Near the limit of 6 seconds, 6.2 is told as 7 and 5.9 as 5, so the words never contradict the rule. A test holds that. It doesn’t prove that the explanation teaches.</Proof>
+
+</Problem>
+
+<Problem icon="eye" title="The highlight every check had passed" ask="A test can check the wrong thing perfectly.">
+
+I opened the app and saw a pink line under the wave where a highlight should have been. The tests had passed, because they checked that the line was there. Now the highlight is as tall as the wave, and the play-through takes a picture of the screen and measures the colour.
+
+<CodeSnippet file={SNIPPETS.highlight.file} code={SNIPPETS.highlight.code} />
+
+<Proof>With a thin line put back on purpose, the play-through stops and names the sign that isn’t highlighted. It measures one screen, not every clue.</Proof>
+
+</Problem>
+
+<Problem icon="dices" title="A test that can say “no gain”" ask="A harder second test hides a gain. An easier one fakes it.">
+
+Players read ten pages before the first lesson and ten others after the last. Chance decides which ten come first. They see how many were right, never which ones, and the first test closes as soon as anything has taught them.
+
+<CodeSnippet file={SNIPPETS.exam.file} code={SNIPPETS.exam.code} />
+
+<Proof>A test checks that the second set is always the other one. The weak spot: 10 of the 20 pages come from one patient.</Proof>
+
+</Problem>
+
+</section>
+
+<section id="measured">
+
+## What I measured
+
+<ul class="ul-big">
+<li><b>15,925</b>half-minute pages in the 17 nights the lessons draw on</li>
+<li><b>7%</b>met every rule for a clear first example</li>
+<li><b>60</b>frames a second on my iPad, up from about 20</li>
+<li><b>±4</b>pages of ten that can be luck between two tests</li>
+</ul>
+
+The iPad went from about 20 to about 60 frames a second. I changed the drawing and turned off development mode at the same time, so I can’t say how much each one gave.
+
+<figure>
+<div class="ul-bar pick"><span>Spindles</span><i style={{ width: "69%" }}></i><span>69%</span></div>
+<div class="ul-bar"><span>K-complexes</span><i style={{ width: "57%" }}></i><span>57%</span></div>
+<figcaption>Of the marks the software made, how many an expert had marked too: 143 of 206 spindles and 81 of 143 K-complexes, on a separate public set of recordings. That is why the app has a spindle lesson and no K-complex lesson.</figcaption>
+</figure>
+
+What isn’t measured yet is the one that matters: whether anybody learns. The test for it is built. Nobody has taken it.
+
+</section>
+
+<section id="broke">
+
+## What broke
+
+<ul class="items">
+<li>
+<Icon name="bug" />
+<div>
+<h3>The control was compared with itself</h3>
+<p>I shuffled the heartbeats to see what chance looks like. A slip kept the real run shuffled too, so 14 nights looked clean.</p>
+<p class="lesson">When two columns agree to within one microvolt, suspect the code before you enjoy the result.</p>
+</div>
+</li>
+<li>
+<Icon name="bug" />
+<div>
+<h3>Units off by a million</h3>
+<p>The first search for K-complexes found no waves at all. The files hold microvolts without saying so, and my script multiplied them by a million.</p>
+<p class="lesson">Zero hits is a finding about the search until a known case is found.</p>
+</div>
+</li>
+<li>
+<Icon name="bug" />
+<div>
+<h3>Right answers lost points</h3>
+<p>Up to 40 of 100 points depended on tapping where the software saw a sign. The software missed about two of three spindles that both experts had marked.</p>
+<p class="lesson">Score only what a person has checked. Now the technician’s stage gives all the points.</p>
+</div>
+</li>
+<li>
+<Icon name="bug" />
+<div>
+<h3>A late tap skipped the answer</h3>
+<p>The arrow changed meaning just as the finger came down. It took three fixes to get right.</p>
+<p class="lesson">Make the test slow on purpose. The play-through now freezes the page to force that moment.</p>
+</div>
+</li>
+</ul>
+
+</section>
+
+<section id="checked">
+
+## How it’s checked
+
+One command runs everything: 199 test functions across the app, the pipeline and the guards, then a play-through that builds the app and plays its screens at three sizes. It ends in “check: passed” or “check: FAILED”.
+
+<ul class="items plain">
+<li>
+<h3>A test has to fail first</h3>
+<p>Each new test is run once with the fix taken out. One of mine still passed that way, so it proved nothing. I made it stricter.</p>
+</li>
+<li>
+<h3>Recordings can’t be committed</h3>
+<p>A guard stops recordings, keys and personal data before each commit.</p>
+</li>
+<li>
+<h3>What isn’t covered</h3>
+<p>Nobody with medical training has checked the app, and it says so on its lessons page. Android hasn’t been tried. The play-through runs in a browser, so it can’t judge speed on a phone.</p>
+</li>
+</ul>
+
+Much of the code is written with Claude, under my direction. That makes the checks matter more.
+
+</section>
+
+<section id="trade">
+
+## Trade-offs
+
+<ul class="items plain">
+<li>
+<h3>Clips inside the app, no server</h3>
+<p>It works offline and costs nothing to run. <b>The cost:</b> new pages need an app update.</p>
+</li>
+<li>
+<h3>React Native, not Flutter or Kotlin</h3>
+<p>One codebase meant for iOS and Android. Flutter would also have meant learning Dart. <b>The cost:</b> I compared them on paper and didn’t build a trial in each.</p>
+</li>
+<li>
+<h3>Counted seconds, not a model of my own</h3>
+<p>A model would give a stage and no reason. Seconds can be checked on the wave. <b>The cost:</b> finer cases stay unexplained.</p>
+</li>
+<li>
+<h3>Ten pages in each test</h3>
+<p>Short enough that somebody will finish it. <b>The cost:</b> one person’s change of up to four pages can be luck.</p>
+</li>
+<li>
+<h3>Batch processing, not streaming</h3>
+<p>The recordings are finished files, so a pipeline I run when I need it is enough. Streaming would add a service to run and pay for. <b>The cost:</b> adding new nights is a manual step.</p>
+</li>
+</ul>
+
+</section>
+
+<SourcesList groups={SOURCES} note="Named, not linked, while the repository is private." />
+
+</div>

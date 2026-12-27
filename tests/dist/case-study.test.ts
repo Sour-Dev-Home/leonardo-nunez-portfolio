@@ -90,7 +90,7 @@ describe("every case study", () => {
   const names = readdirSync(join(process.cwd(), "dist", "projects")).filter((f) => f.endsWith(".html"));
 
   it("never links to itself from its own content", () => {
-    expect(names).toHaveLength(6);
+    expect(names).toHaveLength(7);
     for (const name of names) {
       const self = `/projects/${name.replace(".html", "")}`;
       const links = page(`projects/${name}`).querySelectorAll("main a").map((a) => a.getAttribute("href"));

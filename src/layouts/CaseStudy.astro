@@ -6,6 +6,7 @@ import CaseHeader from "../components/signature/CaseHeader.astro";
 import { Motif } from "../components/signature/Motif";
 import { footerMotif, markFontFile, SIGNATURES } from "../components/signature/data";
 import { StatusMark } from "../components/StatusMark";
+import EyeMoves from "../components/underlid/EyeMoves.astro";
 import { REACH } from "../lib/contact";
 import type { Project } from "../lib/projects";
 
@@ -43,6 +44,7 @@ const tools = (project.cardStack ?? project.stack).join(" · ");
   noteFont
   preloadFonts={rail ? [markFontFile(slug), SIGNATURES[slug]?.figureFont].filter((file) => file !== undefined) : []}
 >
+  {slug === "underlid" && <EyeMoves slot="head" />}
   <main id="content" tabindex="-1">
     <article class:list={["case-study page", showToc && "has-toc", world && `world-${world}`]} data-sig={rail ? slug : undefined}>
       {rail && <CaseHeader project={project} slug={slug} />}

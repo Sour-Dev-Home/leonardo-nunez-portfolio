@@ -1,0 +1,445 @@
+/* The Underlid case study only (imported by its MDX): the header that is one eye, and the page's own parts. The skin
+   and what the header shares with the Home card are in signature.css. */
+@font-face {
+  font-family: "Familjen Grotesk";
+  src: url("/fonts/familjen-grotesk-latin-700-normal.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: optional;
+}
+
+/* ---------- the header: one eye. All sizes follow the header's own width; only transforms move. ---------- */
+.phead.phead-underlid {
+  --h: 520px;
+  --ball-h: 410px;
+  --open: -64%;
+  --wait: 0.5s; /* until the card has grown; the switch takes the wait away */
+  --f: min(15.2cqw, 184px);
+  --top: 128px;
+  --eye: min(33cqw, 300px);
+  --navy: #151f6d;
+  height: var(--h);
+  /* The name starts at the header's padding edge, as on every rail page. */
+  padding: 0 0 0 36px;
+  container-type: inline-size;
+  color: var(--navy);
+}
+.phead-underlid .ul-ball,
+.phead-underlid .ul-lid {
+  position: absolute;
+  border-radius: 0 0 50% 50% / 0 0 30% 30%;
+  overflow: hidden;
+}
+.phead-underlid .ul-ball {
+  z-index: 0;
+  left: -8%;
+  width: 116%;
+  top: 0;
+  height: var(--ball-h);
+}
+/* The shut lid reaches 2px past the eye, or a white hairline shows. A transition, also for the first opening, so that
+   a tap in the middle turns it round from where it is. */
+.phead-underlid .ul-lid {
+  inset: 0 -2px -2px;
+  transform: translateY(var(--open));
+  transition: transform 0.8s cubic-bezier(0.45, 0, 0.2, 1) var(--wait);
+}
+@starting-style {
+  .phead-underlid .ul-lid {
+    transform: translateY(var(--sleepy));
+  }
+}
+.phead-underlid .ul-iris {
+  right: 11%;
+  top: 84px;
+  width: var(--eye);
+  height: var(--eye);
+  transform: translate(var(--gaze-x, 0px), var(--gaze-y, 0px));
+  transition: transform 0.25s ease-out;
+}
+.phead-underlid .phead-status {
+  position: absolute;
+  z-index: 1;
+  left: 40px;
+  top: 26px;
+  width: fit-content;
+  margin: 0;
+  color: var(--navy);
+}
+.phead-underlid .phead-status .status {
+  color: inherit;
+}
+.phead-underlid .phead-status .status::before {
+  border-color: currentColor;
+}
+.phead-underlid h1 {
+  position: absolute;
+  z-index: 1;
+  left: 36px;
+  top: var(--top);
+}
+/* The name is one word, sized to the header. A slow first visit keeps a system serif, about a quarter wider than
+   Fraunces, so the header's fallback is that serif brought down to about the same width. */
+@font-face {
+  font-family: "Underlid name fallback";
+  src: local("Georgia Bold"), local("Georgia-Bold"), local("Noto Serif Bold"), local("NotoSerif-Bold"), local("DejaVu Serif Bold");
+  size-adjust: 78%;
+  font-weight: 700 900;
+  font-display: optional;
+}
+.phead-underlid .sig-title {
+  margin: 0;
+  font-family: "Fraunces", "Underlid name fallback", Georgia, serif;
+  font-size: var(--f);
+  color: var(--navy);
+}
+.phead-underlid .phead-lead {
+  position: absolute;
+  z-index: 1;
+  left: 7.4cqw;
+  top: calc(var(--top) + var(--f) + 2px);
+  max-width: min(46ch, 48cqw);
+  font-size: 18px;
+  line-height: 1.4;
+  color: var(--navy);
+}
+/* "Lights off" is the recordings' own marker. Here it is the switch. */
+.ul-switch {
+  position: absolute;
+  z-index: 1;
+  right: 15%;
+  top: 20px;
+  padding: 6px 10px;
+  border: 0;
+  background: none;
+  color: var(--navy);
+  cursor: pointer;
+  transform: rotate(-7deg);
+  font: 700 60px / 0.9 "Familjen Grotesk", var(--font-text);
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+  transition: transform 0.2s;
+}
+.ul-switch:hover {
+  transform: rotate(-7deg) scale(1.05);
+}
+.ul-switch:focus-visible {
+  outline: 4px solid var(--navy);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+/* "off" and "on" have the same width, so that "lights" stands still. */
+.ul-switch b {
+  display: inline-block;
+  width: 1.2em;
+  text-align: left;
+  color: transparent;
+  -webkit-text-stroke: 2px var(--navy);
+}
+.ul-switch b::before {
+  content: attr(data-off);
+}
+@media (scripting: none) {
+  .ul-switch {
+    display: none;
+  }
+}
+.ul-trace {
+  position: absolute;
+  z-index: -1;
+  left: 0;
+  right: 0;
+  bottom: 6px;
+  height: 104px;
+  overflow: hidden;
+}
+.ul-trace svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.ul-trace path {
+  fill: none;
+  stroke: #ff7db8;
+  stroke-width: 2.5;
+  vector-effect: non-scaling-stroke;
+  stroke-linejoin: round;
+}
+/* The sleeping wave is written over the other like on a monitor: a window slides in while what's in it stands still. */
+.ul-over {
+  position: absolute;
+  inset: 0 -4px 0 0;
+  overflow: hidden;
+  background: var(--sg-bg);
+  border-right: 4px solid #fff;
+  transform: translateX(calc(-100% - 4px));
+  transition: transform 1.5s linear var(--wait);
+}
+.ul-trace .ul-over svg {
+  transform: translateX(calc(100% + 8px));
+  transition: transform 1.5s linear var(--wait);
+}
+@starting-style {
+  .ul-over,
+  .ul-trace .ul-over svg {
+    transform: none;
+  }
+}
+.phead-underlid.is-night .ul-lid,
+.phead-underlid.is-night .ul-over,
+.phead-underlid.is-night .ul-over svg {
+  transform: none;
+}
+.phead-underlid.is-night .ul-switch b {
+  color: var(--navy);
+}
+.phead-underlid.is-night .ul-switch b::before {
+  content: attr(data-on);
+}
+/* While the page is only prerendered (header.ts), it waits at the opening's start. */
+.phead-underlid.is-held .ul-lid {
+  transform: translateY(var(--sleepy));
+  transition: none;
+}
+.phead-underlid.is-held .ul-over,
+.phead-underlid.is-held .ul-over svg {
+  transform: none;
+  transition: none;
+}
+/* Under 47rem the eye sits above the name; from there on, beside it. */
+@media (max-width: 47rem) {
+  .phead.phead-underlid {
+    --h: 584px;
+    --ball-h: 500px;
+    --open: -73%;
+    --f: min(calc((100cqw - 36px) / 3.75), 116px);
+    --top: 264px;
+    --eye: min(46cqw, 164px);
+    padding-left: 18px;
+  }
+  .phead-underlid .ul-iris {
+    top: 98px;
+    right: 13%;
+    /* The name is right below: the pupil may look up, not down. */
+    transform: translate(var(--gaze-x, 0px), min(var(--gaze-y, 0px), 0px));
+  }
+  .ul-switch {
+    font-size: 42px;
+    right: 14%;
+    top: 44px;
+  }
+  .phead-underlid .phead-status {
+    left: 22px;
+    top: 16px;
+  }
+  .phead-underlid h1 {
+    left: 18px;
+  }
+  .phead-underlid .phead-lead {
+    left: 20px;
+    right: 16px;
+    top: calc(var(--top) + var(--f) + 6px);
+    font-size: 15px;
+    max-width: none;
+  }
+  .ul-trace {
+    height: 80px;
+    bottom: 2px;
+  }
+}
+/* Everything is at its end at once. The switch still works. */
+@media (prefers-reduced-motion: reduce) {
+  .phead-underlid .ul-lid,
+  .phead-underlid .ul-iris,
+  .phead-underlid .ul-switch,
+  .ul-over,
+  .ul-trace .ul-over svg {
+    transition: none;
+  }
+}
+
+/* ---------- the three screens ---------- */
+.ul-shots {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin: 0;
+}
+.ul-shots img {
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--rule-soft);
+}
+.ul-shots b {
+  display: block;
+  margin-top: var(--space-2);
+  color: var(--ink);
+}
+.ul-shots span {
+  display: block;
+  font-size: var(--step--1);
+  line-height: 1.45;
+}
+@media (max-width: 38.75rem) {
+  .ul-screens {
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+  }
+  .ul-shots {
+    display: flex;
+  }
+  .ul-shots li {
+    flex: 0 0 68%;
+    scroll-snap-align: start;
+  }
+}
+
+/* ---------- the exercise ---------- */
+.ul-reader {
+  border-radius: 10px;
+  overflow: hidden;
+  background: #151f6d;
+  color: #fff;
+  transition: background 0.35s;
+}
+.ul-reader .scroll svg {
+  display: block;
+  width: 100%;
+  min-width: 42.5rem;
+}
+.ul-q {
+  padding: var(--space-4) var(--space-5) 0;
+  font: 750 var(--step-1) / 1.2 var(--font-display);
+  font-variation-settings: var(--display-axes);
+  letter-spacing: -0.02em;
+}
+.ul-say {
+  min-height: 3.4em;
+  margin: 0;
+  padding: var(--space-1) var(--space-5) 0;
+}
+.ul-marks {
+  visibility: hidden;
+  fill: #ff7db8;
+}
+.ul-stages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-5) var(--space-5);
+}
+.ul-stages button {
+  min-height: 44px;
+  padding: 0 1.1rem;
+  border: 0;
+  border-radius: 22px;
+  background: #fff;
+  color: #151f6d;
+  font: 700 16px var(--font-text);
+  cursor: pointer;
+}
+.ul-stages button[data-stage="N1"] {
+  background: #ff9466;
+}
+.ul-stages button[data-stage="N2"] {
+  background: #4fd6b0;
+}
+.ul-stages button[data-stage="N3"] {
+  background: #9fb9ff;
+}
+.ul-stages button[data-stage="REM"] {
+  background: #c79bff;
+}
+.ul-stages button:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+.ul-reader.is-done {
+  background: #ffd23d;
+  color: #151f6d;
+}
+.ul-reader.is-done .ul-marks {
+  visibility: visible;
+}
+.ul-reader.is-done button:focus-visible {
+  outline-color: #151f6d;
+}
+.ul-nojs {
+  display: none;
+  margin: 0;
+  padding: var(--space-2) var(--space-5) var(--space-5);
+}
+@media (scripting: none) {
+  .ul-stages {
+    display: none;
+  }
+  .ul-nojs {
+    display: block;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ul-reader {
+    transition: none;
+  }
+}
+
+/* ---------- the system ---------- */
+.case-study[data-sig="underlid"] .arch svg text {
+  text-anchor: start;
+}
+.case-study[data-sig="underlid"] .arch .box.hot {
+  fill: var(--sg-teal);
+}
+.case-study[data-sig="underlid"] .arch .head {
+  fill: var(--muted);
+}
+
+/* ---------- what was measured ---------- */
+.ul-big {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-5);
+  margin: 0 0 var(--space-6);
+}
+.ul-big li {
+  font-size: var(--step--1);
+  line-height: 1.45;
+}
+.ul-big b {
+  display: block;
+  margin-bottom: var(--space-2);
+  color: var(--ink);
+  font: var(--w-black) clamp(2rem, 5vw, 3.25rem) / 1 var(--font-display);
+  font-variation-settings: var(--display-axes);
+  letter-spacing: -0.03em;
+}
+.ul-bar {
+  display: grid;
+  grid-template-columns: 11rem minmax(0, 1fr) 3.5rem;
+  align-items: center;
+  gap: var(--space-3);
+  margin: var(--space-2) 0;
+  font-size: var(--step--1);
+}
+.ul-bar i {
+  display: block;
+  height: 0.75rem;
+  border-radius: 0 4px 4px 0;
+  background: var(--muted);
+}
+.ul-bar.pick {
+  color: var(--ink);
+  font-weight: 700;
+}
+.ul-bar.pick i {
+  background: var(--accent);
+}
+@media (max-width: 38.75rem) {
+  .ul-big {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ul-bar {
+    grid-template-columns: 7.5rem minmax(0, 1fr) 3rem;
+  }
+}

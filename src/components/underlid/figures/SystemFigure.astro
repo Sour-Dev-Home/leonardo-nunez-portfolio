@@ -1,0 +1,58 @@
+---
+// How a recorded night becomes what the app shows. Two drawings of the same system: across, and top to bottom on a
+// phone (case.css shows the one that fits).
+type Box = { x: number; y: number; w: number; h: number; title: string; lines: string[]; hot?: boolean };
+const wide: Box[] = [
+  { x: 0, y: 10, w: 160, h: 84, title: "A whole night", lines: ["signals and stages", "every 30 seconds"] },
+  { x: 187, y: 10, w: 160, h: 84, title: "Read, verify", lines: ["checksum, units,", "page order"] },
+  { x: 374, y: 10, w: 160, h: 84, title: "Find signs", lines: ["spindles, slow", "waves, eyes"] },
+  { x: 561, y: 10, w: 159, h: 84, title: "Choose pages", lines: ["clear, unsure,", "missed"] },
+  { x: 374, y: 158, w: 346, h: 66, title: "Split by patient", lines: ["every fourth night is only for tests"], hot: true },
+  { x: 187, y: 158, w: 160, h: 66, title: "Lesson pack", lines: ["17 nights"] },
+  { x: 374, y: 288, w: 160, h: 66, title: "Test pack", lines: ["6 nights"] },
+  { x: 0, y: 158, w: 160, h: 66, title: "Second gate", lines: ["checks it all again"] },
+  { x: 0, y: 288, w: 347, h: 84, title: "The app", lines: ["lessons, nights, test before and after;", "progress stays on the device"] },
+];
+const wideArrows = [
+  "M160 52H184", "M347 52H371", "M534 52H558", "M640 94V154", "M374 191H351", "M187 191H164", "M454 224V284",
+  "M374 306C360 306 360 256 170 250C120 246 110 240 100 228", "M60 224V284",
+];
+const rows: [string, string, boolean?][] = [
+  ["A whole night", "signals, stages every 30 seconds"],
+  ["Read, verify", "checksum, units, page order"],
+  ["Find signs", "spindles, slow waves, eyes"],
+  ["Choose pages", "clear, unsure, missed"],
+  ["Split by patient", "17 nights to learn, 6 to test", true],
+  ["Second gate", "checks it all again"],
+  ["The app", "progress stays on the device"],
+];
+const tall: Box[] = rows.map(([title, line, hot], i) => ({ x: 0, y: i * 94, w: 340, h: 66, title, lines: [line], hot }));
+const tallArrows = rows.slice(1).map((_, i) => `M170 ${i * 94 + 66}V${i * 94 + 91}`);
+const drawings = [
+  { name: "wide", box: "0 0 720 400", boxes: wide, arrows: wideArrows, label: "A recorded night is read and verified, signs are found, pages are chosen and split by patient into a lesson pack and a test pack. A second gate checks both again before they reach the app, which keeps progress on the device." },
+  { name: "tall", box: "0 0 340 650", boxes: tall, arrows: tallArrows, label: "The same system from top to bottom." },
+];
+---
+
+<figure class="arch">
+  {
+    drawings.map((d) => (
+      <svg class={d.name} viewBox={d.box} role="img" aria-label={d.label}>
+        <defs>
+          <marker id={`ul-head-${d.name}`} viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto">
+            <path class="head" d="M0 0L8 4L0 8z" />
+          </marker>
+        </defs>
+        {d.boxes.map((b) => (
+          <g>
+            <rect class:list={["box", b.hot && "hot"]} x={b.x} y={b.y} width={b.w} height={b.h} rx="8" />
+            <text class:list={["t", b.hot && "on"]} x={b.x + 14} y={b.y + 30}>{b.title}</text>
+            {b.lines.map((l, i) => <text class:list={["s", b.hot && "on"]} x={b.x + 14} y={b.y + 51 + i * 18}>{l}</text>)}
+          </g>
+        ))}
+        {d.arrows.map((a) => <path class="ar" d={a} marker-end={`url(#ul-head-${d.name})`} />)}
+      </svg>
+    ))
+  }
+  <figcaption>The split by patient is the step everything else depends on, so it is checked twice, in two languages: in Python when the packs are built, and in JavaScript when they enter the app.</figcaption>
+</figure>

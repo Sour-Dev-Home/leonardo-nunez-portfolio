@@ -108,7 +108,7 @@ that reads as a mistake (the owner, 2026-12-26), so `prose.css` leaves it out.
 A project can ask for `frame: rail` in its frontmatter. The layout then draws no plain head and no "On this page", but a coloured header
 ("Home cards and signatures": status, title, lead); the page brings a sticky rail (a small title line, section list with
 icons, icon-only links) beside one text column,
-stacked above it under 60rem. gpu-fleet, satisfactory-dash, Metaphor and Umbrapen use it so far (the owner approved the layout on
+stacked above it under 60rem. gpu-fleet, satisfactory-dash, Metaphor, Underlid and Umbrapen use it so far (the owner approved the layout on
 2026-12-17; the other case studies move later, one step each). The shared parts are in `src/components/case`
 (`Rail`, `Problem`, `Proof`, `CodeSnippet`, `SourcesList` and the CSS; the header, marker and footer drawing are in `src/components/signature`); a page passes its own lead, sections, links and
 sources as props. A page's Proof line names a test or a measurement in its repository, linked at one pinned commit. Rules: it opens with Why, Who, How, What; no rules or borders in `case.css` (a Proof line has its own box, drawn in `signature.css`; see "Home cards and signatures"); one closed
@@ -168,8 +168,8 @@ cover:
 
 ## Home cards and signatures (step 17)
 
-The four featured projects are an overlapped stack of cards in the work column, in Home's order (`order` in each
-frontmatter: gpu-fleet, Metaphor, satisfactory-dash, Umbrapen). Each case study (the rail pages) has the same project colours
+The five featured projects are an overlapped stack of cards in the work column, in Home's order (`order` in each
+frontmatter: gpu-fleet, Metaphor, satisfactory-dash, Underlid, Umbrapen). Each case study (the rail pages) has the same project colours
 as its card, so the card can become the page's header.
 
 | Project | Box colour | Drawing (teal) | Faded mark behind the header |
@@ -178,7 +178,29 @@ as its card, so the card can become the page's header.
 | Metaphor | deep rust `#7a2810` | sonar rings | "play it by ear", Mrs Saint Delafield |
 | satisfactory-dash | `#141414` | belts, mirrored | "60 / min" with a hazard strip, Big Shoulders Stencil Display 800 |
 
-**Umbrapen** (the fourth card, added once its delay was measured) has a case page in the same frame: a plum box
+**Underlid** (added 2026-12-26; its code is private, so nothing on it links to a repository) is night blue `#151f6d`
+with text `#fbf7ff`, a pink lid `#ff7db8` and a white `#ffffff`, the same in light and dark. It has no corner drawing and
+no faded mark: its card holds one eye, and the eye grows into the header (`src/components/underlid`). Exceptions the
+owner approved, for this project only:
+
+- **A drawing is named for the transition.** The eye's three parts (white, pupil, lid) grow each on their own, so the
+  pupil stays round and there is never a second one. The white is a white box in the transition that turns from a circle
+  into the header's curve. The names apply only where view transition groups nest (`@supports`), so elsewhere the eye
+  stays inside the card's picture. The header's eye is named only on a move from or to Home (`EyeMoves.astro`); on other
+  moves the card's eye fades with its card. Old words leave in 90 ms, new ones come after 240 ms, and the name turns from
+  white to navy as the white passes under it.
+- **The header holds a real button and follows the pointer.** "lights off" shuts the lid and writes a sleeping wave over
+  the awake one; the pupil moves a little towards the pointer. About 1 KB of plain TypeScript. Only `transform` moves,
+  nothing loops, and the lid is one transition so that a tap halfway turns it round. Without JavaScript the eye is open
+  and the button is hidden; under reduced motion everything is at its end at once and the pupil stays.
+- **The card's status sits above its name**, clear of the eye. The eye fits the card and never makes it taller.
+
+The header's sizes follow its own width (`cqw`); under 47rem the eye sits above the name, from there on beside it, and
+neither the eye nor the pupil covers the name or the lead. "lights off" is set in Familjen Grotesk 700 (OFL, this page
+only). The rail mark is a small eye whose lid closes down the page; its Proof line has a ruler of 30 marks above the
+words. Its page has one figure, a made-up page of EEG to stage.
+
+**Umbrapen** (the card after Underlid, added once its delay was measured) has a case page in the same frame: a plum box
 (`#8c2f6b`, its shadows `#5f1d48`), the app's own colour; a header drawing of the iPad's dark screen and a pencil whose hard
 shadow runs into the PC (`src/components/umbrapen/umbra.ts`), flat and solid, so on its card it stays beside the words and
 moves only on hover or focus; on its page the pen is the site's rust and the PC plum (pink `#e79ac8` in the dark);
@@ -206,7 +228,7 @@ behind it (`.proof-side`, drawn on scroll where supported and on hover, still un
   the header share one `view-transition-name` per project, and so do the two titles (identical markup and line
   breaks; the old title is hidden and the new one is not animated, so it moves as one crisp image). The card's line and
   the page's lead have names of their own and fade in place. Drawings are never named (a named element escapes its
-  box's clip). Browsers without support simply navigate.
+  box's clip), but for Underlid's eye (above). Browsers without support simply navigate.
 - **On the case page (rail pages only):** the coloured header above the rail (status, the project's name as the h1, the
   lead, the drawing, the faded mark); a small title line in the rail; a marker beside the current rail section
   (a rust ticket; an item on a thin teal belt; a rust dot with a ping) that moves only when the section changes

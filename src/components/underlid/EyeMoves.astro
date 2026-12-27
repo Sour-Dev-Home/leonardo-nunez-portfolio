@@ -1,0 +1,16 @@
+---
+// In the Underlid page's head, so that it runs before the page is first drawn. The eye's parts are named only when the
+// move is from or to Home, whose card has the other half (signature.css). From or to any other page, and in a browser
+// that can't say where a move goes, the header stays one picture.
+---
+
+<script is:inline>
+  {
+    const mark = (event, address) => {
+      const home = !!address && new URL(address).pathname === "/";
+      document.documentElement.classList.toggle("eye-moves", !!event.viewTransition && home);
+    };
+    addEventListener("pageswap", (event) => mark(event, event.activation?.entry?.url));
+    addEventListener("pagereveal", (event) => mark(event, window.navigation?.activation?.from?.url));
+  }
+</script>
