@@ -4,13 +4,17 @@
 import Icon from "../../design/components/Icon.astro";
 
 interface Props {
-  groups: readonly { title: string; links: readonly { text: string; href: string }[] }[];
+  /** A source with no `href` is named only (a private repository's file). */
+  groups: readonly { title: string; links: readonly { text: string; href?: string }[] }[];
+  /** A line above the groups, e.g. why nothing is linked. */
+  note?: string;
 }
-const { groups } = Astro.props;
+const { groups, note } = Astro.props;
 ---
 
 <details class="src">
   <summary><Icon name="chevron-right" size={18} /><span>Sources and proof</span></summary>
+  {note && <p class="meta">{note}</p>}
   {
     groups.map((g) => (
       <div class="src-group">
@@ -18,7 +22,7 @@ const { groups } = Astro.props;
         <ul>
           {
             g.links.map((l) => (
-              <li><a class="out" href={l.href}>{l.text}<Icon name="arrow-up-right" size={16} /></a></li>
+              <li>{l.href ? <a class="out" href={l.href}>{l.text}<Icon name="arrow-up-right" size={16} /></a> : <span class="named">{l.text}</span>}</li>
             ))
           }
         </ul>

@@ -369,10 +369,17 @@
   padding-left: 0;
   list-style: none;
 }
-.src-group .out {
+.src-group .out,
+.src-group .named {
   font-size: var(--step--1);
   font-weight: 400;
   color: var(--ink-soft);
+}
+/* A source that is named, not linked (a private repository's file): the links' look, without the hover. */
+.src-group .named {
+  display: block;
+  padding-block: var(--space-2);
+  overflow-wrap: anywhere;
 }
 .src-group .out:hover {
   color: var(--accent);

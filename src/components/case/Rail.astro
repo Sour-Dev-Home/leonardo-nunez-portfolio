@@ -49,6 +49,18 @@ const text = `${day.getUTCDate()} ${MONTHS[day.getUTCMonth()]} ${day.getUTCFullY
           {marker === "shadow" && (
             <svg width="20" height="16" viewBox="0 0 20 16"><circle cx="13" cy="10.5" r="4.5" fill="var(--sg-teal)" /><circle cx="8" cy="6.5" r="4.5" fill="var(--sg-rust)" /></svg>
           )}
+          {marker === "eye" && (
+            <svg width="28" height="28" viewBox="0 0 200 200">
+              <clipPath id="ul-mark-clip"><circle cx="100" cy="100" r="98" /></clipPath>
+              <g clip-path="url(#ul-mark-clip)">
+                <rect width="200" height="200" fill="#fff" />
+                <circle cx="112" cy="116" r="52" fill="#0b1147" />
+                <circle cx="130" cy="128" r="12" fill="#fff" />
+                <circle class="ul-mlid" cx="100" cy="-130" r="200" fill="#ff7db8" />
+              </g>
+              <circle cx="100" cy="100" r="96" fill="none" stroke="var(--sg-teal)" stroke-width="8" />
+            </svg>
+          )}
           {marker === "ping" && (
             <svg width="20" height="16" viewBox="0 0 20 16"><circle class="ring" cx="10" cy="8" r="7" fill="none" stroke="var(--sg-teal)" stroke-width="1.4" /><circle cx="10" cy="8" r="4" fill="var(--sg-rust)" /></svg>
           )}
@@ -56,9 +68,11 @@ const text = `${day.getUTCDate()} ${MONTHS[day.getUTCMonth()]} ${day.getUTCFullY
       )}
       {sections.map((s) => <a href={`#${s.id}`}><Icon name={s.icon} />{s.title}</a>)}
     </nav>
-    <div class="links">
-      {links.map((l) => <a href={l.href} aria-label={l.label}><Icon name={l.icon} set={l.set} size={24} /></a>)}
-    </div>
+    {links.length > 0 && (
+      <div class="links">
+        {links.map((l) => <a href={l.href} aria-label={l.label}><Icon name={l.icon} set={l.set} size={24} /></a>)}
+      </div>
+    )}
     <p class="rail-facts">
       <StatusMark project={{ status: frontmatter.status, statusLabel: frontmatter.statusLabel, retired: frontmatter.retired ?? false }} />
       <span class="meta">Last updated <b><time datetime={iso}>{text}</time></b></span>

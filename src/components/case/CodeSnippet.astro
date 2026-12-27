@@ -7,8 +7,8 @@ import Icon from "../../design/components/Icon.astro";
 interface Props {
   /** The file as the repository names it, e.g. "broker/src/fleet_broker/store.py". */
   file: string;
-  /** The file at a pinned commit, with the line range of the excerpt. */
-  href: string;
+  /** The file at a pinned commit, with the line range of the excerpt. Left out where the repository is private. */
+  href?: string;
   code: string;
   /** The lines are complete, so the caption doesn't say "shortened". */
   whole?: boolean;
@@ -17,6 +17,6 @@ const { file, href, code, whole = false } = Astro.props;
 ---
 
 <figure class="code">
-  <figcaption><Icon name="file-code" size={18} /><span><a href={href}>{file}</a>{!whole && ", shortened"}</span></figcaption>
+  <figcaption><Icon name="file-code" size={18} /><span>{href ? <a href={href}>{file}</a> : <code>{file}</code>}{!whole && ", shortened"}</span></figcaption>
   <pre tabindex="0"><code>{code}</code></pre>
 </figure>
