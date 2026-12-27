@@ -193,7 +193,7 @@ owner approved, for this project only:
   the awake one; the pupil moves a little towards the pointer. About 1 KB of plain TypeScript. Only `transform` moves,
   nothing loops, and the lid is one transition so that a tap halfway turns it round. Without JavaScript the eye is open
   and the button is hidden; under reduced motion everything is at its end at once and the pupil stays.
-- **The card's status sits above its name**, clear of the eye.
+- **The card's status sits above its name**, clear of the eye. The eye fits the card and never makes it taller.
 
 The header's sizes follow its own width (`cqw`); under 47rem the eye sits above the name, from there on beside it, and
 neither the eye nor the pupil covers the name or the lead. "lights off" is set in Familjen Grotesk 700 (OFL, this page

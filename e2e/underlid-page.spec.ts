@@ -256,6 +256,25 @@ test.describe("underlid: from the card into the header", () => {
   });
 });
 
+test("underlid: the card's eye covers no words and doesn't make the card taller", async ({ page }) => {
+  await page.goto("/", { waitUntil: "networkidle" });
+  await still(page);
+  const seen = await page.locator('.work-card[data-skin="underlid"]').evaluate((card) => {
+    const ball = card.querySelector<HTMLElement>(".ul-ball")!;
+    const eye = ball.getBoundingClientRect();
+    const [x, y, r] = [eye.left + eye.width / 2, eye.top + eye.height / 2, eye.width / 2];
+    const covered = [".status", ".sig-title", ".work-card-summary"].filter((sel) => {
+      const range = document.createRange();
+      range.selectNodeContents(card.querySelector(sel)!);
+      return [...range.getClientRects()].some((b) => Math.hypot(Math.max(b.left, Math.min(x, b.right)) - x, Math.max(b.top, Math.min(y, b.bottom)) - y) < r);
+    });
+    const height = card.getBoundingClientRect().height;
+    ball.style.display = "none";
+    return { covered, taller: height - card.getBoundingClientRect().height, minHeight: parseFloat(getComputedStyle(card).minHeight) || 0 };
+  });
+  expect(seen).toEqual({ covered: [], taller: 0, minHeight: 0 });
+});
+
 test("underlid: the section list has room for its marker only where the marker is", async ({ page, viewport }) => {
   await open(page);
   const room = await page.locator(".rail nav").evaluate((nav) => parseFloat(getComputedStyle(nav).paddingLeft));

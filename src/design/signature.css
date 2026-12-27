@@ -637,15 +637,13 @@
 .ul-lid {
   background: #ff7db8;
 }
-.work-card[data-skin="underlid"] {
-  min-height: 17.5rem;
-}
+/* The eye fits the card and never makes it taller: the words alone set its height, as on the other cards. */
 .work-card .ul-ball {
-  --ball: 290px;
+  --ball: 212px;
   position: absolute;
   z-index: -1;
-  right: -46px;
-  top: -50px;
+  right: -30px;
+  top: -40px;
   width: var(--ball);
   height: var(--ball);
   overflow: hidden;
@@ -681,15 +679,14 @@
 }
 @media (max-width: 47rem) {
   .work-card .ul-ball {
-    --ball: 236px;
-    right: -50px;
-    top: -58px;
+    --ball: 136px;
+    right: -34px;
+    top: -34px;
   }
-  .work-card[data-skin="underlid"] .work-card-body {
-    padding-top: 10.25rem;
-  }
+  /* The status and the name stand beside the eye, the summary under it. */
   .work-card[data-skin="underlid"] .work-card-summary {
     max-width: none;
+    margin-top: 1rem;
   }
 }
 @media (prefers-reduced-motion: reduce) {
