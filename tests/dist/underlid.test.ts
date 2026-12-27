@@ -15,7 +15,9 @@ const card = () => page("index.html").querySelector('#work .work-card[data-skin=
 
 describe("underlid: private code", () => {
   it("links to no repository but the site's own and the profile, anywhere on its page or its card", () => {
-    const github = [...hrefs(doc()), ...card().querySelectorAll("a").map((a) => a.getAttribute("href")!)].filter((h) => h.includes("github.com"));
+    const host = (href: string) => new URL(href, "https://example.com").hostname;
+    const github = [...hrefs(doc()), ...card().querySelectorAll("a").map((a) => a.getAttribute("href")!)].filter((h) => /(^|\.)github\.com$/.test(host(h)));
+    expect(github.length).toBeGreaterThan(0);
     expect(doc().querySelector("header.phead")).not.toBeNull();
     for (const href of github) expect(href).toMatch(/^https:\/\/github\.com\/Sour-Dev-Home(\/leonardo-nunez-portfolio.*)?$/);
     expect(doc().querySelectorAll(".rail-main a")).toHaveLength(0);
