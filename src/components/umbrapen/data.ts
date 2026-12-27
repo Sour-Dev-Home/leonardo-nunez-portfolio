@@ -15,10 +15,9 @@ export const AT_PINNED = `${REPO}/blob/${PINNED}/`;
 const AT_APP = `${REPO}/blob/${APP_PINNED}/`;
 /**
  * The commit that brought the website's Astro build, its tests and its release workflow, as "The website" describes them.
- * PLACEHOLDER until that change is merged: put its commit on main here (40 digits), and check the line numbers of the
- * tests. tests/dist/umbrapen.test.ts fails while it says AFTER-MERGE, so the page can't go live without it.
+ * It also holds what the tries of the release gate answered. When it changes, check the line numbers of the tests.
  */
-const SITE_PINNED = "COMMIT-AFTER-MERGE";
+const SITE_PINNED = "e7e45995eb54d3a98971d01ee9046921b8ee50df";
 export const AT_SITE = `${REPO}/blob/${SITE_PINNED}/`;
 /** The test behind the Proof line of "The pencil shows the connection". */
 export const PENCIL_TEST = `${AT_APP}agent/tests/App.Tests/WindowModelTests.Parts.cs#L216`;

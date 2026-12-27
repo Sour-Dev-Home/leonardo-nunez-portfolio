@@ -287,6 +287,8 @@ Umbrapen has its own site, [umbrapen.com](https://umbrapen.com). It shows what t
 
 What the first look at the live site found: Cloudflare had switched on its own error reporting, which asks visitors’ browsers to report failed connections. The privacy page didn’t mention it, so I switched it off.
 
+**Trying to get past my own approval.** AI agents prepare the releases, so they must not be able to approve one. Before the real key went in, an agent tried with a dummy: approve a release itself, change the rules, list the stored secrets, overwrite one, start from another branch. GitHub refused each time (<a href={`${AT_SITE}docs/website.md#set-up-once`}>the tries and the answers</a>). The practice run also caught a mistake of mine: I had saved the dummy as a variable, which stays readable in the settings, and not as a secret.
+
 <Proof>The build stops at a dead link within the site (<a href={`${AT_SITE}site/tests/check.test.ts#L127`}>the test</a>) and at a script from another site (<a href={`${AT_SITE}site/tests/check.test.ts#L98`}>the test</a>). Before the release it leaves the download links out (<a href={`${AT_SITE}site/tests/release.test.ts#L26`}>the test</a>). And in the release’s workflow, my approval comes before the key (<a href={`${AT_SITE}site/tests/workflow.test.ts#L41`}>the test</a>).</Proof>
 
 </section>

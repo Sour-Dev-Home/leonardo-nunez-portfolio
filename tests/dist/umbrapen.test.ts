@@ -19,6 +19,7 @@ const PLAN = "https://github.com/Sour-Dev-Home/umbrapen/blob/8aaea29f6421e200114
 const SITE_FILES = [
   "site/tests/check.test.ts#L98", "site/tests/check.test.ts#L127", "site/tests/release.test.ts#L26", "site/tests/workflow.test.ts#L41",
   "docs/adr/0021-the-website-is-built-with-astro.md", "site/_headers", "docs/website.md",
+  "docs/website.md#set-up-once",
 ];
 const SITE_LINK = /^https:\/\/github\.com\/Sour-Dev-Home\/umbrapen\/blob\/([^/]+)\/(.+)$/;
 
@@ -174,7 +175,11 @@ describe("umbrapen case study", () => {
     const text = flat(section.text);
     expect(text).toContain(found);
     expect(text.indexOf(found)).toBeGreaterThan(text.indexOf("Online only after my yes"));
-    expect(text.indexOf("The build stops at a dead link")).toBeGreaterThan(text.indexOf(found));
+    const tries = text.indexOf("GitHub refused each time (the tries and the answers).");
+    expect(tries).toBeGreaterThan(text.indexOf(found));
+    const link = section.querySelectorAll("a").find((a) => flat(a.text) === "the tries and the answers");
+    expect(SITE_LINK.exec(link!.getAttribute("href")!)?.[2]).toBe("docs/website.md#set-up-once");
+    expect(text.indexOf("The build stops at a dead link")).toBeGreaterThan(tries);
     const files = section.querySelectorAll("p.proof a").map((a) => SITE_LINK.exec(a.getAttribute("href")!)?.[2]);
     expect(files).toEqual([SITE_FILES[1], SITE_FILES[0], SITE_FILES[2], SITE_FILES[3]]);
   });

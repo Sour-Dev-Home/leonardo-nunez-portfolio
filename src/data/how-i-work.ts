@@ -1,13 +1,13 @@
 // The words, the evidence and the two counts of "How I work" on Home (src/components/HowIWork.tsx).
 
-/**
- * PLACEHOLDER until the change is merged: put the pull request's number here, and nowhere else.
- * tests/dist/home.test.ts fails while it says AFTER-MERGE, so the page can't go live without it.
- */
-export const HOW_PULL_REQUEST = "https://github.com/Sour-Dev-Home/umbrapen/pull/NUMBER-AFTER-MERGE";
+/** The change that the story tells, merged on 26 December 2026. */
+export const HOW_PULL_REQUEST = "https://github.com/Sour-Dev-Home/umbrapen/pull/140";
 
-/** Counted on 26 December 2026, before the merge. Count again at the merged commit. */
-export const HOW_COUNTS = { days: 998, plantedMistakes: 27 } as const;
+/**
+ * Counted on 26 December 2026. Days: the last runs of new random days on each version of the change, 370 + 379 + 396 + 112.
+ * Planted mistakes: those of the last full round, of which the simulated days alone caught 9 and other tests the rest.
+ */
+export const HOW_COUNTS = { days: "1,257", planted: 11, caughtByDays: 9 } as const;
 
 /** The test of step 4, by its real name: agent/tests/App.Tests/WaitingTests.cs in the Umbrapen repository. */
 export const HOW_TEST = "Right_after_unlocking_with_the_port_still_open_the_click_is_not_forgotten";
@@ -20,7 +20,7 @@ export const HOW_STEPS: readonly { title: string; text: string; measured?: strin
   {
     title: "The decision",
     text: "I asked which simulations were worth building, and picked whole simulated days of use over more single tests. They cost more to build, but find problems nobody thought to look for.",
-    measured: `${HOW_COUNTS.days} simulated days so far. ${HOW_COUNTS.plantedMistakes} planted mistakes, all caught.`,
+    measured: `${HOW_COUNTS.days} simulated days. Of ${HOW_COUNTS.planted} planted mistakes they caught ${HOW_COUNTS.caughtByDays}, and other tests the rest.`,
   },
   {
     title: "What it found",
@@ -32,7 +32,7 @@ export const HOW_STEPS: readonly { title: string; text: string; measured?: strin
   },
   {
     title: "The second look",
-    text: "A separate AI reviewer that hadn’t written the code checked it before it was merged.",
+    text: "Separate AI reviewers that hadn’t written the code found more ways to lose the click. Those were fixed before the merge. Windows’ lock itself is only imitated so far.",
   },
 ];
 
