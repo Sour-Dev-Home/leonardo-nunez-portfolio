@@ -10,7 +10,7 @@ cardStack: [Python, YASA, React Native, Skia, TypeScript]
 featured: true
 emphasis: secondary
 order: 7
-fact: Players are tested on patients that no lesson shows.
+fact: Players are tested on nights that no lesson shows.
 updated: 2026-12-26
 frame: rail
 ---
@@ -49,7 +49,7 @@ import { SECTIONS, SNIPPETS, SOURCES } from "../../../components/underlid/data";
 <div>
 <Icon name="activity" size={32} />
 <dt>How</dt>
-<dd>A pipeline cuts public, anonymized nights into clips. A sleep technician’s stage decides what is right. Software only suggests where to look.</dd>
+<dd>A pipeline cuts public, anonymized nights into clips. A sleep technician’s stage decides what is right. Software picks the pages and suggests where to look.</dd>
 </div>
 <div>
 <Icon name="smartphone" size={32} />
@@ -100,7 +100,7 @@ A Python pipeline turns whole nights into small, checked clips. The app carries 
 
 <Problem icon="split" title="Keeping test patients out of the lessons" ask="One page from the wrong patient would make any gain meaningless.">
 
-Every fourth night is kept for the test. I set that rule before looking at those nights. The pipeline writes them to a pack of their own, and the app’s import checks every clip again, name by name.
+Every fourth night is kept for the test. I set that rule before looking at those nights. The pipeline writes them to a pack of their own, and the app’s import checks every clip again, name by name. I count each night as another patient; the collection reads that way, but I haven’t confirmed it.
 
 <CodeSnippet file={SNIPPETS.split.file} code={SNIPPETS.split.code} />
 
@@ -124,7 +124,7 @@ I opened the app and saw a pink line under the wave where a highlight should hav
 
 <CodeSnippet file={SNIPPETS.highlight.file} code={SNIPPETS.highlight.code} />
 
-<Proof>With a thin line put back on purpose, the play-through stops: “its colour is only 8 pixels tall”. It measures one screen, not every clue.</Proof>
+<Proof>With a thin line put back on purpose, the play-through stops and names the sign that isn’t highlighted. It measures one screen, not every clue.</Proof>
 
 </Problem>
 

@@ -56,7 +56,7 @@ describe("underlid: the page", () => {
     expect(flat(head.querySelector(".status")!.text)).toBe("In progress · iPad prototype");
     expect(head.querySelectorAll(".ul-ball > .ul-iris, .ul-ball > .ul-lid")).toHaveLength(2);
     const button = head.querySelector("button.ul-switch")!;
-    expect(button.getAttribute("aria-pressed")).toBe("false");
+    expect(button.getAttribute("aria-label")).toBe("Lights off");
     expect(head.querySelectorAll(".ul-trace path")).toHaveLength(2);
     expect(flat(doc().querySelector(".rail-facts")!.text)).toContain("Last updated 26 Dec 2026");
   });
@@ -103,7 +103,7 @@ describe("underlid: the card", () => {
     const html = card().innerHTML;
     expect(card().querySelectorAll(".ul-ball")).toHaveLength(1);
     expect(html.indexOf("work-card-status")).toBeLessThan(html.indexOf("sig-title"));
-    expect(card().querySelector(".work-card-fact")!.text).toBe("Players are tested on patients that no lesson shows.");
+    expect(card().querySelector(".work-card-fact")!.text).toBe("Players are tested on nights that no lesson shows.");
     expect(page("index.html").querySelectorAll(RUNNABLE_SCRIPTS)).toHaveLength(0);
   });
 });

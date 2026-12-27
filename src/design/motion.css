@@ -53,6 +53,16 @@ main > :nth-child(n + 4) {
   animation-duration: var(--dur);
   animation-timing-function: var(--ease-in-out);
 }
+/* Home's Underlid card has an eye in named parts (signature.css). Between Home and any page without the eye's other half
+   the parts fade with the card, still cut by it and the lid still cut to the round eye. Here, as every page needs it. */
+::view-transition-group-children(card-underlid) {
+  overflow: clip;
+  border-radius: 16px;
+}
+::view-transition-old(lid-underlid):only-child,
+::view-transition-new(lid-underlid):only-child {
+  clip-path: circle(49.4% at 50% 103%);
+}
 @media (prefers-reduced-motion: reduce) {
   @view-transition {
     navigation: none;

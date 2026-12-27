@@ -728,8 +728,11 @@
   height: 1.75rem;
   top: calc(var(--mark-y, 1.375rem) - 0.875rem);
 }
-.case-study[data-sig="underlid"] .rail nav {
-  padding-left: 2.4rem;
+/* Room for its marker, which is there from 60rem on. */
+@media (min-width: 60rem) {
+  .case-study[data-sig="underlid"] .rail nav {
+    padding-left: 2.4rem;
+  }
 }
 .rail-mark .ul-mlid {
   transform: translateY(calc(var(--mark-k, 0) * 23px));
@@ -874,20 +877,33 @@
 }
 /* Only where groups nest: elsewhere a named eye escapes the card's clip, so it stays part of the box. */
 @supports (view-transition-group: contain) {
-  [data-vt="underlid"] .ul-ball {
+  /* The header's eye is named only on a move from or to Home (underlid/EyeMoves.astro): no other page has the other half.
+     Home runs no script, so its card's eye always is; a lone one is dealt with below and in motion.css. */
+  .work-card[data-vt="underlid"] .ul-ball,
+  .eye-moves .phead[data-vt="underlid"] .ul-ball {
     view-transition-name: eye-underlid;
     view-transition-group: contain;
   }
-  [data-vt="underlid"] .ul-iris {
+  .work-card[data-vt="underlid"] .ul-iris,
+  .eye-moves .phead[data-vt="underlid"] .ul-iris {
     view-transition-name: pupil-underlid;
   }
-  [data-vt="underlid"] .ul-lid {
+  .work-card[data-vt="underlid"] .ul-lid,
+  .eye-moves .phead[data-vt="underlid"] .ul-lid {
     view-transition-name: lid-underlid;
   }
-}
-::view-transition-group-children(card-underlid) {
-  overflow: clip;
-  border-radius: 16px;
+  /* On the way back, a card both pages have would be painted under the ones only Home has. Keep Home's own order: over
+     the cards before it, under Umbrapen, which tucks over its foot, and all of them under the site's header. Only where a
+     card's words nest in its group, or the card would cover them. */
+  :root:has(.work-card[data-vt="underlid"])::view-transition-group(card-underlid) {
+    z-index: 1;
+  }
+  :root:has(.work-card[data-vt="underlid"])::view-transition-group(card-umbrapen) {
+    z-index: 2;
+  }
+  :root:has(.work-card[data-vt="underlid"])::view-transition-group(site-header) {
+    z-index: 3;
+  }
 }
 :root:has(.phead[data-vt])::view-transition-group-children(card-underlid) {
   border-radius: 18px;
@@ -896,14 +912,6 @@
 ::view-transition-new(card-underlid) {
   height: 100%;
   animation-duration: 0.3s;
-}
-/* On the way back, a card both pages have would be painted under the ones only Home has. Keep Home's own order: over
-   the cards before it, under Umbrapen, which tucks over its foot. */
-:root:has(.work-card[data-vt="underlid"])::view-transition-group(card-underlid) {
-  z-index: 1;
-}
-:root:has(.work-card[data-vt="underlid"])::view-transition-group(card-umbrapen) {
-  z-index: 2;
 }
 ::view-transition-old(title-underlid),
 ::view-transition-new(title-underlid) {
@@ -934,22 +942,21 @@
   animation-delay: 0.2s;
   animation-fill-mode: both;
 }
-/* The pseudo-elements belong to the page being opened. These hold only when that page has the other half of the eye:
-   leaving for any other page, the card fades as one picture. The white is drawn here and not as a picture: its outline
-   turns from a circle into the header's. */
-:root:has(.phead[data-vt="underlid"], .work-card[data-vt="underlid"])::view-transition-old(eye-underlid),
-:root:has(.phead[data-vt="underlid"], .work-card[data-vt="underlid"])::view-transition-new(eye-underlid) {
+/* The pseudo-elements belong to the page being opened, so these hold only on Home and on the Underlid page. The white is
+   a white box over its own picture: its outline turns from a circle into the header's, and back. */
+:root:has(.phead[data-vt="underlid"], .work-card[data-vt="underlid"])::view-transition-old(eye-underlid) {
   display: none;
 }
-:root:has(.phead[data-vt="underlid"], .work-card[data-vt="underlid"])::view-transition-image-pair(eye-underlid) {
+:root:has(.phead[data-vt="underlid"], .work-card[data-vt="underlid"])::view-transition-new(eye-underlid) {
+  height: 100%;
   background: #fff;
 }
-:root:has(.phead[data-vt="underlid"])::view-transition-image-pair(eye-underlid),
+:root:has(.phead[data-vt="underlid"])::view-transition-new(eye-underlid),
 :root:has(.phead[data-vt="underlid"])::view-transition-group-children(eye-underlid) {
   overflow: clip;
   animation: ul-to-header 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
-:root:has(.work-card[data-vt="underlid"])::view-transition-image-pair(eye-underlid),
+:root:has(.work-card[data-vt="underlid"])::view-transition-new(eye-underlid),
 :root:has(.work-card[data-vt="underlid"])::view-transition-group-children(eye-underlid) {
   overflow: clip;
   animation: ul-to-card 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
@@ -979,6 +986,22 @@
 :root:has(.phead[data-vt="underlid"], .work-card[data-vt="underlid"])::view-transition-new(lid-underlid) {
   animation: none;
   height: 100%;
+}
+/* The lid is 2 px wider than the eye, and its edge would show as a thin line beside it. */
+::view-transition-image-pair(lid-underlid) {
+  clip-path: inset(0 3px);
+}
+/* Home opened from any other page: there is no header to come from, so the card's eye fades in with the card. */
+:root:has(.work-card[data-vt="underlid"])::view-transition-new(eye-underlid):only-child,
+:root:has(.work-card[data-vt="underlid"])::view-transition-new(pupil-underlid):only-child,
+:root:has(.work-card[data-vt="underlid"])::view-transition-new(lid-underlid):only-child {
+  background: none;
+  animation: ul-fade-in 0.3s both;
+}
+@keyframes ul-fade-in {
+  from {
+    opacity: 0;
+  }
 }
 /* The name turns from white to navy when the white of the eye passes under it. */
 ::view-transition-old(title-underlid),

@@ -5,7 +5,7 @@ import { expect, test, type Page } from "@playwright/test";
 const PATH = "/projects/underlid";
 
 const head = (page: Page) => page.locator(".phead-underlid");
-const lights = (page: Page) => page.getByRole("button", { name: "Lights off" });
+const lights = (page: Page) => page.getByRole("button", { name: /^Lights (on|off)$/ });
 /** The lid's vertical offset now, in pixels: below 0 the eye is open, 0 is shut. */
 const lid = (page: Page) => head(page).locator(".ul-lid").evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m42);
 /** The page's own transitions have ended (the sections' fade-in among them). */
@@ -21,13 +21,17 @@ test.describe("underlid: lights off", () => {
     await open(page);
     const open_ = await lid(page);
     expect(open_).toBeLessThan(-100);
-    await expect(lights(page)).toHaveAttribute("aria-pressed", "false");
+    // Its name is the word it shows.
+    const shown = () => lights(page).locator("b").evaluate((b) => getComputedStyle(b, "::before").content);
+    await expect(lights(page)).toHaveAccessibleName("Lights off");
+    expect(await shown()).toBe('"off"');
     await lights(page).click();
-    await expect(lights(page)).toHaveAttribute("aria-pressed", "true");
+    await expect(lights(page)).toHaveAccessibleName("Lights on");
+    expect(await shown()).toBe('"on"');
     await expect.poll(() => lid(page)).toBe(0);
     await expect.poll(() => head(page).locator(".ul-over").evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m41)).toBe(0);
     await lights(page).press("Enter");
-    await expect(lights(page)).toHaveAttribute("aria-pressed", "false");
+    await expect(lights(page)).toHaveAccessibleName("Lights off");
     await expect.poll(() => lid(page)).toBe(open_);
   });
 
@@ -48,7 +52,7 @@ test.describe("underlid: lights off", () => {
     expect(Math.abs(at.after - at.before)).toBeLessThan(12); // no jump
     await still(page);
     expect(await lid(page)).toBe(open_);
-    await expect(lights(page)).toHaveAttribute("aria-pressed", "false");
+    await expect(lights(page)).toHaveAccessibleName("Lights off");
   });
 
   // The site prerenders a page on hover (Shell.astro), and Chrome won't finish a prerender under automation
@@ -188,7 +192,7 @@ test.describe("underlid: from the card into the header", () => {
       expect(parts.filter((p) => p.includes(`group(${part})`)), part).toHaveLength(1);
     // One pupil: the old picture of it is never drawn.
     expect(await page.evaluate(() => getComputedStyle(document.documentElement, "::view-transition-old(pupil-underlid)").opacity)).toBe("0");
-    const radius = () => page.evaluate(() => getComputedStyle(document.documentElement, "::view-transition-image-pair(eye-underlid)").borderBottomLeftRadius);
+    const radius = () => page.evaluate(() => getComputedStyle(document.documentElement, "::view-transition-new(eye-underlid)").borderBottomLeftRadius);
     expect(await radius()).toBe("50%");
     await freeze(page, 550);
     expect(await radius()).toBe("50% 30%");
@@ -201,19 +205,60 @@ test.describe("underlid: from the card into the header", () => {
     await still(page);
     await page.evaluate(() => history.back());
     await page.waitForFunction(() => location.pathname === "/" && document.getAnimations().some((a) => String((a.effect as KeyframeEffect).pseudoElement).includes("underlid")));
-    const z = await page.evaluate(() => ["underlid", "umbrapen"].map((s) => getComputedStyle(document.documentElement, `::view-transition-group(card-${s})`).zIndex));
-    expect(z).toEqual(["1", "2"]);
+    const z = await page.evaluate(() =>
+      ["card-underlid", "card-umbrapen", "site-header"].map((name) => getComputedStyle(document.documentElement, `::view-transition-group(${name})`).zIndex),
+    );
+    expect(z).toEqual(["1", "2", "3"]);
+    expect(await named(page), "the header's eye goes back to the card").toContain("::view-transition-group(pupil-underlid)");
   });
 
-  test("leaving Home for another project takes the card's eye along as one picture", async ({ page }) => {
+  /** How the lone picture of each part of the eye moves: its animation's name and the lid's cut. */
+  const alone = (page: Page, side: "old" | "new") =>
+    page.evaluate((which) => {
+      const of = (part: string) => getComputedStyle(document.documentElement, `::view-transition-${which}(${part}-underlid)`);
+      return { eye: of("eye").display, fades: ["eye", "pupil", "lid"].map((part) => of(part).animationName), lid: of("lid").clipPath };
+    }, side);
+  const moving = (page: Page, path: string) =>
+    page.waitForFunction(
+      (at) => location.pathname === at && document.getAnimations().some((a) => String((a.effect as KeyframeEffect).pseudoElement).includes("underlid")),
+      path,
+    );
+
+  for (const [name, path] of [["another project", "/projects/umbrapen"], ["About", "/about"]]) {
+    test(`leaving Home for ${name}, the card's eye fades with its card and the lid stays cut to it`, async ({ page }) => {
+      await page.goto("/", { waitUntil: "networkidle" });
+      await page.locator('.work-card[data-skin="underlid"]').evaluate((card) => card.scrollIntoView({ block: "center", behavior: "instant" }));
+      await page.evaluate((to) => location.assign(to), path);
+      await moving(page, path);
+      const { eye, fades, lid } = await alone(page, "old");
+      expect(eye).toBe("block");
+      expect(fades).not.toContain("none");
+      expect(lid).toContain("circle(");
+    });
+  }
+
+  test("coming to Home from About, the card's eye fades in and doesn't come from a header", async ({ page }) => {
     await page.goto("/", { waitUntil: "networkidle" });
-    await page.locator('.work-card[data-skin="umbrapen"] .work-card-link').click();
-    await page.waitForFunction(() => document.getAnimations().some((a) => String((a.effect as KeyframeEffect).pseudoElement).includes("underlid")));
-    // The old pictures are drawn: nothing hides them where the other half of the eye isn't.
-    const style = await page.evaluate(() => ({
-      eye: getComputedStyle(document.documentElement, "::view-transition-old(eye-underlid)").display,
-      pupilFades: document.getAnimations().some((a) => String((a.effect as KeyframeEffect).pseudoElement) === "::view-transition-old(pupil-underlid)"),
-    }));
-    expect(style).toEqual({ eye: "block", pupilFades: true });
+    await page.locator('.work-card[data-skin="underlid"]').evaluate((card) => card.scrollIntoView({ block: "center", behavior: "instant" }));
+    await page.evaluate(() => location.assign("/about"));
+    await page.waitForURL("**/about");
+    await still(page);
+    await page.evaluate(() => history.back()); // to the same place on Home, so that the card is in view
+    await moving(page, "/");
+    expect(await alone(page, "new")).toEqual({ eye: "block", fades: ["ul-fade-in", "ul-fade-in", "ul-fade-in"], lid: expect.stringContaining("circle(") });
   });
+
+  test("coming to Underlid from another project, the header is one picture", async ({ page }) => {
+    await page.goto("/projects/umbrapen", { waitUntil: "networkidle" });
+    await page.evaluate((to) => location.assign(to), PATH);
+    await moving(page, PATH);
+    expect((await named(page)).filter((p) => /eye|pupil|lid-/.test(p.replace("underlid", "")))).toEqual([]);
+  });
+});
+
+test("underlid: the section list has room for its marker only where the marker is", async ({ page, viewport }) => {
+  await open(page);
+  const room = await page.locator(".rail nav").evaluate((nav) => parseFloat(getComputedStyle(nav).paddingLeft));
+  if (viewport!.width < 960) expect(room).toBe(0);
+  else expect(room).toBeGreaterThan(30);
 });

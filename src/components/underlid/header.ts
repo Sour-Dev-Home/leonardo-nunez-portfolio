@@ -13,7 +13,8 @@ if (head && button) {
 
   button.addEventListener("click", () => {
     head.style.setProperty("--wait", "0s"); // the wait is for the first opening only
-    button.setAttribute("aria-pressed", String(head.classList.toggle("is-night")));
+    // Its name is what it shows, so that it can be asked for by voice.
+    button.setAttribute("aria-label", head.classList.toggle("is-night") ? "Lights on" : "Lights off");
   });
 
   const calm = window.matchMedia("(prefers-reduced-motion: reduce)");

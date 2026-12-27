@@ -184,9 +184,10 @@ no faded mark: its card holds one eye, and the eye grows into the header (`src/c
 owner approved, for this project only:
 
 - **A drawing is named for the transition.** The eye's three parts (white, pupil, lid) grow each on their own, so the
-  pupil stays round and there is never a second one. The white is drawn by the transition's image pair and turns from a
-  circle into the header's curve. The names apply only where view transition groups nest (`@supports`), so elsewhere the
-  eye stays inside the card's picture. Old words leave in 90 ms, new ones come after 240 ms, and the name turns from
+  pupil stays round and there is never a second one. The white is a white box in the transition that turns from a circle
+  into the header's curve. The names apply only where view transition groups nest (`@supports`), so elsewhere the eye
+  stays inside the card's picture. The header's eye is named only on a move from or to Home (`EyeMoves.astro`); on other
+  moves the card's eye fades with its card. Old words leave in 90 ms, new ones come after 240 ms, and the name turns from
   white to navy as the white passes under it.
 - **The header holds a real button and follows the pointer.** "lights off" shuts the lid and writes a sleeping wave over
   the awake one; the pupil moves a little towards the pointer. About 1 KB of plain TypeScript. Only `transform` moves,
