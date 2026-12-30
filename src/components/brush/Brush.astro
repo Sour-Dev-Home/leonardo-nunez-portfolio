@@ -29,7 +29,7 @@ const unused = (name: string) => !USES.paint.includes(name);
   <div class="bb-work">
     <div class="bb-stage" data-stage>
       <canvas data-view role="img" aria-label="Your painting">Your browser cannot show the painting.</canvas>
-      <img class="bb-ref" data-ref-picture alt="Your reference picture" width="320" height="240" hidden />
+      <canvas class="bb-ref" data-ref-picture role="img" aria-label="Your reference picture" width="320" height="240" hidden></canvas>
       <p class="bb-start" data-start>Getting the brush ready…</p>
       <div class="bb-ring" data-ring hidden></div>
       <div class="bb-aim" data-aim hidden></div>

@@ -187,20 +187,29 @@ function pointer(width: number, height: number): void {
 function reference(): void {
   const button = get<HTMLButtonElement>("ref");
   const file = get<HTMLInputElement>("ref-file");
-  const picture = get<HTMLImageElement>("ref-picture");
+  const picture = get<HTMLCanvasElement>("ref-picture");
   button.addEventListener("click", () => {
     if (picture.hidden) return file.click();
     picture.hidden = true;
-    URL.revokeObjectURL(picture.src);
     button.textContent = "Add a reference picture";
   });
-  file.addEventListener("change", () => {
+  file.addEventListener("change", async () => {
     const chosen = file.files?.[0];
     if (!chosen) return;
-    picture.src = URL.createObjectURL(chosen);
+    file.value = "";
+    // Drawn, never put in the page as an address, so a file can only ever be a picture here.
+    const image = await createImageBitmap(chosen).catch(() => null);
+    if (!image) {
+      button.textContent = "That picture could not be opened. Try another";
+      return;
+    }
+    const scale = Math.min(1, 1000 / Math.max(image.width, image.height));
+    picture.width = Math.max(1, Math.round(image.width * scale));
+    picture.height = Math.max(1, Math.round(image.height * scale));
+    picture.getContext("2d")!.drawImage(image, 0, 0, picture.width, picture.height);
+    image.close();
     picture.hidden = false;
     button.textContent = "Hide the reference picture";
-    file.value = "";
   });
 }
 

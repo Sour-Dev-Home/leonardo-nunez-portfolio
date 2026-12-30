@@ -26,6 +26,20 @@ let S: Settings;
 // The window can change size while the brush is still starting.
 let screen: Size;
 
+type Step = (ToBrush & { type: "settings" })["then"][number];
+/** Only these steps can be asked for, so each is named here and none is looked up by the message's words. */
+function run(brush: Brush, step: Step): void {
+  switch (step) {
+    case "undo": return brush.undo();
+    case "clear": return brush.clear();
+    case "dryNow": return brush.dryNow();
+    case "dip": return brush.dip();
+    case "buildBrush": return brush.buildBrush();
+    case "setSurface": return brush.setSurface();
+    case "rewet": return brush.rewet();
+  }
+}
+
 self.onmessage = async ({ data }: MessageEvent<ToBrush>) => {
   if (data.type === "start") {
     const { canvas, settings, width, height, undoSteps } = data;
@@ -54,7 +68,7 @@ self.onmessage = async ({ data }: MessageEvent<ToBrush>) => {
   } else if (data.type === "settings") {
     Object.assign(S, data.settings);
     if (!brush) return;
-    for (const step of data.then) brush[step]();
+    for (const step of data.then) run(brush, step);
     brush.wake();
   } else if (data.type === "resize") {
     screen = data.screen;

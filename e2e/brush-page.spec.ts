@@ -135,3 +135,28 @@ test("says what is wrong when the browser has no WebGL2", async ({ page }) => {
   await expect(page.getByRole("alert")).toContainText("needs WebGL2");
   await expect(page.locator("[data-save]")).toBeDisabled();
 });
+
+test("shows a reference picture, hides it, and says when a file is not a picture", async ({ page }) => {
+  const errors = await open(page);
+  await page.getByText("More settings").click();
+  const picture = page.getByRole("img", { name: "Your reference picture" });
+  const file = page.locator("[data-ref-file]");
+  await expect(picture).toBeHidden();
+
+  await file.setInputFiles({ name: "notes.png", mimeType: "image/png", buffer: Buffer.from("not a picture") });
+  await expect(page.getByRole("button", { name: "could not be opened" })).toBeVisible();
+  await expect(picture).toBeHidden();
+
+  await file.setInputFiles("public/images/brush/flat.webp");
+  await expect(picture).toBeVisible();
+  const drawn = await picture.evaluate((el: HTMLCanvasElement) => {
+    const { data } = el.getContext("2d")!.getImageData(0, 0, el.width, el.height);
+    return { wide: el.width > el.height, dark: data.some((v, i) => i % 4 === 0 && v < 60 && data[i + 3] === 255) };
+  });
+  expect(drawn).toEqual({ wide: true, dark: true });
+
+  await page.getByRole("button", { name: "Hide the reference picture" }).click();
+  await expect(picture).toBeHidden();
+  await expect(page.getByRole("button", { name: "Add a reference picture" })).toBeVisible();
+  expect(errors).toEqual([]);
+});
