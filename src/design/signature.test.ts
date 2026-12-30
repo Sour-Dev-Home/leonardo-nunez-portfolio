@@ -39,8 +39,13 @@ describe("signature.css keeps the site's anti-AI rules", () => {
     expect(css).not.toMatch(/\[data-skin\] \{\s*--sg-edge/);
     const hl = css.slice(css.indexOf(".hl::before"), css.indexOf("/* ---------- the drawings"));
     expect(hl).toMatch(/background: #f3efe6/);
-    expect(hl).toMatch(/-webkit-mask: url\("\/images\/metaphor\/splat-shard14-core\.webp"\)/);
+    expect(hl).toMatch(/-webkit-mask: url\("\/images\/metaphor\/title-blot\.webp"\)/);
     expect(hl).not.toMatch(/filter/);
+  });
+
+  it("paints Metaphor's header with two flat masks, on the case page only", () => {
+    for (const file of ["header-ink", "header-burst"]) expect(code).toContain(`mask: url("/images/metaphor/${file}.webp")`);
+    expect(code).not.toMatch(/\.work-card[^{]*\{[^}]*header-(ink|burst)/);
   });
 
   it("tucks each card 32px under the next, and lays the cards apart on touch", () => {

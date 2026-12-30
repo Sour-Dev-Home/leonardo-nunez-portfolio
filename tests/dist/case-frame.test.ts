@@ -99,9 +99,10 @@ describe("case-study frame: the seven pages", () => {
     const facts = (s: string) => page(`projects/${s}.html`).querySelector(".rail-facts")!;
     expect(facts("gpu-fleet").text.replace(/\s+/g, " ")).toContain("Core shipped · extending");
     expect(facts("satisfactory-dash").text.replace(/\s+/g, " ")).toContain("Shipped · public demo");
-    expect(facts("metaphor-refantazio").text.replace(/\s+/g, " ")).toContain("Released · v0.1.1");
+    expect(facts("metaphor-refantazio").text.replace(/\s+/g, " ")).toContain("Released · v0.2.0");
     for (const s of RAIL) {
-      const [words, day] = ["26 Dec 2026", "2026-12-26"];
+      const [words, day] =
+        s === "metaphor-refantazio" ? ["29 Dec 2026", "2026-12-29"] : ["26 Dec 2026", "2026-12-26"];
       expect(facts(s).text.replace(/\s+/g, " "), s).toContain(`Last updated ${words}`);
       expect(facts(s).querySelector("time")!.getAttribute("datetime"), s).toBe(day);
       expect(facts(s).text).not.toContain("Open the demo");

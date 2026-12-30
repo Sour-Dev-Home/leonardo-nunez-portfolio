@@ -5,7 +5,7 @@ import { expect, test, type Page } from "@playwright/test";
 // projects (360, 390, 768, 1280) run every test; the ones that need a pointer or the sticky rail skip where they can't.
 
 /** Where the splat is, and what sits on it. The splat is the core picture used as a mask, stretched over a box that
- *  extends past the word by the ::before's inset (-.7em -1.5em -.85em -1.25em), so a rectangle on the page is mapped into
+ *  extends past the word by the ::before's inset (-.472em -2.96em -.278em -.732em), so a rectangle on the page is mapped into
  *  the picture and its alpha read there. Rust text off the splat disappears into the rust card (so every letter of
  *  "ReFantazio" must be on it), and light text ON the splat disappears into the paper (so "Metaphor:", the status and
  *  the line under the title must be clear of it). Returns the offending letters or lines. */
@@ -16,8 +16,8 @@ async function splatCheck(page: Page, scope: string, clear: string[]): Promise<{
       const text = hl.firstChild as Text;
       const em = parseFloat(getComputedStyle(hl).fontSize);
       const box = hl.getBoundingClientRect();
-      const sp = { l: box.left - 1.25 * em, r: box.right + 1.5 * em, t: box.top - 0.7 * em, b: box.bottom + 0.85 * em };
-      const bitmap = await createImageBitmap(await (await fetch("/images/metaphor/splat-shard14-core.webp")).blob());
+      const sp = { l: box.left - 0.732 * em, r: box.right + 2.96 * em, t: box.top - 0.472 * em, b: box.bottom + 0.278 * em };
+      const bitmap = await createImageBitmap(await (await fetch("/images/metaphor/title-blot.webp")).blob());
       const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
       const ctx = canvas.getContext("2d")!;
       ctx.drawImage(bitmap, 0, 0);

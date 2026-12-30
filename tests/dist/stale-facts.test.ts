@@ -17,13 +17,13 @@ describe("stale facts", () => {
     expect(gpu).not.toContain("80 ADRs");
   });
 
-  it("the Metaphor page says v0.1.1 has shipped", () => {
+  it("the Metaphor page says v0.2.0 has shipped", () => {
     const metaphor = text("projects/metaphor-refantazio.html");
     expect(metaphor).not.toContain("will be chapter 1 playable blind");
-    expect(metaphor).toContain("v0.1.1, on 18 December 2026, speaks the game from a new game to the royal capital");
+    expect(metaphor).toContain("v0.2.0, on 29 December 2026, speaks the game from a new game to the royal capital");
     expect(metaphor).not.toContain("57 of 108");
     expect(metaphor).not.toContain("pre-releases only");
-    // v0.1.1 reaches the royal capital; chapter 1 is open until one start-to-finish run works by ear
+    // v0.2.0 reaches the royal capital; chapter 1 is open until one start-to-finish run works by ear
     expect(metaphor).toContain("Chapter 1, played through by ear.");
   });
 
@@ -49,10 +49,10 @@ describe("stale facts", () => {
     expect(umbrapen).not.toContain("most of the rest");
   });
 
-  it("the Metaphor card on Home reads Released · v0.1.1", () => {
+  it("the Metaphor card on Home reads Released · v0.2.0", () => {
     const cards = page("index.html").querySelectorAll(".project-card");
     const card = cards.find((c) => c.querySelector("h3")?.text.includes("Metaphor"));
-    expect(card?.querySelector(".status")?.text.trim()).toBe("Released · v0.1.1");
+    expect(card?.querySelector(".status")?.text.trim()).toBe("Released · v0.2.0");
   });
 
   it("the drawing behind the Metaphor cover says released", () => {

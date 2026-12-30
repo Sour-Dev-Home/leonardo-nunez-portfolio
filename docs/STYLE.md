@@ -221,9 +221,14 @@ behind it (`.proof-side`, drawn on scroll where supported and on hover, still un
 - **Drawings** (`src/components/signature/Motif.tsx`): teal line art, `aria-hidden`, `pointer-events: none`. A case
   header's drawing is the page's one moving thing; a Home card's drawing moves only while the card is hovered or
   focused; nothing moves under reduced motion. The gpu-fleet chip's "glow" is a flat fill change (no blur).
-- **Metaphor's title** breaks after "Metaphor:" and sets "ReFantazio" on the Shard 14 ink splat: a paper (`#f3efe6`)
-  mask of `public/images/metaphor/splat-shard14-core.webp` with the word in rust `#7a2810`. Every letter must sit on
+- **Metaphor's title** breaks after "Metaphor:" and sets "ReFantazio" on a painted ink blot: a paper (`#f3efe6`)
+  mask of `public/images/metaphor/title-blot.webp` with the word in rust `#7a2810`. Every letter must sit on
   the splat (`e2e/signature.spec.ts`). The title stays real text.
+- **Metaphor's paint** (an exception to "no blobs", asked for by the owner on 2026-12-29, for this project only): the
+  header has dark ink (`#4a1407`) on the right and one cream burst; "Five hard problems" sits on a painted blot
+  (`src/components/metaphor/page.css`), rust `#7a2810` in dark mode and pale rust `#e2a88f` in light mode. All are masks
+  in `public/images/metaphor`, flat colour, generated boxes, still. No other heading gets one. Under 40rem the ink moves
+  behind the text and the burst shrinks beside the rings; under 24rem the burst is gone.
 - **Card to page:** native cross-document view transitions (`@view-transition`, off under reduced motion). The card and
   the header share one `view-transition-name` per project, and so do the two titles (identical markup and line
   breaks; the old title is hidden and the new one is not animated, so it moves as one crisp image). The card's line and

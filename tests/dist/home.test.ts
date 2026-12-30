@@ -75,7 +75,7 @@ describe("home page", () => {
     expect(cards).toHaveLength(5);
     const facts = [
       "The first real batch: 89 of 89 jobs done in 12 minutes, on two GPUs.",
-      "v0.1.1 released on 18 December 2026; free and GPL-3.0.",
+      "v0.2.0 released on 29 December 2026; free and GPL-3.0.",
       "In production on AWS; sign-up open since November 2026.",
       "Players are tested on nights that no lesson shows.",
       "About 50 ms from Pencil to line in Krita, measured through the test page on 22 December 2026, before the app.",
@@ -129,7 +129,7 @@ describe("home page", () => {
     const states = doc.querySelectorAll("#work .work-card .status").map((s) => [s.text, s.classList.contains("is-building")]);
     expect(states).toEqual([
       ["Core shipped · extending", true],
-      ["Released · v0.1.1", true],
+      ["Released · v0.2.0", true],
       ["Shipped · public demo", false],
       ["In progress · iPad prototype", true],
       ["In progress · with an iPad app", true],
