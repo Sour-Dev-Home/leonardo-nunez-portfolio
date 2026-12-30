@@ -32,6 +32,22 @@ test("the rail is sticky from 960 px, and stays in view after scrolling a long w
   await expect(page.locator('.rail nav a[href="#next"]')).toBeVisible();
 });
 
+test("the blot behind Five hard problems keeps the heading at 4.5:1 or better, in light and dark", async ({ page }) => {
+  for (const colorScheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+    await page.goto(PATH, { waitUntil: "load" });
+    const ratio = await page.locator("#problems > h2").evaluate((el) => {
+      const lum = (c: string) => {
+        const [r, g, b] = c.match(/[\d.]+/g)!.map((v) => Number(v) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      };
+      const [a, b] = [lum(getComputedStyle(el).color), lum(getComputedStyle(el, "::before").backgroundColor)];
+      return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+    });
+    expect(ratio, colorScheme).toBeGreaterThanOrEqual(4.5);
+  }
+});
+
 test("under 960 px the rail is static and stacks above the text", async ({ page }) => {
   for (const width of [959, 768, 390]) {
     await page.setViewportSize({ width, height: 900 });

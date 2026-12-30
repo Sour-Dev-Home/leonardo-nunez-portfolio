@@ -131,8 +131,8 @@
   color: var(--sg-fg);
   overflow-wrap: normal;
 }
-/* Metaphor's "ReFantazio" on the Shard 14 ink splat (our own procedural art). On the rust ground the splat is paper
-   (#f3efe6) and the word deep rust (#7a2810): 8.6:1 both ways. The splat is the solid-core picture used as a mask,
+/* Metaphor's "ReFantazio" on a painted ink blot (our own brush tool). On the rust ground the splat is paper
+   (#f3efe6) and the word deep rust (#7a2810): 8.6:1 both ways. The splat is a picture used as a mask,
    so it takes any colour; no filter. Every letter must sit on it (e2e/signature.spec.ts checks). */
 .hl {
   position: relative;
@@ -146,10 +146,10 @@
   content: "";
   position: absolute;
   z-index: -1;
-  inset: -0.7em -1.5em -0.85em -1.25em;
+  inset: -0.472em -2.96em -0.278em -0.732em;
   background: #f3efe6;
-  -webkit-mask: url("/images/metaphor/splat-shard14-core.webp") center / 100% 100% no-repeat;
-  mask: url("/images/metaphor/splat-shard14-core.webp") center / 100% 100% no-repeat;
+  -webkit-mask: url("/images/metaphor/title-blot.webp") center / 100% 100% no-repeat;
+  mask: url("/images/metaphor/title-blot.webp") center / 100% 100% no-repeat;
 }
 
 /* The splat reaches below the word: leave room, so the status and the line under the title (light text) are clear of it. */
@@ -381,6 +381,60 @@
 }
 .fm-script {
   font: 400 clamp(64px, 8vw, 110px) / 0.8 "Mrs Saint Delafield", cursive;
+}
+
+/* Metaphor: dark ink on the right and one cream burst, both painted with our own brush tool and used as masks, so
+   their colours live here. Under the rings and the text, over the faded words. Decoration only: generated boxes, so
+   there is nothing for a screen reader. */
+.phead[data-skin="metaphor-refantazio"]::before,
+.phead[data-skin="metaphor-refantazio"]::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+}
+.phead[data-skin="metaphor-refantazio"] .fmark {
+  z-index: -2;
+}
+.phead[data-skin="metaphor-refantazio"]::before {
+  top: 0;
+  right: 0;
+  height: 100%;
+  aspect-ratio: 1150 / 579;
+  background: #4a1407;
+  -webkit-mask: url("/images/metaphor/header-ink.webp") center / 100% 100% no-repeat;
+  mask: url("/images/metaphor/header-ink.webp") center / 100% 100% no-repeat;
+}
+.phead[data-skin="metaphor-refantazio"]::after {
+  left: 59.2%;
+  top: 1%;
+  width: 16%;
+  aspect-ratio: 320 / 328;
+  background: #f3efe6;
+  -webkit-mask: url("/images/metaphor/header-burst.webp") center / 100% 100% no-repeat;
+  mask: url("/images/metaphor/header-burst.webp") center / 100% 100% no-repeat;
+}
+/* Narrow: the ink fills the right side behind the text, and the burst shrinks into the gap between the name and the
+   rings, clear of both. */
+@media (max-width: 40rem) {
+  .phead[data-skin="metaphor-refantazio"]::before {
+    left: 17%;
+    right: auto;
+    top: -20%;
+    height: 123%;
+  }
+  .phead[data-skin="metaphor-refantazio"]::after {
+    left: auto;
+    right: 88px;
+    top: 4%;
+    width: 58px;
+  }
+}
+/* The smallest phones have no gap left for it. */
+@media (max-width: 24rem) {
+  .phead[data-skin="metaphor-refantazio"]::after {
+    display: none;
+  }
 }
 
 /* Umbrapen: the drawing takes the right half, "press harder" sits along the foot, heavier letter by letter. */

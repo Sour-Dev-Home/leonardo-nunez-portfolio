@@ -1,0 +1,28 @@
+/* What the Metaphor case study adds to the rail frame (case.css): one painted blot behind "Five hard problems".
+   Our own brush tool made the picture; it is a mask, so the colour lives here. The heading's text is the page's ink
+   (dark in light mode, light in dark mode), so the blot has a pale rust for light mode and the header's rust for dark.
+   A generated box: nothing for a screen reader. */
+#problems > h2 {
+  position: relative;
+  isolation: isolate;
+  --blot: #e2a88f;
+}
+#problems > h2::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: -1.746em;
+  top: -1.968em;
+  /* never past the column's right edge, so a phone gets no sideways scroll */
+  width: min(15.4em, 100% + 1.746em);
+  height: 4.3em;
+  background: var(--blot);
+  -webkit-mask: url("/images/metaphor/heading-blot.webp") center / 100% 100% no-repeat;
+  mask: url("/images/metaphor/heading-blot.webp") center / 100% 100% no-repeat;
+  pointer-events: none;
+}
+@media (prefers-color-scheme: dark) {
+  #problems > h2 {
+    --blot: #7a2810;
+  }
+}

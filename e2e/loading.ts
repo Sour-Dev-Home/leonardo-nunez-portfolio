@@ -17,8 +17,8 @@ export async function holdMedia(page: Page) {
       return route.fulfill({ path: join(process.cwd(), "dist", url.pathname), contentType: "font/woff2" });
     }
     const isFavicon = url.pathname === "/favicon.svg";
-    // The Metaphor splat is a CSS mask on an absolutely placed box: it can never move content, so it is not held.
-    const isDecoration = url.pathname.startsWith("/images/metaphor/splat");
+    // Metaphor's paint is CSS masks on absolutely placed boxes: it can never move content, so it is not held.
+    const isDecoration = /^\/images\/metaphor\/(title-blot|header-ink|header-burst|heading-blot)\.webp$/.test(url.pathname);
     if (!released && (type === "image" || type === "media") && !isFavicon && !isDecoration) waiting.push(route);
     else return route.continue();
   });
