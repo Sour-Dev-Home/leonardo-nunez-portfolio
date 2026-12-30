@@ -36,8 +36,8 @@ describe("metaphor case study: concept D", () => {
     expect(doc.querySelector(".phead .phead-lead")!.text.trim().length).toBeGreaterThan(40);
     expect(doc.querySelectorAll("h1")).toHaveLength(1);
     expect(doc.querySelectorAll("h1, h2, h3, h4")[0].tagName).toBe("H1");
-    expect(rail.querySelector(".rail-facts")!.text.replace(/\s+/g, " ")).toContain("Released · v0.1.1");
-    expect(rail.querySelector(".rail-facts")!.text.replace(/\s+/g, " ")).toContain("Last updated 26 Dec 2026");
+    expect(rail.querySelector(".rail-facts")!.text.replace(/\s+/g, " ")).toContain("Released · v0.2.0");
+    expect(rail.querySelector(".rail-facts")!.text.replace(/\s+/g, " ")).toContain("Last updated 29 Dec 2026");
     expect(rail.querySelectorAll(".links a").map((a) => [a.getAttribute("aria-label"), a.getAttribute("href")])).toEqual([
       ["Code on GitHub", "https://github.com/Sour-Dev-Home/metaphor-accessibility"],
       ["Releases", `${M}releases`],
@@ -280,8 +280,8 @@ describe("metaphor case study: concept D", () => {
 
 describe("metaphor: the opening and the ending keep what other tests rely on", () => {
   const text = page("projects/metaphor-refantazio.html").querySelector(".case-study-body")!.text.replace(/\s+/g, " ");
-  it("says v0.1.1 shipped, and chapter 1 is still open", () => {
-    expect(text).toContain("v0.1.1, on 18 December 2026, speaks the game from a new game to the royal capital");
+  it("says v0.2.0 shipped, and chapter 1 is still open", () => {
+    expect(text).toContain("v0.2.0, on 29 December 2026, speaks the game from a new game to the royal capital");
     expect(text).toContain("Chapter 1, played through by ear.");
     expect(text).toContain("Nobody has done that yet.");
   });
@@ -299,9 +299,9 @@ describe("metaphor: the opening and the ending keep what other tests rely on", (
 describe("metaphor source description", () => {
   // Not shown on the site, but other agents read it as the project's summary: it must not contradict the page.
   const front = readFileSync("src/content/projects/metaphor-refantazio/index.mdx", "utf8").split(/^---$/m)[1];
-  it("is on the rail frame and was updated on 26 December", () => {
+  it("is on the rail frame and was updated on 29 December", () => {
     expect(front).toMatch(/^frame: rail$/m);
-    expect(front).toMatch(/^updated: 2026-12-26$/m);
+    expect(front).toMatch(/^updated: 2026-12-29$/m);
     expect(front).not.toMatch(/playable/i);
     expect(front).not.toMatch(/^toc: true$/m);
   });
