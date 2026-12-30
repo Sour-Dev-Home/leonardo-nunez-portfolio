@@ -14,6 +14,7 @@
         "http://127.0.0.1:4321/projects/underlid",
         "http://127.0.0.1:4321/about",
         "http://127.0.0.1:4321/decisions",
+        "http://127.0.0.1:4321/brush",
         "http://127.0.0.1:4321/kit"
       ],
       "numberOfRuns": 3

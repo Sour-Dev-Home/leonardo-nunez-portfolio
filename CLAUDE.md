@@ -15,8 +15,8 @@ this repo's own verified setup, since it's ahead of `satisfactory-dash` on most 
 ## Ground rules
 
 1. **Simple by design.** Static Astro site, no CMS, no backend. Pages are `/`,
-   `/about`, `/decisions`, `/projects/:slug` (one per project with a case study), `/kit` (every shared
-   component) and the 404 page; see
+   `/about`, `/decisions`, `/projects/:slug` (one per project with a case study), `/brush` (the
+   paintbrush, a WebGL2 tool), `/kit` (every shared component) and the 404 page; see
    `docs/superpowers/specs/2026-10-17-portfolio-overhaul-design.md` for why Astro.
    Don't add a route shape without a page that needs it — if a feature needs more
    than that, reconsider whether it belongs on this site before adding complexity.
@@ -53,7 +53,7 @@ this repo's own verified setup, since it's ahead of `satisfactory-dash` on most 
 
 Astro (static, `build.format: "file"`; file-based routes in `src/pages/`; MDX case
 studies via `@astrojs/mdx`; React components rendered at build time, with no
-`client:` islands; client JavaScript only for interactive figures, vanilla TypeScript
+`client:` islands; client JavaScript only for the paintbrush (`src/components/brush`) and interactive figures, vanilla TypeScript
 on `src/design/figure/` (new figures follow `.claude/skills/storyboard-motion`),
 within the per-page budget in `tests/dist/budget.ts`) + TypeScript, deployed as a Cloudflare Worker with static assets by Workers Builds
 (build command `npm run build`, Node from `.node-version`; `wrangler.json` serves

@@ -1,15 +1,15 @@
 ---
 name: leonardonunez.dev
 summary: >-
-  This site: static Astro, JavaScript only for figures, every PR checked for layout, loading and visual bugs at 4 widths.
+  This site: static Astro, almost no JavaScript, every PR checked for layout, loading and visual bugs at 4 widths.
 description: >-
-  This portfolio, built with Claude Code and reviewed by me: a static Astro site with React components rendered at build time and JavaScript only where an interactive figure needs it (15 KB per case-study page, none on the others), served as a Cloudflare Worker with long-lived caching for hashed assets and hover prerendering in Chrome. Every pull request runs Playwright at 360, 390, 768 and 1280 px (layout, overlapping content while media and animations load, axe accessibility checks in light and dark mode, and screenshot comparisons made in Playwright's official container), a mobile Lighthouse gate, a link checker and CodeQL.
+  This portfolio, built with Claude Code and reviewed by me: a static Astro site with React components rendered at build time and JavaScript only where an interactive figure needs it (15 KB per case-study page, 25 KB for the paintbrush, none on the others), served as a Cloudflare Worker with long-lived caching for hashed assets and hover prerendering in Chrome. Every pull request runs Playwright at 360, 390, 768 and 1280 px (layout, overlapping content while media and animations load, axe accessibility checks in light and dark mode, and screenshot comparisons made in Playwright's official container), a mobile Lighthouse gate, a link checker and CodeQL.
 status: shipped
 stack: [Astro, TypeScript, CSS, Playwright, Vitest, Cloudflare Workers]
 repoUrl: https://github.com/Sour-Dev-Home/leonardo-nunez-portfolio
 emphasis: secondary
 order: 5
-updated: 2026-12-02
+updated: 2026-12-29
 cardStack: [Astro, TypeScript, Playwright, Vitest, Cloudflare Workers]
 world: true
 ogImage: /og/leonardonunez-dev.png
@@ -82,7 +82,8 @@ tests that now guard every page.
 
 ## Fast by default
 
-A page runs no JavaScript unless it has an interactive figure, and a page with one gets 15 KB, gzipped
+The [paintbrush](/brush) is a program and has 25 KB of its own. Any other page runs no JavaScript unless it has an
+interactive figure, and a page with one gets 15 KB, gzipped
 ([budget.ts](https://github.com/Sour-Dev-Home/leonardo-nunez-portfolio/blob/main/tests/dist/budget.ts)). The build
 tests fail any page over its budget, and a figure's script loads only when it scrolls into view.
 

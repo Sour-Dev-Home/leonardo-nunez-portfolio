@@ -12,6 +12,7 @@ export const PAGES = [
   { name: "underlid", path: "/projects/underlid", status: 200 },
   { name: "about", path: "/about", status: 200 },
   { name: "decisions", path: "/decisions", status: 200 },
+  { name: "brush", path: "/brush", status: 200 },
   { name: "kit", path: "/kit", status: 200 },
   { name: "not-found", path: "/no-such-page", status: 404 },
 ];
@@ -40,6 +41,7 @@ export const pageTag = (name: string) => `@page:${name}`;
 // fails scripts/e2e-select.test.ts.
 export const SPECS: Record<string, readonly string[] | "tagged"> = {
   "a11y.spec.ts": "tagged",
+  "brush-page.spec.ts": ["brush"],
   "case-layout.spec.ts": ["case-study", "lanes", "site", "metaphor", "gpu-fleet", "umbrapen", "underlid", "decisions", "kit"],
   "checks.spec.ts": [],
   "edges.spec.ts": ["case-study", "lanes", "site", "metaphor", "kit"],
