@@ -1,0 +1,122 @@
+---
+// The paintbrush page: the canvas and its controls. page.ts runs it; settings.ts holds every setting and its words.
+import "./page.css";
+import Slider from "./Slider.astro";
+import { AREA, DEFAULTS, MORE, SIZE, SWATCHES, TOOLS, USES, WETNESS } from "./settings";
+
+const kinds = [
+  { value: "dry", label: "Dry" },
+  { value: "thick", label: "Thick" },
+  { value: "flat", label: "Flat ink" },
+];
+const choices = [
+  { name: "shape", label: "Brush shape", options: [["flat", "Flat"], ["round", "Round"], ["fan", "Ragged"]] },
+  { name: "surface", label: "Surface", options: [["paper", "Paper"], ["canvas", "Canvas"]] },
+] as const;
+const checks = [
+  { name: "follow", label: "Turn the brush with the stroke" },
+  { name: "fresh", label: "Fresh paint for every stroke" },
+  { name: "lift", label: "Dab takes paint away" },
+] as const;
+const unused = (name: string) => !USES.paint.includes(name);
+---
+
+<main id="content" tabindex="-1" class="bb page" data-brush>
+  <header class="bb-head reveal">
+    <h1>Bristle Brush</h1>
+    <p>Paint with a brush made of hundreds of bristles that bend, split and run dry.</p>
+  </header>
+  <div class="bb-work">
+    <div class="bb-stage" data-stage>
+      <canvas data-view role="img" aria-label="Your painting">Your browser cannot show the painting.</canvas>
+      <img class="bb-ref" data-ref-picture alt="Your reference picture" width="320" height="240" hidden />
+      <p class="bb-start" data-start>Getting the brush ready…</p>
+      <div class="bb-ring" data-ring hidden></div>
+      <div class="bb-aim" data-aim hidden></div>
+      <p class="bb-message" data-message role="alert" hidden></p>
+      <noscript><p class="bb-message">The brush needs JavaScript.</p></noscript>
+    </div>
+
+    <div class="bb-panel">
+      <fieldset class="bb-tools">
+        <legend class="bb-quiet">Tool</legend>
+        {TOOLS.map(({ value, label }) => (
+          <label><input type="radio" name="tool" value={value} checked={value === DEFAULTS.tool} /><span>{label}</span></label>
+        ))}
+      </fieldset>
+      <p class="bb-hint" data-hint aria-live="polite">{TOOLS[0].hint}</p>
+
+      <fieldset class="bb-kinds" data-for="kinds">
+        <legend>Kind of paint</legend>
+        {kinds.map(({ value, label }) => (
+          <label>
+            <input type="radio" name="kind" value={value} checked={value === "thick"} />
+            <img src={`/images/brush/${value}.webp`} alt="" width="160" height="88" />
+            <span>{label}</span>
+          </label>
+        ))}
+      </fieldset>
+
+      <fieldset class="bb-colours" data-for="colours">
+        <legend>Colour</legend>
+        {SWATCHES.map(({ name, ink }) => (
+          <label style={`--ink-dot:${ink}`} title={name}>
+            <input type="radio" name="ink" value={ink} checked={ink === DEFAULTS.ink} aria-label={name} /><span></span>
+          </label>
+        ))}
+        <label class="bb-own" title="Another colour"><input type="color" data-pick value={DEFAULTS.ink} aria-label="Another colour" /><span>+</span></label>
+      </fieldset>
+
+      <fieldset class="bb-choice" data-for="scratch" hidden={unused("scratch")}>
+        <legend>Scratches</legend>
+        {[["nicks", "Nicks"], ["rough", "Rough"], ["fine", "Fine"]].map(([value, label]) => (
+          <label><input type="radio" name="scratch" value={value} checked={value === DEFAULTS.scratch} /><span>{label}</span></label>
+        ))}
+      </fieldset>
+
+      <div class="bb-two">
+        <Slider slider={SIZE} quiet />
+        <Slider slider={AREA} quiet />
+        <Slider slider={WETNESS} quiet />
+      </div>
+
+      <details class="bb-more">
+        <summary>More settings</summary>
+        <div class="bb-more-in">
+          {choices.map(({ name, label, options }) => (
+            <fieldset class="bb-choice" data-for={name}>
+              <legend>{label}</legend>
+              {options.map(([value, text]) => (
+                <label><input type="radio" name={name} value={value} checked={value === DEFAULTS[name]} /><span>{text}</span></label>
+              ))}
+            </fieldset>
+          ))}
+          <label class="bb-row" data-for="ink2">Second colour <input type="color" name="ink2" value={DEFAULTS.ink2} /></label>
+          <label class="bb-row">Paper colour <input type="color" name="paper" value={DEFAULTS.paper} /></label>
+          {MORE.map((slider) => <Slider slider={slider} />)}
+          {checks.map(({ name, label }) => (
+            <label class="bb-check" data-for={name} hidden={unused(name)}><input type="checkbox" name={name} checked={DEFAULTS[name]} />{label}</label>
+          ))}
+          <label class="bb-check"><input type="checkbox" name="clear-paper" />Save without the paper</label>
+          <div class="bb-extra">
+            <button type="button" data-dry data-for="dryNow" data-needs-brush disabled>Dry the paint now</button>
+            <button type="button" data-dip data-for="dip" data-needs-brush disabled>Load the brush again</button>
+            <button type="button" data-ref>Add a reference picture</button>
+            <button type="button" data-reset data-needs-brush disabled>Reset the settings</button>
+          </div>
+          <input type="file" accept="image/*" data-ref-file hidden />
+          <p class="bb-hint">Your painting and any reference picture stay on this device.</p>
+        </div>
+      </details>
+
+      <div class="bb-acts">
+        <button type="button" data-undo disabled>Undo</button>
+        <button type="button" data-clear data-needs-brush disabled>Clear</button>
+        <button type="button" class="btn" data-save data-needs-brush disabled>Save picture</button>
+      </div>
+    </div>
+  </div>
+</main>
+<script>
+  import "./page";
+</script>

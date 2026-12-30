@@ -25,12 +25,18 @@ async function warm(page: Page, path: string) {
   await page.goto(path, { waitUntil: "networkidle" });
 }
 
+// The paintbrush starts in a worker, which networkidle does not wait for.
+async function started(page: Page, name: string) {
+  if (name === "brush") await page.locator(".bb-stage.is-ready").waitFor({ timeout: 45_000 });
+}
+
 for (const { name, path } of PAGES) {
   test(`${name} looks the same when loaded`, { tag: pageTag(name) }, async ({ page }) => {
     await realFonts(page);
     await page.emulateMedia({ reducedMotion: "reduce" });
     await warm(page, path);
     await page.goto(path, { waitUntil: "networkidle" });
+    await started(page, name);
     // The page is a fractional number of pixels tall, and Chrome's full-page
     // capture rounds that differently from one shot to the next (seen: 8194 vs
     // 8197 px, identical content). Clipping to a whole-pixel height measured once
@@ -45,12 +51,14 @@ for (const { name, path } of PAGES) {
     await warm(page, path);
     await holdMedia(page);
     await page.goto(path, { waitUntil: "domcontentloaded" });
+    await started(page, name);
     await expect(page).toHaveScreenshot(`${name}-loading.png`, { ...firstScreen, animations: "disabled" });
   });
 
   test(`${name} looks the same halfway through its animations`, { tag: pageTag(name) }, async ({ page }) => {
     await warm(page, path);
     await page.goto(path, { waitUntil: "networkidle" });
+    await started(page, name);
     await scrubAnimations(page, 0.5);
     await expect(page).toHaveScreenshot(`${name}-midway.png`, { ...firstScreen, animations: "allow" });
   });
@@ -59,6 +67,7 @@ for (const { name, path } of PAGES) {
     await page.emulateMedia({ reducedMotion: "reduce", colorScheme: "dark" });
     await warm(page, path);
     await page.goto(path, { waitUntil: "networkidle" });
+    await started(page, name);
     await expect(page).toHaveScreenshot(`${name}-dark.png`, { ...firstScreen, animations: "disabled" });
   });
 }

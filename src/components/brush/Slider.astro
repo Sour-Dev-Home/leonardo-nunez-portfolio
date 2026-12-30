@@ -1,0 +1,18 @@
+---
+import { DEFAULTS, USES, type Slider } from "./settings";
+
+interface Props {
+  slider: Slider;
+  /** Leave the value out: the two sliders on the page itself stay quiet. */
+  quiet?: boolean;
+}
+const { slider, quiet } = Astro.props;
+const { key, label, min, max, step, text } = slider;
+const value = DEFAULTS[key];
+---
+
+<label class="bb-slider" data-for={key} hidden={!USES.paint.includes(key)}>
+  <span>{label}</span>
+  {!quiet && <output>{text(value, DEFAULTS)}</output>}
+  <input type="range" name={key} min={min} max={max} step={step} value={value} aria-valuetext={text(value, DEFAULTS)} />
+</label>

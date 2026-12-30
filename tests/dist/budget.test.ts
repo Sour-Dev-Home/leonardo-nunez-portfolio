@@ -70,6 +70,15 @@ describe("pageScriptBytes", () => {
     expect(pageScriptBytes('<script type="module" src="/_astro/entry.js"></script>', dir)).toBe(files[0] + files[1]);
   });
 
+  it("counts a web worker the page starts", () => {
+    const dir = fixtureDir({
+      "_astro/entry.js": "new Worker(new URL(`/_astro/work.js`,``+import.meta.url),{type:`module`})",
+      "_astro/work.js": "self.onmessage = () => 'w'.repeat(60);",
+    });
+    const files = ["entry", "work"].map((n) => gzipSync(readFileSync(join(dir, "_astro", `${n}.js`))).length);
+    expect(pageScriptBytes('<script type="module" src="/_astro/entry.js"></script>', dir)).toBe(files[0] + files[1]);
+  });
+
   it("refuses third-party scripts", () => {
     expect(() => pageScriptBytes('<script src="https://cdn.example.com/x.js"></script>', fixtureDir({}))).toThrow(
       /third-party script/,

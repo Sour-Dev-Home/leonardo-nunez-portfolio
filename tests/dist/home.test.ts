@@ -61,12 +61,12 @@ describe("home page", () => {
     // its delay was measured (2026-12-22), and Underlid was placed directly before it (2026-12-26).
     expect(cards).toEqual(["gpu-fleet", "Metaphor: ReFantazio accessibility mod", "satisfactory-dash", "Underlid", "Umbrapen"]);
     const more = doc.querySelectorAll("#more .more h3").map((h) => h.text.trim());
-    expect(more).toEqual(["lanes", "leonardonunez.dev", "local-worker"]);
+    expect(more).toEqual(["lanes", "leonardonunez.dev", "local-worker", "Bristle Brush"]);
   });
 
   it("heads the work 'Selected work' and 'More projects', with the count line", () => {
     expect(doc.querySelector("#work h2")?.text).toBe("Selected work");
-    expect(doc.querySelector("#work .meta")?.text).toBe("5 of 8 projects. Each opens a case study.");
+    expect(doc.querySelector("#work .meta")?.text).toBe("5 of 9 projects. Each opens a case study.");
     expect(doc.querySelector("#more h2")?.text).toBe("More projects");
   });
 

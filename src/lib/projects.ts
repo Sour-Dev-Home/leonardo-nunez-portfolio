@@ -21,6 +21,8 @@ export const projectSchema = z.object({
   retired: z.boolean().default(false),
   repoUrl: z.url().optional(),
   liveUrl: z.url().optional(),
+  // A page of this site that is the project itself, e.g. "/brush". "More projects" links to it.
+  page: z.string().regex(/^\/[a-z0-9-]+$/).optional(),
   emphasis: z.enum(["primary", "secondary"]).optional(),
   order: z.number().int(),
   // One checked fact an opened Home card shows (the same words as the case study's). Cards without one show none.
